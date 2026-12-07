@@ -21,3 +21,6 @@ Web tĩnh, mobile-first, tiếng Việt: bản đồ 3D vùng Buôn Ma Thuột �
 
 ## Khi cần hỏi chủ dự án
 Chủ dự án là người địa phương ở Đắk Lắk. Ghi câu hỏi và các điểm chưa xác minh vào `docs/research/owner-review.md` rồi làm tiếp, đừng dừng cả dự án để chờ.
+
+## Lưu ý Windows
+- Chạy lệnh từ đường dẫn ổ đĩa CHỮ HOA (`cd 'E:/Daklak_Travel/daklak-travel-map'`). Nếu cwd là `e:\...` (chữ thường), Vitest nạp trùng module và báo lỗi "Cannot read properties of undefined (reading 'config')".
