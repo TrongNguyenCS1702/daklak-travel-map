@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PLACES } from './data/places';
-import { CATEGORIES, type Category, type Place } from './data/types';
+import { CATEGORIES, type Category, type CultureSectionId, type Place } from './data/types';
 import { driveMinutes } from './lib/driveTime';
 import { addToPlan, emptyPlan, type Plan } from './lib/itinerary';
 import { decodePlan } from './lib/shareCodec';
 import { loadStoredPlan, storePlan } from './lib/storage';
 import MapView from './map/MapView';
+import CultureGuide from './ui/CultureGuide';
 import FilterBar, { type FilterValue } from './ui/FilterBar';
 import ItineraryPanel, { planSize } from './ui/ItineraryPanel';
 import PlaceList from './ui/PlaceList';
@@ -43,6 +44,7 @@ export default function App() {
   const [plan, setPlan] = useState<Plan>(() => initialPlan());
   const [panelOpen, setPanelOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [culture, setCulture] = useState<{ id: CultureSectionId | null } | null>(null);
 
   useEffect(() => storePlan(plan), [plan]);
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function App() {
       <div className="weave" aria-hidden="true" />
       <div className="app__body">
         <main className="app__stage">
-          <FilterBar value={filter} onChange={setFilter} onOpenCulture={() => {}} />
+          <FilterBar value={filter} onChange={setFilter} onOpenCulture={() => setCulture({ id: null })} />
           {fallback ? (
             <PlaceList
               places={listPlaces}
@@ -104,6 +106,7 @@ export default function App() {
               place={selected}
               inPlan={inPlan(selected.id)}
               onAdd={onAdd}
+              onOpenCulture={(id) => setCulture({ id })}
               onClose={() => setSelectedId(null)}
             />
           )}
@@ -133,6 +136,7 @@ export default function App() {
           />
         </aside>
       </div>
+      {culture && <CultureGuide openId={culture.id} onClose={() => setCulture(null)} />}
     </div>
   );
 }

@@ -1,0 +1,25 @@
+.culture { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--kem-sang); }
+.culture__head {
+  flex: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: 14px 16px 12px; background: var(--ca-phe); color: var(--kem-sang);
+}
+.culture__head h2 { margin: 0; font: 800 1.35rem var(--font-display); }
+.culture__head p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.85; }
+.culture__close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(248, 240, 221, 0.18); color: inherit; font-size: 1.1rem; cursor: pointer; }
+.culture__scroll { flex: 1; overflow-y: auto; padding: 0 16px 48px; scroll-behavior: auto; }
+.culture__scroll > * { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.culture__toc { display: flex; flex-direction: column; margin: 14px auto 6px; border: 1px solid var(--kem-dam); border-radius: 14px; overflow: hidden; }
+.culture__toc a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--ca-phe); font-weight: 600; text-decoration: none; background: #fffaf0; }
+.culture__toc a + a { border-top: 1px solid var(--kem-dam); }
+.culture__section { margin-top: 26px; padding-left: 14px; border-left: 4px solid var(--kem-dam); scroll-margin-top: 12px; }
+.culture__section.is-highlighted { border-left-color: var(--nghe); background: linear-gradient(to right, rgba(217, 162, 62, 0.14), transparent 70%); }
+.culture__section h3 { margin: 0 0 8px; font: 800 1.2rem/1.2 var(--font-display); color: var(--bazan-deep); }
+.culture__body p { margin: 0 0 10px; line-height: 1.65; }
+.culture__body ul { margin: 0 0 10px; padding-left: 20px; }
+.culture__body li { margin-bottom: 4px; line-height: 1.6; }
+.culture__sources h4 { margin: 12px 0 2px; font: 700 0.8rem var(--font-body); color: var(--muc-nhat); }
+.culture__sources ul { margin: 0; padding-left: 18px; font-size: 0.8rem; color: var(--muc-nhat); word-break: break-word; }
+@media (prefers-reduced-motion: no-preference) {
+  .culture { animation: culture-in 0.25s ease-out; }
+  @keyframes culture-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+}
