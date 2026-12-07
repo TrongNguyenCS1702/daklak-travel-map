@@ -1,0 +1,80 @@
+{
+  "yok-don-voi": {
+    "src": "photos/yok-don-voi-1.webp",
+    "credit": "Đỗ Tuấn Hưng",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon8.JPG"
+  },
+  "cau-treo-buon-don": {
+    "src": "photos/cau-treo-buon-don-1.webp",
+    "credit": "Đỗ Tuấn Hưng",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon03.JPG"
+  },
+  "mo-vua-voi": {
+    "src": "photos/mo-vua-voi-1.webp",
+    "credit": "Bùi Thụy Đào Nguyên",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mộ_Ama_Kông.jpg"
+  },
+  "ho-lak": {
+    "src": "photos/ho-lak-1.webp",
+    "credit": "Nguyễn Đông Sơn at Vietnamese Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lak_Lake.jpg"
+  },
+  "buon-jun": {
+    "src": "photos/buon-jun-1.webp",
+    "credit": "Đỗ Tuấn Hưng",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buonjuin.jpg"
+  },
+  "dray-nur": {
+    "src": "photos/dray-nur-1.webp",
+    "credit": "Sketyl none",
+    "license": "CC BY 2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dray_Nur_Waterfall_(49483244536).jpg"
+  },
+  "ako-dhong": {
+    "src": "photos/ako-dhong-1.webp",
+    "credit": "Key2015",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ako_dhong.JPG"
+  },
+  "biet-dien-bao-dai-ho-lak": {
+    "src": "photos/biet-dien-bao-dai-ho-lak-1.webp",
+    "credit": "Dotuanhungdaklak at Vietnamese Wikipedia / Later version(s) were uploaded by Bình Giang at Vietnamese Wikipedia.",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Holak01.JPG"
+  },
+  "bao-tang-dak-lak": {
+    "src": "photos/bao-tang-dak-lak-1.webp",
+    "credit": "Daaé",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_8.JPG"
+  },
+  "chua-sac-tu": {
+    "src": "photos/chua-sac-tu-1.webp",
+    "credit": "DXLINH",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khaidoan.jpg"
+  },
+  "nha-day-buon-ma-thuot": {
+    "src": "photos/nha-day-buon-ma-thuot-1.webp",
+    "credit": "Dominic Nelson",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buôn_Ma_Thuột_-_buildings_at_Exile_House_former_prison_Apr_2024_02.jpg"
+  },
+  "lang-ca-phe-trung-nguyen": {
+    "src": "photos/lang-ca-phe-trung-nguyen-1.webp",
+    "credit": "Phan Thanh Huyền",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Langcaphetrungnguyen.JPG"
+  },
+  "gia-long": {
+    "src": "photos/gia-long-1.webp",
+    "credit": "Đỗ Tuấn Hưng",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG"
+  }
+}

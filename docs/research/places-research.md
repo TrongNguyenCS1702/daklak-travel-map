@@ -83,3 +83,13 @@ Cụm: `trung-tam`, `ven-bmt`, `nam-serepok`, `tay-bac-buon-don`, `ho-lak`, `xa`
 2. Kiểm còn hoạt động và giá vé, giờ mở cửa bằng nguồn mới nhất (fanpage chính thức, Google Maps review gần đây). Không kiểm được thì bỏ trường đó.
 3. Tìm ảnh giấy phép mở trên Wikimedia Commons; không có thì để ảnh minh hoạ trơn kèm ghi chú "chờ ảnh" và báo chủ dự án.
 4. Gửi danh sách cuối cho chủ dự án gạch hoặc bổ sung trước khi chốt.
+
+## Kết quả xác minh (2026-12-08)
+
+Toạ độ lấy từ OpenStreetMap (qua Photon, vì Nominatim bị chặn trong môi trường build). Giá vé, giờ mở cửa: chỉ giữ khi có nguồn rõ (chỉ tour Yok Đôn); các nguồn còn lại mâu thuẫn hoặc cũ nên bỏ.
+
+- **Đã xác minh (tồn tại, toạ độ OSM):** yok-don-voi, ho-lak, buon-jun, dray-nur, gia-long, ho-ea-kao, ako-dhong, bao-tang-the-gioi-ca-phe, bao-tang-dak-lak, biet-dien-bao-dai-ho-lak, chua-sac-tu, nha-day-buon-ma-thuot (thêm mới), lang-ca-phe-trung-nguyen, lak-tented-camp (thêm mới), chu-yang-lak.
+- **Toạ độ ước lượng (xem owner-review):** cau-treo-buon-don, mo-vua-voi, ma-thien, com-camp, kbin-camp, cho-dem-bmt, banh-uot-ba-tui, ca-te-quan.
+- **Không xác minh được, giữ lại kèm cảnh báo:** banh-uot-ba-tui (không tìm thấy quán "Ba Tui"), ma-thien (không thấy nguồn riêng; "Ma Thiên Lãnh" là nơi khác, ở Lâm Đồng), kbin-camp (nguồn ghi Cư Ê Bur, khác research), antenna-glamping (chỉ có mạng xã hội), cho-dem-bmt (chưa tìm thấy nguồn riêng).
+- **Đổi hạng:** bao-tang-dak-lak, chua-sac-tu, biet-dien-bao-dai-ho-lak, lang-ca-phe-trung-nguyen lên `goi-y` vì có ảnh Commons; ho-ea-kao, bao-tang-the-gioi-ca-phe, mo-vua-voi giữ/đặt theo ảnh sẵn có (hai điểm đầu hạ xuống `them` vì Commons chưa có ảnh).
+- **Bỏ:** Dray Sáp (nay thuộc Lâm Đồng); KoTam, mi-ba-huong, mi-quang-co-ut, bun-do, ga-nuong-com-lam, anh-o-dau, moc-mong-mo, xua-va-nay, gen-c (chưa xác minh được còn mở, hẹn lần sau); luu-tru-trung-tam, nha-dai-buon-jun, lang-ca-phe (gộp), vùng biển Phú Yên cũ.
