@@ -4,7 +4,7 @@ Anh/chị là người địa phương, vui lòng gạch bỏ hoặc sửa các 
 
 | Tên | Hạng | Cần xác nhận |
 |---|---|---|
-| Banh uot chồng đĩa Ba Tui (banh-uot-ba-tui) | them | Quán có thật và còn mở không? Địa chỉ đúng 16 Lý Tự Trọng? Không tìm thấy nguồn, toạ độ ước lượng. |
+| Bánh ướt chồng đĩa Ba Tui (banh-uot-ba-tui) | them | Quán có thật và còn mở không? Địa chỉ đúng 16 Lý Tự Trọng? Không tìm thấy nguồn, toạ độ ước lượng. |
 | Chợ đêm BMT (cho-dem-bmt) | them | Chợ đêm hiện nằm ở đâu, mở mấy giờ? Toạ độ đang đặt gần chợ Trung tâm. |
 | Cà Te Quán (ca-te-quan) | them | Quán còn ở 57 Nguyễn Khuyến hay quay lại 140 Lê Thánh Tông? |
 | Antenna Glamping (antenna-glamping) | them | Còn mở, đúng chỗ hồ Ông Giám? Chỉ có nguồn mạng xã hội, toạ độ đặt tại hồ. |
