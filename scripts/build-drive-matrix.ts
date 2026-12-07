@@ -1,0 +1,50 @@
+// Chạy: npm run build:matrix  (node --experimental-strip-types)
+import { readFileSync, writeFileSync } from 'node:fs';
+
+// Sao chép từ src/data/types.ts (BMT_ORIGIN) vì script chạy bằng Node thuần, không qua Vite.
+const BMT = { id: 'bmt', lngLat: [108.0381, 12.6676] as [number, number] };
+
+interface P { id: string; lngLat: [number, number] }
+const places: P[] = JSON.parse(readFileSync('src/data/places.json', 'utf8'));
+const nodes: P[] = [BMT, ...places];
+const CHUNK = 50; // 2 chunk = 100 toạ độ mỗi request
+const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+async function table(srcs: P[], dsts: P[]): Promise<number[][]> {
+  const all = [...srcs, ...dsts];
+  const coords = all.map((p) => `${p.lngLat[0]},${p.lngLat[1]}`).join(';');
+  const s = srcs.map((_, i) => i).join(';');
+  const d = dsts.map((_, i) => srcs.length + i).join(';');
+  const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration&sources=${s}&destinations=${d}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`OSRM ${res.status}`);
+  const json = (await res.json()) as { code: string; durations: (number | null)[][] };
+  if (json.code !== 'Ok') throw new Error(`OSRM code ${json.code}`);
+  return json.durations as number[][];
+}
+
+const minutes: Record<string, number> = {};
+for (let i = 0; i < nodes.length; i += CHUNK) {
+  for (let j = i; j < nodes.length; j += CHUNK) {
+    const A = nodes.slice(i, i + CHUNK);
+    const B = nodes.slice(j, j + CHUNK);
+    const dur = await table(A, B);
+    A.forEach((a, ai) =>
+      B.forEach((b, bi) => {
+        if (a.id === b.id) return;
+        const sec = dur[ai][bi];
+        if (sec == null) return;
+        const k = key(a.id, b.id);
+        const m = Math.ceil(sec / 60 / 5) * 5;
+        minutes[k] = minutes[k] === undefined ? m : Math.max(minutes[k], m);
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+
+writeFileSync('src/data/driveMatrix.json', JSON.stringify({ generatedAt: new Date().toISOString(), minutes }, null, 0) + '\n');
+console.log(`Wrote ${Object.keys(minutes).length} pairs`);
+for (const id of ['ho-lak', 'dray-nur', 'yok-don-voi']) {
+  console.log(`BMT -> ${id}: ${minutes[key('bmt', id)] ?? 'n/a'} min`);
+}
