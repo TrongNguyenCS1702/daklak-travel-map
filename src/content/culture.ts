@@ -50,7 +50,7 @@ UNESCO công nhận **Không gian văn hoá cồng chiêng Tây Nguyên** là Ki
 
 Mỗi người đánh một chiếc chiêng, cả nhóm hoà thành một bản nhạc chung, nên cồng chiêng nói lên tinh thần gắn kết của buôn làng. Nếu gặp buổi biểu diễn, hãy đứng nghe lặng lẽ và đừng tự ý sờ vào chiêng.`,
     sources: [
-      'https://ich.unesco.org/en/RL/space-of-gong-culture-of-the-central-highlands-of-viet-nam-00120',
+      'https://ich.unesco.org/en/RL/space-of-gong-culture-00120',
       'https://vietnamnews.vn/life-style/1730426/dak-lak-preserves-and-promotes-the-value-of-gong-culture-heritage.html',
     ],
   },
