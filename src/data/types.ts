@@ -1,0 +1,60 @@
+export type Category = 'thien-nhien' | 'buon-lang' | 'an-uong' | 'ca-phe' | 'luu-tru';
+export type Tier = 'goi-y' | 'them' | 'lan-sau';
+export type Cluster = 'trung-tam' | 'ven-bmt' | 'nam-serepok' | 'tay-bac-buon-don' | 'ho-lak' | 'xa';
+export type Slot = 'sang' | 'chieu' | 'toi';
+export type CultureSectionId =
+  | 'nha-dai'
+  | 'nguoi-mnong-ho-lak'
+  | 'cong-chieng'
+  | 'voi'
+  | 'ca-phe'
+  | 'nen-va-khong-nen';
+
+export interface Photo {
+  src: string;
+  credit: string;
+  license: string;
+  sourceUrl: string;
+}
+
+export interface Place {
+  id: string;
+  name: string;
+  category: Category;
+  tier: Tier;
+  cluster: Cluster;
+  lngLat: [number, number];
+  durationMin: number;
+  bestSlot: Slot | 'bat-ky';
+  why: string;
+  tips: string[];
+  photos: Photo[];
+  sources: string[];
+  verifiedAt: string; // YYYY-MM-DD
+  januaryNote?: string;
+  ticket?: string;
+  hours?: string;
+  address?: string;
+  cultureSection?: CultureSectionId;
+  unlockAt3Days?: boolean;
+}
+
+export const CATEGORIES: Category[] = ['thien-nhien', 'buon-lang', 'an-uong', 'ca-phe', 'luu-tru'];
+export const TIERS: Tier[] = ['goi-y', 'them', 'lan-sau'];
+export const CLUSTERS: Cluster[] = ['trung-tam', 'ven-bmt', 'nam-serepok', 'tay-bac-buon-don', 'ho-lak', 'xa'];
+export const SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
+export const CULTURE_SECTION_IDS: CultureSectionId[] = [
+  'nha-dai',
+  'nguoi-mnong-ho-lak',
+  'cong-chieng',
+  'voi',
+  'ca-phe',
+  'nen-va-khong-nen',
+];
+
+/** Ngã Sáu, tượng đài Chiến thắng Buôn Ma Thuột (OSM). */
+export const BMT_ORIGIN: { id: 'bmt'; name: string; lngLat: [number, number] } = {
+  id: 'bmt',
+  name: 'Ngã Sáu Buôn Ma Thuột',
+  lngLat: [108.0381, 12.6676],
+};
