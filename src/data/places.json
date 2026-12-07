@@ -113,7 +113,7 @@
       108.1776,
       12.4232
     ],
-    "durationMin": 120,
+    "durationMin": 75,
     "bestSlot": "sang",
     "why": "Hồ nước ngọt lớn nằm dưới chân núi, buổi sáng mặt hồ phẳng lặng và có sương nhẹ. Ngồi thuyền độc mộc chèo ra giữa hồ là cách hay nhất để thấy hồ.",
     "tips": [
@@ -147,7 +147,7 @@
       108.1687,
       12.4147
     ],
-    "durationMin": 90,
+    "durationMin": 50,
     "bestSlot": "sang",
     "why": "Làng M'Nông nhỏ bên hồ Lắk, vẫn giữ những ngôi nhà dài truyền thống. Đi dạo trong buôn, xem nhà dài và nghe người dân kể về cuộc sống bên hồ.",
     "tips": [
@@ -581,7 +581,7 @@
       108.12,
       12.64
     ],
-    "durationMin": 600,
+    "durationMin": 180,
     "bestSlot": "toi",
     "why": "Điểm cắm trại cạnh con suối, có nướng BBQ. Hợp để ngủ lều một đêm giữa thiên nhiên mà vẫn gần thành phố.",
     "tips": [
@@ -606,7 +606,7 @@
       108.0365,
       12.6062
     ],
-    "durationMin": 600,
+    "durationMin": 180,
     "bestSlot": "toi",
     "why": "Khu cắm trại gần thành phố cho đêm ngủ lều và nướng đồ ngoài trời. Vị trí chính xác cần xác nhận.",
     "tips": [
@@ -628,7 +628,7 @@
       108.1817,
       12.4291
     ],
-    "durationMin": 600,
+    "durationMin": 180,
     "bestSlot": "toi",
     "why": "Khu nghỉ lều ven hồ Lắk, tiện nếu bạn muốn ngủ một đêm gần hồ để đón bình minh.",
     "tips": [

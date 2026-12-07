@@ -177,3 +177,8 @@ Builder kiểm tra lịch này bằng chính logic cảnh báo của web; nếu 
 4. Điểm gốc "BMT" = Ngã Sáu (tượng đài Chiến thắng Buôn Ma Thuột).
 5. Ma Thiên và Chư Yang Lak để hạng `lan-sau`; chỉ Ma Thiên được "mở khoá" khi chọn 3 ngày.
 6. Lịch trình lưu localStorage và chia sẻ qua link, không có tài khoản.
+
+### Ghi chú điều chỉnh khi build (2026-12-08)
+- Lịch gợi ý ngày 3 tối dùng **K'Bin** (gần hồ Ea Kao) thay Cốm Camp, để buổi tối không quá dày; Cốm Camp vẫn có trên bản đồ.
+- Ghim "Hồ Lắk" đặt ở bến thuyền phía thị trấn Liên Sơn (cạnh buôn Jun) để tính đường đúng; thời gian chơi hồ Lắk 90', buôn Jun 75' cho buổi sáng ngày 2 vừa sức chứa 240'.
+- Trại cắm (Cốm Camp, K'Bin, Lak Tented Camp) tính 180' cho một buổi tối nướng/ngồi chơi; ngủ lại là tuỳ chọn.

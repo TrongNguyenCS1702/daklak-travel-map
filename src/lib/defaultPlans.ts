@@ -25,6 +25,6 @@ export const DEFAULT_PLANS: Record<DayLength, Plan> = {
   3: make(3, {
     '3-sang': ['bao-tang-the-gioi-ca-phe', 'ako-dhong'],
     '3-chieu': ['ho-ea-kao'],
-    '3-toi': ['com-camp'],
+    '3-toi': ['kbin-camp'],
   }),
 };
