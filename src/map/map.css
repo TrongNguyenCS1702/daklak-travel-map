@@ -1,5 +1,5 @@
 .mapview { position: relative; width: 100%; height: 100%; background: var(--kem); }
-.mapview__canvas { position: absolute; inset: 0; }
+.mapview__canvas, .mapview__canvas.maplibregl-map { position: absolute; inset: 0; }
 
 .home-btn {
   position: absolute; left: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 3;
@@ -48,3 +48,4 @@
   .pin { transition: box-shadow 0.2s, opacity 0.2s; }
 }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+.mapview .maplibregl-ctrl-top-right { top: calc(var(--filter-h, 64px) + 8px); }

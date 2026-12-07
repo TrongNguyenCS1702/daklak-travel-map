@@ -73,11 +73,14 @@ export default function MapView({
 
     (async () => {
       try {
-        const [ml] = await Promise.all([
+        const [ml, worker] = await Promise.all([
           import('maplibre-gl'),
+          import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
           import('maplibre-gl/dist/maplibre-gl.css'),
         ]);
         const maplibregl = ml;
+        // MapLibre v6 tìm worker cạnh file module; sau khi Vite bundle thì phải chỉ rõ URL.
+        if (typeof maplibregl.setWorkerUrl === 'function') maplibregl.setWorkerUrl(worker.default);
         const fetchStyle = async (): Promise<StyleSpecification> => {
           const res = await fetch(STYLE_URL);
           if (!res.ok) throw new Error(`style ${res.status}`);
@@ -111,7 +114,7 @@ export default function MapView({
 
         let errors = 0;
         m.on('error', (e: { sourceId?: string; error?: unknown }) => {
-          if (!e.sourceId || e.sourceId === 'dem' || e.sourceId === 'openmaptiles') {
+          if (!e.sourceId || e.sourceId === 'dem' || e.sourceId === 'dem-hs' || e.sourceId === 'openmaptiles') {
             errors += 1;
             if (errors >= ERROR_LIMIT) fail();
           }
@@ -127,12 +130,13 @@ export default function MapView({
             maxzoom: 15,
             attribution: 'Terrain: Mapzen / AWS Terrain Tiles',
           });
+          m.addSource('dem-hs', { type: 'raster-dem', tiles: [TERRARIUM_URL], encoding: 'terrarium', tileSize: 256, maxzoom: 15 });
           const firstRoad = m.getStyle().layers.find((l) => /^(tunnel_|road_)/.test(l.id))?.id;
           m.addLayer(
             {
               id: 'hillshade',
               type: 'hillshade',
-              source: 'dem',
+              source: 'dem-hs',
               paint: {
                 'hillshade-exaggeration': 0.55,
                 'hillshade-shadow-color': '#5a2d1c',

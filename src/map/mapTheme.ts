@@ -70,7 +70,7 @@ export function applyTheme(style: StyleSpecification): StyleSpecification {
     return {
       ...layer,
       paint: { ...(layer.paint ?? {}), ...(paint ?? {}) },
-      layout: hide ? { ...(layer.layout ?? {}), visibility: 'none' } : layer.layout,
+      ...(hide ? { layout: { ...(layer.layout ?? {}), visibility: 'none' } } : layer.layout ? { layout: layer.layout } : {}),
     };
   });
   return { ...style, layers: layers as unknown as StyleSpecification['layers'] };
