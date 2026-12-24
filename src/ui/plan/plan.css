@@ -28,6 +28,8 @@
 .doan button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--muc-2); cursor: pointer; white-space: nowrap; }
 .doan button[aria-pressed='true'] { background: var(--giay); color: var(--muc); font-weight: 700; box-shadow: var(--noi); }
 .plan__chon-ngay { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; }
+.plan__phu { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.plan .plan__in { padding: 0; margin-left: auto; }
 .plan__bao p { margin: 4px 0; color: var(--muc-2); font-size: 15px; }
 .plan__link { width: 100%; }
 @media (max-width: 1099px) { .plan__rong-nut { display: none !important; } }

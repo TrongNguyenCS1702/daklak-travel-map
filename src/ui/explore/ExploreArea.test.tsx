@@ -75,7 +75,8 @@ describe('list', () => {
     expect(card('Lều Mẫu')).toHaveTextContent('Chưa xác minh');
     expect(card('Hồ Mẫu')).not.toHaveTextContent('Chưa xác minh');
     const img = card('Hồ Mẫu').querySelector('img')!;
-    expect(img).toHaveAttribute('loading', 'lazy');
+    // Thẻ đầu nằm ngay trên màn nên tải luôn; thẻ sau vẫn tải lười (PlacePhoto.test).
+    expect(img).toHaveAttribute('loading', 'eager');
     expect(img).toHaveAttribute('width');
     expect(img).toHaveAttribute('height');
   });

@@ -14,6 +14,8 @@ const AREAS = Object.keys(AREA_LABEL) as Area[];
 export interface AppShellProps {
   area: Area;
   onArea: (area: Area) => void;
+  /** Sắp bấm vào một tab (rê, chạm, focus): nạp trước khu đó. */
+  onIntent?: (area: Area) => void;
   /** Dải thông báo nằm trên cùng, đẩy nội dung xuống. */
   notice?: ReactNode;
   /** Cột nội dung (PC) hay tấm kéo, trang (điện thoại). */
@@ -23,7 +25,7 @@ export interface AppShellProps {
 }
 
 /** Điện thoại: thanh 4 tab ở đáy. Từ 900px: cột điều hướng, bảng nội dung, bản đồ. */
-export default function AppShell({ area, onArea, notice, panel, stage }: AppShellProps) {
+export default function AppShell({ area, onArea, onIntent, notice, panel, stage }: AppShellProps) {
   const pick = (e: MouseEvent, to: Area) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
@@ -44,6 +46,9 @@ export default function AppShell({ area, onArea, notice, panel, stage }: AppShel
             className="nav__muc"
             aria-current={a === area ? 'page' : undefined}
             onClick={(e) => pick(e, a)}
+            onPointerEnter={() => onIntent?.(a)}
+            onPointerDown={() => onIntent?.(a)}
+            onFocus={() => onIntent?.(a)}
           >
             <Icon name={a} />
             {AREA_LABEL[a]}

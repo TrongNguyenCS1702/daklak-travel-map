@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:matrix": "node --experimental-strip-types scripts/build-drive-matrix.ts",
-    "build:routes": "node --experimental-strip-types scripts/build-route-lines.ts"
+    "build:routes": "node --experimental-strip-types scripts/build-route-lines.ts",
+    "build:photos": "node scripts/photos/make-small.mjs",
+    "build:og": "node scripts/photos/make-og.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

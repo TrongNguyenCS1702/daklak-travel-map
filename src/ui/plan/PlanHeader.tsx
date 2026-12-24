@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { DayLength, Plan } from '../../lib/itinerary';
-import { encodePlan } from '../../lib/shareCodec';
+import { shareLink } from '../../lib/planLink';
 import Icon from '../Icon';
 import { daysText, planSize } from './board';
 
@@ -24,7 +24,7 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
   const [url, setUrl] = useState('');
 
   const share = async () => {
-    const link = `${shareBase()}#p=${encodePlan(plan)}`;
+    const link = shareLink(shareBase(), plan);
     setUrl('');
     if (typeof navigator.share === 'function') {
       try {
@@ -96,19 +96,26 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           </button>
         )}
       </div>
-      {!plan.startDate && (
-        <a
-          className="plan__chon-ngay"
-          href="#/chuan-bi"
-          onClick={(e) => {
-            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-            e.preventDefault();
-            onPickDate();
-          }}
-        >
-          Chọn ngày đi
-        </a>
-      )}
+      <div className="plan__phu">
+        {!plan.startDate && (
+          <a
+            className="plan__chon-ngay"
+            href="#/chuan-bi"
+            onClick={(e) => {
+              if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+              e.preventDefault();
+              onPickDate();
+            }}
+          >
+            Chọn ngày đi
+          </a>
+        )}
+        {planSize(plan) > 0 && (
+          <button type="button" className="nut-chu plan__in" onClick={() => window.print()}>
+            In lịch trình
+          </button>
+        )}
+      </div>
       <div className="plan__bao" role="status">
         {status && <p>{status}</p>}
       </div>

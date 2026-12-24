@@ -1,5 +1,5 @@
 import { activeSlotKeys, DEFAULT_DAY_START, emptyPlan, isCustom, type Plan } from './itinerary';
-import { decodePlan } from './shareCodec';
+import { decodePlan, encodePlan } from './shareCodec';
 
 export interface OpenedPlan {
   /** Lịch của người dùng (hoặc lịch từ link khi máy chưa có gì để mất). */
@@ -52,3 +52,6 @@ export function openPlan(hash: string, stored: Plan | null, known: Set<string>):
   if (stored && hasContent(stored) && !samePlan(stored, shared)) return { ...current, incoming: shared };
   return { ...current, own: shared, dropHash: true };
 }
+
+/** Link gửi cho người khác; `base` là địa chỉ trang, không kèm hash. */
+export const shareLink = (base: string, plan: Plan): string => `${base}#p=${encodePlan(plan)}`;

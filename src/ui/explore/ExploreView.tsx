@@ -105,9 +105,11 @@ export default function ExploreView(props: ExploreViewProps) {
               }, REST_MS);
             }}
           >
-            {places.map((p) => (
+            {places.map((p, i) => (
               <PlaceCard
                 key={p.id}
+                // Dải ngang thấy được hai thẻ, lưới thấy được bốn.
+                eager={i < (strip ? 2 : 4)}
                 place={p}
                 at={placeAt(props.plan, p.id)}
                 marked={props.hoveredId === p.id}

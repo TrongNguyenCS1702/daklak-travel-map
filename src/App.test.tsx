@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLACES } from './data/places';
 import { emptyPlan, type Plan } from './lib/itinerary';
 import { encodePlan } from './lib/shareCodec';
+import { preloadAreas } from './ui/areas/lazyAreas';
 import { STORAGE_KEY, storePlan } from './lib/storage';
 
 const map = vi.hoisted(() => ({ mounts: 0, props: null as any }));
@@ -32,6 +33,9 @@ const shared: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang'
 const openLink = (hash: string) => window.history.replaceState(null, '', `/${hash}`);
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Plan | null;
 const BANNER = /^Lịch được gửi cho bạn:/;
+
+// Các khu nạp khi cần: nạp sẵn để test thấy ngay, như lúc máy đã rảnh.
+beforeAll(() => preloadAreas());
 
 afterEach(() => {
   cleanup();

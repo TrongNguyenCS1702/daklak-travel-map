@@ -1,0 +1,124 @@
+/** Dữ liệu cho bản in lịch trình: mỗi ngày một khối, giờ tính như trên bảng lịch. */
+import { BMT_ORIGIN, type Place } from '../data/types';
+import { durationLabel, fmtMinutes } from './format';
+import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
+import { shareLink } from './planLink';
+import { closedVisits } from './prep';
+import { fmtClock, slotTimeline, type TimelineEntry } from './timeline';
+import { dayDate, dayLabel, tripDays } from './tripDate';
+
+const SLOT_WORD = { sang: 'sáng', chieu: 'chiều', toi: 'tối' } as const;
+const DEFAULT_PEOPLE = 2;
+
+export interface PrintItem {
+  id: string;
+  name: string;
+  /** "7:50–9:50"; mục chưa xếp không có. */
+  time?: string;
+  duration: string;
+  address?: string;
+  phone?: string;
+  drive?: string;
+  note?: string;
+  flags: string[];
+}
+
+export interface PrintDay {
+  day: DayNumber;
+  label: string;
+  items: PrintItem[];
+  back?: string;
+  warnings: string[];
+}
+
+export interface PrintData {
+  title: string;
+  dates?: string;
+  people: number;
+  days: PrintDay[];
+  unscheduled: PrintItem[];
+  /** Ngày kiểm tra cũ nhất trong các điểm được in. */
+  checked?: string;
+  link: string;
+}
+
+const fullDate = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+
+export function printData(
+  plan: Plan,
+  places: Place[],
+  base: string,
+  drive: (a: string, b: string) => number,
+): PrintData {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const closed = closedVisits(plan);
+  const used: Place[] = [];
+  const nameOf = (id: string) => (id === BMT_ORIGIN.id ? BMT_ORIGIN.name : (byId.get(id)?.name ?? id));
+
+  const item = (id: string): PrintItem => {
+    const own = isCustom(plan, id);
+    const place = own ? undefined : byId.get(id);
+    if (place) used.push(place);
+    const shut = closed.find((v) => v.placeId === id);
+    const flags = [
+      place?.hidden ? 'Chưa xác minh còn hoạt động, nên đổi điểm khác' : place?.unverified ? 'Chưa xác minh còn mở' : '',
+      place?.coordPrecision === 'xa' ? 'Vị trí ước chừng' : '',
+      shut ? `Nghỉ ${shut.weekday}, đổi ngày` : '',
+    ].filter(Boolean);
+    const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
+    return {
+      id,
+      name: own ? plan.custom[id].title : (place?.name ?? id),
+      duration: durationLabel(minutes).replace('~', ''),
+      address: place?.address,
+      phone: place?.phone,
+      note: plan.notes[id],
+      flags,
+    };
+  };
+
+  const days = tripDays(plan).map((day): PrintDay => {
+    const items: PrintItem[] = [];
+    const warnings: string[] = [];
+    let last: string = BMT_ORIGIN.id;
+    for (const key of activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`))) {
+      const load = slotLoad(plan, key, places, drive);
+      if (load.overloaded) {
+        const slot = key.slice(2) as keyof typeof SLOT_WORD;
+        warnings.push(`Buổi ${SLOT_WORD[slot]} quá ${fmtMinutes(load.usedMin - load.capacityMin)}.`);
+      }
+      slotTimeline(plan, key, places, drive).forEach((t: TimelineEntry) => {
+        const own = isCustom(plan, t.id);
+        items.push({
+          ...item(t.id),
+          time: `${fmtClock(t.arriveMin)}–${fmtClock(t.leaveMin)}`,
+          drive: !own && t.driveMin > 0 ? `Lái khoảng ${fmtMinutes(t.driveMin)} từ ${nameOf(last)} (ước tính)` : undefined,
+        });
+        if (!own) last = t.id;
+      });
+    }
+    const back = last === BMT_ORIGIN.id ? 0 : drive(last, BMT_ORIGIN.id);
+    return {
+      day,
+      label: dayLabel(plan, day),
+      items,
+      warnings,
+      back: back > 0 ? `Về Buôn Ma Thuột: khoảng ${fmtMinutes(back)} (ước tính)` : undefined,
+    };
+  });
+
+  const unscheduled = plan.unscheduled.map(item);
+  const first = dayDate(plan, 1);
+  const end = dayDate(plan, tripDays(plan).at(-1)!);
+  const oldest = used.map((p) => p.verifiedAt).sort()[0];
+
+  return {
+    title: `Lịch trình Đắk Lắk, ${String(plan.days).replace('.', ',')} ngày`,
+    dates: first && end ? `${fullDate(first)} đến ${fullDate(end)}` : undefined,
+    people: plan.people ?? DEFAULT_PEOPLE,
+    days,
+    unscheduled,
+    checked: oldest ? oldest.split('-').reverse().map(Number).join('/') : undefined,
+    link: shareLink(base, plan),
+  };
+}

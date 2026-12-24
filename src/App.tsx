@@ -8,9 +8,8 @@ import { useRoute } from './lib/useRoute';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
-import GuideArea from './ui/areas/GuideArea';
-import ItineraryArea from './ui/areas/ItineraryArea';
-import PrepareArea from './ui/areas/PrepareArea';
+import { GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
+import PrintPlan from './ui/print/PrintPlan';
 import { filterPlaces } from './ui/explore/filterPlaces';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
@@ -67,6 +66,7 @@ export default function App() {
   /** Ngày đang xem ở Lịch trình; địa chỉ không ghi thì là ngày 1. */
   const activeDay: DayNumber = (route.area === 'lich-trinh' && route.day && route.day <= dayCount(plan) && route.day) || 1;
 
+  useEffect(preloadWhenIdle, []);
   useEffect(() => {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);
@@ -208,6 +208,7 @@ export default function App() {
       <AppShell
         area={route.area}
         onArea={(area) => nav.navigate({ area })}
+        onIntent={preloadArea}
         notice={notice}
         panel={panel}
         stage={
@@ -231,6 +232,11 @@ export default function App() {
         }
       />
       <UndoToast message={session.message} onUndo={session.undo} onClose={session.clearMessage} />
+      <PrintPlan
+        plan={plan}
+        places={PLACES}
+        status={session.viewingShared ? 'Lịch được gửi cho bạn' : session.trial ? 'Lịch gợi ý, chưa lưu' : undefined}
+      />
     </>
   );
 }

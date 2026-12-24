@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PLACES } from '../../data/places';
+import { emptyPlan, type Plan } from '../../lib/itinerary';
+import PlanHeader from '../plan/PlanHeader';
+import PrintPlan from './PrintPlan';
+
+const plan: Plan = { ...emptyPlan(2), unscheduled: ['dray-nur'] };
+plan.slots['1-sang'] = ['ho-lak'];
+const name = (id: string) => PLACES.find((p) => p.id === id)!.name;
+const fire = (type: string) => act(() => void window.dispatchEvent(new Event(type)));
+const view = () => document.querySelector<HTMLElement>('.in');
+
+afterEach(cleanup);
+
+describe('PrintPlan', () => {
+  it('is not on the page until the browser prints, and leaves afterwards', () => {
+    render(<PrintPlan plan={plan} places={PLACES} />);
+    expect(view()).toBeNull();
+    fire('beforeprint');
+    expect(view()!.parentElement).toBe(document.body);
+    expect(view()).toHaveTextContent('Lịch trình Đắk Lắk, 2 ngày');
+    expect(view()).toHaveTextContent(name('ho-lak'));
+    expect(within(view()!).getByRole('heading', { name: 'Chưa xếp' })).toBeInTheDocument();
+    expect(view()).toHaveTextContent(name('dray-nur'));
+    expect(view()!.querySelector('a')!.getAttribute('href')).toContain('#p=');
+    expect(view()!.querySelector('img, .mapview, nav')).toBeNull();
+    fire('afterprint');
+    expect(view()).toBeNull();
+  });
+
+  it('prints the plan currently on screen and says when it is not saved', () => {
+    const { rerender } = render(<PrintPlan plan={emptyPlan(2)} places={PLACES} />);
+    rerender(<PrintPlan plan={plan} places={PLACES} status="Lịch được gửi cho bạn" />);
+    fire('beforeprint');
+    expect(view()).toHaveTextContent(name('ho-lak'));
+    expect(view()).toHaveTextContent('Lịch được gửi cho bạn');
+  });
+});
+
+describe('"In lịch trình"', () => {
+  const header = (p: Plan) => (
+    <PlanHeader plan={p} desktop={false} expanded={false} onExpand={() => {}} onDays={() => {}} undoLabel={null}
+      onUndo={() => {}} onPickDate={() => {}} shareBase={() => 'x'} />
+  );
+
+  it('opens the print dialog', () => {
+    const print = vi.fn();
+    window.print = print;
+    render(header(plan));
+    fireEvent.click(screen.getByRole('button', { name: 'In lịch trình' }));
+    expect(print).toHaveBeenCalledOnce();
+  });
+
+  it('is not offered for an empty plan', () => {
+    render(header(emptyPlan(2)));
+    expect(screen.queryByRole('button', { name: 'In lịch trình' })).toBeNull();
+  });
+});

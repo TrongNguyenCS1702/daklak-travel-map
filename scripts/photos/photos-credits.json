@@ -76,5 +76,11 @@
     "credit": "Đỗ Tuấn Hưng",
     "license": "CC BY-SA 3.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG"
+  },
+  "og.jpg": {
+    "src": "og.jpg",
+    "credit": "Doron",
+    "license": "CC BY-SA 3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LakLake.jpg"
   }
 }

@@ -82,7 +82,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
           {closed && <p className="dong__nghi">Nghỉ {closed.weekday}, đổi ngày</p>}
           {plan.notes[id] && <p className="dong__ghi">{plan.notes[id]}</p>}
         </div>
-        {place && !own && <PlacePhoto place={place} variant="card" />}
+        {place && !own && <PlacePhoto place={place} variant="card" sizes="58px" />}
         <button
           type="button"
           className="dong__nam"

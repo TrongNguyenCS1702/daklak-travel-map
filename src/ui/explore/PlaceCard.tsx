@@ -17,9 +17,11 @@ export interface PlaceCardProps {
   onOpen: (id: string) => void;
   onAdd: (place: Place) => void;
   onHover: (id: string | null) => void;
+  /** Thẻ nằm ngay trên màn đầu tiên. */
+  eager?: boolean;
 }
 
-export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover }: PlaceCardProps) {
+export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover, eager }: PlaceCardProps) {
   const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
   const [noPhoto, setNoPhoto] = useState(false);
   const photo = noPhoto ? undefined : place.photos[0];
@@ -56,7 +58,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
           </span>
         </span>
         <span className="the__o">
-          <PlacePhoto place={place} variant="card" onBroken={() => setNoPhoto(true)} />
+          <PlacePhoto place={place} variant="card" eager={eager} onBroken={() => setNoPhoto(true)} />
           <span className="the__nhan">
             {at && (
               <span className={`nhan nhan--${day}`}>

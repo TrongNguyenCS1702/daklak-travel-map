@@ -1,0 +1,24 @@
+/* Bản in A4: đen trên trắng, chữ 11–12pt. Ngoài lúc in thì không hiện. */
+.in { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  body:has(> .in) > :not(.in) { display: none !important; }
+  .in { display: block; color: #000; font: 400 11.5pt/1.4 var(--chu); overflow-wrap: break-word; }
+  .in p { margin: 0; }
+  .in h1 { margin: 0 0 1mm; font-size: 18pt; line-height: 1.25; }
+  .in h2 { margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 1.5pt solid #000; font-size: 13.5pt; break-after: avoid; }
+  .in ol { list-style: none; margin: 0; padding: 0; }
+  .in__ngay { margin-top: 6mm; break-inside: avoid; }
+  .in__muc { padding: 1.5mm 0; border-bottom: 0.5pt solid #999; break-inside: avoid; }
+  .in__dong { display: flex; flex-wrap: wrap; gap: 0 3mm; }
+  .in__gio { min-width: 26mm; }
+  .in__lai { font-size: 11pt; font-style: italic; }
+  .in__ghi { white-space: pre-wrap; }
+  .in__canh { font-weight: 700; }
+  .in__chan { margin-top: 6mm; font-size: 11pt; break-inside: avoid; }
+  /* Địa chỉ dài chỉ để bấm trong PDF hay quét bằng máy: cỡ nhỏ cho khỏi chiếm cả trang. */
+  .in__chan a { color: #000; word-break: break-all; }
+  .in__chan p:first-child { font-size: 8pt; line-height: 1.25; }
+}
