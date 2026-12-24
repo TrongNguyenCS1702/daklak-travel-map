@@ -45,6 +45,7 @@ vi.mock('maplibre-gl', () => {
     setSky() {}
     flyTo = vi.fn();
     jumpTo = vi.fn();
+    easeTo = vi.fn();
     stop() {}
     remove() {}
   }
@@ -119,12 +120,12 @@ afterEach(() => {
 });
 
 describe('loading and fallback', () => {
-  it('shows "Đang tải bản đồ…" politely until the map is ready', async () => {
+  it('shows "Đang vẽ bản đồ…" politely until the map is ready', async () => {
     const { map } = await mount(false);
-    const text = screen.getByText('Đang tải bản đồ…');
+    const text = screen.getByText('Đang vẽ bản đồ…');
     expect(text.closest('[aria-live="polite"]')).not.toBeNull();
     await act(async () => map.fire('load'));
-    expect(screen.queryByText('Đang tải bản đồ…')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đang vẽ bản đồ…')).not.toBeInTheDocument();
   });
 
   it('ignores tile errors, however many', async () => {
@@ -161,7 +162,7 @@ describe('loading and fallback', () => {
     map.fire('style.load');
     await tick(54_000);
     expect(onFallback).not.toHaveBeenCalled();
-    expect(screen.getByText('Đang tải bản đồ…')).toBeInTheDocument();
+    expect(screen.getByText('Đang vẽ bản đồ…')).toBeInTheDocument();
     await tick(1_500);
     expect(onFallback).toHaveBeenCalledTimes(1);
   });
@@ -217,5 +218,34 @@ describe('orbit around the selected place', () => {
     for (let i = 0; i < 90; i++) frame(100);
     expect(frames.size).toBe(0);
     expect(spinning(map)).toBe(false);
+  });
+});
+
+describe('covered area', () => {
+  const at = (bottom: number) => (
+    <MapView
+      places={places}
+      visibleCategories={visible}
+      showLocked={false}
+      selectedId={null}
+      onSelect={() => {}}
+      onFallback={onFallback}
+      covered={{ top: 0, bottom }}
+    />
+  );
+
+  it('refits the overview when the sheet settles elsewhere', async () => {
+    const { map, rerender } = await mount();
+    map.easeTo.mockClear();
+    rerender(at(300));
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the view alone once the user has moved the map', async () => {
+    const { map, rerender } = await mount();
+    map.easeTo.mockClear();
+    act(() => map.fire('dragstart'));
+    rerender(at(76));
+    expect(map.easeTo).not.toHaveBeenCalled();
   });
 });

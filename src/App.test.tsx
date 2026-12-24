@@ -1,17 +1,26 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyPlan, type Plan } from './lib/itinerary';
 import { encodePlan } from './lib/shareCodec';
 import { STORAGE_KEY, storePlan } from './lib/storage';
 
-vi.mock('./map/MapView', () => ({
-  default: ({ onFallback }: { onFallback: () => void }) => (
-    <button type="button" onClick={onFallback}>
-      bản đồ giả
-    </button>
-  ),
-}));
+const map = vi.hoisted(() => ({ mounts: 0 }));
+vi.mock('./map/MapView', async () => {
+  const { useEffect } = await import('react');
+  return {
+    default: ({ onFallback, selectedId }: { onFallback: () => void; selectedId: string | null }) => {
+      useEffect(() => {
+        map.mounts += 1;
+      }, []);
+      return (
+        <button type="button" onClick={onFallback} data-selected={selectedId ?? ''}>
+          bản đồ giả
+        </button>
+      );
+    },
+  };
+});
 
 import App from './App';
 
@@ -25,6 +34,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   openLink('');
+  map.mounts = 0;
 });
 
 describe('shared link', () => {
@@ -36,7 +46,7 @@ describe('shared link', () => {
     expect(stored()).toEqual(mine);
     fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
     expect(stored()?.slots['1-sang']).toEqual(['dray-nur']);
-    expect(window.location.hash).toBe('');
+    expect(window.location.hash).toBe('#/lich-trinh');
     expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
   });
 
@@ -46,9 +56,10 @@ describe('shared link', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Giữ lịch của mình' }));
     expect(stored()).toEqual(mine);
-    expect(window.location.hash).toBe('');
+    expect(window.location.hash).toBe('#/lich-trinh');
     expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
-    expect(screen.getByText('1 điểm ▴')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lịch trình' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Hồ Lắk/ })).toBeInTheDocument();
   });
 
   it('uses the link right away when I have no plan', () => {
@@ -56,7 +67,15 @@ describe('shared link', () => {
     render(<App />);
     expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
     expect(stored()?.slots['1-sang']).toEqual(['dray-nur']);
-    expect(window.location.hash).toBe('');
+    expect(window.location.hash).toBe('#/lich-trinh');
+  });
+
+  it('keeps buttons out of the live region', () => {
+    storePlan(mine);
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+    const live = screen.getByText(BANNER).closest('[role="status"]')!;
+    expect(live.querySelector('button')).toBeNull();
   });
 
   it('reports a broken link and keeps my plan', () => {
@@ -75,7 +94,55 @@ describe('map fallback', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'bản đồ giả' }));
     expect(screen.queryByRole('button', { name: 'bản đồ giả' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Thử tải lại bản đồ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tải lại bản đồ' }));
     expect(screen.getByRole('button', { name: 'bản đồ giả' })).toBeInTheDocument();
+  });
+});
+
+describe('shell', () => {
+  const tab = (name: string) => screen.getByRole('link', { name });
+  const fakeMap = () => screen.getByRole('button', { name: 'bản đồ giả' });
+
+  it('has four areas and creates the map only once', () => {
+    render(<App />);
+    expect(window.location.hash).toBe('#/kham-pha');
+    for (const [name, hash] of [
+      ['Lịch trình', '#/lich-trinh'],
+      ['Cẩm nang', '#/cam-nang'],
+      ['Chuẩn bị', '#/chuan-bi'],
+      ['Khám phá', '#/kham-pha'],
+    ]) {
+      fireEvent.click(tab(name));
+      expect(window.location.hash).toBe(hash);
+      expect(tab(name)).toHaveAttribute('aria-current', 'page');
+      expect(fakeMap()).toBeInTheDocument();
+    }
+    expect(map.mounts).toBe(1);
+  });
+
+  it('opens a place from the list, and its close button returns to the list', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Hồ Lắk/ }));
+    expect(window.location.hash).toBe('#/kham-pha/ho-lak');
+    expect(fakeMap()).toHaveAttribute('data-selected', 'ho-lak');
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng thẻ địa điểm' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(window.location.hash).toBe('#/kham-pha');
+  });
+
+  it('adding a place says where it went, in a region that was already there', () => {
+    render(<App />);
+    const regions = screen.getAllByRole('status');
+    fireEvent.click(screen.getByRole('button', { name: /Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Thêm vào lịch' }));
+    const msg = screen.getByText(/^Đã thêm /);
+    expect(regions).toContain(msg.closest('[role="status"]'));
+  });
+
+  it('opens the guide as a page, at the section in the address', () => {
+    openLink('#/cam-nang/voi');
+    render(<App />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('article', { current: true })).toHaveAttribute('data-section', 'voi');
   });
 });

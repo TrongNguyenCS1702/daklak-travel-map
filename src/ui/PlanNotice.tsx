@@ -1,11 +1,16 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
-/** Dải thông báo nằm trên bản đồ, đẩy nội dung xuống chứ không che. */
-export default function PlanNotice({ message, children }: { message: string; children: ReactNode }) {
+/**
+ * Dải thông báo nằm trên cùng, đẩy nội dung xuống chứ không che. Luôn có trong trang (kể cả khi
+ * không có gì) để trình đọc màn hình đọc được chữ đặt vào sau; nút nằm ngoài vùng đọc.
+ */
+export default function PlanNotice({ message, children }: { message: string; children?: ReactNode }) {
+  const [shown, setShown] = useState('');
+  useEffect(() => setShown(message), [message]);
   return (
-    <div className="plan-notice" role="status">
-      <p>{message}</p>
-      <div className="plan-notice__actions">{children}</div>
+    <div className={message ? 'plan-notice' : 'plan-notice plan-notice--an'}>
+      <div role="status">{shown && <p>{shown}</p>}</div>
+      {message && <div className="plan-notice__actions">{children}</div>}
     </div>
   );
 }

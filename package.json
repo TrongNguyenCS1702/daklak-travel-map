@@ -11,6 +11,8 @@
     "build:matrix": "node --experimental-strip-types scripts/build-drive-matrix.ts"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/phudu": "^5.3.1",
     "maplibre-gl": "^6.21.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

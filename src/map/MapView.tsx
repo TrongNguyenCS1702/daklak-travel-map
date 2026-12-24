@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Map as MLMap, Marker, StyleSpecification } from 'maplibre-gl';
 import type { Category, Place } from '../data/types';
 import { BMT_ORIGIN } from '../data/types';
+import Icon from '../ui/Icon';
 import { homeCamera, homePoints } from './homeCamera';
 import { watchLoad, type LoadWatchdog } from './loadWatchdog';
 import { applyTheme, PALETTE } from './mapTheme';
@@ -20,17 +21,21 @@ export interface MapViewProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onFallback: () => void;
+  /** Phần khung bản đồ đang bị giao diện che, px. */
+  covered?: { top: number; bottom: number };
+  /** Người dùng tự kéo bản đồ. */
+  onUserPan?: () => void;
 }
 
-/** Camera mặc định theo kích thước khung bản đồ và các thanh đang đè lên nó. */
-function homeView(host: HTMLElement, places: Place[]) {
-  const stage = host.closest('.app__stage');
-  const heightOf = (selector: string) => stage?.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
+const NOTHING_COVERED = { top: 0, bottom: 0 };
+
+/** Camera mặc định theo kích thước khung bản đồ và phần đang bị che. */
+function homeView(host: HTMLElement, places: Place[], covered: { top: number; bottom: number }) {
   const size = { width: host.clientWidth || window.innerWidth, height: host.clientHeight || window.innerHeight };
   // Toạ độ điểm là chân pin: chừa thêm chiều cao pin phía trên và nửa bề ngang hai bên.
   const insets = {
-    top: (heightOf('.filterbar') || 68) + 44,
-    bottom: Math.max(heightOf('.planbar'), 24) + 16,
+    top: covered.top + 68,
+    bottom: covered.bottom + 40,
     left: 28,
     right: 28,
   };
@@ -66,14 +71,18 @@ export default function MapView({
   selectedId,
   onSelect,
   onFallback,
+  covered = NOTHING_COVERED,
+  onUserPan,
 }: MapViewProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Map<string, { marker: Marker; el: HTMLButtonElement }>>(new Map());
   const cancelOrbitRef = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
-  const cb = useRef({ onSelect, onFallback, places });
-  cb.current = { onSelect, onFallback, places };
+  const cb = useRef({ onSelect, onFallback, onUserPan, places, covered });
+  cb.current = { onSelect, onFallback, onUserPan, places, covered };
+  /** Người dùng đã tự chỉnh khung nhìn: đổi mức tấm kéo không kéo bản đồ về toàn cảnh nữa. */
+  const moved = useRef(false);
 
   const stopOrbit = () => cancelOrbitRef.current();
 
@@ -121,7 +130,7 @@ export default function MapView({
 
         const reduced = prefersReducedMotion();
         const host = hostRef.current;
-        const home = () => homeView(host, cb.current.places);
+        const home = () => homeView(host, cb.current.places, cb.current.covered);
         const first = home();
         const opts = {
           container: host,
@@ -139,7 +148,7 @@ export default function MapView({
         const m = new maplibregl.Map(opts as ConstructorParameters<typeof maplibregl.Map>[0]);
         map = m;
         mapRef.current = m;
-        m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+        m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
         // Mạng chập chờn làm vài tile lỗi là bình thường: ghi lại, không bỏ bản đồ.
         m.on('error', (e: { error?: unknown }) => console.warn('Lỗi bản đồ:', e.error));
@@ -212,7 +221,11 @@ export default function MapView({
           setReady(true);
         });
 
-        const interrupt = () => stopOrbit();
+        const interrupt = () => {
+          moved.current = true;
+          stopOrbit();
+        };
+        m.on('dragstart', () => cb.current.onUserPan?.());
         for (const ev of ['mousedown', 'touchstart', 'wheel', 'dragstart'] as const) m.on(ev, interrupt);
         m.on('click', () => cb.current.onSelect(null));
       } catch {
@@ -272,10 +285,10 @@ export default function MapView({
     const place = places.find((p) => p.id === selectedId);
     if (!place) return;
     const reduced = prefersReducedMotion();
-    const narrow = window.innerWidth < 900;
-    const padding = narrow
-      ? { top: 90, bottom: Math.round(window.innerHeight * 0.5), left: 10, right: 10 }
-      : { top: 60, bottom: 60, left: 60, right: 60 };
+    const { top, bottom } = cb.current.covered;
+    // Tấm chi tiết che hơn nửa màn thì vẫn phải chừa chỗ cho điểm.
+    const height = hostRef.current?.clientHeight || window.innerHeight;
+    const padding = { top: top + 60, bottom: Math.min(bottom + 20, Math.round(height * 0.6)), left: 20, right: 20 };
     map.flyTo({
       center: place.lngLat,
       zoom: Math.max(map.getZoom(), 13.2),
@@ -290,21 +303,31 @@ export default function MapView({
     return () => stopOrbit();
   }, [ready, selectedId, places]);
 
+  // Tấm kéo đổi mức: tính lại phần bị che, không phá khung nhìn người dùng đã chọn.
+  useEffect(() => {
+    const map = mapRef.current;
+    const host = hostRef.current;
+    if (!ready || !map || !host) return;
+    if (selectedId || moved.current) return;
+    map.easeTo({ ...homeView(host, cb.current.places, cb.current.covered), duration: prefersReducedMotion() ? 0 : 260 });
+  }, [ready, covered.top, covered.bottom]);
+
   const goHome = () => {
     const map = mapRef.current;
     const host = hostRef.current;
     if (!map || !host) return;
     stopOrbit();
+    moved.current = false;
     onSelect(null);
-    map.flyTo({ ...homeView(host, places), duration: prefersReducedMotion() ? 0 : 1400 });
+    map.flyTo({ ...homeView(host, places, covered), duration: prefersReducedMotion() ? 0 : 1400 });
   };
 
   return (
     <div className="mapview">
       <div ref={hostRef} className="mapview__canvas" aria-label="Bản đồ 3D vùng Buôn Ma Thuột" />
-      <div aria-live="polite">{!ready && <div className="mapview__loading">Đang tải bản đồ…</div>}</div>
-      <button type="button" className="home-btn" onClick={goHome} aria-label={`Về ${BMT_ORIGIN.name}`}>
-        <span aria-hidden="true">◎</span> Về BMT
+      <div aria-live="polite">{!ready && <div className="mapview__loading">Đang vẽ bản đồ…</div>}</div>
+      <button type="button" className="home-btn" onClick={goHome} aria-label={`Toàn cảnh quanh ${BMT_ORIGIN.name}`}>
+        <Icon name="toan-canh" size={22} />
       </button>
     </div>
   );

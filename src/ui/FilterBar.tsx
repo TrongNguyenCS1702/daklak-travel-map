@@ -14,7 +14,8 @@ const OPTIONS: { value: FilterValue; label: string }[] = [
 export interface FilterBarProps {
   value: FilterValue;
   onChange: (v: FilterValue) => void;
-  onOpenCulture: () => void;
+  /** Chỉ hiện nút văn hoá khi được truyền vào; khung mới đã có tab Cẩm nang. */
+  onOpenCulture?: () => void;
 }
 
 export default function FilterBar({ value, onChange, onOpenCulture }: FilterBarProps) {
@@ -31,9 +32,11 @@ export default function FilterBar({ value, onChange, onOpenCulture }: FilterBarP
           {o.label}
         </button>
       ))}
-      <button type="button" className="chip chip--culture" onClick={onOpenCulture}>
-        Văn hóa 📖
-      </button>
+      {onOpenCulture && (
+        <button type="button" className="chip" onClick={onOpenCulture}>
+          Văn hóa
+        </button>
+      )}
     </div>
   );
 }

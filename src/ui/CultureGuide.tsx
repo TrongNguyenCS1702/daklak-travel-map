@@ -14,7 +14,8 @@ export interface CultureSection {
 export interface CultureGuideProps {
   sections?: CultureSection[];
   openId?: CultureSectionId | null;
-  onClose: () => void;
+  /** Có: mở dạng hộp thoại. Không: là một trang cuộn thường (khu Cẩm nang). */
+  onClose?: () => void;
 }
 
 export default function CultureGuide({ sections = CULTURE, openId = null, onClose }: CultureGuideProps) {
@@ -28,15 +29,22 @@ export default function CultureGuide({ sections = CULTURE, openId = null, onClos
   }, [openId]);
 
   return (
-    <div className="culture" role="dialog" aria-modal="true" aria-label="Đọc trước về văn hóa" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <div
+      className={`culture${onClose ? '' : ' culture--trang'}`}
+      {...(onClose && { role: 'dialog', 'aria-modal': true })}
+      aria-label={onClose && 'Đọc trước về văn hóa'}
+      onKeyDown={(e) => e.key === 'Escape' && onClose?.()}
+    >
       <header className="culture__head">
         <div>
           <h2>Đọc trước về văn hóa</h2>
           <p>Khoảng 5 phút đọc, đủ để vào buôn một cách tử tế.</p>
         </div>
-        <button ref={closeRef} type="button" className="culture__close" onClick={onClose} aria-label="Đóng phần văn hóa">
-          ✕
-        </button>
+        {onClose && (
+          <button ref={closeRef} type="button" className="culture__close" onClick={onClose} aria-label="Đóng phần văn hóa">
+            ✕
+          </button>
+        )}
       </header>
       <div className="culture__scroll">
         <nav className="culture__toc" aria-label="Mục lục">
