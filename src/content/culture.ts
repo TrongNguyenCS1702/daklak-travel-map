@@ -81,7 +81,7 @@ Dịch vụ nào mời bạn ngồi lên lưng voi là dấu hiệu nên tránh.
 
 Theo nhịp mùa:
 - **Cuối năm đến đầu năm sau** là mùa hái quả chín, vườn cà phê đỏ rực và nhộn nhịp. Tháng 1 bạn đi sẽ trúng mùa này.
-- **Từ cuối tháng 2 đến tháng 4** cây ra hoa trắng, thơm ngát. Mỗi đợt nở chỉ kéo dài vài ngày nên chuyến tháng 1 sẽ chưa kịp thấy hoa.
+- **Từ cuối tháng 2 đến tháng 4** cây ra hoa trắng, thơm ngát. Mỗi đợt nở chỉ kéo dài vài ngày nên chuyến tháng 1 có thể chưa thấy hoa, tùy năm.
 
 Muốn hiểu thêm, hãy ghé Bảo tàng Thế giới Cà phê, hoặc ngồi một quán và gọi cà phê phin cho đúng điệu. Cà phê ở đây thường đậm, bạn có thể xin thêm đá hoặc sữa nếu thấy gắt.`,
     sources: [

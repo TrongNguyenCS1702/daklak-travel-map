@@ -41,14 +41,18 @@ export function validatePlaces(
       (p.photos as Record<string, unknown>[]).forEach((ph, j) => {
         for (const k of ['src', 'credit', 'license', 'sourceUrl'])
           if (!isStr(ph?.[k])) err(`photos[${j}] thiếu ${k}`);
+        if (ph?.alt !== undefined && !isStr(ph.alt)) err(`photos[${j}] alt sai`);
       });
     if (!Array.isArray(p.sources) || p.sources.length === 0 || p.sources.some((s) => !isStr(s))) err('thiếu sources');
     if (!isStr(p.verifiedAt) || !DATE_RE.test(p.verifiedAt)) err('verifiedAt phải là YYYY-MM-DD');
-    for (const k of ['januaryNote', 'ticket', 'hours', 'address'])
+    for (const k of ['januaryNote', 'ticket', 'hours', 'address', 'phone'])
       if (p[k] !== undefined && !isStr(p[k])) err(`${k} sai`);
     if (p.cultureSection !== undefined && !CULTURE_SECTION_IDS.includes(p.cultureSection as never))
       err('cultureSection sai');
     if (p.unlockAt3Days !== undefined && typeof p.unlockAt3Days !== 'boolean') err('unlockAt3Days sai');
+    for (const k of ['unverified', 'hidden']) if (p[k] !== undefined && p[k] !== true) err(`${k} sai`);
+    if (p.coordPrecision !== undefined && p.coordPrecision !== 'duong' && p.coordPrecision !== 'xa')
+      err('coordPrecision sai');
   });
 
   return errors.length ? { ok: false, errors } : { ok: true, places: data as Place[] };

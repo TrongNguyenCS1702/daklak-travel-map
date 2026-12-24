@@ -47,3 +47,16 @@ describe('validatePlaces', () => {
     expect(validatePlaces({}).ok).toBe(false);
   });
 });
+
+describe('validatePlaces: trạng thái và liên hệ', () => {
+  it('accepts the optional status, precision, phone and photo alt fields', () => {
+    const p = { ...valid(), unverified: true, hidden: true, coordPrecision: 'xa', phone: '0916 434 478' };
+    expect(validatePlaces([{ ...p, photos: [{ ...p.photos[0], alt: 'Thác nước' }] }]).ok).toBe(true);
+  });
+  it('rejects wrong values for them', () => {
+    for (const bad of [{ unverified: false }, { hidden: 'yes' }, { coordPrecision: 'diem' }, { phone: '' }])
+      expect(validatePlaces([{ ...valid(), ...bad }]).ok, JSON.stringify(bad)).toBe(false);
+    const p = valid();
+    expect(validatePlaces([{ ...p, photos: [{ ...p.photos[0], alt: '' }] }]).ok).toBe(false);
+  });
+});

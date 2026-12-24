@@ -15,6 +15,8 @@ export interface Photo {
   credit: string;
   license: string;
   sourceUrl: string;
+  /** Ảnh chụp gì, dùng cho thuộc tính alt. */
+  alt?: string;
 }
 
 export interface Place {
@@ -37,6 +39,13 @@ export interface Place {
   address?: string;
   cultureSection?: CultureSectionId;
   unlockAt3Days?: boolean;
+  /** Chưa xác minh còn hoạt động. */
+  unverified?: true;
+  /** Không hiện ở đâu; giữ lại để lịch cũ và link cũ còn đọc được tên. */
+  hidden?: true;
+  /** Toạ độ chỉ đúng tới đường hoặc xã; không ghi nghĩa là đúng điểm. */
+  coordPrecision?: 'duong' | 'xa';
+  phone?: string;
 }
 
 export const CATEGORIES: Category[] = ['thien-nhien', 'buon-lang', 'an-uong', 'ca-phe', 'luu-tru'];

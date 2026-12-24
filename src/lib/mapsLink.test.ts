@@ -23,3 +23,22 @@ describe('mapsLink', () => {
     expect(omitted).toBe(2);
   });
 });
+
+describe('mapsLink: điểm chưa rõ toạ độ', () => {
+  const rough = {
+    ...mk(1),
+    name: 'Cốm Camp',
+    address: '242 Thôn 13, xã Hoà Khánh',
+    coordPrecision: 'xa',
+  } as Place;
+  const query = 'Cốm Camp, 242 Thôn 13, xã Hoà Khánh, Đắk Lắk';
+
+  it('placeUrl searches by name and address', () => {
+    expect(new URL(placeUrl(rough)).searchParams.get('query')).toBe(query);
+    expect(placeUrl({ ...rough, coordPrecision: 'duong' })).not.toContain('12.5');
+  });
+  it('dayRouteUrl mixes text and coordinates', () => {
+    const { url } = dayRouteUrl([mk(2), rough]);
+    expect(new URL(url).searchParams.get('waypoints')).toBe(`12.5,108.02|${query}`);
+  });
+});

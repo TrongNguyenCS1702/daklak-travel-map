@@ -6,15 +6,16 @@
     "tier": "goi-y",
     "cluster": "tay-bac-buon-don",
     "lngLat": [
-      107.8253,
-      12.8638
+      107.80879,
+      12.87357
     ],
     "durationMin": 180,
     "bestSlot": "sang",
     "why": "Đi bộ vào rừng khộp để nhìn voi sống thoải mái, đứng quan sát từ xa chứ không cưỡi hay tắm. Một trải nghiệm hiếm, nhẹ nhàng và thân thiện với voi.",
     "tips": [
-      "Tour nửa ngày kéo dài khoảng 3 giờ, nên mặc đồ thoáng, giày kín và mang nước.",
-      "Đăng ký tour trước qua trang của vườn (yokdonnationalpark.vn) rồi mới lên đường.",
+      "Tour sáng bắt đầu 8:00, từ Buôn Ma Thuột nên đi sớm.",
+      "Đặt trước qua yokdonnationalpark.vn hoặc hotline 0961 382 323 vì số khách mỗi ngày tuỳ số voi.",
+      "Mặc đồ thoáng, đi giày kín và mang nước.",
       "Giữ yên lặng và đứng đúng khoảng cách để voi không bị làm phiền."
     ],
     "photos": [
@@ -23,17 +24,36 @@
         "credit": "Đỗ Tuấn Hưng",
         "license": "CC BY-SA 3.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon8.JPG"
+      },
+      {
+        "src": "photos/yok-don-voi-2.webp",
+        "credit": "Đỗ Tuấn Hưng",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon4.JPG",
+        "alt": "Sông chảy qua Vườn quốc gia Yok Đôn nhìn qua hai tán cây"
+      },
+      {
+        "src": "photos/yok-don-voi-3.webp",
+        "credit": "Đỗ Tuấn Hưng",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon9.JPG",
+        "alt": "Rừng khộp mùa khô soi bóng bên sông ở Yok Đôn"
       }
     ],
     "sources": [
+      "https://yokdonnationalpark.vn/",
+      "https://www.openstreetmap.org/node/7837711992",
+      "https://yokdonnationalpark.vn/Tours/Detail/2",
       "https://vietnam.travel/vi/node/880",
       "https://www.vietnamplus.vn/den-yok-don-ngam-voi-song-tu-do-giua-dai-ngan-post1145871.vnp",
       "https://tienphong.vn/tour-du-lich-ngam-voi-doc-nhat-vo-nhi-viet-nam-post1890704.tpo"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Tháng 1 là mùa khô, rừng khộp thưa lá nên dễ quan sát hơn, nhưng đường đất nhiều bụi. Cần đặt tour trước vì số voi và số khách mỗi ngày có hạn.",
-    "ticket": "Tour nửa ngày khoảng 800.000đ/người, tour cả ngày khoảng 1.400.000đ/người (theo vietnam.travel, nên hỏi lại khi đặt).",
-    "cultureSection": "voi"
+    "ticket": "Tour voi nửa ngày: 850.000đ cho người lớn đầu tiên, mỗi người lớn thêm 650.000đ, trẻ em 350.000đ. Cả ngày: 1.500.000đ / 1.300.000đ / 650.000đ. Chưa gồm vé vào vườn 60.000đ/người lớn.",
+    "cultureSection": "voi",
+    "hours": "Nửa ngày 08:00–11:00 hoặc 13:30–16:00; cả ngày 08:00–16:30",
+    "address": "Trung tâm du khách Vườn quốc gia Yok Đôn, xã Buôn Đôn"
   },
   {
     "id": "cau-treo-buon-don",
@@ -42,15 +62,16 @@
     "tier": "goi-y",
     "cluster": "tay-bac-buon-don",
     "lngLat": [
-      107.7851,
-      12.8923
+      107.78194,
+      12.88691
     ],
     "durationMin": 90,
     "bestSlot": "chieu",
     "why": "Cây cầu treo bắc qua sông Sêrêpốk giữa rừng khộp, đi qua là tới làng đảo với nhà sàn và những câu chuyện về nghề săn bắt thuần dưỡng voi ngày xưa.",
     "tips": [
       "Đi chiều muộn cho nắng dịu và ảnh đẹp hơn.",
-      "Ở đây chỉ quan sát voi trong môi trường tự nhiên, không còn dịch vụ cho khách ngồi lên voi.",
+      "Mộ Vua Voi Khun Ju Nốp ở gần đó nhưng chưa rõ vị trí chính xác: hỏi đường ngay tại khu du lịch.",
+      "Chỉ ngắm voi từ xa, đừng chọn dịch vụ cho khách ngồi lên voi.",
       "Giá vé và xe điện có thể đổi theo mùa, hỏi lại tại quầy."
     ],
     "photos": [
@@ -58,17 +79,33 @@
         "src": "photos/cau-treo-buon-don-1.webp",
         "credit": "Đỗ Tuấn Hưng",
         "license": "CC BY-SA 3.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon03.JPG"
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon03.JPG",
+        "alt": "Cầu tre treo dưới tán si, bắc qua nhánh sông ở Bản Đôn"
+      },
+      {
+        "src": "photos/cau-treo-buon-don-2.webp",
+        "credit": "Đỗ Tuấn Hưng",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon02.JPG",
+        "alt": "Thuyền độc mộc trên sông Sêrêpốk đoạn qua Bản Đôn"
       }
     ],
     "sources": [
+      "https://www.trip.com/travel-guide/attraction/krong-na/buon-don-tourist-center-137675973/",
+      "https://www.openstreetmap.org/node/12392874625",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
       "https://tuoitre.vn/du-khach-tuoi-ngo-duoc-li-xi-ve-tham-quan-cau-treo-buon-don-20260219171053652.htm",
+      "https://vietsensetravel.com/trung-tam-du-lich-buon-don-n.html",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://nhandan.vn/ocop/buon-don-diem-den-than-thien-cua-nguoi-va-voi-post890082.html",
       "https://www.greensm.com/vn-vi/news/cau-treo-buon-don-dak-lak"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Mùa khô nước sông thấp, bãi cát lộ ra, đi lại thoải mái hơn mùa mưa.",
-    "cultureSection": "voi"
+    "cultureSection": "voi",
+    "ticket": "Vé vào cổng khoảng 40.000-50.000đ, lễ Tết có thể cao hơn (tham khảo 2026).",
+    "hours": "07:00-17:00"
   },
   {
     "id": "mo-vua-voi",
@@ -84,24 +121,39 @@
     "bestSlot": "chieu",
     "why": "Nơi yên nghỉ của Khun Ju Nốp, người M'Nông nổi tiếng với tài thuần phục voi rừng. Ghé một chút để hiểu vì sao voi gắn bó với Buôn Đôn đến vậy.",
     "tips": [
+      "Đi cùng buổi thăm cầu treo Buôn Đôn và hỏi đường tại đó.",
       "Ăn mặc kín đáo và nói khẽ vì đây là khu mộ.",
-      "Đi ngay sau cầu treo là tiện nhất, cùng một cung đường.",
-      "Hỏi người địa phương về câu chuyện của vị vua săn voi, họ kể rất sinh động."
+      "Hỏi người địa phương về câu chuyện của vị vua săn voi."
     ],
     "photos": [
+      {
+        "src": "photos/mo-vua-voi-2.webp",
+        "credit": "Đỗ Tuấn Hưng",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon04.JPG",
+        "alt": "Hai ngôi mộ cổ trong khu mộ Vua Voi ở Bản Đôn"
+      },
       {
         "src": "photos/mo-vua-voi-1.webp",
         "credit": "Bùi Thụy Đào Nguyên",
         "license": "CC BY-SA 4.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mộ_Ama_Kông.jpg"
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mộ_Ama_Kông.jpg",
+        "alt": "Mộ Ama Kông trong khu nghĩa địa ở Buôn Đôn"
       }
     ],
     "sources": [
+      "https://thanhnien.vn/nghia-dia-cua-vua-va-nhung-chien-binh-san-voi-o-buon-don-185260625162619028.htm",
+      "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_%C4%90%C3%B4n",
+      "https://www.openstreetmap.org/node/12392874624",
       "https://mia.vn/cam-nang-du-lich/mo-vua-voi-buon-ma-thuot-14100",
+      "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/buon-don-buon-me-thuot-18855"
     ],
-    "verifiedAt": "2026-12-08",
-    "cultureSection": "voi"
+    "verifiedAt": "2026-12-24",
+    "cultureSection": "voi",
+    "coordPrecision": "xa",
+    "address": "Xã Buôn Đôn, Đắk Lắk"
   },
   {
     "id": "ho-lak",
@@ -117,11 +169,19 @@
     "bestSlot": "sang",
     "why": "Hồ nước ngọt lớn nằm dưới chân núi, buổi sáng mặt hồ phẳng lặng và có sương nhẹ. Ngồi thuyền độc mộc chèo ra giữa hồ là cách hay nhất để thấy hồ.",
     "tips": [
+      "Hỏi giá và thời gian chèo trước khi xuống thuyền.",
+      "Mặc áo phao và ngồi yên giữa thuyền.",
       "Đi thật sớm để hồ yên và ánh sáng đẹp.",
-      "Thoả thuận giá thuyền và thời gian chèo trước khi xuống.",
       "Mang áo khoác mỏng, sáng sớm hồ khá lạnh."
     ],
     "photos": [
+      {
+        "src": "photos/ho-lak-2.webp",
+        "credit": "Doron",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:LakLake.jpg",
+        "alt": "Thuyền độc mộc trên hồ Lắk, phía sau là đồng cỏ và núi"
+      },
       {
         "src": "photos/ho-lak-1.webp",
         "credit": "Nguyễn Đông Sơn",
@@ -130,12 +190,17 @@
       }
     ],
     "sources": [
+      "https://baodaklak.vn/tin-noi-bat/202510/su-menh-cua-thuyen-doc-moc-8a51747/",
+      "https://vietmaptravel.vn/ho-lak.html",
+      "https://mydaklak.vn/du-lich-ho-lak/",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
       "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
       "https://mia.vn/cam-nang-du-lich/ho-lak-voi-ve-dep-mo-mang-khien-bao-nguoi-thuong-nho-giua-chon-dai-ngan-5624"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Tháng 1 trời khô, nắng đẹp, buổi sáng se lạnh nên mang thêm áo.",
-    "cultureSection": "nguoi-mnong-ho-lak"
+    "cultureSection": "nguoi-mnong-ho-lak",
+    "address": "Bến buôn Jun, xã Liên Sơn Lắk"
   },
   {
     "id": "buon-jun",
@@ -164,11 +229,12 @@
       }
     ],
     "sources": [
+      "https://mydaklak.vn/du-lich-ho-lak/",
       "https://www.greensm.com/vn-vi/news/buon-jun-dak-lak",
       "https://mia.vn/cam-nang-du-lich/du-lich-buon-jun-dak-lak-14140",
       "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "cultureSection": "nguoi-mnong-ho-lak"
   },
   {
@@ -183,13 +249,27 @@
     ],
     "durationMin": 90,
     "bestSlot": "chieu",
-    "why": "Thác rộng đổ xuống sông Sêrêpốk giữa núi rừng, có cầu treo để ngắm thác từ nhiều góc. Dừng chân lý tưởng trên đường từ hồ Lắk về thành phố.",
+    "why": "Thác rộng đổ xuống sông Sêrêpốk giữa núi rừng. Dừng chân lý tưởng trên đường từ hồ Lắk về thành phố.",
     "tips": [
       "Đi giày có độ bám vì đá quanh thác trơn.",
-      "Nên đi buổi chiều khi nắng đỡ gắt và ít khách hơn.",
+      "Cầu treo ở thác bị lũ cuốn cuối 2025 (báo đăng 2/2026), đừng tính đi qua cầu.",
       "Không leo qua hàng rào hoặc xuống sát dòng nước."
     ],
     "photos": [
+      {
+        "src": "photos/dray-nur-2.webp",
+        "credit": "Sketyl",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dray_Nur_Waterfall_(49483462012).jpg",
+        "alt": "Thác Dray Nur nhìn gần qua tán lá"
+      },
+      {
+        "src": "photos/dray-nur-3.webp",
+        "credit": "Tiên Ông",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_%C4%90ray_Nur.jpg",
+        "alt": "Toàn cảnh thác Dray Nur và mặt nước dưới chân thác"
+      },
       {
         "src": "photos/dray-nur-1.webp",
         "credit": "Sketyl",
@@ -198,11 +278,19 @@
       }
     ],
     "sources": [
+      "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://mytour.vn/vi/blog/bai-viet/thac-dray-nur-kham-pha-ve-dep-hoang-so-hung-vi-cua-tu-nhien.html",
+      "https://focusvietnam.org/blog/thac-dray-nur-buon-ma-thuot/",
+      "https://vi.wikipedia.org/wiki/Th%C3%A1c_%C4%90ray_Nur",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091",
       "https://fptshop.com.vn/tin-tuc/danh-gia/thac-dray-nur-182657"
     ],
-    "verifiedAt": "2026-12-08",
-    "januaryNote": "Tháng 1 vào mùa khô nên nước ít hơn mùa mưa, thác hiền và êm hơn nhưng không hùng vĩ như tháng 8–10."
+    "verifiedAt": "2026-12-24",
+    "januaryNote": "Tháng 1 vào mùa khô nên nước ít hơn mùa mưa, thác hiền hơn nhưng không hùng vĩ như tháng 8–10.",
+    "ticket": "Khoảng 30.000-40.000đ (theo nguồn 2026).",
+    "hours": "06:00-18:00"
   },
   {
     "id": "ako-dhong",
@@ -231,10 +319,11 @@
       }
     ],
     "sources": [
+      "https://baodaklak.vn/van-hoa-xa-hoi/202607/de-xuat-giai-phap-phat-trien-du-lich-cong-dong-buon-ako-dhong-3480f4e/",
       "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan",
       "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "cultureSection": "nha-dai"
   },
   {
@@ -263,9 +352,13 @@
       }
     ],
     "sources": [
+      "https://daklak360.vn/post/khu-du-lich-ho-lak",
+      "https://nhanghitaynguyen.com/ho-lak/",
+      "https://mydaklak.vn/du-lich-ho-lak/",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://www.vietnambooking.com/du-lich/blog-du-lich/ho-lak.html"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24"
   },
   {
     "id": "bao-tang-dak-lak",
@@ -282,7 +375,7 @@
     "why": "Cách nhanh nhất để hiểu văn hoá các dân tộc Tây Nguyên: hiện vật, trang phục, nhạc cụ và lịch sử vùng đất. Hợp để đi trước khi vào buôn.",
     "tips": [
       "Ghé trước khi đi buôn làng để hiểu những gì sẽ thấy.",
-      "Giá vé và giờ mở cửa khác nhau giữa các nguồn, hỏi lại tại quầy."
+      "Tránh thứ Hai vì bảo tàng nghỉ."
     ],
     "photos": [
       {
@@ -290,14 +383,37 @@
         "credit": "Daaé",
         "license": "Public domain",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_8.JPG"
+      },
+      {
+        "src": "photos/bao-tang-dak-lak-2.webp",
+        "credit": "Daaé",
+        "license": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_1.JPG",
+        "alt": "Gùi đan được trưng bày trong Bảo tàng Đắk Lắk"
+      },
+      {
+        "src": "photos/bao-tang-dak-lak-3.webp",
+        "credit": "Daaé",
+        "license": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_5.JPG",
+        "alt": "Lối vào và ngôi nhà trong khuôn viên Bảo tàng Đắk Lắk"
       }
     ],
     "sources": [
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+      "https://www.ivivu.com/blog/2025/10/bao-tang-dak-lak-dau-an-van-hoa-va-ky-uc-song-dong-giua-dai-ngan-tay-nguyen/",
+      "https://www.openstreetmap.org/way/239932350",
+      "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/bao-tang-dak-lak-diem-tham-quan-lich-su-vua-dep-vua-y-nghia-5678",
       "https://vnexpress.net/noi-luu-giu-dau-an-thu-phu-ca-phe-4243288.html"
     ],
-    "verifiedAt": "2026-12-08",
-    "cultureSection": "nha-dai"
+    "verifiedAt": "2026-12-24",
+    "cultureSection": "nha-dai",
+    "address": "02 Y Ngông (cổng phụ 12 Lê Duẩn), phường Buôn Ma Thuột",
+    "hours": "Thứ Ba-Sáu 08:00-17:00; Thứ Bảy, Chủ nhật, lễ 08:00-16:00; thứ Hai nghỉ",
+    "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi"
   },
   {
     "id": "chua-sac-tu",
@@ -325,10 +441,15 @@
       }
     ],
     "sources": [
+      "https://mia.vn/cam-nang-du-lich/chua-sac-tu-khai-doan-va-ve-dep-co-kinh-lam-say-long-nguoi-5679",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://www.openstreetmap.org/way/241740050",
       "https://commons.wikimedia.org/wiki/File:Khaidoan.jpg",
       "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24",
+    "hours": "08:00–18:00",
+    "address": "117 Phan Bội Châu, Buôn Ma Thuột"
   },
   {
     "id": "nha-day-buon-ma-thuot",
@@ -353,13 +474,35 @@
         "credit": "Dominic Nelson",
         "license": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buôn_Ma_Thuột_-_buildings_at_Exile_House_former_prison_Apr_2024_02.jpg"
+      },
+      {
+        "src": "photos/nha-day-buon-ma-thuot-2.webp",
+        "credit": "Dominic Nelson",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bu%C3%B4n_Ma_Thu%E1%BB%99t_-_buildings_at_Exile_House_former_prison_Apr_2024_01.jpg",
+        "alt": "Sân và dãy nhà cửa xanh trong Nhà đày Buôn Ma Thuột"
+      },
+      {
+        "src": "photos/nha-day-buon-ma-thuot-3.webp",
+        "credit": "Dominic Nelson",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bu%C3%B4n_Ma_Thu%E1%BB%99t_-_buildings_at_Exile_House_former_prison_Apr_2024_05.jpg",
+        "alt": "Dãy xà lim tường vàng ở Nhà đày Buôn Ma Thuột"
       }
     ],
     "sources": [
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+      "https://localvietnam.com/dak-lak/buon-ma-thuot-prison/",
       "https://mia.vn/cam-nang-du-lich/nha-day-buon-ma-thuot-14092",
+      "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://baovanhoa.vn/di-san/nha-day-buon-ma-thuot-don-nhan-bang-xep-hang-di-tich-quoc-gia-dac-biet-38570.html"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24",
+    "address": "18 Tán Thuật, Buôn Ma Thuột",
+    "hours": "Thứ Ba-Chủ nhật 07:30-11:30 và 13:30-17:00",
+    "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi"
   },
   {
     "id": "lang-ca-phe-trung-nguyen",
@@ -384,12 +527,29 @@
         "credit": "Phan Thanh Huyền",
         "license": "CC BY-SA 3.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Langcaphetrungnguyen.JPG"
+      },
+      {
+        "src": "photos/lang-ca-phe-trung-nguyen-2.webp",
+        "credit": "Pttp1991",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lang_ca_phe_Trung_Nguyen.JPG",
+        "alt": "Sân quán và hồ nước trong Làng cà phê Trung Nguyên"
+      },
+      {
+        "src": "photos/lang-ca-phe-trung-nguyen-3.webp",
+        "credit": "FrozenSand",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entry_Sign.jpg",
+        "alt": "Tảng đá khắc tên Làng cà phê Trung Nguyên"
       }
     ],
     "sources": [
+      "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "address": "163 Lý Thái Tổ, Buôn Ma Thuột",
     "cultureSection": "ca-phe"
   },
@@ -405,9 +565,10 @@
     ],
     "durationMin": 60,
     "bestSlot": "chieu",
-    "why": "Thác nhỏ hơn nằm cùng cụm với Dray Nur, có dấu tích cầu cổ giữa sông. Hợp nếu bạn còn thời gian và muốn nhiều thác trong một chuyến.",
+    "why": "Thác nhỏ hơn ở bờ bên kia sông Sêrêpốk, gần Dray Nur, có dấu tích cầu cổ giữa sông. Hợp nếu còn thời gian và muốn xem thêm một thác.",
     "tips": [
-      "Nên hỏi trước tình trạng đường và khu tham quan vì thông tin còn chưa chắc."
+      "Thác nay thuộc Lâm Đồng, đường vào riêng, không đi chung cổng Dray Nur.",
+      "Hỏi trước xem khu tham quan có đang mở không."
     ],
     "photos": [
       {
@@ -418,11 +579,15 @@
       }
     ],
     "sources": [
+      "https://mydaklak.vn/thac-dep-dak-lak/",
+      "https://www.openstreetmap.org/node/8620572874",
+      "https://www.diadanh.net/2026/03/du-lich-lat-bat-ngo-sut-giam.html",
       "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG",
       "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091"
     ],
-    "verifiedAt": "2026-12-08",
-    "januaryNote": "Mùa khô nước ít, thác khá yếu."
+    "verifiedAt": "2026-12-24",
+    "januaryNote": "Mùa khô nước ít, thác khá yếu.",
+    "unverified": true
   },
   {
     "id": "ho-ea-kao",
@@ -436,17 +601,22 @@
     ],
     "durationMin": 90,
     "bestSlot": "chieu",
-    "why": "Hồ nhân tạo rộng cách trung tâm chừng 12 km, mặt nước êm hợp chèo SUP và ngắm hoàng hôn rất lãng mạn.",
+    "why": "Hồ nhân tạo rộng cách trung tâm chừng 12 km, mặt nước êm, hợp đi dạo ven bờ và ngắm hoàng hôn.",
     "tips": [
       "Đến trước hoàng hôn khoảng một giờ.",
-      "Hỏi giá thuê SUP hoặc thuyền tại chỗ."
+      "Khu du lịch ở cuối đường Y Wang; hỏi giá thuê thuyền tại chỗ."
     ],
     "photos": [],
     "sources": [
+      "https://blog.vexere.com/khu-du-lich-ea-kao/",
+      "https://www.greensm.com/news/ho-ea-kao-dak-lak",
+      "https://www.openstreetmap.org/way/161021638",
+      "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
       "https://vtcnews.vn/trai-nghiem-ho-ea-kao-o-buon-ma-thuot-ar921843.html",
       "https://mia.vn/cam-nang-du-lich/ho-ea-kao-buon-ma-thuot-14071"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24",
+    "ticket": "Khu du lịch ven hồ: khoảng 30.000đ (theo nguồn 2024-2026)."
   },
   {
     "id": "bao-tang-the-gioi-ca-phe",
@@ -463,17 +633,25 @@
     "why": "Bảo tàng dựng theo kiến trúc nhà dài, kể câu chuyện cây cà phê từ lịch sử đến cách pha. Chỗ tốt để hiểu vì sao Buôn Ma Thuột là thủ phủ cà phê.",
     "tips": [
       "Đi buổi sáng cho mát, nên dành khoảng 1,5 giờ.",
-      "Giá vé và giờ đóng cửa khác nhau giữa các nguồn, hỏi lại trước khi đi."
+      "Giá vé mỗi nơi ghi một khác, hỏi lại tại quầy."
     ],
     "photos": [],
     "sources": [
+      "https://baotangthegioicaphe.com/en-US/q-a",
+      "https://baotangthegioicaphe.com/",
+      "https://www.openstreetmap.org/way/1545026830",
+      "https://daklak360.vn/post/bao-tang-the-gioi-ca-phe",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://vnexpress.net/bao-my-goi-ten-buon-ma-thuot-trong-top-diem-den-am-thuc-hang-dau-the-gioi-5079892.html",
       "https://www.greensm.com/vn-vi/news/bao-tang-the-gioi-ca-phe-buon-ma-thuot",
       "https://mia.vn/cam-nang-du-lich/bao-tang-the-gioi-ca-phe-voi-khong-gian-doc-dao-noi-tay-nguyen-gio-long-5620",
       "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "address": "Đường Nguyễn Đình Chiểu, phường Tân Lợi",
-    "cultureSection": "ca-phe"
+    "cultureSection": "ca-phe",
+    "ticket": "Người lớn khoảng 150.000-165.000đ, trẻ em khoảng 40.000đ (các nguồn ghi khác nhau); người cư trú tại Đắk Lắk được giá thấp hơn.",
+    "hours": "07:00-18:00"
   },
   {
     "id": "banh-uot-ba-tui",
@@ -496,7 +674,8 @@
     "sources": [
       "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-08",
+    "hidden": true
   },
   {
     "id": "cho-dem-bmt",
@@ -520,7 +699,8 @@
       "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html",
       "https://www.foody.vn/dak-lak/cho-buon-ma-thuot"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-08",
+    "hidden": true
   },
   {
     "id": "ca-te-quan",
@@ -529,23 +709,25 @@
     "tier": "them",
     "cluster": "trung-tam",
     "lngLat": [
-      108.0473,
-      12.6943
+      108.048179,
+      12.694848
     ],
     "durationMin": 75,
     "bestSlot": "toi",
     "why": "Quán nổi tiếng với bò nhúng me chua ngọt, nhúng nóng ngay tại bàn. Hợp bữa tối cho nhóm bạn sau một ngày đi nhiều.",
     "tips": [
-      "Quán đã chuyển địa chỉ, gọi trước để chắc chắn.",
+      "Gọi trước nếu đi đông: 0899 374 360.",
+      "Lúc đông có thể phải chờ lâu, đi sớm một chút.",
       "Gọi thêm rau sống ăn kèm cho đủ vị."
     ],
     "photos": [],
     "sources": [
-      "https://mia.vn/cam-nang-du-lich/dam-da-mon-bo-nhung-me-ca-te-quan-5530",
-      "https://mia.vn/cam-nang-du-lich/quan-ngon-buon-ma-thuot-15360"
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
     ],
-    "verifiedAt": "2026-12-08",
-    "address": "57 Nguyễn Khuyến, phường Tân Lợi"
+    "verifiedAt": "2026-12-24",
+    "address": "57 Nguyễn Khuyến, Buôn Ma Thuột",
+    "phone": "0899 374 360"
   },
   {
     "id": "antenna-glamping",
@@ -554,8 +736,8 @@
     "tier": "them",
     "cluster": "ven-bmt",
     "lngLat": [
-      108.073,
-      12.6732
+      108.07258,
+      12.67227
     ],
     "durationMin": 90,
     "bestSlot": "toi",
@@ -566,10 +748,14 @@
     ],
     "photos": [],
     "sources": [
+      "https://www.trip.com/travel-guide/attraction/buon-ma-thuot/antenna-glamping-136733854/",
+      "https://www.openstreetmap.org/way/161019440",
+      "https://caonguyentravel.com/glamping-buon-ma-thuot-trai-nghiem-dinh-cao-giua-rung-ca-phe/",
       "https://www.tiktok.com/@longdichill47/video/7470450846933814536",
       "https://www.threads.com/@anten.dichill"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24",
+    "address": "Đường Trần Quý Cáp, phường Tân Lập, Buôn Ma Thuột (bên hồ Ông Giám)"
   },
   {
     "id": "com-camp",
@@ -578,8 +764,8 @@
     "tier": "them",
     "cluster": "ven-bmt",
     "lngLat": [
-      108.12,
-      12.64
+      107.98339,
+      12.63419
     ],
     "durationMin": 180,
     "bestSlot": "toi",
@@ -590,11 +776,14 @@
     ],
     "photos": [],
     "sources": [
-      "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082"
+      "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082",
+      "https://mytour.vn/vi/blog/bai-viet/com-camp-and-glamping-diem-cam-trai-hot-nhat-tai-buon-ma-thuot.html"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Mùa khô ban đêm trời mát lạnh, mang theo áo ấm.",
-    "address": "242 Thôn 13, xã Hòa Khánh"
+    "address": "242 Thôn 13, xã Hòa Khánh",
+    "unverified": true,
+    "coordPrecision": "xa"
   },
   {
     "id": "kbin-camp",
@@ -603,8 +792,8 @@
     "tier": "them",
     "cluster": "ven-bmt",
     "lngLat": [
-      108.0365,
-      12.6062
+      108.00232,
+      12.7257
     ],
     "durationMin": 180,
     "bestSlot": "toi",
@@ -614,9 +803,14 @@
     ],
     "photos": [],
     "sources": [
-      "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063"
+      "https://vn.trip.com/travel-guide/attraction/buon-ma-thuot/k-bin-camp-147529734/",
+      "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063",
+      "https://gody.vn/chau-a/viet-nam/dak-lak/kbin-camp"
     ],
-    "verifiedAt": "2026-12-08"
+    "verifiedAt": "2026-12-24",
+    "address": "Thôn 4, Cư Êbur, Buôn Ma Thuột",
+    "unverified": true,
+    "coordPrecision": "duong"
   },
   {
     "id": "lak-tented-camp",
@@ -637,11 +831,12 @@
     ],
     "photos": [],
     "sources": [
+      "https://www.traveloka.com/en-sg/hotel/vietnam/lak-tented-camp-3000010032998",
       "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680",
       "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm"
     ],
-    "verifiedAt": "2026-12-08",
-    "address": "193 Nguyễn Tất Thành, thị trấn Liên Sơn, huyện Lắk"
+    "verifiedAt": "2026-12-24",
+    "address": "Yang Tao, huyện Lắk cũ (văn phòng đón khách: 193 Nguyễn Tất Thành, Liên Sơn)"
   },
   {
     "id": "ma-thien",
@@ -650,24 +845,28 @@
     "tier": "lan-sau",
     "cluster": "xa",
     "lngLat": [
-      108.5131,
-      13.0345
+      108.43626,
+      13.06979
     ],
     "durationMin": 600,
     "bestSlot": "sang",
-    "why": "Đỉnh núi xa để săn mây và cắm trại, cách Buôn Ma Thuột khoảng 86 km. Chỉ hợp khi có đủ 3 ngày.",
+    "why": "Đỉnh núi xa để săn mây và đi bộ ngắn lên đỉnh, ở phía đông bắc, cách trung tâm vài giờ đi về. Chỉ hợp khi có đủ 3 ngày.",
     "tips": [
-      "Đi xa và cần lên kế hoạch kỹ.",
-      "Nên liên hệ người địa phương trước."
+      "Đi xa, dành nguyên một ngày và lên kế hoạch kỹ.",
+      "Hỏi người địa phương về đường lên trước khi đi."
     ],
     "photos": [],
     "sources": [
-      "https://latour.vn",
-      "https://vietgiaitri.com"
+      "https://exotrails.com/routes/dinh-ma-thien-krong-nang-dak-lak",
+      "https://luhanhvietnam.com.vn/du-lich/dinh-ma-thien-krong-nang-daklak.html",
+      "https://daklak.me/du-lich/dinh-ma-thien-tai-dak-lak/"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Mùa khô là mùa săn mây, nhưng sáng sớm rất lạnh.",
-    "unlockAt3Days": true
+    "unlockAt3Days": true,
+    "address": "Xã Cư Klông (huyện Krông Năng cũ)",
+    "unverified": true,
+    "coordPrecision": "duong"
   },
   {
     "id": "chu-yang-lak",
@@ -683,15 +882,200 @@
     "bestSlot": "sang",
     "why": "Hành trình trekking dài cho người thích leo núi, săn mây và cắm trại. Quá nặng cho chuyến này nên để dành lần sau.",
     "tips": [
+      "Cần xin phép ban quản lý Vườn quốc gia Chư Yang Sin trước khi leo.",
       "Mang đủ nước, đèn pin và lều.",
       "Đi cùng người dẫn đường địa phương."
     ],
     "photos": [],
     "sources": [
-      "https://mia.vn/cam-nang-du-lich/trai-nghiem-hanh-trinh-san-may-buon-ma-thuot-va-nhung-ki-niem-dang-nho-5614",
-      "https://vntravellive.com/en/bien-may-tren-dinh-chu-yang-lak-d32427.html"
+      "https://vntravellive.com/en/bien-may-tren-dinh-chu-yang-lak-d32427.html",
+      "https://www.openstreetmap.org/node/12050880317",
+      "https://mia.vn/cam-nang-du-lich/trai-nghiem-hanh-trinh-san-may-buon-ma-thuot-va-nhung-ki-niem-dang-nho-5614"
     ],
-    "verifiedAt": "2026-12-08",
+    "verifiedAt": "2026-12-24",
     "januaryNote": "Mùa khô là thời điểm săn mây thuận lợi."
+  },
+  {
+    "id": "bun-do-thu",
+    "name": "Bún đỏ Thu",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.046034,
+      12.677846
+    ],
+    "durationMin": 45,
+    "bestSlot": "chieu",
+    "why": "Tô bún sợi to màu cam đỏ, ăn kèm trứng cút và rau, món rất riêng của Buôn Ma Thuột. Quán Thu là tên quen, trước ở đường Phan Đình Giót.",
+    "tips": [
+      "Tìm đúng số 26 Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
+    ],
+    "photos": [],
+    "sources": [
+      "https://wanderlog.com/place/details/11210799",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "26 Đinh Tiên Hoàng, Buôn Ma Thuột",
+    "hours": "06:00–23:30"
+  },
+  {
+    "id": "banh-uot-ban-me",
+    "name": "Bánh ướt chồng đĩa Ban Mê",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0510627,
+      12.6982291
+    ],
+    "durationMin": 45,
+    "bestSlot": "bat-ky",
+    "why": "Bánh ướt tráng mỏng, mỗi lớp một đĩa, cuốn với thịt nướng và chả. Ăn xong đếm chồng đĩa là biết hai đứa đói cỡ nào.",
+    "tips": [
+      "Đúng quán ở 125 Nguyễn Khuyến; có quán trùng tên ở đường khác.",
+      "Gọi trước nếu đi muộn: 0943 345 335."
+    ],
+    "photos": [],
+    "sources": [
+      "https://wanderlog.com/place/details/11576557",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "125 Nguyễn Khuyến, Buôn Ma Thuột",
+    "phone": "0943 345 335"
+  },
+  {
+    "id": "bun-chia-co-cuc",
+    "name": "Bún giò chìa cô Cúc",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.061635,
+      12.690944
+    ],
+    "durationMin": 45,
+    "bestSlot": "sang",
+    "why": "Tô bún với khúc giò heo to hầm mềm, ăn một tô là no tới trưa.",
+    "tips": [
+      "Ăn không nhiều thì hỏi phần nhỏ hoặc chia nhau."
+    ],
+    "photos": [],
+    "sources": [
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "230 Nguyễn Tất Thành, Buôn Ma Thuột"
+  },
+  {
+    "id": "ga-nuong-linh",
+    "name": "Gà nướng cơm lam Lĩnh",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.090205,
+      12.683637
+    ],
+    "durationMin": 75,
+    "bestSlot": "toi",
+    "why": "Gà nướng than ăn với cơm lam ống tre, kiểu bữa Tây Nguyên không cần ra tận buôn xa.",
+    "tips": [
+      "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi.",
+      "Gọi đặt gà trước để đỡ chờ: 0932 514 226."
+    ],
+    "photos": [],
+    "sources": [
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "30/4 Phạm Văn Đồng, Buôn Ma Thuột",
+    "hours": "09:00–21:30",
+    "phone": "0932 514 226"
+  },
+  {
+    "id": "soul-roastery",
+    "name": "Soul Coffee (Soul Roastery)",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0483415,
+      12.6950499
+    ],
+    "durationMin": 60,
+    "bestSlot": "bat-ky",
+    "why": "Quán rang xay có vườn nhỏ, chuyên robusta ngon; uống ly phin rồi mua hạt mang về.",
+    "tips": [
+      "Giờ đóng cửa mỗi nơi ghi một kiểu, nên ghé ban ngày."
+    ],
+    "photos": [],
+    "sources": [
+      "https://soulcoffee.vn/",
+      "https://wanderlog.com/place/details/5809719"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "87 Nguyễn Khuyến, Buôn Ma Thuột",
+    "cultureSection": "ca-phe"
+  },
+  {
+    "id": "arul-coffee",
+    "name": "Arul House",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.047785,
+      12.697231
+    ],
+    "durationMin": 75,
+    "bestSlot": "toi",
+    "why": "Cà phê và món Ê Đê trong nhà dài gỗ giữa vườn, ở buôn Akô Dhông. Ngồi buổi tối đèn vàng rất dễ chịu.",
+    "tips": [
+      "Muốn ăn gà nướng cơm lam thì gọi trước: 0916 434 478."
+    ],
+    "photos": [],
+    "sources": [
+      "https://arulhouse.vn/pages/lien-lac",
+      "https://wanderlog.com/place/details/7144592/arul-house"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "188-190 Trần Nhật Duật, Buôn Ma Thuột",
+    "hours": "06:30–21:30",
+    "cultureSection": "ca-phe",
+    "phone": "0916 434 478"
+  },
+  {
+    "id": "aeroco-farm",
+    "name": "Aeroco Coffee Farm (hồ Ea Kao)",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.04782,
+      12.617701
+    ],
+    "durationMin": 120,
+    "bestSlot": "sang",
+    "why": "Nông trại cà phê đặc sản cạnh hồ Ea Kao: đi giữa vườn, xem cách sơ chế rồi nếm tại chỗ.",
+    "tips": [
+      "Đặt tour trước qua 0847 389 779.",
+      "Đi giày kín."
+    ],
+    "photos": [],
+    "sources": [
+      "https://aeroco.vn/trai-nghiem",
+      "https://wanderlog.com/place/details/10841478/aeroco-specialty-coffee-farm"
+    ],
+    "verifiedAt": "2026-12-24",
+    "address": "161 Tổ 6 Cao Thành, phường Ea Kao",
+    "ticket": "250.000đ/khách (tour)",
+    "cultureSection": "ca-phe",
+    "januaryNote": "Tháng 1 là mùa khô, đi vườn thuận tiện.",
+    "phone": "0847 389 779"
   }
 ]
