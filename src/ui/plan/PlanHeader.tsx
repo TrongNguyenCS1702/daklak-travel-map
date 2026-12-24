@@ -14,11 +14,12 @@ export interface PlanHeaderProps {
   onDays: (days: DayLength) => void;
   undoLabel: string | null;
   onUndo: () => void;
+  onPickDate: () => void;
   shareBase: () => string;
 }
 
 /** Tên màn, độ dài chuyến, chia sẻ, mở rộng. */
-export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, undoLabel, onUndo, onPickDate, shareBase }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
 
@@ -95,6 +96,19 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           </button>
         )}
       </div>
+      {!plan.startDate && (
+        <a
+          className="plan__chon-ngay"
+          href="#/chuan-bi"
+          onClick={(e) => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            onPickDate();
+          }}
+        >
+          Chọn ngày đi
+        </a>
+      )}
       <div className="plan__bao" role="status">
         {status && <p>{status}</p>}
       </div>

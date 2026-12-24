@@ -2,6 +2,7 @@ import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber } from '
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
 import { fmtClock } from '../../lib/timeline';
+import { dayLabel } from '../../lib/tripDate';
 import Icon from '../Icon';
 import { useBoard } from './board';
 import SlotBlock from './SlotBlock';
@@ -29,7 +30,9 @@ export default function DayColumn({ day }: { day: DayNumber }) {
       <div className="ngay__dau">
         <h3>
           Ngày {day}
-          {keys.length === 1 && <small> nửa ngày</small>}
+          {/* "Ngày 1, thứ Bảy 16/1": phần ngày thật chữ nhỏ hơn. */}
+          {plan.startDate && <small>{dayLabel(plan, day).slice(`Ngày ${day}`.length)}</small>}
+          {keys.length === 1 && <small className="ngay__nua"> nửa ngày</small>}
         </h3>
         <select
           className="ngay__gio"

@@ -255,3 +255,49 @@ describe('budget', () => {
     expect(screen.getByTestId('tong')).toHaveTextContent('1.500.000đ');
   });
 });
+
+describe('rows: order and switching how an automatic price counts', () => {
+  const money = () => screen.getByLabelText(/^Số tiền: /);
+  const per = () => screen.getByLabelText(/^Cách tính: /);
+
+  it('has the delete button after the amount, the order it is seen in', () => {
+    show();
+    click('Thêm khoản');
+    const remove = button('Xoá khoản 1');
+    expect(money().compareDocumentPosition(remove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it('keeps the group total when a tour goes to per person and stops following the head count', () => {
+    show({ ...planWith(undefined, 'yok-don-voi'), people: 3 });
+    click('Thêm Tour voi Yok Đôn (nửa ngày)');
+    expect(screen.getByTestId('tong')).toHaveTextContent('2.150.000đ');
+    fireEvent.change(per(), { target: { value: 'moi' } });
+    expect(money()).toHaveValue('717.000đ');
+    expect(screen.getByTestId('tong')).toHaveTextContent('2.151.000đ');
+    click('Thêm một người');
+    expect(money()).toHaveValue('717.000đ');
+  });
+  it('keeps the group total when an automatic per person price goes to the group', () => {
+    show({ ...planWith(undefined, 'yok-don-voi'), people: 3 });
+    click('Thêm Vé vào vườn Yok Đôn');
+    fireEvent.change(per(), { target: { value: 'chia' } });
+    expect(money()).toHaveValue('180.000đ');
+    expect(screen.getByTestId('tong')).toHaveTextContent('180.000đ');
+  });
+  it('leaves a typed amount as it is', () => {
+    show();
+    click('Thêm khoản');
+    type('Số tiền: khoản 1', '100k');
+    fireEvent.change(per(), { target: { value: 'moi' } });
+    expect(screen.getByTestId('tong')).toHaveTextContent('200.000đ');
+  });
+});
+
+describe('a refused change', () => {
+  it('puts the date box back to what the plan says', () => {
+    render(
+      <PrepareArea plan={planWith(undefined)} onChangePlan={() => false} onOpenPlace={openPlace} onOpenGuide={openGuide} onOpenDay={openDay} />,
+    );
+    type('Ngày đi', '2027-01-16');
+    expect(screen.getByLabelText('Ngày đi')).toHaveValue('');
+  });
+});

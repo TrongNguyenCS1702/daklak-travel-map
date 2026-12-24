@@ -1,7 +1,6 @@
 /** Ngày đi, số người, và cảnh báo điểm nghỉ đúng ngày đã xếp. */
 import { useEffect, useState } from 'react';
-import { MAX_PEOPLE } from '../../lib/budget';
-import type { DayNumber, Plan } from '../../lib/itinerary';
+import { MAX_PEOPLE, type DayNumber, type Plan } from '../../lib/itinerary';
 import { closedVisits } from '../../lib/prep';
 import { parseDate, shortDate } from '../../lib/tripDate';
 import Icon from '../Icon';
@@ -10,7 +9,8 @@ export const DEFAULT_PEOPLE = 2;
 
 interface Props {
   plan: Plan;
-  onChangePlan: (plan: Plan, message: string) => void;
+  /** Trả về false nếu lịch không được đổi. */
+  onChangePlan: (plan: Plan, message: string) => boolean | void;
   onOpenPlace: (id: string) => void;
   onOpenDay: (day: DayNumber) => void;
 }
@@ -24,12 +24,15 @@ export default function TripForm({ plan, onChangePlan, onOpenPlace, onOpenDay }:
   const pickDate = (value: string) => {
     setText(value);
     const date = parseDate(value);
-    if (date && value !== plan.startDate) onChangePlan({ ...plan, startDate: value }, `Đã chọn ngày đi ${shortDate(date)}`);
+    let taken: boolean | void = true;
+    if (date && value !== plan.startDate) taken = onChangePlan({ ...plan, startDate: value }, `Đã chọn ngày đi ${shortDate(date)}`);
     if (!value && plan.startDate) {
       const next = { ...plan };
       delete next.startDate;
-      onChangePlan(next, 'Đã bỏ ngày đi');
+      taken = onChangePlan(next, 'Đã bỏ ngày đi');
     }
+    // Không được đổi thì ô ngày cũng không giữ ngày vừa chọn.
+    if (taken === false) setText(plan.startDate ?? '');
   };
   const count = (next: number) => onChangePlan({ ...plan, people: next }, `Chuyến đi ${next} người`);
 

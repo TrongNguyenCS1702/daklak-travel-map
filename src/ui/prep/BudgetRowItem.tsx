@@ -22,6 +22,15 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
   const def = SUGGESTIONS.find((s) => s.id === row.goiY);
   const hint = def && resolveSuggestion(def, people);
 
+  /** Giá tự động đang là số của một cách tính: đổi cách tính thì quy đổi để tổng cả nhóm không đổi. */
+  const switchPer = (per: BudgetRow['per']) => {
+    if (!row.auto) return onEdit({ per });
+    const now = rowAmount(row, people);
+    const amount = now === null ? null : per === 'moi' ? Math.ceil(now / people / 1000) * 1000 : now * people;
+    setText(shown(amount));
+    onEdit({ per, amount });
+  };
+
   return (
     <li className="cbi-khoan">
       <input
@@ -33,10 +42,7 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
         maxLength={MAX_NAME}
         onChange={(e) => onEdit({ name: e.target.value })}
       />
-      <button type="button" className="cbi-xoa" aria-label={`Xoá khoản ${row.name.trim() || index + 1}`} onClick={onRemove}>
-        <Icon name="dong" size={20} />
-      </button>
-      <select aria-label={`Cách tính: ${label}`} value={row.per} onChange={(e) => onEdit({ per: e.target.value as BudgetRow['per'] })}>
+      <select aria-label={`Cách tính: ${label}`} value={row.per} onChange={(e) => switchPer(e.target.value as BudgetRow['per'])}>
         <option value="chia">cả nhóm</option>
         <option value="moi">mỗi người</option>
       </select>
@@ -60,6 +66,9 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
           else setText(shown(value));
         }}
       />
+      <button type="button" className="cbi-xoa" aria-label={`Xoá khoản ${row.name.trim() || index + 1}`} onClick={onRemove}>
+        <Icon name="dong" size={20} />
+      </button>
       {wrong && <p className="cbi-sai">Chưa hiểu số này. Gõ như 600.000 hoặc 600k.</p>}
       {hint && (
         <p className="cbi-phu cbi-khoan__goi-y">

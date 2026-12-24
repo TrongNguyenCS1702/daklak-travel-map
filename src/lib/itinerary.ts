@@ -32,7 +32,7 @@ const MAX_TITLE = 80;
 const MAX_NOTE = 300;
 const MIN_DURATION = 5;
 const MAX_DURATION = 720;
-const MAX_PEOPLE = 20;
+export const MAX_PEOPLE = 20;
 const CUSTOM_ID = /^c_[\w-]{1,16}$/;
 
 export function activeSlotKeys(days: DayLength): SlotKey[] {

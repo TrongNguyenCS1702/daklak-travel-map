@@ -220,6 +220,41 @@ describe('plan on the map', () => {
   });
 });
 
+describe('plan and Chuẩn bị', () => {
+  const pickDate = () => fireEvent.change(screen.getByLabelText('Ngày đi'), { target: { value: '2027-01-16' } });
+
+  it('does not change a shared plan from Chuẩn bị', () => {
+    storePlan(mine);
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Chuẩn bị' }));
+    pickDate();
+    expect(screen.getByText('Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ngày đi')).toHaveValue('');
+    expect(stored()).toEqual(mine);
+  });
+  it('accepts the trial when a date is chosen, with the undo label', () => {
+    openLink('#/chuan-bi');
+    render(<App />);
+    pickDate();
+    expect(screen.getByText('Đã dùng lịch gợi ý. Đã chọn ngày đi 16/1')).toBeInTheDocument();
+    expect(stored()?.startDate).toBe('2027-01-16');
+  });
+  it('goes to the board to choose a date, and from a closed visit to its day and Back', async () => {
+    storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '2-sang': ['bao-tang-dak-lak'] } });
+    openLink('#/lich-trinh');
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Chọn ngày đi' }));
+    expect(window.location.hash).toBe('#/chuan-bi');
+    fireEvent.change(screen.getByLabelText('Ngày đi'), { target: { value: '2027-01-17' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lịch ngày 2' }));
+    expect(window.location.hash).toBe('#/lich-trinh/ngay-2');
+    expect(screen.getByRole('heading', { name: 'Ngày 2, thứ Hai 18/1' })).toBeInTheDocument();
+    act(() => window.history.back());
+    await waitFor(() => expect(window.location.hash).toBe('#/chuan-bi'));
+  });
+});
+
 describe('map fallback', () => {
   it('offers to load the map again', () => {
     render(<App />);

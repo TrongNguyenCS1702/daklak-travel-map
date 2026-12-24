@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { durationLabel } from '../../lib/format';
 import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
+import { closedVisits } from '../../lib/prep';
 import { fmtClock, type TimelineEntry } from '../../lib/timeline';
 import PlacePhoto from '../explore/PlacePhoto';
 import Icon from '../Icon';
@@ -27,6 +28,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   const own = isCustom(plan, id);
   const name = itemName(plan, byId, id);
   const open = openId === id;
+  const closed = closedVisits(plan).find((v) => v.placeId === id);
   const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
 
   /** Mũi tên: lên, xuống trong ngày; trái, phải sang cùng buổi của ngày bên. */
@@ -77,6 +79,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
           {place?.hidden && <span className="dong__nhan">Chưa xác minh còn hoạt động, nên đổi điểm khác</span>}
           {place?.unverified && !place.hidden && <span className="dong__nhan">Chưa xác minh còn mở</span>}
           {place?.coordPrecision === 'xa' && <span className="dong__nhan">Vị trí ước chừng</span>}
+          {closed && <p className="dong__nghi">Nghỉ {closed.weekday}, đổi ngày</p>}
           {plan.notes[id] && <p className="dong__ghi">{plan.notes[id]}</p>}
         </div>
         {place && !own && <PlacePhoto place={place} variant="card" />}

@@ -52,6 +52,8 @@ export interface PlanViewProps {
   onUndo?: () => void;
   /** Đang bày các ngày cạnh nhau hay một ngày. */
   onWide?: (wide: boolean) => void;
+  /** Sang Chuẩn bị để chọn ngày đi. */
+  onPickDate?: () => void;
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
@@ -166,6 +168,7 @@ export default function PlanView(props: PlanViewProps) {
           onDays={changeDays}
           undoLabel={props.undoLabel ?? null}
           onUndo={() => props.onUndo?.()}
+          onPickDate={() => props.onPickDate?.()}
           shareBase={props.shareBase ?? here}
         />
         {trial && <TrialBanner onAccept={props.onAccept} onStartEmpty={props.onStartEmpty} />}

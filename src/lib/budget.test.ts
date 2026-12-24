@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
-import { formatMoney, MAX_PEOPLE, parseMoney, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
-import { addToSlot, emptyPlan, upgradePlan } from './itinerary';
+import { formatMoney, parseMoney, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
+import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan } from './itinerary';
 
 describe('parseMoney', () => {
   it.each([

@@ -10,7 +10,7 @@ import '../prep/prep.css';
 
 export interface PrepareAreaProps {
   plan: Plan;
-  onChangePlan: (plan: Plan, message: string) => void;
+  onChangePlan: (plan: Plan, message: string) => boolean | void;
   onOpenPlace: (id: string) => void;
   onOpenGuide: (sectionId: string) => void;
   onOpenDay: (day: DayNumber) => void;

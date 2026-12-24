@@ -374,3 +374,28 @@ describe('suggestion, trial and sharing', () => {
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('#p=') }));
   });
 });
+
+describe('real dates on the board', () => {
+  const list = [...places, mk('bao-tang-dak-lak', 'Bảo tàng Đắk Lắk')];
+
+  it('names days with their date in headings and day strips', () => {
+    show(planOf({ '1-sang': ['a'] }, { startDate: '2027-01-16' }));
+    expect(screen.getByRole('heading', { level: 3, name: 'Ngày 1, thứ Bảy 16/1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Ngày 1, thứ Bảy 16\/1, 1 điểm/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ngày 2, Chủ nhật 17/1, trống' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Chọn ngày đi' })).toBeNull();
+  });
+  it('offers to choose a date while there is none', () => {
+    const onPickDate = vi.fn();
+    show(planOf({ '1-sang': ['a'] }), { onPickDate });
+    expect(screen.getByRole('heading', { level: 3, name: 'Ngày 1' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Chọn ngày đi' }));
+    expect(onPickDate).toHaveBeenCalled();
+  });
+  it('flags a visit that falls on a closing day on the item itself', () => {
+    show(planOf({ '1-sang': ['bao-tang-dak-lak', 'a'] }, { startDate: '2027-01-18' }), { places: list });
+    const item = document.querySelector('[data-item="bao-tang-dak-lak"]')!;
+    expect(item).toHaveTextContent('Nghỉ thứ Hai, đổi ngày');
+    expect(screen.getAllByText('Nghỉ thứ Hai, đổi ngày')).toHaveLength(1);
+  });
+});

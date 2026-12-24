@@ -174,6 +174,7 @@ export default function App() {
           }}
           onWide={setAllDays}
           onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
+          onPickDate={() => nav.navigate({ area: 'chuan-bi' })}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}

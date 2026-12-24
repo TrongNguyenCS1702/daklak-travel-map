@@ -16,8 +16,6 @@ export interface BudgetRow {
 }
 
 export const MAX_AMOUNT = 10_000_000_000;
-/** Bằng giới hạn `people` của Plan trong itinerary.ts (ở đó không export). */
-export const MAX_PEOPLE = 20;
 
 /** null là để trống, undefined là gõ sai. Nhận "600.000", "600k", "1,5tr", "1tr5", "1,5 triệu". */
 export function parseMoney(text: string): number | null | undefined {

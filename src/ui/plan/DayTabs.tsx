@@ -6,6 +6,7 @@ import {
   type DayNumber,
 } from '../../lib/itinerary';
 import { fmtClock, slotTimeline } from '../../lib/timeline';
+import { dayLabel } from '../../lib/tripDate';
 import { itemName, useBoard } from './board';
 
 const AXIS_END = 1290;
@@ -47,8 +48,8 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
         const end = (times[times.length - 1]?.leaveMin ?? 0) + (last.times.length ? home : 0);
         const over = slots.some((s) => s.load.overloaded);
         const label = times.length
-          ? `Ngày ${day}, ${times.length} điểm, từ ${fmtClock(plan.dayStart?.[day] ?? DEFAULT_DAY_START)} tới ${fmtClock(end)}${over ? ', có buổi quá giờ' : ''}`
-          : `Ngày ${day}, trống`;
+          ? `${dayLabel(plan, day)}, ${times.length} điểm, từ ${fmtClock(plan.dayStart?.[day] ?? DEFAULT_DAY_START)} tới ${fmtClock(end)}${over ? ', có buổi quá giờ' : ''}`
+          : `${dayLabel(plan, day)}, trống`;
         const half = keys.length === 1;
         return (
           <button
