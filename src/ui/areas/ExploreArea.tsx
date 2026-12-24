@@ -1,43 +1,111 @@
-import type { CultureSectionId, Place } from '../../data/types';
-import FilterBar, { type FilterValue } from '../FilterBar';
-import PlaceList from '../PlaceList';
-import PlaceSheet from '../PlaceSheet';
-import '../panel.css';
+import { useRef, useState } from 'react';
+import type { Category, CultureSectionId, Place } from '../../data/types';
+import { driveMinutes } from '../../lib/driveTime';
+import { addToSlot, placeAt, removeFromPlan, type Plan, type SlotKey } from '../../lib/itinerary';
+import ExploreView from '../explore/ExploreView';
+import PlaceDetail from '../explore/PlaceDetail';
+import { slotText } from '../explore/planText';
+import SlotPicker from '../explore/SlotPicker';
+import { useStaleLayerGuard } from '../explore/useBackLayer';
+import { cardSelector, useReturnFocus } from '../explore/useReturnFocus';
+import type { Level } from '../shell/sheetLevels';
+import '../explore/explore.css';
 
 export interface ExploreAreaProps {
+  /** Đã lọc theo ô tìm và loại; bản đồ nhận đúng danh sách này. */
   places: Place[];
-  filter: FilterValue;
-  onFilter: (value: FilterValue) => void;
+  /** Mọi điểm, kể cả điểm ẩn, để tính giờ cho lịch cũ. */
+  allPlaces: Place[];
+  plan: Plan;
+  query: string;
+  onQuery: (q: string) => void;
+  categories: Category[];
+  onCategories: (v: Category[]) => void;
   /** Điểm đang mở trang chi tiết (theo `#/kham-pha/<id>`), null là đang ở danh sách. */
   selected: Place | null;
-  inPlan: boolean;
+  level: Level;
+  /** Điện thoại: khu nằm trong tấm kéo, ô tìm nổi trên bản đồ. */
+  floating: boolean;
+  hoveredId: string | null;
+  onHoverPlace: (id: string | null) => void;
+  onFocusPlace: (id: string) => void;
   onOpenPlace: (id: string) => void;
   onClosePlace: () => void;
-  onAdd: (place: Place) => void;
+  /** Thêm, đổi buổi, bỏ: `message` là câu báo. */
+  onChangePlan: (plan: Plan, message: string) => void;
   onOpenCulture: (id: CultureSectionId) => void;
+  onShowOnMap: () => void;
+  drive?: (a: string, b: string) => number;
 }
 
-/** Khu Khám phá: chip lọc và danh sách, trang chi tiết nằm đè lên để giữ vị trí cuộn. */
+/** Khu Khám phá: danh sách thẻ, trang chi tiết nằm đè lên để giữ vị trí cuộn, lớp chọn buổi. */
 export default function ExploreArea(props: ExploreAreaProps) {
-  const { places, filter, selected } = props;
-  const shown = filter === 'all' ? places : places.filter((p) => p.category === filter);
+  const { plan, selected, floating, drive = driveMinutes } = props;
+  const [picking, setPicking] = useState<Place | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  useReturnFocus(selected?.id ?? null, list);
+  useStaleLayerGuard();
+
+  const pick = (place: Place, slot: SlotKey) => {
+    const verb = placeAt(plan, place.id) === null ? 'thêm vào' : 'chuyển sang';
+    props.onChangePlan(addToSlot(plan, place.id, slot), `Đã ${verb} ${slotText(slot)}.`);
+  };
+  const remove = (place: Place) => {
+    const at = placeAt(plan, place.id);
+    if (!at) return;
+    const from = at === 'unscheduled' ? 'mục Chưa xếp' : `Ngày ${at[0]}`;
+    props.onChangePlan(removeFromPlan(plan, place.id), `Đã bỏ ${place.name} khỏi ${from}.`);
+  };
+
   return (
     <div className="khu">
-      <div className={`khu khu--ds${selected ? ' khu--an' : ''}`}>
-        <FilterBar value={filter} onChange={props.onFilter} />
-        <PlaceList places={shown} onSelect={props.onOpenPlace} />
+      <div className={`khu khu--ds${selected ? ' khu--an' : ''}`} ref={list}>
+        <ExploreView
+          places={props.places}
+          plan={plan}
+          query={props.query}
+          onQuery={props.onQuery}
+          categories={props.categories}
+          onCategories={props.onCategories}
+          hoveredId={props.hoveredId}
+          // Đang xem chi tiết thì ô tìm nổi cũng cất đi.
+          floating={floating && !selected}
+          strip={floating && props.level !== 'cao'}
+          drive={drive}
+          onOpen={props.onOpenPlace}
+          onAdd={setPicking}
+          onHover={props.onHoverPlace}
+          onFocusPlace={props.onFocusPlace}
+        />
       </div>
       {selected && (
         <div className="khu khu--chitiet">
-          <PlaceSheet
+          <PlaceDetail
             key={selected.id}
             place={selected}
-            inPlan={props.inPlan}
-            onAdd={props.onAdd}
-            onOpenCulture={props.onOpenCulture}
+            plan={plan}
+            known={props.allPlaces}
+            drive={drive}
+            compact={floating && props.level === 'thap'}
+            onShowOnMap={floating ? props.onShowOnMap : undefined}
             onClose={props.onClosePlace}
+            onPickSlot={() => setPicking(selected)}
+            onRemove={() => remove(selected)}
+            onOpenCulture={props.onOpenCulture}
           />
         </div>
+      )}
+      {picking && (
+        <SlotPicker
+          place={picking}
+          plan={plan}
+          known={props.allPlaces}
+          drive={drive}
+          onPick={(slot) => pick(picking, slot)}
+          onClose={() => setPicking(null)}
+          // Nút + trên thẻ biến mất sau khi thêm: focus về chính thẻ đó.
+          fallbackFocus={() => list.current?.querySelector<HTMLElement>(cardSelector(picking.id))}
+        />
       )}
     </div>
   );

@@ -27,7 +27,8 @@ export function viewInsets(desktop: boolean, covered: { top: number; bottom: num
   if (desktop) return { top: covered.top + 64, bottom: covered.bottom + 64, left: 120, right: 120 };
   // Lịch trình không có ô tìm, tấm lại cao: tận dụng dải bản đồ còn lại, chừa cột nút bên phải.
   if (plan) return { top: covered.top + 48, bottom: covered.bottom + 8, left: 36, right: 68 };
-  return { top: covered.top + 112, bottom: covered.bottom + 24, left: 40, right: 40 };
+  // 112 đã gồm ô tìm nổi (covered.top), không cộng hai lần.
+  return { top: Math.max(112, covered.top + 50), bottom: covered.bottom + 24, left: 40, right: 40 };
 }
 
 /** Mức zoom lớn nhất mà khung bao các điểm còn lọt vùng nhìn thấy, khung nằm giữa vùng đó. */

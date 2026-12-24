@@ -36,3 +36,15 @@ describe('nextLevel', () => {
     expect([nextLevel('thap'), nextLevel('vua'), nextLevel('cao')]).toEqual(['vua', 'cao', 'thap']);
   });
 });
+
+describe('nextLevel with levels of equal height', () => {
+  it('skips the twin and lands on the higher of the two, so content can scroll', () => {
+    const top = { thap: 76, vua: 254, cao: 254 };
+    expect(nextLevel('vua', top)).toBe('thap');
+    expect(nextLevel('thap', top)).toBe('cao');
+    expect(nextLevel('cao', top)).toBe('thap');
+    const bottom = { thap: 212, vua: 212, cao: 328 };
+    expect(nextLevel('vua', bottom)).toBe('cao');
+    expect(nextLevel('cao', bottom)).toBe('vua');
+  });
+});

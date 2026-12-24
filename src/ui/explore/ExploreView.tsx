@@ -1,0 +1,113 @@
+import { useEffect, useRef } from 'react';
+import type { Category, Place } from '../../data/types';
+import { placeAt, type Plan } from '../../lib/itinerary';
+import PlaceCard from './PlaceCard';
+import { FilterChips, SearchBox } from './SearchFilter';
+
+/** Thẻ đứng yên chừng này thì bản đồ mới dời tới. */
+const REST_MS = 150;
+
+export interface ExploreViewProps {
+  places: Place[];
+  plan: Plan;
+  query: string;
+  onQuery: (q: string) => void;
+  categories: Category[];
+  onCategories: (v: Category[]) => void;
+  /** Điểm đang được pin hoặc thẻ rê vào. */
+  hoveredId: string | null;
+  floating: boolean;
+  /** Dải thẻ vuốt ngang (điện thoại, tấm chưa kéo hết). */
+  strip: boolean;
+  drive: (a: string, b: string) => number;
+  onOpen: (id: string) => void;
+  onAdd: (place: Place) => void;
+  onHover: (id: string | null) => void;
+  onFocusPlace: (id: string) => void;
+}
+
+/** Thẻ sát mép trái dải nhất. */
+function restingCard(strip: HTMLElement): string | undefined {
+  const left = strip.getBoundingClientRect().left;
+  const cards = [...strip.children] as HTMLElement[];
+  const end = strip.scrollLeft > 0 && strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 2;
+  const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().left - left - 16);
+  const best = end ? cards.at(-1) : cards.sort((a, b) => distance(a) - distance(b))[0];
+  return best?.dataset.id;
+}
+
+export default function ExploreView(props: ExploreViewProps) {
+  const { places, query, categories, strip } = props;
+  const list = useRef<HTMLUListElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const filtered = !!query.trim() || categories.length > 0;
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // Đổi điều kiện lọc thì xem lại từ thẻ đầu.
+  useEffect(() => {
+    list.current?.scrollTo?.({ left: 0 });
+    list.current?.parentElement?.scrollTo?.({ top: 0 });
+  }, [query, categories]);
+
+  return (
+    <div className={`kp${strip ? ' kp--dai' : ''}`}>
+      <SearchBox query={query} onQuery={props.onQuery} floating={props.floating} />
+      <FilterChips value={categories} onChange={props.onCategories} />
+      {/* Chỗ đứng của focus khi điểm vừa xem không còn trong danh sách; chỉ hiện khi đang được focus. */}
+      <h2 className="kp__dau" tabIndex={-1}>
+        Danh sách điểm
+      </h2>
+      <p className={`kp__so${strip && !filtered ? ' sr-only' : ''}`} role="status">
+        {places.length > 0 ? `${places.length} điểm` : ''}
+      </p>
+      <div className="kp__cuon khu__cuon">
+        {places.length === 0 ? (
+          <div className="kp__trong">
+            <p role="status">
+              {query.trim()
+                ? `Không có điểm nào tên "${query.trim()}". Thử tên ngắn hơn hoặc bỏ bộ lọc.`
+                : 'Không có điểm nào thuộc loại đã chọn.'}
+            </p>
+            <button
+              type="button"
+              className="btn btn--phu"
+              onClick={() => {
+                props.onQuery('');
+                props.onCategories([]);
+              }}
+            >
+              Xoá tìm kiếm
+            </button>
+          </div>
+        ) : (
+          <ul
+            ref={list}
+            className={strip ? 'kp__dai' : 'kp__luoi'}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              clearTimeout(timer.current);
+              if (!strip) return;
+              timer.current = setTimeout(() => {
+                const id = restingCard(el);
+                if (id) props.onFocusPlace(id);
+              }, REST_MS);
+            }}
+          >
+            {places.map((p) => (
+              <PlaceCard
+                key={p.id}
+                place={p}
+                at={placeAt(props.plan, p.id)}
+                marked={props.hoveredId === p.id}
+                drive={props.drive}
+                onOpen={props.onOpen}
+                onAdd={props.onAdd}
+                onHover={props.onHover}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

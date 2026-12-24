@@ -1,16 +1,17 @@
 /** Địa chỉ trong trang (hash) ↔ khu đang xem. */
-import { PLACES } from '../data/places';
-import { CULTURE_SECTION_IDS, type CultureSectionId } from '../data/types';
+import { GUIDE } from '../content/guide';
+import { VISIBLE_PLACES } from '../data/places';
 
 export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
 export type DayNumber = 1 | 2 | 3;
 export type Route =
   | { area: 'kham-pha'; placeId?: string }
   | { area: 'lich-trinh'; day?: DayNumber }
-  | { area: 'cam-nang'; sectionId?: CultureSectionId }
+  | { area: 'cam-nang'; sectionId?: string }
   | { area: 'chuan-bi' };
 
-const PLACE_IDS = new Set(PLACES.map((p) => p.id));
+// Điểm ẩn không có trang: địa chỉ của nó đưa về danh sách.
+const PLACE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
 const HOME: Route = { area: 'kham-pha' };
 
 export const isShareHash = (hash: string) => hash.startsWith('#p=');
@@ -27,8 +28,7 @@ export function parseRoute(hash: string): Route {
   }
   if (area === 'cam-nang') {
     if (!sub) return { area };
-    const sectionId = CULTURE_SECTION_IDS.find((id) => id === sub);
-    return sectionId ? { area, sectionId } : HOME;
+    return GUIDE.some((s) => s.id === sub) ? { area, sectionId: sub } : { area };
   }
   if (area === 'chuan-bi' && !sub) return { area };
   return HOME;

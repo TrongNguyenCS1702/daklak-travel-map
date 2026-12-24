@@ -58,6 +58,9 @@ describe('insets around the covered area', () => {
   it('leaves room for the search box and the sheet on a phone', () => {
     expect(viewInsets(false, { top: 0, bottom: 348 })).toEqual({ top: 112, bottom: 372, left: 40, right: 40 });
   });
+  it('does not count the floating search box twice', () => {
+    expect(viewInsets(false, { top: 62, bottom: 348 }).top).toBe(112);
+  });
   it('gives the plan the whole strip above its tall sheet, clear of the buttons', () => {
     expect(viewInsets(false, { top: 0, bottom: 568 }, true)).toEqual({ top: 48, bottom: 576, left: 36, right: 68 });
   });

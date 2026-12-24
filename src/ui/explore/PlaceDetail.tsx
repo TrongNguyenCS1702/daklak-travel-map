@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react';
+import { BMT_ORIGIN, type CultureSectionId, type Place } from '../../data/types';
+import { fmtMinutes } from '../../lib/format';
+import { placeAt, type Plan } from '../../lib/itinerary';
+import { placeUrl } from '../../lib/mapsLink';
+import Icon from '../Icon';
+import { playTime } from './PlaceCard';
+import PlaceFacts from './PlaceFacts';
+import PlacePhoto from './PlacePhoto';
+import PlanStatus from './PlanStatus';
+import './detail.css';
+
+export interface PlaceDetailProps {
+  place: Place;
+  plan: Plan;
+  known: Place[];
+  drive: (a: string, b: string) => number;
+  /** Điện thoại: có nút "Xem trên bản đồ". */
+  onShowOnMap?: () => void;
+  /** Tấm ở mức thấp: chỉ còn tên và giờ lái. */
+  compact?: boolean;
+  onClose: () => void;
+  onPickSlot: () => void;
+  onRemove: () => void;
+  onOpenCulture: (id: CultureSectionId) => void;
+}
+
+/** Ảnh vuốt ngang, mỗi ảnh một dòng ghi công. */
+function Gallery({ place }: { place: Place }) {
+  const [index, setIndex] = useState(0);
+  if (place.photos.length === 0) return <PlacePhoto place={place} variant="hero" />;
+  const many = place.photos.length > 1;
+  return (
+    <div className="ct__anh">
+      <div
+        className="ct__dai"
+        tabIndex={many ? 0 : undefined}
+        role={many ? 'group' : undefined}
+        aria-label={many ? 'Ảnh, vuốt ngang để xem thêm' : undefined}
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+      >
+        {place.photos.map((ph) => (
+          <figure key={ph.src}>
+            <PlacePhoto place={place} photo={ph} variant="hero" />
+            <figcaption>
+              Ảnh: {ph.credit},{' '}
+              <a href={ph.sourceUrl} target="_blank" rel="noreferrer noopener">
+                {ph.license}
+              </a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {many && (
+        <span className="ct__dem" aria-hidden="true">
+          {index + 1}/{place.photos.length}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default function PlaceDetail(props: PlaceDetailProps) {
+  const { place, plan, drive } = props;
+  const back = useRef<HTMLButtonElement>(null);
+  const planned = placeAt(plan, place.id) !== null;
+  useEffect(() => back.current?.focus({ preventScroll: true }), []);
+  // "Bỏ khỏi lịch", "Xem trên bản đồ" và ảnh tự biến mất khi dùng: kéo focus về để Escape vẫn đóng được.
+  const showsMap = !!props.onShowOnMap;
+  useEffect(() => {
+    const active = document.activeElement;
+    const lost = !active || active === document.body || (props.compact && !!active.closest('.ct__nut'));
+    if (lost) back.current?.focus({ preventScroll: true });
+  }, [planned, showsMap, props.compact]);
+
+  return (
+    <article
+      className={`ct${props.compact ? ' ct--gon' : ''}`}
+      aria-label={place.name}
+      onKeyDown={(e) => e.key === 'Escape' && props.onClose()}
+    >
+      <div className="ct__tren">
+        <button type="button" className="ct__noi ct__lui" aria-label="Quay lại danh sách" ref={back} onClick={props.onClose}>
+          <Icon name="quay-lai" size={22} />
+        </button>
+        {props.onShowOnMap && !props.compact && (
+          <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
+            <Icon name="kham-pha" size={20} />
+            Xem trên bản đồ
+          </button>
+        )}
+      </div>
+      <div className="ct__cuon khu__cuon">
+        {!props.compact && <Gallery place={place} />}
+        <div className="ct__than">
+          <h2 className="ct__ten">{place.name}</h2>
+          <ul className="ct__gio">
+            <li>
+              <Icon name="o-to" size={18} />
+              <span>{fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột</span>
+            </li>
+            <li>
+              <Icon name="dong-ho" size={18} />
+              <span>Chơi {playTime(place.durationMin)}</span>
+            </li>
+          </ul>
+          <PlanStatus place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
+          <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
+        </div>
+      </div>
+      <div className="ct__nut">
+        <button type="button" className="btn btn--primary" onClick={props.onPickSlot}>
+          {planned ? 'Đổi buổi' : 'Thêm vào lịch'}
+        </button>
+        <a className="btn btn--phu" href={placeUrl(place)} target="_blank" rel="noreferrer noopener">
+          <Icon name="chi-duong" size={20} />
+          Chỉ đường
+        </a>
+      </div>
+    </article>
+  );
+}

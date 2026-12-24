@@ -20,8 +20,8 @@ function Harness({ onPick = () => {}, start = 'vua' as Level }) {
 const sheet = () => screen.getByRole('region', { name: 'Danh sách' });
 const handle = () => screen.getByRole('button', { name: /(Mở rộng|Thu gọn) danh sách/ });
 /** jsdom không có PointerEvent đầy đủ: tự gắn toạ độ và thời gian. */
-const pointer = (el: Element, type: string, y: number, at: number) => {
-  const e = new MouseEvent(type, { bubbles: true, clientX: 0, clientY: y, button: 0 });
+const pointer = (el: Element, type: string, y: number, at: number, buttons = type === 'pointerup' ? 0 : 1) => {
+  const e = new MouseEvent(type, { bubbles: true, clientX: 0, clientY: y, button: 0, buttons });
   Object.defineProperty(e, 'timeStamp', { value: at });
   fireEvent(el, e);
 };
@@ -99,6 +99,50 @@ describe('Sheet', () => {
     touch('touchmove', 440, 2000);
     touch('touchend', 440, 2000);
     expect(sheet().style.height).toBe('348px');
+  });
+
+  it('after a touch drag, which sends no click, the next tap still works', () => {
+    const onPick = vi.fn();
+    render(<Harness start="cao" onPick={onPick} />);
+    const item = screen.getByRole('button', { name: 'một điểm' });
+    const touch = (type: string, y: number, at: number) => {
+      const e = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : [{ clientX: 0, clientY: y }] });
+      Object.defineProperty(e, 'timeStamp', { value: at });
+      fireEvent(item, e);
+    };
+    // Kéo nhẹ rồi thả: tấm vẫn ở mức cao.
+    touch('touchstart', 100, 1000);
+    touch('touchmove', 140, 2000);
+    touch('touchend', 140, 2000);
+    pointer(item, 'pointerdown', 200, 3000);
+    pointer(item, 'pointerup', 200, 3050);
+    fireEvent.click(item);
+    expect(onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it('forgets a press released outside: hovering back does not drag', () => {
+    render(<Harness />);
+    pointer(handle(), 'pointerdown', 500, 1000);
+    pointer(handle(), 'pointermove', 300, 2000, 0);
+    expect(sheet().style.height).toBe('348px');
+  });
+
+  it('a tap skips a level that would look the same', () => {
+    const low = { thap: 76, vua: 254, cao: 254 };
+    function Short() {
+      const [level, setLevel] = useState<Level>('vua');
+      return (
+        <Sheet mode="sheet" label="Danh sách" level={level} heights={low} onLevelChange={setLevel}>
+          x
+        </Sheet>
+      );
+    }
+    render(<Short />);
+    fireEvent.click(handle());
+    expect(sheet().style.height).toBe('76px');
+    fireEvent.click(handle());
+    expect(handle()).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('a page has no handle and no fixed height', () => {

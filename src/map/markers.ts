@@ -2,15 +2,6 @@
 import type { Category } from '../data/types';
 import type { Pin } from './clusters';
 
-/** Danh sách điểm cũ còn dùng; cột mốc trên bản đồ vẽ icon riêng. */
-export const CATEGORY_ICON: Record<Category, string> = {
-  'thien-nhien': '🌿',
-  'buon-lang': '🏡',
-  'an-uong': '🍜',
-  'ca-phe': '☕',
-  'luu-tru': '🛏️',
-};
-
 /** Đường nét chép từ src/ui/Icon.tsx. */
 const PATHS: Record<Category, string> = {
   'thien-nhien': 'M12 21v-8M12 16.5l3-2.5M12 3c3 0 5 2 5 4.3 1.8.6 2.8 2 2.8 3.7 0 2.2-1.8 3.8-4 3.8H8.2c-2.2 0-4-1.6-4-3.8 0-1.7 1-3.1 2.8-3.7C7 5 9 3 12 3Z',

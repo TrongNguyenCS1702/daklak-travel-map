@@ -1,16 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
-import type { Place } from './data/types';
-import { addToPlan } from './lib/itinerary';
+import type { Category } from './data/types';
+import type { Plan } from './lib/itinerary';
 import { dayStops } from './lib/timeline';
 import { usePlanSession } from './lib/usePlanSession';
 import { useRoute } from './lib/useRoute';
-import { whereIs } from './lib/whereIs';
-import type { FilterValue } from './ui/FilterBar';
 import ExploreArea from './ui/areas/ExploreArea';
 import GuideArea from './ui/areas/GuideArea';
 import ItineraryArea from './ui/areas/ItineraryArea';
 import PrepareArea from './ui/areas/PrepareArea';
+import { filterPlaces } from './ui/explore/filterPlaces';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
@@ -24,9 +23,23 @@ export default function App() {
   const { plan } = session;
   const nav = useRoute();
   const { route } = nav;
-  const selected = (route.area === 'kham-pha' && PLACES.find((p) => p.id === route.placeId)) || null;
+  const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
-  const [filter, setFilter] = useState<FilterValue>('all');
+  const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  /** Thẻ đang đứng yên trong dải vuốt: bản đồ mới sẽ đọc để dời tới điểm đó. */
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  void focusedId;
+  const exploring = route.area === 'kham-pha';
+  const shown = useMemo(() => filterPlaces(VISIBLE_PLACES, query, categories), [query, categories]);
+  // Bản đồ hiện đúng những điểm đang lọc; điểm đang mở thì luôn có.
+  const mapPlaces = useMemo(() => {
+    const list = exploring ? shown : VISIBLE_PLACES;
+    return selected && !list.includes(selected) ? [...list, selected] : list;
+  }, [exploring, shown, selected]);
+  /** Điện thoại: ô tìm nổi che mép trên bản đồ. */
+  const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -39,16 +52,14 @@ export default function App() {
   }, [toast]);
 
   const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
-  const mapPlaces = VISIBLE_PLACES.filter((p) => mapMode === 'lich-trinh' || filter === 'all' || p.category === filter);
   const stops = ([1, 2, 3] as const).flatMap((day) => dayStops(plan, day).map((s) => ({ ...s, day })));
   const openPlace = (id: string) => {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
   };
-  const onAdd = (place: Place) => {
-    const next = addToPlan(plan, place, PLACES);
+  const changePlan = (next: Plan, message: string) => {
     session.change(next);
-    setToast(`Đã thêm ${place.name} vào ${whereIs(next, place.id)}.`);
+    setToast(message);
   };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
@@ -92,21 +103,36 @@ export default function App() {
     >
       {route.area === 'kham-pha' && (
         <ExploreArea
-          places={PLACES}
-          filter={filter}
-          onFilter={setFilter}
+          places={shown}
+          allPlaces={PLACES}
+          plan={plan}
+          query={query}
+          onQuery={setQuery}
+          categories={categories}
+          onCategories={setCategories}
           selected={selected}
-          inPlan={!!selected && whereIs(plan, selected.id) !== null}
+          level={sheet.level}
+          floating={sheet.mode === 'sheet'}
+          hoveredId={hoveredId}
+          onHoverPlace={setHoveredId}
+          onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
-          onAdd={onAdd}
+          onChangePlan={changePlan}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
+          onShowOnMap={() => sheet.setLevel('thap')}
         />
       )}
       {route.area === 'lich-trinh' && (
         <ItineraryArea plan={plan} places={PLACES} onChange={session.change} onOpenPlace={openPlace} day={route.day} />
       )}
-      {route.area === 'cam-nang' && <GuideArea sectionId={route.sectionId ?? null} />}
+      {route.area === 'cam-nang' && (
+        <GuideArea
+          sectionId={route.sectionId ?? null}
+          onSectionChange={(id) => nav.replace({ area: 'cam-nang', sectionId: id ?? undefined })}
+          onOpenPlace={openPlace}
+        />
+      )}
       {route.area === 'chuan-bi' && <PrepareArea />}
     </Sheet>
   );
@@ -125,7 +151,7 @@ export default function App() {
             stops={stops}
             activeDay={(route.area === 'lich-trinh' && route.day) || null}
             selectedId={selected?.id ?? null}
-            covered={sheet.covered}
+            covered={{ top: searchCover, bottom: sheet.covered.bottom }}
             onSelect={(id) => (id ? openPlace(id) : nav.close())}
             onUserPan={sheet.lower}
           />
