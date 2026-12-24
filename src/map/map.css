@@ -17,7 +17,7 @@
 .pin {
   --pin: var(--bazan);
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0;
-  background: transparent; color: #fff; font: inherit; cursor: pointer;
+  border-radius: 50%; background: transparent; color: #fff; font: inherit; cursor: pointer;
 }
 .pin::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
 .pin__drop {
@@ -39,6 +39,7 @@
 .pin--small { width: 32px; height: 32px; }
 .pin--small .pin__icon { font-size: 15px; }
 .pin--faded { opacity: 0.55; filter: grayscale(0.5); width: 30px; height: 30px; }
+.pin--faded::after { inset: -7px; } /* 30px + 2x7 = vùng chạm 44px */
 .pin--faded .pin__icon { font-size: 14px; }
 .pin--faded .pin__later { display: block; }
 .pin--selected { opacity: 1; filter: none; }

@@ -45,7 +45,11 @@ a { color: var(--bazan); }
     var(--bazan);
 }
 
-.app__body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
+.app__body {
+  position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr;
+  /* Hàng không được cao theo nội dung cột lịch trình: nội dung đó tự cuộn. */
+  grid-template-rows: minmax(0, 1fr);
+}
 .app__stage { position: relative; min-height: 0; background: var(--kem); overflow: hidden; }
 
 /* Thông báo về lịch từ link */

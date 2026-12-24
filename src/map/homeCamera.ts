@@ -29,9 +29,10 @@ export function homeCamera(points: LngLat[], size: Size, insets: Insets): Camera
   const ys = points.map((p) => mercY(p[1]));
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+  // Khung quá thấp thì vùng còn lại có thể âm: giữ ít nhất 1px để không ra NaN.
   const fit = Math.min(
-    (size.width - insets.left - insets.right) / ((right - left) * TILE),
-    (size.height - insets.top - insets.bottom) / ((bottom - top) * TILE),
+    Math.max(size.width - insets.left - insets.right, 1) / ((right - left) * TILE),
+    Math.max(size.height - insets.top - insets.bottom, 1) / ((bottom - top) * TILE),
   );
   const zoom = Math.min(Math.log2(fit), MAX_ZOOM);
   const world = TILE * 2 ** zoom;

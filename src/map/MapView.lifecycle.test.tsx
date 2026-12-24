@@ -145,11 +145,42 @@ describe('loading and fallback', () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('falls back when the map has not loaded after 20 seconds', async () => {
+  const setHidden = (hidden: boolean) => vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
+
+  it('falls back when the style is not ready after 20 seconds', async () => {
     await mount(false);
     await tick(19_000);
     expect(onFallback).not.toHaveBeenCalled();
     await tick(1_500);
+    expect(onFallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives tiles up to 60 seconds in total once the style is ready', async () => {
+    const { map } = await mount(false);
+    await tick(5_000);
+    map.fire('style.load');
+    await tick(54_000);
+    expect(onFallback).not.toHaveBeenCalled();
+    expect(screen.getByText('Đang tải bản đồ…')).toBeInTheDocument();
+    await tick(1_500);
+    expect(onFallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('never falls back after the map has loaded', async () => {
+    const { map } = await mount(false);
+    map.fire('style.load');
+    await act(async () => map.fire('load'));
+    await tick(120_000);
+    expect(onFallback).not.toHaveBeenCalled();
+  });
+
+  it('does not count time while the tab is hidden', async () => {
+    setHidden(true);
+    await mount(false);
+    await tick(300_000);
+    expect(onFallback).not.toHaveBeenCalled();
+    setHidden(false);
+    await tick(21_000);
     expect(onFallback).toHaveBeenCalledTimes(1);
   });
 });

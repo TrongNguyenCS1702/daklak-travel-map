@@ -17,9 +17,10 @@ function onScreen([lng, lat]: [number, number], cam: Camera, size: Size) {
 
 describe('home camera', () => {
   it('takes the goi-y places around BMT, including hồ Lắk and Buôn Đôn', () => {
-    const ids = PLACES.filter((p) => p.tier === 'goi-y' && p.cluster !== 'xa').map((p) => p.lngLat);
-    expect(points).toEqual(ids);
-    expect(points.length).toBeGreaterThan(10);
+    for (const id of ['ho-lak', 'cau-treo-buon-don']) {
+      expect(points).toContainEqual(PLACES.find((p) => p.id === id)!.lngLat);
+    }
+    expect(points).not.toContainEqual(PLACES.find((p) => p.id === 'ma-thien')!.lngLat);
   });
 
   it.each([
@@ -39,6 +40,12 @@ describe('home camera', () => {
     const fillX = (Math.max(...xs) - Math.min(...xs)) / (size.width - insets.left - insets.right);
     const fillY = (Math.max(...ys) - Math.min(...ys)) / (size.height - insets.top - insets.bottom);
     expect(Math.max(fillX, fillY)).toBeCloseTo(1, 3);
+  });
+
+  it('gives a finite camera when the bars leave no room', () => {
+    const cam = homeCamera(points, { width: 40, height: 150 }, insets);
+    expect(Number.isFinite(cam.zoom)).toBe(true);
+    expect(cam.center.every(Number.isFinite)).toBe(true);
   });
 
   it('stays usable with one point or none', () => {

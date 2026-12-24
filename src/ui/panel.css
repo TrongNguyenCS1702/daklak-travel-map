@@ -96,7 +96,7 @@
 @media (min-width: 900px) {
   .planbar { display: none; }
   .panelwrap {
-    position: static; z-index: auto; height: auto; transform: none; visibility: visible; border-radius: 0;
+    position: static; z-index: auto; height: auto; min-height: 0; transform: none; visibility: visible; border-radius: 0;
     box-shadow: -4px 0 20px rgba(50, 22, 10, 0.2); border-left: 3px solid var(--bazan);
   }
   .panel__close { display: none; }

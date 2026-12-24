@@ -3,6 +3,7 @@ import type { Map as MLMap, Marker, StyleSpecification } from 'maplibre-gl';
 import type { Category, Place } from '../data/types';
 import { BMT_ORIGIN } from '../data/types';
 import { homeCamera, homePoints } from './homeCamera';
+import { watchLoad, type LoadWatchdog } from './loadWatchdog';
 import { applyTheme, PALETTE } from './mapTheme';
 import { applyMarkerState, createMarkerElement, markerState } from './markers';
 import './map.css';
@@ -10,7 +11,6 @@ import { hasWebGL, prefersReducedMotion } from './webgl';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 export const TERRARIUM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-const LOAD_TIMEOUT_MS = 20_000;
 const ORBIT_MS = 8_000;
 
 export interface MapViewProps {
@@ -86,15 +86,15 @@ export default function MapView({
     let cancelled = false;
     let map: MLMap | null = null;
     let failed = false;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let watchdog: LoadWatchdog | undefined;
     const fail = () => {
       if (failed || cancelled) return;
       failed = true;
-      clearTimeout(timeout);
+      watchdog?.stop();
       cb.current.onFallback();
     };
     // Chỉ bỏ cuộc khi không dựng nổi bản đồ; lỗi tile lẻ không tính.
-    timeout = setTimeout(fail, LOAD_TIMEOUT_MS);
+    watchdog = watchLoad(fail);
 
     (async () => {
       try {
@@ -144,6 +144,8 @@ export default function MapView({
         // Mạng chập chờn làm vài tile lỗi là bình thường: ghi lại, không bỏ bản đồ.
         m.on('error', (e: { error?: unknown }) => console.warn('Lỗi bản đồ:', e.error));
 
+        m.on('style.load', () => watchdog?.styleReady());
+
         m.on('load', () => {
           if (cancelled) return;
           m.addSource('dem', {
@@ -189,7 +191,7 @@ export default function MapView({
             if (!wantTerrain && has) m.setTerrain(null);
           });
 
-          clearTimeout(timeout);
+          watchdog?.stop();
           if (reduced) {
             m.jumpTo(home());
           } else {
@@ -220,7 +222,7 @@ export default function MapView({
 
     return () => {
       cancelled = true;
-      clearTimeout(timeout);
+      watchdog?.stop();
       stopOrbit();
       for (const { marker } of markersRef.current.values()) marker.remove();
       markersRef.current.clear();
