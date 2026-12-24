@@ -1,0 +1,657 @@
+{
+ "decisions": [
+  {
+   "placeId": "cho-dem-bmt",
+   "decision": "bo",
+   "facts": {
+    "note": "Không đưa chợ đêm vào lịch trình."
+   },
+   "evidence": [
+    {
+     "url": "https://tuoitre.vn/tieu-thuong-cho-buon-ma-thuot-nhap-nhom-hoat-dong-tro-lai-20250611133440745.htm",
+     "publishedAt": "2025-06-11",
+     "says": "Thành phố yêu cầu đơn vị vận hành tạm ngừng chợ đêm từ 12/4; nội dung là chuyện năm 2017 dù đường dẫn mang số 2025."
+    },
+    {
+     "url": "https://top10bmt.com/cho-dem-buon-ma-thuot/",
+     "seenAt": "2026-12-24",
+     "says": "Ghi chú hiện chợ đêm không còn hoạt động (bài không ghi ngày)."
+    },
+    {
+     "url": "https://blog.vexere.com/toi-choi-gi-o-buon-ma-thuot/",
+     "publishedAt": "2026-01-13",
+     "says": "Vẫn liệt kê chợ đêm Buôn Ma Thuột."
+    },
+    {
+     "url": "https://daklak360.vn/post/cho-dem-buon-ma-thuot",
+     "seenAt": "2026-12-24",
+     "says": "Nói chợ ở Điện Biên Phủ, Y Jút, N’Trang Lơng, 17-23h (không ghi ngày)."
+    },
+    {
+     "url": "https://taxi123go.vn/buon-ma-thuot-ve-dem/",
+     "publishedAt": "2026-12-21",
+     "says": "Khuyên đừng dựa tư liệu cũ để tin là đang có chợ."
+    }
+   ],
+   "reason": "Nguồn mâu thuẫn, không có thông báo mở lại hay bài tận nơi có ngày. Không tìm thấy chợ đêm hay phố đi bộ mới được xác nhận (chỉ có đề xuất, kế hoạch)."
+  },
+  {
+   "topic": "quang-truong-10-3",
+   "decision": "dung",
+   "facts": {
+    "name": "Quảng trường 10/3",
+    "lngLat": [
+     108.0514,
+     12.6855
+    ],
+    "coordPrecision": "diem",
+    "note": "Không gian dạo tối; không có lịch biểu diễn hằng đêm."
+   },
+   "evidence": [
+    {
+     "url": "https://blog.vexere.com/toi-choi-gi-o-buon-ma-thuot/",
+     "publishedAt": "2026-01-13",
+     "says": "Mở cả ngày, đông từ khoảng 19h, miễn phí."
+    },
+    {
+     "url": "https://taxi123go.vn/buon-ma-thuot-ve-dem/",
+     "publishedAt": "2026-12-21",
+     "says": "Nhắc quảng trường là một hướng đi buổi tối, sự kiện không diễn hằng đêm."
+    }
+   ],
+   "reason": "Hai nguồn 2026 khớp."
+  },
+  {
+   "topic": "cong-chieng-dinh-ky",
+   "decision": "chua-xac-minh",
+   "facts": {
+    "ke_hoach_2026": "“Âm vang đại ngàn”, 20h tối thứ Bảy tuần giữa và cuối tháng; địa điểm thay đổi (điểm du lịch, nơi công cộng).",
+    "thang_1_2027": "Chưa có lịch. Nếu giữ nếp cũ thì rơi vào khoảng tối 16/1 và 30/1 (suy ra từ lịch, không phải thông báo)."
+   },
+   "evidence": [
+    {
+     "url": "https://tuoitre.vn/chuoi-le-hoi-hoat-dong-hap-dan-nam-2026-tai-dak-lak-dac-biet-le-hoi-ca-ngu-20260117170753257.htm",
+     "publishedAt": "2026-01-17",
+     "says": "Kế hoạch du lịch 2026: cồng chiêng 20h thứ Bảy tuần giữa và cuối tháng tại điểm du lịch, nơi công cộng."
+    },
+    {
+     "url": "https://baophapluat.vn/dak-lak-xay-dung-nhieu-chuong-trinh-kich-cau-du-lich.html",
+     "publishedAt": "2026-01-20",
+     "says": "Cùng lịch, gọi tên “Âm vang đại ngàn”."
+    }
+   ],
+   "reason": "Hai bài đều đưa lại cùng một kế hoạch của tỉnh, chưa phải bằng chứng đang diễn đều và không bao trùm năm 2027. Trên site chỉ nên ghi “nếu có”."
+  },
+  {
+   "placeId": "banh-uot-ba-tui",
+   "decision": "bo",
+   "facts": {
+    "replacedBy": "banh-uot-ban-me"
+   },
+   "evidence": [
+    {
+     "url": "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348",
+     "seenAt": "2026-12-24",
+     "says": "Nguồn cũ của mục này; không thấy quán tên Ba Tui."
+    }
+   ],
+   "reason": "Không tìm thấy quán tên Ba Tui ở bất cứ trang nào đã tra."
+  },
+  {
+   "placeId": "banh-uot-ban-me",
+   "decision": "dung",
+   "facts": {
+    "name": "Bánh ướt chồng đĩa Ban Mê",
+    "address": "125 Nguyễn Khuyến, Buôn Ma Thuột",
+    "phone": "0943 345 335",
+    "luuY": "Có quán cùng tên ở 190 Nguyễn Công Trứ; hai nơi khác địa chỉ."
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/place/details/11576557",
+     "seenAt": "2026-12-24",
+     "says": "Trang Wanderlog (dữ liệu Google): 125 Nguyễn Khuyến, đang hoạt động, đánh giá mới nhất 7/2026."
+    },
+    {
+     "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+     "publishedAt": "2026-01-13",
+     "says": "Ghi Bánh ướt Chồng Dĩa Ban Mê, 125 Nguyễn Khuyến."
+    },
+    {
+     "url": "https://diachiviet.com/an-gi-o-buon-ma-thuot/",
+     "publishedAt": "2026-11-04",
+     "says": "Cùng địa chỉ (bài này dựa trên mia.vn, không tính độc lập)."
+    }
+   ],
+   "reason": "Địa chỉ khớp, có đánh giá gần đây."
+  },
+  {
+   "placeId": "ca-te-quan",
+   "decision": "dung",
+   "facts": {
+    "name": "Cà Te Quán (bò nhúng me)",
+    "address": "57 Nguyễn Khuyến, Buôn Ma Thuột",
+    "phone": "0899 374 360",
+    "lngLat": [
+     108.048179,
+     12.694848
+    ],
+    "coordPrecision": "diem",
+    "capNhat": "Giữ địa chỉ đang có; bỏ câu “quán đã chuyển địa chỉ”."
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+     "seenAt": "2026-12-24",
+     "says": "Dữ liệu Google trên Wanderlog: 57 Nguyễn Khuyến, đang hoạt động, đánh giá tới 8/2026, điểm 3,7/5 (hơn 1.000 lượt)."
+    },
+    {
+     "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+     "publishedAt": "2026-01-13",
+     "says": "Ghi Cà Te Quán, 57 Nguyễn Khuyến."
+    }
+   ],
+   "reason": "Hai nguồn khớp và mới. Điểm đánh giá chỉ trung bình, có người chê phục vụ chậm."
+  },
+  {
+   "placeId": "bun-do-thu",
+   "decision": "dung",
+   "facts": {
+    "address": "26 Đinh Tiên Hoàng (có nơi ghi 26A)",
+    "hours": "06:00–23:30",
+    "phu": "Có thêm điểm “Bún đỏ Thu 1” ở 05 Lê Hồng Phong (chỉ thấy ở dữ liệu Google)."
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/place/details/11210799",
+     "seenAt": "2026-12-24",
+     "says": "26A Đinh Tiên Hoàng, tên cũ Phan Đình Giót, đang hoạt động, đánh giá tới 12/2025."
+    },
+    {
+     "url": "https://vntravellive.com/bun-do--mon-an-binh-di-mang-mau-dat-bazan-cua-nguoi-buon-ma-thuot-d40551.html",
+     "publishedAt": "2026-06",
+     "says": "Quán đã chuyển về 26 Đinh Tiên Hoàng, người dân vẫn gọi theo tên đường cũ."
+    },
+    {
+     "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+     "publishedAt": "2026-01-13",
+     "says": "26 Đinh Tiên Hoàng, 6:00–23:30."
+    }
+   ],
+   "reason": "Ba nguồn khớp. Các địa chỉ Phan Đình Giót là địa chỉ cũ."
+  },
+  {
+   "placeId": "bun-chia-co-cuc",
+   "decision": "dung",
+   "facts": {
+    "address": "230 Nguyễn Tất Thành, Buôn Ma Thuột"
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+     "seenAt": "2026-12-24",
+     "says": "Bún giò chìa cô Cúc, 230 Nguyễn Tất Thành, đang hoạt động, đánh giá tới 12/2025."
+    },
+    {
+     "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+     "publishedAt": "2026-01-13",
+     "says": "Bún chìa cô Cúc, 230 Nguyễn Tất Thành."
+    }
+   ],
+   "reason": "Khớp; địa chỉ 126 ghi trước đây không được dùng."
+  },
+  {
+   "placeId": "ga-nuong-linh",
+   "decision": "dung",
+   "facts": {
+    "address": "30/4 Phạm Văn Đồng, Buôn Ma Thuột",
+    "hours": "09:00–21:30"
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+     "seenAt": "2026-12-24",
+     "says": "Gà Nướng Cơm Lam (Lĩnh), đang hoạt động, đánh giá tới 1/2026, 4,8/5 (hơn 700 lượt)."
+    },
+    {
+     "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+     "publishedAt": "2026-01-13",
+     "says": "Cùng tên, địa chỉ, giờ."
+    }
+   ],
+   "reason": "Khớp tên, địa chỉ, giờ."
+  },
+  {
+   "topic": "nem-nuong",
+   "decision": "chua-xac-minh",
+   "facts": {
+    "ungVien": [
+     "Thanh Hùng: 12B Nguyễn Đình Chiểu (Google) hay 27/43 Lê Hồng Phong (bài du lịch)",
+     "Thanh Trầm: 22 Lý Thường Kiệt, chưa thấy nguồn 2025-2026 thứ hai",
+     "Thanh Loan: 226 Y Jút, một nguồn"
+    ]
+   },
+   "evidence": [
+    {
+     "url": "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+     "seenAt": "2026-12-24",
+     "says": "Liệt kê Thanh Hùng và Thanh Trầm đang hoạt động."
+    }
+   ],
+   "reason": "Chưa quán nào đủ hai nguồn khớp và mới; chưa đưa lên site."
+  },
+  {
+   "topic": "bun-do-tran-phu",
+   "decision": "chua-xac-minh",
+   "facts": {
+    "address": "65 Trần Phú"
+   },
+   "evidence": [
+    {
+     "url": "https://lalago.vn/bun-do-buon-ma-thuot/",
+     "publishedAt": "2025-06-25",
+     "says": "Ghi Bún đỏ Trần Phú, 65 Trần Phú."
+    }
+   ],
+   "reason": "Chỉ một nguồn đủ mới và có thể chép lại bài cũ."
+  },
+  {
+   "placeId": "soul-roastery",
+   "decision": "dung",
+   "facts": {
+    "name": "Soul Coffee (Soul Roastery BMT)",
+    "address": "87 Nguyễn Khuyến, Buôn Ma Thuột",
+    "suaLoi": "Số 83 đề xuất trước là sai; bỏ giờ 07:00–22:00 vì nguồn lệch (đóng 18h/21h/22h)."
+   },
+   "evidence": [
+    {
+     "url": "https://soulcoffee.vn/",
+     "seenAt": "2026-12-24",
+     "says": "Trang chính thức: SR2 tại 87 Nguyễn Khuyến."
+    },
+    {
+     "url": "https://wanderlog.com/place/details/5809719",
+     "seenAt": "2026-12-24",
+     "says": "87 Nguyễn Khuyến, đang hoạt động, đánh giá tới 4/2026, giờ 07-18."
+    },
+    {
+     "url": "https://netdep.edu.vn/quan-cafe-lam-viec-o-bmt",
+     "publishedAt": "2026-10-02",
+     "says": "87 Nguyễn Khuyến."
+    }
+   ],
+   "reason": "Trang chính thức và hai nguồn khác khớp."
+  },
+  {
+   "placeId": "arul-coffee",
+   "decision": "dung",
+   "facts": {
+    "name": "Arul House",
+    "address": "188-190 Trần Nhật Duật (nối dài), buôn Akô Dhông",
+    "hours": "06:30–21:30",
+    "phone": "0916 434 478",
+    "suaLoi": "17-19 là địa chỉ trong bài cũ; dùng 188-190 theo trang chính thức."
+   },
+   "evidence": [
+    {
+     "url": "https://arulhouse.vn/pages/lien-lac",
+     "seenAt": "2026-12-24",
+     "says": "Trang chính thức: 188-190 Trần Nhật Duật nối dài, kèm số điện thoại."
+    },
+    {
+     "url": "https://wanderlog.com/place/details/7144592/arul-house",
+     "seenAt": "2026-12-24",
+     "says": "188-190, đang hoạt động, đánh giá tới 11/2026."
+    },
+    {
+     "url": "https://vnguide.vn/restaurant/arul-house",
+     "seenAt": "2026-12-24",
+     "says": "Quán cà phê kiêm nhà hàng Ê Đê trong nhà dài, có gà nướng cơm lam (ghi địa chỉ cũ 17-19)."
+    }
+   ],
+   "reason": "Địa chỉ hiện tại có trang chính thức và dữ liệu Google khớp."
+  },
+  {
+   "placeId": "aeroco-farm",
+   "decision": "dung",
+   "facts": {
+    "name": "Aeroco Coffee Farm",
+    "address": "161 Tổ 6 Cao Thành, phường Ea Kao",
+    "phone": "0847 389 779",
+    "gia": "Tour 250.000đ/khách (trang chính thức)",
+    "suaLoi": "Tên đúng là Aeroco, không phải AeroCoco."
+   },
+   "evidence": [
+    {
+     "url": "https://aeroco.vn/trai-nghiem",
+     "publishedAt": "2026-11-09",
+     "says": "Tour nông trại cạnh hồ Ea Kao, 250.000đ/khách, nên đặt trước; có hoạt động 11/2026."
+    },
+    {
+     "url": "https://wanderlog.com/place/details/10841478/aeroco-specialty-coffee-farm",
+     "seenAt": "2026-12-24",
+     "says": "Tổ 6 Cao Thành, đang hoạt động, đánh giá tới 9/2026."
+    }
+   ],
+   "reason": "Trang chính thức còn cập nhật, khớp nguồn độc lập."
+  },
+  {
+   "topic": "thue-xe-o-to",
+   "decision": "dung",
+   "facts": {
+    "donVi": "Thuê Xe Tự Lái BMT (thuexetulaibmt.com), hotline 0866 526 439",
+    "giaThamKhao": "Sedan 5 chỗ khoảng 600.000–900.000đ/ngày; 7 chỗ từ khoảng 800.000đ, thường quanh 900.000–1.100.000đ",
+    "luuY": "Cần CCCD, bằng lái hạng B và đặt cọc; hỏi giá riêng cho ngày đi."
+   },
+   "evidence": [
+    {
+     "url": "https://thuexetulaibmt.com/",
+     "publishedAt": "2026-06-17",
+     "says": "Trang của đơn vị: sedan từ 600.000đ, 7 chỗ từ 800.000đ; cọc 5-20 triệu hoặc xe máy."
+    },
+    {
+     "url": "https://touring.vn/thue-xe-tu-lai-buon-ma-thuot-dak-lak/",
+     "publishedAt": "2026-06-18",
+     "says": "Bảng giá: sedan khoảng 900.000đ, Xpander 900.000–1.000.000đ."
+    }
+   ],
+   "reason": "Có trang chính thức và nguồn giá thứ hai. Đây không phải đánh giá chất lượng đơn vị; địa chỉ cửa hàng chưa xác minh."
+  },
+  {
+   "topic": "thue-xe-may",
+   "decision": "dung",
+   "facts": {
+    "donVi": "Anh Hưng, B04-L13 Lê Vụ, Buôn Ma Thuột",
+    "giaThamKhao": "Khoảng 120.000–180.000đ/ngày; giao sân bay có thể tính phí (khoảng 50.000đ/chiều)"
+   },
+   "evidence": [
+    {
+     "url": "https://vexere.com/vn/thue-xe/xe-may-anh-hung.vi",
+     "publishedAt": "2026-10-20",
+     "says": "Địa chỉ Lê Vụ, giá 120.000–180.000đ/ngày, phí giao sân bay."
+    },
+    {
+     "url": "https://motortrip.vn/dich-vu/thue-xe-may-buon-ma-thuot",
+     "publishedAt": "2026-05-06",
+     "says": "Anh Hưng: xe số khoảng 120.000đ, tay ga 130.000–160.000đ."
+    }
+   ],
+   "reason": "Giá khớp ở hai nguồn. Không thấy trang riêng của cửa hàng; địa chỉ mới thấy ở một nguồn."
+  },
+  {
+   "topic": "thuyen-doc-moc-ho-lak",
+   "decision": "dung",
+   "facts": {
+    "conChay": true,
+    "noiDi": "Bến buôn Jun, xã Liên Sơn Lắk",
+    "meo": "Mặc áo phao, ngồi yên giữa thuyền; hỏi giá và thời lượng trước khi xuống."
+   },
+   "evidence": [
+    {
+     "url": "https://baodaklak.vn/tin-noi-bat/202510/su-menh-cua-thuyen-doc-moc-8a51747/",
+     "publishedAt": "2025-10",
+     "says": "Quanh hồ còn khoảng 25 thuyền của 21 hộ, có chở khách."
+    },
+    {
+     "url": "https://vietmaptravel.vn/ho-lak.html",
+     "publishedAt": "2026-12-23",
+     "says": "Đi thuyền ở bến buôn Jun, giá hỏi tại bến."
+    }
+   ],
+   "reason": "Báo tỉnh 2025 xác nhận còn hoạt động."
+  },
+  {
+   "topic": "thuyen-doc-moc-gia",
+   "decision": "chua-xac-minh",
+   "facts": {
+    "thayTrenMang": "150.000đ / 30 phút / 2 khách (nguồn 2024 và một trang không ngày)"
+   },
+   "evidence": [
+    {
+     "url": "https://www.vietnambooking.com/du-lich/blog-du-lich/ho-lak.html",
+     "publishedAt": "2024-07-26",
+     "says": "150.000đ/30 phút cho 2 khách."
+    },
+    {
+     "url": "https://daklak360.vn/post/khu-du-lich-ho-lak",
+     "seenAt": "2026-12-24",
+     "says": "Cùng con số, không ghi ngày."
+    }
+   ],
+   "reason": "Không có giá 2025-2026 đáng tin; hai trang giống nhau. Không ghi giá lên site."
+  }
+ ],
+ "newPlaces": [
+  {
+   "id": "bun-do-thu",
+   "name": "Bún đỏ Thu",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.046034,
+    12.677846
+   ],
+   "durationMin": 45,
+   "bestSlot": "chieu",
+   "why": "Tô bún sợi to màu cam đỏ, ăn kèm trứng cút và rau, món rất riêng của Buôn Ma Thuột. Quán Thu là tên quen, trước ở đường Phan Đình Giót.",
+   "tips": [
+    "Tìm đúng số 26 Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
+   ],
+   "photos": [],
+   "sources": [
+    "https://wanderlog.com/place/details/11210799",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "26 Đinh Tiên Hoàng, Buôn Ma Thuột",
+   "hours": "06:00–23:30",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "banh-uot-ban-me",
+   "name": "Bánh ướt chồng đĩa Ban Mê",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.0510627,
+    12.6982291
+   ],
+   "durationMin": 45,
+   "bestSlot": "bat-ky",
+   "why": "Bánh ướt tráng mỏng, mỗi lớp một đĩa, cuốn với thịt nướng và chả. Ăn xong đếm chồng đĩa là biết hai đứa đói cỡ nào.",
+   "tips": [
+    "Đúng quán ở 125 Nguyễn Khuyến; có quán trùng tên ở đường khác.",
+    "Gọi trước nếu đi muộn: 0943 345 335."
+   ],
+   "photos": [],
+   "sources": [
+    "https://wanderlog.com/place/details/11576557",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "125 Nguyễn Khuyến, Buôn Ma Thuột",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "bun-chia-co-cuc",
+   "name": "Bún giò chìa cô Cúc",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.061635,
+    12.690944
+   ],
+   "durationMin": 45,
+   "bestSlot": "sang",
+   "why": "Tô bún với khúc giò heo to hầm mềm, ăn một tô là no tới trưa.",
+   "tips": [
+    "Ăn không nhiều thì hỏi phần nhỏ hoặc chia nhau."
+   ],
+   "photos": [],
+   "sources": [
+    "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "230 Nguyễn Tất Thành, Buôn Ma Thuột",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "ga-nuong-linh",
+   "name": "Gà nướng cơm lam Lĩnh",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.090205,
+    12.683637
+   ],
+   "durationMin": 75,
+   "bestSlot": "toi",
+   "why": "Gà nướng than ăn với cơm lam ống tre, kiểu bữa Tây Nguyên không cần ra tận buôn xa.",
+   "tips": [
+    "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi.",
+    "Gọi đặt gà trước để đỡ chờ: 0932 514 226."
+   ],
+   "photos": [],
+   "sources": [
+    "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "30/4 Phạm Văn Đồng, Buôn Ma Thuột",
+   "hours": "09:00–21:30",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "soul-roastery",
+   "name": "Soul Coffee (Soul Roastery)",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.0483415,
+    12.6950499
+   ],
+   "durationMin": 60,
+   "bestSlot": "bat-ky",
+   "why": "Quán rang xay có vườn nhỏ, chuyên robusta ngon; uống ly phin rồi mua hạt mang về.",
+   "tips": [
+    "Giờ đóng cửa mỗi nơi ghi một kiểu, nên ghé ban ngày."
+   ],
+   "photos": [],
+   "sources": [
+    "https://soulcoffee.vn/",
+    "https://wanderlog.com/place/details/5809719"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "87 Nguyễn Khuyến, Buôn Ma Thuột",
+   "cultureSection": "ca-phe",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "arul-coffee",
+   "name": "Arul House",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "lngLat": [
+    108.047785,
+    12.697231
+   ],
+   "durationMin": 75,
+   "bestSlot": "toi",
+   "why": "Cà phê và món Ê Đê trong nhà dài gỗ giữa vườn, ở buôn Akô Dhông. Ngồi buổi tối đèn vàng rất dễ chịu.",
+   "tips": [
+    "Muốn ăn gà nướng cơm lam thì gọi trước: 0916 434 478."
+   ],
+   "photos": [],
+   "sources": [
+    "https://arulhouse.vn/pages/lien-lac",
+    "https://wanderlog.com/place/details/7144592/arul-house"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "188-190 Trần Nhật Duật, Buôn Ma Thuột",
+   "hours": "06:30–21:30",
+   "cultureSection": "ca-phe",
+   "coordPrecision": "diem"
+  },
+  {
+   "id": "aeroco-farm",
+   "name": "Aeroco Coffee Farm (hồ Ea Kao)",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "ven-bmt",
+   "lngLat": [
+    108.04782,
+    12.617701
+   ],
+   "durationMin": 120,
+   "bestSlot": "sang",
+   "why": "Nông trại cà phê đặc sản cạnh hồ Ea Kao: đi giữa vườn, xem cách sơ chế rồi nếm tại chỗ.",
+   "tips": [
+    "Đặt tour trước qua 0847 389 779.",
+    "Đi giày kín."
+   ],
+   "photos": [],
+   "sources": [
+    "https://aeroco.vn/trai-nghiem",
+    "https://wanderlog.com/place/details/10841478/aeroco-specialty-coffee-farm"
+   ],
+   "verifiedAt": "2026-12-24",
+   "address": "161 Tổ 6 Cao Thành, phường Ea Kao",
+   "ticket": "250.000đ/khách (tour)",
+   "cultureSection": "ca-phe",
+   "januaryNote": "Tháng 1 là mùa khô, đi vườn thuận tiện.",
+   "coordPrecision": "diem"
+  }
+ ],
+ "eveningOptions": [
+  {
+   "title": "Tối ở buôn Akô Dhông",
+   "detail": "Ăn món Ê Đê và uống cà phê trong nhà dài ở Arul House. Quán nhận khách tới khoảng 21:30.",
+   "placeIds": [
+    "arul-coffee",
+    "ako-dhong"
+   ],
+   "sources": [
+    "https://arulhouse.vn/pages/lien-lac",
+    "https://wanderlog.com/place/details/7144592/arul-house"
+   ]
+  },
+  {
+   "title": "Một vòng đường Nguyễn Khuyến",
+   "detail": "Bò nhúng me Cà Te hoặc bánh ướt chồng đĩa, hai quán cùng một con đường. Nhớ đi trước 20:00.",
+   "placeIds": [
+    "ca-te-quan",
+    "banh-uot-ban-me"
+   ],
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot"
+   ]
+  },
+  {
+   "title": "Bún đỏ rồi dạo quảng trường 10/3",
+   "detail": "Ăn tô bún đỏ Thu (bán tới khuya) rồi ra quảng trường hóng gió. Quảng trường đông từ khoảng 19h.",
+   "placeIds": [
+    "bun-do-thu"
+   ],
+   "sources": [
+    "https://blog.vexere.com/toi-choi-gi-o-buon-ma-thuot/",
+    "https://wanderlog.com/place/details/11210799"
+   ]
+  },
+  {
+   "title": "Cồng chiêng tối thứ Bảy (nếu có)",
+   "detail": "Năm 2026 tỉnh lên lịch 20h thứ Bảy tuần giữa và cuối tháng. Lịch 2027 chưa công bố, xem lại trước khi đi.",
+   "sources": [
+    "https://tuoitre.vn/chuoi-le-hoi-hoat-dong-hap-dan-nam-2026-tai-dak-lak-dac-biet-le-hoi-ca-ngu-20260117170753257.htm",
+    "https://baophapluat.vn/dak-lak-xay-dung-nhieu-chuong-trinh-kich-cau-du-lich.html"
+   ]
+  }
+ ]
+}
