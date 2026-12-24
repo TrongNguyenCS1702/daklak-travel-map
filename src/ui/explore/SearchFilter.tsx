@@ -66,9 +66,23 @@ export function SearchBox({ query, onQuery, floating }: SearchBoxProps) {
   );
 }
 
-export function FilterChips({ value, onChange }: { value: Category[]; onChange: (v: Category[]) => void }) {
+export interface FilterChipsProps {
+  value: Category[];
+  onChange: (v: Category[]) => void;
+  /** Đang chỉ xem các điểm của một cụm vừa bấm trên bản đồ. */
+  cluster?: string | null;
+  onClearCluster?: () => void;
+}
+
+export function FilterChips({ value, onChange, cluster, onClearCluster }: FilterChipsProps) {
   return (
     <div className="loc" role="group" aria-label="Lọc địa điểm theo loại">
+      {cluster && (
+        <button type="button" className="chip chip--cum" aria-label={`Bỏ lọc: ${cluster}`} onClick={onClearCluster}>
+          {cluster}
+          <Icon name="dong" size={18} />
+        </button>
+      )}
       {CATEGORIES.map((c) => {
         const on = value.includes(c);
         return (

@@ -32,7 +32,11 @@ export function useCamera(props: Props) {
   /** Người dùng đã tự chỉnh khung nhìn: đổi mức tấm kéo không kéo bản đồ về toàn cảnh nữa. */
   const moved = useRef(false);
   /** Khung nhìn trước khi mở điểm; null là đang ở toàn cảnh. */
-  const saved = useRef<{ center: ReturnType<MLMap['getCenter']>; zoom: number } | null>(null);
+  const saved = useRef<{ from: string; view: { center: ReturnType<MLMap['getCenter']>; zoom: number } | null } | null>(null);
+  /** Ngón tay đã kéo bản đồ khi đang mở điểm: tấm kéo hạ xuống thì không được giật về điểm. */
+  const dragged = useRef(false);
+  /** Vừa phóng vào cụm khi đang mở điểm: đóng điểm thì giữ khung của cụm. */
+  const keepOnClose = useRef(false);
   const planKey =
     mode === 'lich-trinh' ? `${activeDay}:${stops.map((s) => `${s.day}.${s.id}`).join()}` : mode;
   const prev = useRef({ selectedId: null as string | null, planKey, top: covered.top, bottom: covered.bottom });
@@ -51,6 +55,10 @@ export function useCamera(props: Props) {
     const mark = () => {
       moved.current = true;
     };
+    const drag = () => {
+      mark();
+      if (latest.current.selectedId) dragged.current = true;
+    };
     const markIfUser = (e?: { originalEvent?: unknown }) => {
       if (e?.originalEvent) mark();
     };
@@ -62,13 +70,13 @@ export function useCamera(props: Props) {
       // Chỉ đổi khi cần: đặt lại địa hình sau mỗi lần dời là dựng lại lưới vô ích.
       if (wanted !== !!map.getTerrain()) map.setTerrain(wanted ? TERRAIN : null);
     };
-    map.on('dragstart', mark);
+    map.on('dragstart', drag);
     map.on('zoomstart', markIfUser);
     map.on('pitchstart', markIfUser);
     map.on('moveend', settle);
     settle();
     return () => {
-      map.off('dragstart', mark);
+      map.off('dragstart', drag);
       map.off('zoomstart', markIfUser);
       map.off('pitchstart', markIfUser);
       map.off('moveend', settle);
@@ -85,8 +93,13 @@ export function useCamera(props: Props) {
 
     if (selectedId) {
       const place = latest.current.places.find((p) => p.id === selectedId) ?? PLACES.find((p) => p.id === selectedId);
-      if (!place || (before.selectedId === selectedId && !resized)) return;
-      if (!before.selectedId) saved.current = moved.current ? { center: map.getCenter(), zoom: map.getZoom() } : null;
+      if (!place) return;
+      if (before.selectedId !== selectedId) dragged.current = keepOnClose.current = false;
+      else if (!resized || dragged.current) return;
+      if (!before.selectedId) {
+        const view = moved.current ? { center: map.getCenter(), zoom: map.getZoom() } : null;
+        saved.current = { from: before.planKey, view };
+      }
       move(
         {
           center: place.lngLat,
@@ -97,11 +110,16 @@ export function useCamera(props: Props) {
         },
         before.selectedId === selectedId ? 260 : 700,
       );
-    } else if (before.selectedId) {
-      if (saved.current && moved.current) move({ ...saved.current, pitch: basePitch(), bearing: 0 }, 700);
-      else goOverview(700);
-      saved.current = null;
-    } else if (before.planKey !== planKey) {
+      return;
+    }
+    const last = saved.current;
+    saved.current = null;
+    dragged.current = false;
+    if (before.selectedId && keepOnClose.current) keepOnClose.current = false;
+    else if (before.selectedId && last?.view && last.from === planKey && moved.current) {
+      move({ ...last.view, pitch: basePitch(), bearing: 0 }, 700);
+    } else if (before.selectedId || before.planKey !== planKey) {
+      // Đổi khu hay đổi ngày thì ôm lại từ đầu, kể cả khi đang đóng một điểm.
       moved.current = false;
       goOverview(700);
     } else if (resized && !moved.current) goOverview(260);
@@ -130,6 +148,7 @@ export function useCamera(props: Props) {
       if (!map || !host) return;
       const points = latest.current.places.filter((p) => ids.includes(p.id)).map((p) => p.lngLat);
       moved.current = true;
+      keepOnClose.current = !!latest.current.selectedId;
       move(clusterView(host, points, latest.current.covered, map.getZoom()), 700);
     },
     toggle3d: () => {

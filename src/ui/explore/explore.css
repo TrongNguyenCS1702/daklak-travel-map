@@ -33,6 +33,8 @@
   font: 500 15px var(--chu); white-space: nowrap; cursor: pointer;
 }
 .chip .ic { color: var(--loai); }
+.chip--cum { padding: 0 10px 0 14px; background: var(--xanh-dam); border-color: var(--xanh-dam); color: var(--giay); }
+.chip--cum .ic { color: var(--giay); }
 .chip[aria-pressed='true'] { background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
 .chip[aria-pressed='true'] .ic { color: var(--giay); }
 .loc .chip:focus-visible { outline-offset: -3px; }

@@ -40,6 +40,13 @@ describe('route features', () => {
     expect(back.geometry.coordinates).toEqual([[108.1, 12], via, BMT_ORIGIN.lngLat]);
   });
 
+  it('draws nothing to a place known only down to the commune', () => {
+    const vague = [...places, place('v', 108.4, { coordPrecision: 'xa' })];
+    const out = routeFeatures([stop(1, 'a', 1), stop(1, 'v', 2), stop(1, 'z', 3)], vague, lines).features;
+    expect(out.map((f) => f.geometry.coordinates.at(-1))).toEqual([[108.1, 12], BMT_ORIGIN.lngLat]);
+    expect(out).toHaveLength(2);
+  });
+
   it('draws a straight flagged line for a missing pair', () => {
     const f = routeFeatures([stop(2, 'z', 1)], places, lines).features[0];
     expect(f.properties).toEqual({ day: 2, thang: true });

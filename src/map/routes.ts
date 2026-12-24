@@ -35,7 +35,10 @@ export function dayLegs(stops: Stop[], places: Place[]): Leg[] {
 export function routeFeatures(stops: Stop[], places: Place[], lines: Record<string, string>): RouteCollection {
   const at = new Map<string, LngLat>(places.map((p) => [p.id, p.lngLat]));
   at.set(BMT_ORIGIN.id, BMT_ORIGIN.lngLat);
-  const features = dayLegs(stops, places).map(({ day, from, to }): RouteFeature => {
+  // Toạ độ chỉ đúng tới xã thì không có cột, cũng không vẽ đường chỉ vào một chỗ đoán.
+  const vague = new Set(places.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
+  const legs = dayLegs(stops, places).filter((l) => !vague.has(l.from) && !vague.has(l.to));
+  const features = legs.map(({ day, from, to }): RouteFeature => {
     const reversed = from > to;
     const stored = lines[reversed ? `${to}|${from}` : `${from}|${to}`];
     const coordinates = stored ? decodeLine(stored) : [at.get(from)!, at.get(to)!];

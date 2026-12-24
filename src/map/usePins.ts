@@ -46,8 +46,11 @@ export function usePins(props: Props) {
       size: sizeOf(host),
     });
     const keys = new Set(pins.map((p) => p.key));
+    /** Cột đang giữ focus sắp bị gỡ (mở cụm bằng phím): trao focus cho cột thay nó. */
+    let refocus: string[] | null = null;
     for (const [key, entry] of entries.current) {
       if (keys.has(key)) continue;
+      if (document.activeElement === entry.el) refocus = entry.ids;
       entry.marker.remove();
       entries.current.delete(key);
     }
@@ -68,6 +71,8 @@ export function usePins(props: Props) {
       entry.marker.setLngLat(pin.lngLat).setOffset([pin.offsetX, 0]);
     }
     highlight();
+    const next = refocus && pins.find((p) => p.ids.some((id) => refocus.includes(id)));
+    if (next) entries.current.get(next.key)!.el.focus({ preventScroll: true });
   };
 
   useEffect(() => {

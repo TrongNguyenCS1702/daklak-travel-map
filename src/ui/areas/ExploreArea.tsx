@@ -35,6 +35,9 @@ export interface ExploreAreaProps {
   onChangePlan: (plan: Plan, message: string) => void;
   onOpenCulture: (id: CultureSectionId) => void;
   onShowOnMap: () => void;
+  /** Chip "N điểm quanh …" khi vừa bấm một cụm trên bản đồ; `places` đã được lọc theo cụm. */
+  cluster?: string | null;
+  onClearCluster?: () => void;
   drive?: (a: string, b: string) => number;
 }
 
@@ -76,6 +79,8 @@ export default function ExploreArea(props: ExploreAreaProps) {
           onAdd={setPicking}
           onHover={props.onHoverPlace}
           onFocusPlace={props.onFocusPlace}
+          cluster={props.cluster}
+          onClearCluster={props.onClearCluster}
         />
       </div>
       {selected && (

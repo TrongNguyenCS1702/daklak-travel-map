@@ -5,6 +5,7 @@ import type { Plan } from './lib/itinerary';
 import { dayStops } from './lib/timeline';
 import { usePlanSession } from './lib/usePlanSession';
 import { useRoute } from './lib/useRoute';
+import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
 import GuideArea from './ui/areas/GuideArea';
 import ItineraryArea from './ui/areas/ItineraryArea';
@@ -28,9 +29,10 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  /** Thẻ đang đứng yên trong dải vuốt: bản đồ mới sẽ đọc để dời tới điểm đó. */
+  /** Thẻ đang đứng yên trong dải vuốt: bản đồ dời tới điểm đó. */
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  void focusedId;
+  /** Cụm vừa bấm trên bản đồ: danh sách chỉ còn các điểm đó, bản đồ vẫn đủ. */
+  const [cluster, setCluster] = useState<string[] | null>(null);
   const exploring = route.area === 'kham-pha';
   const shown = useMemo(() => filterPlaces(VISIBLE_PLACES, query, categories), [query, categories]);
   // Bản đồ hiện đúng những điểm đang lọc; điểm đang mở thì luôn có.
@@ -38,6 +40,23 @@ export default function App() {
     const list = exploring ? shown : VISIBLE_PLACES;
     return selected && !list.includes(selected) ? [...list, selected] : list;
   }, [exploring, shown, selected]);
+  const listed = useMemo(() => (cluster ? shown.filter((p) => cluster.includes(p.id)) : shown), [shown, cluster]);
+  const desktop = sheet.mode === 'page';
+  useEffect(() => {
+    setFocusedId(null);
+    setHoveredId(null);
+  }, [route.area, selected?.id]);
+  /** Đổi cách tìm thì bỏ lọc theo cụm và thôi bám theo thẻ cũ. */
+  const refilter = () => {
+    setCluster(null);
+    setFocusedId(null);
+  };
+  const openCluster = (ids: string[]) => {
+    if (!exploring) return;
+    setCluster(ids);
+    setFocusedId(null);
+    if (selected) nav.close();
+  };
   /** Điện thoại: ô tìm nổi che mép trên bản đồ. */
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   const [toast, setToast] = useState('');
@@ -103,13 +122,21 @@ export default function App() {
     >
       {route.area === 'kham-pha' && (
         <ExploreArea
-          places={shown}
+          places={listed}
+          cluster={cluster && `${cluster.length} điểm quanh ${clusterName(cluster, VISIBLE_PLACES)}`}
+          onClearCluster={() => setCluster(null)}
           allPlaces={PLACES}
           plan={plan}
           query={query}
-          onQuery={setQuery}
+          onQuery={(q) => {
+            refilter();
+            setQuery(q);
+          }}
           categories={categories}
-          onCategories={setCategories}
+          onCategories={(v) => {
+            refilter();
+            setCategories(v);
+          }}
           selected={selected}
           level={sheet.level}
           floating={sheet.mode === 'sheet'}
@@ -151,9 +178,16 @@ export default function App() {
             stops={stops}
             activeDay={(route.area === 'lich-trinh' && route.day) || null}
             selectedId={selected?.id ?? null}
+            hoveredId={desktop && exploring ? hoveredId : null}
+            onHover={desktop ? setHoveredId : undefined}
+            focusedId={!desktop && exploring ? focusedId : null}
+            onOpenCluster={openCluster}
             covered={{ top: searchCover, bottom: sheet.covered.bottom }}
             onSelect={(id) => (id ? openPlace(id) : nav.close())}
-            onUserPan={sheet.lower}
+            onUserPan={() => {
+              setFocusedId(null);
+              sheet.lower();
+            }}
           />
         }
       />

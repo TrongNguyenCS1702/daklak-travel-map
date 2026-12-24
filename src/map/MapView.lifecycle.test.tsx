@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../data/types';
@@ -53,7 +54,7 @@ vi.mock('maplibre-gl', () => {
       if (o.pitch !== undefined) this.pitch = o.pitch;
       if (o.zoom !== undefined) this.zoom = o.zoom;
     });
-    remove() {}
+    remove = vi.fn();
   }
   class Marker {
     el: HTMLElement;
@@ -303,5 +304,106 @@ describe('covered area', () => {
     act(() => map.fire('dragstart'));
     rerender(at(76));
     expect(map.easeTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('dragging while a place is open', () => {
+  const open = (bottom: number, id = 'x') => view({ selectedId: id, covered: { top: 0, bottom } });
+
+  it('does not glide back when the sheet drops under the finger', async () => {
+    const { map, rerender } = await mount();
+    rerender(open(464));
+    act(() => map.fire('dragstart'));
+    map.easeTo.mockClear();
+    rerender(open(132));
+    expect(map.easeTo).not.toHaveBeenCalled();
+    rerender(open(132, 'y'));
+    expect(lastMove(map).center).toEqual([108.2, 12.5]);
+    map.easeTo.mockClear();
+    rerender(open(464, 'y'));
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('switching area with a place open', () => {
+  const stops = [{ day: 1 as const, id: 'x', order: 1 }];
+  const plan = { mode: 'lich-trinh' as const, stops };
+
+  it('frames the day when the plan tab is tapped, not the old explore view', async () => {
+    const { map, rerender } = await mount();
+    act(() => map.fire('dragstart'));
+    map.zoom = 11;
+    rerender(view({ selectedId: 'y' }));
+    rerender(view(plan));
+    expect(lastMove(map).center).not.toEqual({ lng: 108, lat: 12.6 });
+    expect(lastMove(map).zoom).not.toBe(11);
+    // Đã ôm lại từ đầu nên đổi mức tấm kéo vẫn được căn lại.
+    map.easeTo.mockClear();
+    rerender(view({ ...plan, covered: { top: 0, bottom: 212 } }));
+    expect(map.easeTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('still restores the earlier view after a place opened from the plan is closed', async () => {
+    const { map, rerender } = await mount();
+    rerender(view(plan));
+    act(() => map.fire('dragstart'));
+    map.zoom = 11;
+    rerender(view({ selectedId: 'x', stops }));
+    rerender(view(plan));
+    expect(lastMove(map)).toMatchObject({ center: { lng: 108, lat: 12.6 }, zoom: 11 });
+  });
+
+  it('keeps a cluster zoom when the list closes the open place for it', async () => {
+    const near = [place('p', 108, 12.6), place('q', 108.01, 12.6), place('x', 108.5, 12.2)];
+    const { map, rerender } = await mount();
+    rerender(view({ places: near, selectedId: 'x' }));
+    fireEvent.click(screen.getByRole('button', { name: /2 điểm/ }));
+    map.easeTo.mockClear();
+    rerender(view({ places: near }));
+    expect(map.easeTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('keyboard', () => {
+  it('moves focus into the opened cluster instead of dropping it', async () => {
+    const near = [place('p', 108, 12.6), place('q', 108.01, 12.6)];
+    const { map, rerender } = await mount();
+    rerender(view({ places: near }));
+    const cluster = screen.getByRole('button', { name: /2 điểm/ });
+    cluster.focus();
+    fireEvent.click(cluster);
+    map.zoom = 16.5;
+    act(() => map.fire('moveend'));
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('P');
+  });
+});
+
+describe('cleanup', () => {
+  it('removes the map, its pins and listeners on unmount', async () => {
+    const { map, unmount } = await mount();
+    expect(screen.getAllByRole('button', { name: /^[XY]$/ })).toHaveLength(2);
+    unmount();
+    expect(map.remove).toHaveBeenCalled();
+    expect(document.querySelector('.pin')).toBeNull();
+    for (const type of ['moveend', 'zoomstart', 'pitchstart']) expect(map.handlers[type] ?? []).toEqual([]);
+  });
+
+  it('draws nothing when the route chunk arrives after leaving the plan', async () => {
+    const stops = [{ day: 1 as const, id: 'x', order: 1 }];
+    const { map, rerender } = await mount();
+    rerender(view({ mode: 'lich-trinh', stops }));
+    rerender(view());
+    await act(async () => {
+      await import('../data/routeLines.json');
+      await Promise.resolve();
+    });
+    expect(map.source.setData.mock.calls.every((c: any) => c[0].features.length === 0)).toBe(true);
+  });
+});
+
+describe('attribution button', () => {
+  it('has a 44px hit area around the 24px (i)', () => {
+    const css = readFileSync('src/map/map.css', 'utf8');
+    expect(css).toMatch(/\.maplibregl-ctrl-attrib-button::after\s*\{[^}]*inset:\s*-10px/);
   });
 });

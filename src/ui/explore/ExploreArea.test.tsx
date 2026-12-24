@@ -129,6 +129,11 @@ describe('list', () => {
     const onFocus = vi.fn();
     render(<Harness level="vua" floating onFocusPlace={onFocus} />);
     const strip = screen.getByRole('list');
+    // Cuộn do chương trình (đổi bộ lọc, đưa focus) không tính là vuốt.
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(onFocus).not.toHaveBeenCalled();
+    fireEvent.touchMove(strip);
     fireEvent.scroll(strip);
     act(() => void vi.advanceTimersByTime(100));
     expect(onFocus).not.toHaveBeenCalled();

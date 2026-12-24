@@ -75,6 +75,14 @@ export function stopText(orders: number[]): string {
   return `${n[0]}${run ? '–' : '…'}${n[n.length - 1]}`;
 }
 
+/** Tên một nhóm điểm vừa bấm: tên vùng nếu cùng vùng, không thì tên điểm đầu. */
+export function clusterName(ids: string[], places: Place[]): string {
+  const group = ids.map((id) => places.find((p) => p.id === id)).filter((p): p is Place => !!p);
+  const regions = new Set(group.map((p) => REGION[p.cluster]));
+  const [region] = regions;
+  return regions.size === 1 && region ? region : shortName(group[0]?.name ?? '');
+}
+
 function joinNames(names: string[]): string {
   const all = names.join(', ');
   return names.length > 1 && all.length > 30 ? `${names[0]} và ${names.length - 1} điểm nữa` : all;

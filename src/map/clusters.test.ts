@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
-import { buildPins, shortName, stopText, type PinInput } from './clusters';
+import { buildPins, clusterName, shortName, stopText, type PinInput } from './clusters';
 
 const place = (id: string, x: number, y: number, over: Partial<Place> = {}): Place =>
   ({ id, name: id.toUpperCase(), category: 'thien-nhien', tier: 'goi-y', cluster: 'trung-tam', lngLat: [x, y], ...over }) as Place;
@@ -130,6 +130,12 @@ describe('labels', () => {
   it('hides a name that would cover another pin wherever it went', () => {
     const pins = run([...crowded, place('dddddddddd', 500, 340)]);
     expect(pins.find((p) => p.ids[0] === 'aaaaaaaaaa')!.label).toBeNull();
+  });
+
+  it('names a tapped cluster for the list chip', () => {
+    const places = [place('a', 0, 0), place('b', 0, 0, { cluster: 'ven-bmt' }), place('c', 0, 0, { cluster: 'ho-lak' })];
+    expect(clusterName(['a', 'b'], places)).toBe('Buôn Ma Thuột');
+    expect(clusterName(['c', 'a'], places)).toBe('C');
   });
 
   it('shortens names and compresses runs of numbers', () => {

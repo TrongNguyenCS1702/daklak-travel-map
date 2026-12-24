@@ -24,6 +24,9 @@ export interface ExploreViewProps {
   onAdd: (place: Place) => void;
   onHover: (id: string | null) => void;
   onFocusPlace: (id: string) => void;
+  /** Chữ trên chip cụm, null là không lọc theo cụm. */
+  cluster?: string | null;
+  onClearCluster?: () => void;
 }
 
 /** Thẻ sát mép trái dải nhất. */
@@ -37,22 +40,29 @@ function restingCard(strip: HTMLElement): string | undefined {
 }
 
 export default function ExploreView(props: ExploreViewProps) {
-  const { places, query, categories, strip } = props;
+  const { places, query, categories, strip, cluster } = props;
   const list = useRef<HTMLUListElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const filtered = !!query.trim() || categories.length > 0;
+  /** Chỉ vuốt thật mới dời bản đồ, không tính cuộn do đổi bộ lọc hay đưa focus. */
+  const swiped = useRef(false);
+  const filtered = !!query.trim() || categories.length > 0 || !!cluster;
+  const swipe = () => {
+    swiped.current = true;
+  };
 
   useEffect(() => () => clearTimeout(timer.current), []);
   // Đổi điều kiện lọc thì xem lại từ thẻ đầu.
   useEffect(() => {
+    swiped.current = false;
+    clearTimeout(timer.current);
     list.current?.scrollTo?.({ left: 0 });
     list.current?.parentElement?.scrollTo?.({ top: 0 });
-  }, [query, categories]);
+  }, [query, categories, cluster]);
 
   return (
     <div className={`kp${strip ? ' kp--dai' : ''}`}>
       <SearchBox query={query} onQuery={props.onQuery} floating={props.floating} />
-      <FilterChips value={categories} onChange={props.onCategories} />
+      <FilterChips value={categories} onChange={props.onCategories} cluster={cluster} onClearCluster={props.onClearCluster} />
       {/* Chỗ đứng của focus khi điểm vừa xem không còn trong danh sách; chỉ hiện khi đang được focus. */}
       <h2 className="kp__dau" tabIndex={-1}>
         Danh sách điểm
@@ -83,10 +93,12 @@ export default function ExploreView(props: ExploreViewProps) {
           <ul
             ref={list}
             className={strip ? 'kp__dai' : 'kp__luoi'}
+            onTouchMove={swipe}
+            onWheel={swipe}
             onScroll={(e) => {
               const el = e.currentTarget;
               clearTimeout(timer.current);
-              if (!strip) return;
+              if (!strip || !swiped.current) return;
               timer.current = setTimeout(() => {
                 const id = restingCard(el);
                 if (id) props.onFocusPlace(id);
