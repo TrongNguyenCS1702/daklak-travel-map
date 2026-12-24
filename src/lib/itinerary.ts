@@ -2,16 +2,29 @@ import type { Place, Slot } from '../data/types';
 
 export type DayLength = 2 | 2.5 | 3;
 export type SlotKey = `${1 | 2 | 3}-${Slot}`;
+export type CustomId = `c_${string}`;
+/** Mục người dùng tự thêm (ăn trưa, trả phòng…): có thời lượng nhưng không có toạ độ. */
+export interface CustomItem { title: string; durationMin: number }
 export interface Plan {
-  v: 1;
+  v: 2;
   days: DayLength;
   slots: Partial<Record<SlotKey, string[]>>;
   unscheduled: string[];
+  custom: Record<CustomId, CustomItem>;
+  notes: Record<string, string>; // khoá: id điểm hoặc CustomId
+  startDate?: string; // YYYY-MM-DD
+  people?: number; // 1..20
 }
 
 export const SLOT_CAPACITY: Record<Slot, number> = { sang: 240, chieu: 240, toi: 210 };
 
 const DAY_SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
+const MAX_CUSTOM = 30;
+const MAX_TITLE = 80;
+const MAX_NOTE = 300;
+const MIN_DURATION = 5;
+const MAX_DURATION = 720;
+const MAX_PEOPLE = 20;
 
 export function activeSlotKeys(days: DayLength): SlotKey[] {
   const keys: SlotKey[] = [];
@@ -26,15 +39,25 @@ export function activeSlotKeys(days: DayLength): SlotKey[] {
 export function emptyPlan(days: DayLength): Plan {
   const slots: Partial<Record<SlotKey, string[]>> = {};
   for (const k of activeSlotKeys(days)) slots[k] = [];
-  return { v: 1, days, slots, unscheduled: [] };
+  return { v: 2, days, slots, unscheduled: [], custom: {}, notes: {} };
 }
 
 const slotOf = (key: SlotKey): Slot => key.split('-')[1] as Slot;
 const dayOf = (key: SlotKey): number => Number(key.split('-')[0]);
 
-function contains(plan: Plan, id: string): boolean {
-  return plan.unscheduled.includes(id) || Object.values(plan.slots).some((l) => l?.includes(id));
+export const isCustom = (plan: Plan, id: string): id is CustomId => Object.hasOwn(plan.custom, id);
+
+/** Buổi đang chứa điểm, 'unscheduled' nếu chưa xếp, null nếu không có trong lịch. */
+export function placeAt(plan: Plan, id: string): SlotKey | 'unscheduled' | null {
+  const slot = (Object.keys(plan.slots) as SlotKey[]).find((k) => plan.slots[k]?.includes(id));
+  return slot ?? (plan.unscheduled.includes(id) ? 'unscheduled' : null);
 }
+
+/** Cắt theo ký tự thật để không chẻ đôi emoji. */
+const cut = (s: string, max: number): string => Array.from(s).slice(0, max).join('');
+const cleanTitle = (title: string): string => cut(title.trim(), MAX_TITLE).trim();
+const cleanDuration = (min: number): number =>
+  Math.min(MAX_DURATION, Math.max(MIN_DURATION, Math.round(min)));
 
 function stripId(plan: Plan, id: string): Plan {
   const slots: Partial<Record<SlotKey, string[]>> = {};
@@ -44,13 +67,21 @@ function stripId(plan: Plan, id: string): Plan {
   return { ...plan, slots, unscheduled: plan.unscheduled.filter((x) => x !== id) };
 }
 
+/** Thời lượng theo id, gồm cả địa điểm và mục riêng. */
+function durations(plan: Plan, places: Place[]): Map<string, number> {
+  return new Map([
+    ...places.map((p): [string, number] => [p.id, p.durationMin]),
+    ...Object.entries(plan.custom).map(([id, c]): [string, number] => [id, c.durationMin]),
+  ]);
+}
+
 /**
  * Chọn buổi: bestSlot của ngày đầu tiên còn chỗ; 'bat-ky' → buổi đầu tiên còn chỗ; hết chỗ → chưa xếp.
  * Kiểm tra chỗ bằng tổng durationMin (cần `known` để biết thời lượng các điểm đã xếp).
  */
 export function addToPlan(plan: Plan, place: Place, known: Place[] = []): Plan {
-  if (contains(plan, place.id)) return plan;
-  const dur = new Map(known.map((p) => [p.id, p.durationMin]));
+  if (placeAt(plan, place.id) !== null) return plan;
+  const dur = durations(plan, known);
   const hasRoom = (key: SlotKey): boolean => {
     const used = (plan.slots[key] ?? []).reduce((s, id) => s + (dur.get(id) ?? 0), 0);
     return used + place.durationMin <= SLOT_CAPACITY[slotOf(key)];
@@ -63,8 +94,55 @@ export function addToPlan(plan: Plan, place: Place, known: Place[] = []): Plan {
   return { ...plan, slots: { ...plan.slots, [target]: [...(plan.slots[target] ?? []), place.id] } };
 }
 
-export function removeFromPlan(plan: Plan, placeId: string): Plan {
-  return stripId(plan, placeId);
+/** Bỏ khỏi lịch. Mục riêng bị xoá hẳn cùng ghi chú; ghi chú của địa điểm được giữ. */
+export function removeFromPlan(plan: Plan, id: string): Plan {
+  const next = stripId(plan, id);
+  if (!isCustom(plan, id)) return next;
+  const custom = { ...next.custom };
+  const notes = { ...next.notes };
+  delete custom[id];
+  delete notes[id];
+  return { ...next, custom, notes };
+}
+
+const isTarget = (plan: Plan, slot: SlotKey | 'unscheduled') =>
+  slot === 'unscheduled' || activeSlotKeys(plan.days).includes(slot);
+
+/** Đưa điểm (mới hoặc đã có trong lịch) xuống cuối buổi. */
+export function addToSlot(plan: Plan, id: string, slot: SlotKey | 'unscheduled'): Plan {
+  if (!isTarget(plan, slot) || placeAt(plan, id) === slot) return plan;
+  if (id.startsWith('c_') && !isCustom(plan, id)) return plan;
+  return movePlace(plan, id, slot, Infinity);
+}
+
+export function addCustom(plan: Plan, slot: SlotKey | 'unscheduled', item: CustomItem): Plan {
+  const title = cleanTitle(item.title);
+  if (!title || !Number.isFinite(item.durationMin)) return plan;
+  if (!isTarget(plan, slot) || Object.keys(plan.custom).length >= MAX_CUSTOM) return plan;
+  let n = 1;
+  while (Object.hasOwn(plan.custom, `c_${n}`)) n++;
+  const id: CustomId = `c_${n}`;
+  const custom = { ...plan.custom, [id]: { title, durationMin: cleanDuration(item.durationMin) } };
+  return movePlace({ ...plan, custom }, id, slot, Infinity);
+}
+
+export function updateCustom(plan: Plan, id: CustomId, patch: Partial<CustomItem>): Plan {
+  if (!isCustom(plan, id)) return plan;
+  const old = plan.custom[id];
+  const title = cleanTitle(patch.title ?? '') || old.title;
+  const durationMin = Number.isFinite(patch.durationMin) ? cleanDuration(patch.durationMin!) : old.durationMin;
+  if (title === old.title && durationMin === old.durationMin) return plan;
+  return { ...plan, custom: { ...plan.custom, [id]: { title, durationMin } } };
+}
+
+/** Ghi chú trống thì xoá. Không cắt khoảng trắng để còn gõ tiếp được trong ô nhập. */
+export function setNote(plan: Plan, id: string, text: string): Plan {
+  const note = text.trim() ? cut(text, MAX_NOTE) : '';
+  if (note === (plan.notes[id] ?? '')) return plan;
+  const notes = { ...plan.notes };
+  if (note) notes[id] = note;
+  else delete notes[id];
+  return { ...plan, notes };
 }
 
 export function movePlace(plan: Plan, placeId: string, to: SlotKey | 'unscheduled', index: number): Plan {
@@ -86,11 +164,41 @@ export function setDays(plan: Plan, days: DayLength): Plan {
     if (active.has(k)) slots[k] = [...list];
     else overflow.push(...list);
   }
-  return { v: 1, days, slots, unscheduled: [...plan.unscheduled, ...overflow] };
+  return { ...plan, days, slots, unscheduled: [...plan.unscheduled, ...overflow] };
 }
 
 export interface Leg { from: string; to: string; minutes: number }
 export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[] }
+export interface RouteStop { id: string; driveMin: number; durationMin: number }
+
+/**
+ * Đường đi trong một buổi, dùng chung cho mức đầy và dòng thời gian. Xuất phát từ địa điểm gần nhất
+ * ở các buổi trước trong ngày, không có thì từ BMT. Mục riêng không có chặng lái xe.
+ */
+export function slotRoute(
+  plan: Plan,
+  key: SlotKey,
+  places: Place[],
+  drive: (a: string, b: string) => number,
+): { stops: RouteStop[]; legs: Leg[]; end: string } {
+  const day = dayOf(key);
+  const earlier = activeSlotKeys(plan.days).filter((k) => dayOf(k) === day);
+  const before = earlier.slice(0, earlier.indexOf(key)).flatMap((k) => plan.slots[k] ?? []);
+  let from = before.filter((id) => !isCustom(plan, id)).pop() ?? 'bmt';
+
+  const dur = durations(plan, places);
+  const legs: Leg[] = [];
+  const stops = (plan.slots[key] ?? []).map((id): RouteStop => {
+    let driveMin = 0;
+    if (!isCustom(plan, id)) {
+      driveMin = drive(from, id);
+      legs.push({ from, to: id, minutes: driveMin });
+      from = id;
+    }
+    return { id, driveMin, durationMin: dur.get(id) ?? 0 };
+  });
+  return { stops, legs, end: from };
+}
 
 export function slotLoad(
   plan: Plan,
@@ -99,32 +207,77 @@ export function slotLoad(
   drive: (a: string, b: string) => number,
 ): SlotLoad {
   const capacityMin = SLOT_CAPACITY[slotOf(key)];
-  const ids = plan.slots[key] ?? [];
-  if (ids.length === 0) return { usedMin: 0, capacityMin, overloaded: false, legs: [] };
+  const { stops, legs, end } = slotRoute(plan, key, places, drive);
+  if (stops.length === 0) return { usedMin: 0, capacityMin, overloaded: false, legs: [] };
 
-  const dur = new Map(places.map((p) => [p.id, p.durationMin]));
-  const day = dayOf(key);
-  const active = activeSlotKeys(plan.days).filter((k) => dayOf(k) === day);
-  const idx = active.indexOf(key);
-
-  let start = 'bmt';
-  for (let i = idx - 1; i >= 0; i--) {
-    const prev = plan.slots[active[i]] ?? [];
-    if (prev.length) {
-      start = prev[prev.length - 1];
-      break;
-    }
-  }
-
-  const legs: Leg[] = [];
-  let from = start;
-  for (const id of ids) {
-    legs.push({ from, to: id, minutes: drive(from, id) });
-    from = id;
-  }
-  if (idx === active.length - 1) legs.push({ from, to: 'bmt', minutes: drive(from, 'bmt') });
+  const lastOfDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(key)).pop();
+  if (key === lastOfDay && end !== 'bmt') legs.push({ from: end, to: 'bmt', minutes: drive(end, 'bmt') });
 
   const usedMin =
-    ids.reduce((s, id) => s + (dur.get(id) ?? 0), 0) + legs.reduce((s, l) => s + l.minutes, 0);
+    stops.reduce((s, x) => s + x.durationMin, 0) + legs.reduce((s, l) => s + l.minutes, 0);
   return { usedMin, capacityMin, overloaded: usedMin > capacityMin, legs };
+}
+
+const asObject = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+
+function readCustom(raw: unknown): Plan['custom'] {
+  const custom: Plan['custom'] = {};
+  let count = 0;
+  for (const [id, value] of Object.entries(asObject(raw) ?? {})) {
+    const item = asObject(value);
+    if (count >= MAX_CUSTOM || !id.startsWith('c_') || typeof item?.title !== 'string') continue;
+    const title = cleanTitle(item.title);
+    const min = item.durationMin;
+    if (!title || typeof min !== 'number' || !Number.isFinite(min)) continue;
+    custom[id as CustomId] = { title, durationMin: cleanDuration(min) };
+    count++;
+  }
+  return custom;
+}
+
+function isDate(v: unknown): v is string {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().startsWith(v);
+}
+
+/** Nhận lịch v1 hoặc v2 không tin cậy (bộ nhớ, link) và trả về Plan v2 sạch, hoặc null nếu hỏng. */
+export function upgradePlan(raw: unknown, known: Set<string>): Plan | null {
+  const o = asObject(raw);
+  if (!o || (o.v !== 1 && o.v !== 2)) return null;
+  if (o.days !== 2 && o.days !== 2.5 && o.days !== 3) return null;
+  const rawSlots = asObject(o.slots);
+  if (!rawSlots || !Array.isArray(o.unscheduled)) return null;
+
+  const v2 = o.v === 2;
+  const plan = emptyPlan(o.days);
+  if (v2) plan.custom = readCustom(o.custom);
+
+  const seen = new Set<string>();
+  const take = (list: unknown): string[] =>
+    (Array.isArray(list) ? list : []).filter((id): id is string => {
+      if (typeof id !== 'string' || seen.has(id) || !(known.has(id) || isCustom(plan, id))) return false;
+      seen.add(id);
+      return true;
+    });
+
+  // Buổi đang dùng được đọc trước, nên id trùng được giữ lại ở lịch chứ không ở "Chưa xếp".
+  const active = activeSlotKeys(plan.days);
+  for (const k of active) plan.slots[k] = take(rawSlots[k]);
+  plan.unscheduled = take(o.unscheduled);
+  for (const k of activeSlotKeys(3)) if (!active.includes(k)) plan.unscheduled.push(...take(rawSlots[k]));
+  plan.unscheduled.push(...take(Object.keys(plan.custom)));
+
+  if (!v2) return plan;
+  for (const [id, note] of Object.entries(asObject(o.notes) ?? {})) {
+    if (typeof note !== 'string' || !note.trim()) continue;
+    if (known.has(id) || isCustom(plan, id)) plan.notes[id] = cut(note, MAX_NOTE);
+  }
+  if (isDate(o.startDate)) plan.startDate = o.startDate;
+  const people = o.people;
+  if (typeof people === 'number' && Number.isInteger(people) && people >= 1 && people <= MAX_PEOPLE) {
+    plan.people = people;
+  }
+  return plan;
 }

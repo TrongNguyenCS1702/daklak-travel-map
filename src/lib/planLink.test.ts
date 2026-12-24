@@ -20,12 +20,23 @@ describe('openPlan', () => {
   it.each([
     ['nothing stored', null],
     ['stored plan has no place', emptyPlan(3)],
-    ['stored plan is the same', { v: 1 as const, days: 2 as const, slots: { '1-sang': ['a'] }, unscheduled: [] }],
+    ['stored plan is the same', { ...emptyPlan(2), slots: { '1-sang': ['a'] } }],
   ])('uses the link directly when %s', (_, stored) => {
     const o = openPlan(link(shared), stored, known);
     expect(o.own.slots['1-sang']).toEqual(['a']);
     expect(o.incoming).toBeNull();
     expect(o.dropHash).toBe(true);
+  });
+
+  it.each([
+    ['notes', { notes: { a: 'x' } }],
+    ['a start date', { startDate: '2027-01-15' }],
+    ['a group size', { people: 2 }],
+  ])('does not overwrite a stored plan that only has %s', (_, extra) => {
+    const stored: Plan = { ...emptyPlan(2), ...extra };
+    const o = openPlan(link(shared), stored, known);
+    expect(o.own).toEqual(stored);
+    expect(o.incoming).not.toBeNull();
   });
 
   it('drops unknown ids from the link', () => {
@@ -45,8 +56,24 @@ describe('openPlan', () => {
 });
 
 describe('samePlan', () => {
+  const item = { title: 'Ăn trưa', durationMin: 60 };
+  const base: Plan = { ...emptyPlan(2), unscheduled: ['a', 'c_1'], custom: { c_1: item } };
+
+  it('notices custom items, notes, start date and group size', () => {
+    expect(samePlan(base, { ...base, custom: { c_1: { ...item, title: 'Ăn tối' } } })).toBe(false);
+    expect(samePlan(base, { ...base, custom: { c_1: { ...item, durationMin: 90 } } })).toBe(false);
+    expect(samePlan(base, { ...base, notes: { a: 'x' } })).toBe(false);
+    expect(samePlan(base, { ...base, notes: { c_1: 'x' } })).toBe(false);
+    expect(samePlan(base, { ...base, startDate: '2027-01-15' })).toBe(false);
+    expect(samePlan(base, { ...base, people: 2 })).toBe(false);
+  });
+
+  it('ignores the internal id of a custom item', () => {
+    expect(samePlan(base, { ...base, unscheduled: ['a', 'c_9'], custom: { c_9: item } })).toBe(true);
+  });
+
   it('ignores missing empty slots but not order, slot or day count', () => {
-    const a: Plan = { v: 1, days: 2, slots: { '1-sang': ['a', 'b'] }, unscheduled: [] };
+    const a: Plan = { ...emptyPlan(2), slots: { '1-sang': ['a', 'b'] } };
     expect(samePlan(a, { ...a, slots: { ...emptyPlan(2).slots, '1-sang': ['a', 'b'] } })).toBe(true);
     expect(samePlan(a, { ...a, slots: { '1-sang': ['b', 'a'] } })).toBe(false);
     expect(samePlan(a, { ...a, slots: { '1-chieu': ['a', 'b'] } })).toBe(false);

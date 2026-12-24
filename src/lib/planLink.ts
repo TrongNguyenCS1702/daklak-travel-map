@@ -1,4 +1,4 @@
-import { activeSlotKeys, emptyPlan, type Plan } from './itinerary';
+import { activeSlotKeys, emptyPlan, isCustom, type Plan } from './itinerary';
 import { decodePlan } from './shareCodec';
 
 export interface OpenedPlan {
@@ -11,10 +11,33 @@ export interface OpenedPlan {
   dropHash: boolean;
 }
 
-const hasPlaces = (plan: Plan) => plan.unscheduled.length > 0 || Object.values(plan.slots).some((l) => l?.length);
+/** Có gì người dùng tự làm ra mà thay lịch sẽ mất. */
+const hasContent = (plan: Plan) =>
+  plan.unscheduled.length > 0 ||
+  Object.values(plan.slots).some((l) => l?.length) ||
+  Object.keys(plan.notes).length > 0 ||
+  plan.startDate !== undefined ||
+  plan.people !== undefined;
 
-const fingerprint = (plan: Plan) =>
-  JSON.stringify([plan.days, activeSlotKeys(3).map((k) => plan.slots[k] ?? []), plan.unscheduled]);
+/** Những gì người dùng nhìn thấy; mã nội bộ của mục riêng không tính. */
+function fingerprint(plan: Plan): string {
+  const view = (id: string) => {
+    if (!isCustom(plan, id)) return id;
+    const { title, durationMin } = plan.custom[id];
+    return [title, durationMin, plan.notes[id] ?? ''];
+  };
+  const placeNotes = Object.entries(plan.notes)
+    .filter(([id]) => !isCustom(plan, id))
+    .sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([
+    plan.days,
+    activeSlotKeys(3).map((k) => (plan.slots[k] ?? []).map(view)),
+    plan.unscheduled.map(view),
+    placeNotes,
+    plan.startDate ?? null,
+    plan.people ?? null,
+  ]);
+}
 
 export const samePlan = (a: Plan, b: Plan): boolean => fingerprint(a) === fingerprint(b);
 
@@ -24,6 +47,6 @@ export function openPlan(hash: string, stored: Plan | null, known: Set<string>):
   if (!hash.startsWith('#p=')) return current;
   const shared = decodePlan(hash.slice(3), known);
   if (!shared) return { ...current, linkError: true, dropHash: true };
-  if (stored && hasPlaces(stored) && !samePlan(stored, shared)) return { ...current, incoming: shared };
+  if (stored && hasContent(stored) && !samePlan(stored, shared)) return { ...current, incoming: shared };
   return { ...current, own: shared, dropHash: true };
 }

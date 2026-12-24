@@ -1,4 +1,4 @@
-import type { Plan, DayLength, SlotKey } from './itinerary';
+import { upgradePlan, type Plan } from './itinerary';
 
 function toBase64Url(str: string): string {
   const bytes = new TextEncoder().encode(str);
@@ -14,25 +14,44 @@ function fromBase64Url(code: string): string {
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
+const filled = (o: object) => (Object.keys(o).length ? o : undefined);
+
+/** Khoá viết tắt cho link ngắn; phần trống được bỏ đi. */
 export function encodePlan(plan: Plan): string {
   const slots: Record<string, string[]> = {};
   for (const [k, list] of Object.entries(plan.slots)) if (list && list.length) slots[k] = list;
-  return toBase64Url(JSON.stringify({ v: 1, d: plan.days, s: slots, u: plan.unscheduled }));
+  return toBase64Url(
+    JSON.stringify({
+      v: 2,
+      d: plan.days,
+      s: slots,
+      u: plan.unscheduled,
+      c: filled(plan.custom),
+      n: filled(plan.notes),
+      sd: plan.startDate,
+      p: plan.people,
+    }),
+  );
 }
 
+/** Đọc cả link v1 lẫn v2. */
 export function decodePlan(code: string, knownIds: Set<string>): Plan | null {
   try {
     const o = JSON.parse(fromBase64Url(code));
-    if (!o || typeof o !== 'object' || o.v !== 1) return null;
-    if (o.d !== 2 && o.d !== 2.5 && o.d !== 3) return null;
-    const keep = (l: unknown): string[] =>
-      Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && knownIds.has(x)) : [];
-    const slots: Partial<Record<SlotKey, string[]>> = {};
-    const s = o.s && typeof o.s === 'object' ? o.s : {};
-    for (const k of Object.keys(s)) {
-      if (/^[123]-(sang|chieu|toi)$/.test(k)) slots[k as SlotKey] = keep(s[k]);
-    }
-    return { v: 1, days: o.d as DayLength, slots, unscheduled: keep(o.u) };
+    if (!o || typeof o !== 'object') return null;
+    return upgradePlan(
+      {
+        v: o.v,
+        days: o.d,
+        slots: o.s ?? {},
+        unscheduled: o.u ?? [],
+        custom: o.c,
+        notes: o.n,
+        startDate: o.sd,
+        people: o.p,
+      },
+      knownIds,
+    );
   } catch {
     return null;
   }

@@ -13,10 +13,12 @@ const day2 = {
 };
 
 const make = (days: DayLength, extra: Plan['slots']): Plan => ({
-  v: 1,
+  v: 2,
   days,
   slots: { ...day1, ...day2, ...extra },
   unscheduled: [],
+  custom: {},
+  notes: {},
 });
 
 export const DEFAULT_PLANS: Record<DayLength, Plan> = {

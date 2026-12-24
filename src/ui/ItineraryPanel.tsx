@@ -334,12 +334,13 @@ export default function ItineraryPanel({
                     <ul data-drop={k} className={`drop${dropClass(k)}${ids.length === 0 ? ' drop--empty' : ''}`}>
                       {ids.length === 0 && <li className="drop__hint">Trống. Kéo một điểm vào đây hoặc thêm từ bản đồ.</li>}
                       {ids.map((id, i) => {
-                        const leg = load.legs[i];
+                        // Mục riêng không có chặng lái xe nên tìm chặng theo điểm đến.
+                        const leg = load.legs.find((l) => l.to === id);
                         return (
                           <FragmentItem key={id}>
                             {leg && leg.minutes > 0 && (
                               <li className="leg" aria-label={`Lái xe ${leg.minutes} phút`}>
-                                <span>🚗 {leg.minutes}' {i === 0 ? `từ ${leg.from === 'bmt' ? 'BMT' : byId.get(leg.from)?.name ?? ''}` : ''}</span>
+                                <span>🚗 {leg.minutes}' {leg === load.legs[0] ? `từ ${leg.from === 'bmt' ? 'BMT' : byId.get(leg.from)?.name ?? ''}` : ''}</span>
                               </li>
                             )}
                             {renderCard(id, k, i, ids.length)}
