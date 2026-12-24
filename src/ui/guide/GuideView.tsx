@@ -23,8 +23,28 @@ export interface GuideViewProps {
   onOpenPlace: (id: string) => void;
 }
 
+/** Chữ đang tìm được giữ trong phiên: rời khu rồi quay lại vẫn còn. */
+const QUERY_KEY = 'dl-guide-query';
+const savedQuery = (sections: GuideSection[], sectionId: string | null): string => {
+  try {
+    const query = window.sessionStorage.getItem(QUERY_KEY) ?? '';
+    // Mở thẳng một mục mà câu tìm cũ giấu mất thì bỏ câu tìm.
+    const hides = sectionId !== null && !searchGuide(sections, query).some((m) => m.section.id === sectionId);
+    return hides ? '' : query;
+  } catch {
+    return '';
+  }
+};
+
 export default function GuideView({ sections = GUIDE, sectionId, onSectionChange, onOpenPlace }: GuideViewProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => savedQuery(sections, sectionId));
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(QUERY_KEY, query);
+    } catch {
+      /* không lưu được thì thôi */
+    }
+  }, [query]);
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const searching = query.trim() !== '';

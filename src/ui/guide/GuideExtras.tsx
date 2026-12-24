@@ -3,9 +3,8 @@ import { useId, useState } from 'react';
 import { GUIDE_VERIFIED_AT, type GuideSource } from '../../content/guide';
 import type { Photo } from '../../data/types';
 import Icon from '../Icon';
+import { day } from './day';
 
-const DATE = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
-const day = (iso: string) => DATE.format(new Date(iso));
 const site = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 export function GuidePhotos({ photos }: { photos: Photo[] }) {
@@ -25,7 +24,7 @@ export function GuidePhotos({ photos }: { photos: Photo[] }) {
   );
 }
 
-export function GuideSources({ sources }: { sources: GuideSource[] }) {
+export function GuideSources({ sources, dated }: { sources: GuideSource[]; dated?: boolean }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const sites = sources.map((s) => site(s.url));
@@ -58,7 +57,10 @@ export function GuideSources({ sources }: { sources: GuideSource[] }) {
           );
         })}
       </ul>
-      <p className="cn-phu">Kiểm tra ngày {day(GUIDE_VERIFIED_AT)}</p>
+      <p className="cn-phu">
+        Kiểm tra ngày {day(GUIDE_VERIFIED_AT)}
+        {dated && '; mục ghi ngày riêng thì theo ngày đó'}
+      </p>
     </div>
   );
 }

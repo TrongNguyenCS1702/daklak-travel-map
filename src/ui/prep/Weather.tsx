@@ -1,5 +1,5 @@
 /** Dự báo khi ngày đi trong tầm 16 ngày; ngoài tầm thì khí hậu tháng 1 từ Cẩm nang. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GUIDE } from '../../content/guide';
 import type { Plan } from '../../lib/itinerary';
 import { dayDate, dayLabel, shortDate, toISO, tripDays } from '../../lib/tripDate';
@@ -33,10 +33,11 @@ export default function Weather({ plan, onOpenGuide }: { plan: Plan; onOpenGuide
   const range = forecastWindow(plan);
   const forecast = range.kind === 'forecast';
   const { result, retry } = useForecast(forecast ? range.start : '', forecast ? range.end : '');
+  const box = useRef<HTMLElement>(null);
   const days = forecast && typeof result === 'object' ? result.days : null;
 
   return (
-    <section className="cbi-thoi-tiet" aria-label="Thời tiết">
+    <section ref={box} tabIndex={-1} className="cbi-thoi-tiet" aria-label="Thời tiết">
       <Icon name="thoi-tiet" />
       <div>
         {!forecast ? (
@@ -56,7 +57,10 @@ export default function Weather({ plan, onOpenGuide }: { plan: Plan; onOpenGuide
         ) : result === 'error' ? (
           <p className="cbi-loi-dong">
             Chưa tải được dự báo.{' '}
-            <button type="button" className="cbi-nut" onClick={retry}>
+            <button type="button" className="cbi-nut" onClick={() => {
+              box.current?.focus({ preventScroll: true }); // nút biến mất trong lúc tải lại
+              retry();
+            }}>
               Thử lại
             </button>
           </p>

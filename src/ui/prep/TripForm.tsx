@@ -1,5 +1,5 @@
 /** Ngày đi, số người, và cảnh báo điểm nghỉ đúng ngày đã xếp. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MAX_PEOPLE, type DayNumber, type Plan } from '../../lib/itinerary';
 import { closedVisits } from '../../lib/prep';
 import { parseDate, shortDate } from '../../lib/tripDate';
@@ -34,7 +34,14 @@ export default function TripForm({ plan, onChangePlan, onOpenPlace, onOpenDay }:
     // Không được đổi thì ô ngày cũng không giữ ngày vừa chọn.
     if (taken === false) setText(plan.startDate ?? '');
   };
-  const count = (next: number) => onChangePlan({ ...plan, people: next }, `Chuyến đi ${next} người`);
+  const fewer = useRef<HTMLButtonElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const count = (next: number) => {
+    // Nút vừa bấm sắp bị tắt thì focus sang nút kia.
+    if (next <= 1) more.current?.focus();
+    if (next >= MAX_PEOPLE) fewer.current?.focus();
+    onChangePlan({ ...plan, people: next }, `Chuyến đi ${next} người`);
+  };
 
   return (
     <>
@@ -46,11 +53,11 @@ export default function TripForm({ plan, onChangePlan, onOpenPlace, onOpenDay }:
         <div className="cbi-o" role="group" aria-label="Số người">
           Số người
           <div className="cbi-dem">
-            <button type="button" aria-label="Bớt một người" disabled={people <= 1} onClick={() => count(people - 1)}>
+            <button ref={fewer} type="button" aria-label="Bớt một người" disabled={people <= 1} onClick={() => count(people - 1)}>
               <Icon name="tru" size={20} />
             </button>
             <output data-testid="so-nguoi">{people}</output>
-            <button type="button" aria-label="Thêm một người" disabled={people >= MAX_PEOPLE} onClick={() => count(people + 1)}>
+            <button ref={more} type="button" aria-label="Thêm một người" disabled={people >= MAX_PEOPLE} onClick={() => count(people + 1)}>
               <Icon name="cong" size={20} />
             </button>
           </div>

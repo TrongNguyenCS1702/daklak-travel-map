@@ -1,0 +1,14 @@
+/* Cẩm nang và Chuẩn bị trên màn rộng: bảng rộng hơn, bản đồ vẫn ở bên cạnh. */
+@media (min-width: 1200px) {
+  .khung[data-area='cam-nang'] .khung__chinh,
+  .khung[data-area='chuan-bi'] .khung__chinh { grid-template-columns: 740px minmax(0, 1fr); }
+
+  /* Khung rộng ra nhưng dòng chữ vẫn khoảng 65 ký tự trở xuống. */
+  .khung .cn { max-width: 44rem; }
+  .cn .cn-muc__tom, .cn .cn-khop, .cn .cn-anh, .cn .cn-khoi li > p, .cn .cn-phu { max-width: 56ch; }
+
+  .khung .cbi { max-width: none; }
+  .cbi-cot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .khung .cbi-cot > div + div { margin-top: 0; }
+  .cbi > .cbi-chuyen, .cbi > .cbi-thoi-tiet, .cbi > .cbi-rieng, .cbi > .cbi-canh-bao { max-width: 36rem; }
+}

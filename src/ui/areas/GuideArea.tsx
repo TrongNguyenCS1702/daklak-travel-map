@@ -1,4 +1,5 @@
 import GuideView, { type GuideViewProps } from '../guide/GuideView';
+import './wide.css';
 
 export type GuideAreaProps = Omit<GuideViewProps, 'sections'>;
 
