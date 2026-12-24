@@ -16,7 +16,7 @@ import { filterPlaces } from './ui/explore/filterPlaces';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
-import { dayCount, daysText, planSize } from './ui/plan/board';
+import { dayCount } from './ui/plan/board';
 import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
@@ -114,7 +114,7 @@ export default function App() {
     <PlanNotice
       message={
         session.viewingShared
-          ? `Lịch được gửi cho bạn: ${daysText(plan.days)}, ${planSize(plan)} điểm. Lịch của bạn vẫn còn nguyên.`
+          ? `Lịch này được gửi cho bạn. Sửa ở đây không đổi lịch của người gửi.${session.hasOwnPlan ? ' Lịch của bạn vẫn còn nguyên.' : ''}`
           : session.linkError
             ? 'Link lịch trình bị thiếu hoặc hỏng'
             : session.damaged
@@ -128,7 +128,7 @@ export default function App() {
             Dùng lịch này
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => chooseShared(false)}>
-            Giữ lịch của mình
+            {session.hasOwnPlan ? 'Giữ lịch của mình' : 'Xem lịch gợi ý'}
           </button>
         </>
       ) : (

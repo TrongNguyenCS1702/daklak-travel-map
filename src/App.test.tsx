@@ -32,7 +32,7 @@ const mine: Plan = { ...emptyPlan(3), unscheduled: ['ho-lak'] };
 const shared: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['dray-nur'] } };
 const openLink = (hash: string) => window.history.replaceState(null, '', `/${hash}`);
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Plan | null;
-const BANNER = /^Lịch được gửi cho bạn:/;
+const BANNER = /^Lịch này được gửi cho bạn\. Sửa ở đây không đổi lịch của người gửi\./;
 
 // Các khu nạp khi cần: nạp sẵn để test thấy ngay, như lúc máy đã rảnh.
 beforeAll(() => preloadAreas());
@@ -69,12 +69,25 @@ describe('shared link', () => {
     expect(screen.getByRole('button', { name: /^Hồ Lắk/ })).toBeInTheDocument();
   });
 
-  it('uses the link right away when I have no plan', () => {
+  it('is shown as a received plan on a clean device, and stored only after "Dùng lịch này"', () => {
     openLink(`#p=${encodePlan(shared)}`);
     render(<App />);
-    expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
+    expect(screen.getByText(BANNER)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Giữ lịch của mình' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Xem lịch gợi ý' })).toBeInTheDocument();
+    expect(stored()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
     expect(stored()?.slots['1-sang']).toEqual(['dray-nur']);
     expect(window.location.hash).toBe('#/lich-trinh');
+    expect(screen.queryByText(BANNER)).not.toBeInTheDocument();
+  });
+
+  it('"Xem lịch gợi ý" leaves the received plan for the trial, storing nothing', () => {
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lịch gợi ý' }));
+    expect(screen.getByText('Đây là lịch gợi ý, chưa lưu.')).toBeInTheDocument();
+    expect(stored()).toBeNull();
   });
 
   it('keeps buttons out of the live region', () => {

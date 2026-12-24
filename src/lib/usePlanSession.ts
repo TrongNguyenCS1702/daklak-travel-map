@@ -29,9 +29,9 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     const stored = readStorage(knownIds);
     const link = openPlan(window.location.hash, stored.plan, knownIds);
     // Máy chưa có lịch và cũng không mở link đọc được: cho xem thử lịch gợi ý.
-    const trial = !stored.plan && !(link.dropHash && !link.linkError);
+    const trial = !stored.plan && !link.incoming && !(link.dropHash && !link.linkError);
     const first = link.incoming ?? (trial ? suggestionFor(TRIAL_DAYS) : link.own);
-    return { ...link, trial, first, damaged: stored.damaged };
+    return { ...link, trial, first, damaged: stored.damaged, hasOwn: stored.plan !== null };
   });
   const { plan, commit, undo, undoLabel, undoesTrial, reset } = usePlanHistory(opened.first);
   // Đang xem lịch được gửi tới hoặc xem thử: chưa lưu gì cho đến khi người dùng chọn.
@@ -102,14 +102,22 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
 
   const chooseShared = (use: boolean) => {
     // Đọc lại: lịch của mình có thể đã đổi ở tab khác kể từ lúc mở link.
-    const own = loadStoredPlan(knownIds) ?? opened.own;
-    reset(own);
+    const saved = loadStoredPlan(knownIds);
+    setViewingShared(false);
+    // Máy chưa có lịch nào: nhận thì lưu lịch được gửi, không thì xem thử lịch gợi ý.
+    if (!saved) {
+      reset(use ? plan : suggestionFor(TRIAL_DAYS));
+      setTrial(!use);
+      if (use) say('Đang dùng lịch được gửi.', false);
+      else setMessage(null);
+      return;
+    }
+    reset(saved);
     // Lịch cũ của mình nằm ngay dưới một bước hoàn tác.
-    if (use && !samePlan(own, plan)) {
+    if (use && !samePlan(saved, plan)) {
       commit(plan, 'Đang dùng lịch được gửi.');
       say('Đang dùng lịch được gửi.', true);
     } else setMessage(null);
-    setViewingShared(false);
   };
 
   return {
@@ -144,6 +152,8 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
       if (trial) reset(suggestionFor(days));
     },
     viewingShared,
+    /** Máy có sẵn lịch của mình lúc mở link. */
+    hasOwnPlan: opened.hasOwn,
     chooseShared,
     linkError,
     dismissLinkError: () => setLinkError(false),
