@@ -49,7 +49,8 @@ describe('service worker build step', () => {
     expect(build(true)).toBe(readFileSync('src/offline/sw-off.js', 'utf8'));
   });
 
-  it('ships switched on', () => {
-    expect(JSON.parse(readFileSync('src/offline/switch.json', 'utf8'))).toEqual({ off: false });
+  // Không đòi off === false: CI chạy test trước khi deploy, đòi thế thì không bao giờ tắt được.
+  it('has a switch file that says on or off', () => {
+    expect(JSON.parse(readFileSync('src/offline/switch.json', 'utf8'))).toEqual({ off: expect.any(Boolean) });
   });
 });

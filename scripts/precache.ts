@@ -1,4 +1,4 @@
-/** Phần thuần của plugin service worker trong vite.config.ts. */
+/** Phần thuần của plugin service worker (scripts/sw-plugin.ts). */
 
 /** Đủ cho bốn khu khi mất mạng; MapLibre và ảnh lớn để giữ dần lúc dùng. */
 export function precacheList(files: string[]): string[] {

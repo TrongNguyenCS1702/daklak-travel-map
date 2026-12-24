@@ -1,4 +1,4 @@
-// Worker để TẮT: thay sw.js (SW_OFF=1 npm run build). Gỡ đăng ký, xoá cache của trang này, không đụng gì khác.
+// Worker để TẮT: thay sw.js khi src/offline/switch.json có "off": true. Gỡ đăng ký, xoá cache của trang này, không đụng gì khác.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
   event.waitUntil(
