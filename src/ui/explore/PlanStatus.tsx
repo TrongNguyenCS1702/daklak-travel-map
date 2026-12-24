@@ -28,7 +28,7 @@ export default function PlanStatus({ place, plan, known, drive, onRemove, trial 
         </span>
       )}
       <p>
-        {trial && <span>Trong lịch gợi ý, chưa lưu:</span>}
+        {trial && <span>Lịch gợi ý:</span>}
         <b>{at === 'unscheduled' ? 'Chưa xếp vào buổi nào' : slotText(at)}</b>
         {time && <span>{`${fmtClock(time.startMin)}–${fmtClock(time.leaveMin)}`}</span>}
         {tour && <span className={tour.warn ? 'tt__tre' : undefined}>{tour.text}</span>}
