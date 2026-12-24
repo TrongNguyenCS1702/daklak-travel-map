@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
 import { CATEGORIES, type Category } from './data/types';
-import type { Plan } from './lib/itinerary';
 import { usePlanSession } from './lib/usePlanSession';
+import type { DayNumber } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import ExploreArea from './ui/areas/ExploreArea';
 import GuideArea from './ui/areas/GuideArea';
@@ -12,6 +12,8 @@ import { filterPlaces } from './ui/explore/filterPlaces';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
+import { dayCount, daysText, planSize } from './ui/plan/board';
+import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
 
@@ -40,24 +42,16 @@ export default function App() {
   }, [exploring, shown, selected]);
   /** Điện thoại: ô tìm nổi che mép trên bản đồ. */
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
-  const [toast, setToast] = useState('');
+  /** Ngày đang xem ở Lịch trình; địa chỉ không ghi thì là ngày 1. */
+  const activeDay: DayNumber = (route.area === 'lich-trinh' && route.day && route.day <= dayCount(plan) && route.day) || 1;
 
   useEffect(() => {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(''), 2800);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   const openPlace = (id: string) => {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
-  };
-  const changePlan = (next: Plan, message: string) => {
-    session.change(next);
-    setToast(message);
   };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
@@ -68,10 +62,12 @@ export default function App() {
     <PlanNotice
       message={
         session.viewingShared
-          ? 'Bạn đang xem lịch được gửi tới'
+          ? `Lịch được gửi cho bạn: ${daysText(plan.days)}, ${planSize(plan)} điểm. Lịch của bạn vẫn còn nguyên.`
           : session.linkError
             ? 'Link lịch trình bị thiếu hoặc hỏng'
-            : ''
+            : session.damaged
+              ? 'Lịch đã lưu trên máy bị hỏng nên chưa đọc được. Bản gốc vẫn được giữ lại.'
+              : ''
       }
     >
       {session.viewingShared ? (
@@ -84,7 +80,12 @@ export default function App() {
           </button>
         </>
       ) : (
-        <button type="button" className="btn btn--ghost" onClick={session.dismissLinkError} aria-label="Đóng thông báo">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={session.linkError ? session.dismissLinkError : session.dismissDamaged}
+          aria-label="Đóng thông báo"
+        >
           Đóng
         </button>
       )}
@@ -116,13 +117,25 @@ export default function App() {
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
-          onChangePlan={changePlan}
+          onChangePlan={session.change}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
           onShowOnMap={() => sheet.setLevel('thap')}
         />
       )}
       {route.area === 'lich-trinh' && (
-        <ItineraryArea plan={plan} places={PLACES} onChange={session.change} onOpenPlace={openPlace} day={route.day} />
+        <ItineraryArea
+          plan={plan}
+          places={PLACES}
+          trial={session.trial}
+          desktop={sheet.mode === 'page'}
+          day={activeDay}
+          onDay={(day) => nav.replace({ area: 'lich-trinh', day })}
+          onChange={session.change}
+          onAccept={session.accept}
+          onStartEmpty={session.startEmpty}
+          onPreviewDays={session.previewDays}
+          onOpenPlace={openPlace}
+        />
       )}
       {route.area === 'cam-nang' && (
         <GuideArea
@@ -154,9 +167,7 @@ export default function App() {
           />
         }
       />
-      <div className="toast-vung" role="status">
-        {toast && <p className="toast">{toast}</p>}
-      </div>
+      <UndoToast message={session.message} onUndo={session.undo} onClose={session.clearMessage} />
     </>
   );
 }

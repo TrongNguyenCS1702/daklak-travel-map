@@ -28,7 +28,7 @@ const mine: Plan = { ...emptyPlan(3), unscheduled: ['ho-lak'] };
 const shared: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['dray-nur'] } };
 const openLink = (hash: string) => window.history.replaceState(null, '', `/${hash}`);
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Plan | null;
-const BANNER = 'Bạn đang xem lịch được gửi tới';
+const BANNER = /^Lịch được gửi cho bạn:/;
 
 afterEach(() => {
   cleanup();
@@ -89,6 +89,50 @@ describe('shared link', () => {
   });
 });
 
+describe('plan board', () => {
+  const openShared = () => {
+    storePlan(mine);
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+  };
+
+  it('refuses edits from Khám phá while viewing a shared plan', () => {
+    openShared();
+    fireEvent.click(screen.getByRole('link', { name: 'Khám phá' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào lịch' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Thêm vào Ngày/ }));
+    expect(screen.getByText('Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn tác' })).not.toBeInTheDocument();
+    expect(stored()).toEqual(mine);
+  });
+
+  it('offers to undo after using the shared plan', () => {
+    openShared();
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
+    expect(stored()).toEqual(mine);
+  });
+
+  it('shows the suggestion on a first visit and stores it only when accepted', () => {
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(screen.getByText('Đây là lịch gợi ý, chưa lưu.')).toBeInTheDocument();
+    expect(stored()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
+    expect(stored()?.days).toBe(2.5);
+  });
+
+  it('keeps the chosen day in the address', () => {
+    storePlan(emptyPlan(3));
+    openLink('#/lich-trinh');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Ngày 2, trống' }));
+    expect(window.location.hash).toBe('#/lich-trinh/ngay-2');
+    expect(screen.getByRole('heading', { name: 'Ngày 2' })).toBeInTheDocument();
+  });
+});
+
 describe('map fallback', () => {
   it('offers to load the map again', () => {
     render(<App />);
@@ -131,6 +175,7 @@ describe('shell', () => {
   });
 
   it('adding a place says where it went, in a region that was already there', () => {
+    storePlan(emptyPlan(2));
     render(<App />);
     const regions = screen.getAllByRole('status');
     fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));

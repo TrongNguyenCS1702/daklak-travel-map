@@ -1,0 +1,105 @@
+import type { KeyboardEvent } from 'react';
+import { durationLabel } from '../../lib/format';
+import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
+import { fmtClock, type TimelineEntry } from '../../lib/timeline';
+import PlacePhoto from '../explore/PlacePhoto';
+import Icon from '../Icon';
+import { itemName, movedText, useBoard } from './board';
+import ItemActions from './ItemActions';
+
+export interface PlanItemProps {
+  id: string;
+  /** Không có khi mục chưa xếp vào buổi nào. */
+  time?: TimelineEntry;
+  /** Số thứ tự trong ngày; mục riêng và mục chưa xếp không có. */
+  order?: number;
+  day?: number;
+  /** "20 phút lái từ Buôn Ma Thuột". */
+  drive?: string;
+  /** Mục đang kéo sẽ rơi vào ngay trước mục này. */
+  dropBefore?: boolean;
+}
+
+export default function PlanItem({ id, time, order, day, drive, dropBefore }: PlanItemProps) {
+  const board = useBoard();
+  const { plan, byId, openId, drag } = board;
+  const place = byId.get(id);
+  const own = isCustom(plan, id);
+  const name = itemName(plan, byId, id);
+  const open = openId === id;
+  const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
+
+  /** Mũi tên: lên, xuống trong ngày; trái, phải sang cùng buổi của ngày bên. */
+  const onKeyDown = (e: KeyboardEvent) => {
+    const at = placeAt(plan, id)!;
+    let next = plan;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') next = stepPlace(plan, id, e.key === 'ArrowUp' ? -1 : 1);
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && at !== 'unscheduled') {
+      const day = Number(at[0]) + (e.key === 'ArrowLeft' ? -1 : 1);
+      const same = `${day}-${at.slice(2)}` as SlotKey;
+      const keys = activeSlotKeys(plan.days);
+      const to = keys.includes(same) ? same : keys.find((k) => k === `${day}-sang`);
+      if (to) next = addToSlot(plan, id, to);
+    } else return;
+    e.preventDefault();
+    if (next === plan) return;
+    const to = placeAt(next, id)!;
+    board.move(id, next, to === at ? `Đã đưa ${name} ${e.key === 'ArrowUp' ? 'lên' : 'xuống'}.` : movedText(name, to));
+  };
+
+  return (
+    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id}>
+      {drive && <p className="dong__lai">{drive}</p>}
+      <div className="dong__hang">
+        {order ? (
+          <span className={`moc moc--${day}`} aria-hidden="true">
+            {order}
+          </span>
+        ) : (
+          <span className="dong__cham" aria-hidden="true" />
+        )}
+        <div className="dong__chu">
+          <p className="dong__luc">
+            {time && <span className="dong__gio">{`${fmtClock(time.arriveMin)}–${fmtClock(time.leaveMin)}`}</span>}
+            <span className="dong__lau">
+              {own ? 'việc riêng, ' : 'chơi '}
+              {durationLabel(minutes).replace('~', '')}
+            </span>
+          </p>
+          {own || place?.hidden ? (
+            <span className="dong__ten">{name}</span>
+          ) : (
+            <button type="button" className="dong__ten" onClick={() => board.openPlace(id)}>
+              {name}
+            </button>
+          )}
+          {place?.hidden && <span className="dong__nhan">Chưa xác minh còn hoạt động, nên đổi điểm khác</span>}
+          {place?.unverified && !place.hidden && <span className="dong__nhan">Chưa xác minh còn mở</span>}
+          {place?.coordPrecision === 'xa' && <span className="dong__nhan">Vị trí ước chừng</span>}
+          {plan.notes[id] && <p className="dong__ghi">{plan.notes[id]}</p>}
+        </div>
+        {place && !own && <PlacePhoto place={place} variant="card" />}
+        <button
+          type="button"
+          className="dong__nam"
+          data-handle={id}
+          data-nodrag
+          aria-expanded={open}
+          aria-label={`Sắp xếp ${name}`}
+          title="Giữ để kéo, bấm để chọn"
+          onPointerDown={(e) => board.startDrag(e, id)}
+          onContextMenu={(e) => e.preventDefault()}
+          // `detail` 0 là bấm bằng bàn phím: không bao giờ là đuôi của một lần kéo.
+          onClick={(e) => {
+            if (board.wasDragged() && e.detail) return;
+            board.setOpenId(open ? null : id);
+          }}
+          onKeyDown={onKeyDown}
+        >
+          <Icon name="keo" />
+        </button>
+      </div>
+      {open && <ItemActions id={id} />}
+    </li>
+  );
+}

@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import type { Slot } from '../../data/types';
+import { fmtMinutes } from '../../lib/format';
+import { addCustom, DEFAULT_DAY_START, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
+import { fmtClock, slotTimeline } from '../../lib/timeline';
+import { slotText, SLOT_NAME } from '../explore/planText';
+import Icon from '../Icon';
+import { useBoard } from './board';
+import CustomItemForm from './CustomItemForm';
+import PlanItem from './PlanItem';
+
+const TITLE: Record<Slot, string> = { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' };
+const STARTS = { chieu: 810, toi: 1080 };
+
+export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; orders: Map<string, number> }) {
+  const { plan, places, byId, drive, edit, drag } = useBoard();
+  const [adding, setAdding] = useState(false);
+  const day = Number(slotKey[0]) as DayNumber;
+  const slot = slotKey.slice(2) as Slot;
+  const times = slotTimeline(plan, slotKey, places, drive);
+  const load = slotLoad(plan, slotKey, places, drive);
+  const over = load.usedMin - load.capacityMin;
+  const first = times[0];
+  const from = first
+    ? first.arriveMin - first.driveMin
+    : slot === 'sang'
+      ? (plan.dayStart?.[day] ?? DEFAULT_DAY_START)
+      : STARTS[slot];
+  const home = load.legs.find((l) => l.to === 'bmt');
+  const target = drag?.target?.slot === slotKey ? drag.target.index : null;
+  const others = times.filter((t) => t.id !== drag?.id);
+  const before = target === null ? undefined : others[target]?.id;
+  const nameOf = (id: string) => (id === 'bmt' ? 'Buôn Ma Thuột' : (byId.get(id)?.name ?? id));
+
+  return (
+    // Cả khối buổi là chỗ thả, để thả lên tên buổi hay nút bên dưới vẫn vào buổi đó.
+    <div className="buoi" data-drop={slotKey}>
+      <div className="buoi__dau">
+        <h4>{TITLE[slot]}</h4>
+        <span>từ {fmtClock(from)}</span>
+        <span className="buoi__con">
+          {times.length === 0 ? 'trống' : over > 0 ? '' : `còn ${fmtMinutes(-over)}`}
+        </span>
+      </div>
+      {over > 0 && (
+        <p className="buoi__qua">
+          <Icon name="dong-ho" size={18} />
+          <span>
+            <b>Buổi này hơi dày: quá {fmtMinutes(over)}.</b> Chơi và lái hết {fmtMinutes(load.usedMin)}, buổi{' '}
+            {SLOT_NAME[slot]} chỉ có {fmtMinutes(load.capacityMin)}.
+          </span>
+        </p>
+      )}
+      <ul
+        className={`buoi__ds buoi__ds--${day}${target !== null ? ' buoi__ds--tha' : ''}${target !== null && !before ? ' buoi__ds--cuoi' : ''}`}
+        aria-label={slotText(slotKey)}
+      >
+        {times.map((t) => {
+          const leg = load.legs.find((l) => l.to === t.id);
+          return (
+            <PlanItem
+              key={t.id}
+              id={t.id}
+              time={t}
+              day={day}
+              order={orders.get(t.id)}
+              drive={leg && leg.minutes > 0 ? `${leg.minutes} phút lái từ ${nameOf(leg.from)}` : undefined}
+              dropBefore={before === t.id}
+            />
+          );
+        })}
+      </ul>
+      {home && home.minutes > 0 && <p className="buoi__ve">{home.minutes} phút lái về Buôn Ma Thuột</p>}
+      {adding ? (
+        <CustomItemForm
+          submitLabel="Thêm"
+          onCancel={() => setAdding(false)}
+          onSubmit={(item) => {
+            edit(addCustom(plan, slotKey, item), `Đã thêm ${item.title.trim()} vào ${slotText(slotKey)}.`);
+            setAdding(false);
+          }}
+        />
+      ) : (
+        <button type="button" className={times.length ? 'nut-chu buoi__them' : 'buoi__trong'} onClick={() => setAdding(true)}>
+          <Icon name="cong" size={20} />
+          {times.length ? 'Thêm việc riêng' : 'Thêm quán ăn hoặc việc riêng'}
+        </button>
+      )}
+    </div>
+  );
+}

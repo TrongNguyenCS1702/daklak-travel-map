@@ -47,3 +47,16 @@ describe('shareCodec', () => {
     expect(encodePlan(plan)).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 });
+
+describe('shareCodec with hostile keys', () => {
+  it('ignores __proto__ in own items and notes of a link', () => {
+    const json =
+      '{"v":2,"d":2,"s":{"1-sang":["__proto__","c_1"]},"c":{"__proto__":{"title":"x","durationMin":30},"c_1":{"title":"ok","durationMin":30}},"n":{"__proto__":"x","hasOwnProperty":"x"}}';
+    const out = decodePlan(btoa(json).replace(/=+$/, ''), new Set())!;
+    expect(Object.keys(out.custom)).toEqual(['c_1']);
+    expect(Object.getPrototypeOf(out.custom)).toBe(Object.prototype);
+    expect(out.slots['1-sang']).toEqual(['c_1']);
+    expect(Object.keys(out.notes)).toEqual([]);
+    expect(Object.getPrototypeOf(out.notes)).toBe(Object.prototype);
+  });
+});

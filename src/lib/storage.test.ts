@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyPlan } from './itinerary';
-import { LEGACY_KEY, loadStoredPlan, storePlan, STORAGE_KEY } from './storage';
+import { DAMAGED_KEY, LEGACY_KEY, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from './storage';
 
 const known = new Set(['a']);
 const v1 = JSON.stringify({ v: 1, days: 2, slots: { '1-sang': ['a'] }, unscheduled: [] });
@@ -57,5 +57,55 @@ describe('storage', () => {
     localStorage.setItem(LEGACY_KEY, v1);
     storePlan(emptyPlan(3));
     expect(loadStoredPlan(known)).toEqual(emptyPlan(3));
+  });
+});
+
+describe('damaged storage', () => {
+  it('keeps the raw string under a backup key and falls back to the v1 plan', () => {
+    localStorage.setItem(STORAGE_KEY, '{not json');
+    localStorage.setItem(LEGACY_KEY, v1);
+    const read = readStorage(known);
+    expect(read.damaged).toBe(true);
+    expect(read.plan?.slots['1-sang']).toEqual(['a']);
+    expect(localStorage.getItem(DAMAGED_KEY)).toBe('{not json');
+  });
+  it('never writes over a damaged plan that has no copy, and keeps every different copy', () => {
+    localStorage.setItem(STORAGE_KEY, '{one');
+    storePlan(emptyPlan(2));
+    expect(localStorage.getItem(DAMAGED_KEY)).toBe('{one');
+    localStorage.setItem(STORAGE_KEY, '{two');
+    readStorage(known);
+    expect(localStorage.getItem(DAMAGED_KEY)).toBe('{one');
+    expect(localStorage.getItem(`${DAMAGED_KEY}-2`)).toBe('{two');
+  });
+  it('leaves the plan alone when the copy cannot be written', () => {
+    localStorage.setItem(STORAGE_KEY, '{one');
+    const set = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (k.startsWith(DAMAGED_KEY)) throw new Error('full');
+      set.call(this, k, v);
+    });
+    storePlan(emptyPlan(2));
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{one');
+  });
+  it('is not damaged when nothing or a readable plan is stored', () => {
+    expect(readStorage(known)).toEqual({ plan: null, damaged: false });
+    storePlan(emptyPlan(2));
+    expect(readStorage(known).damaged).toBe(false);
+  });
+  it('ignores __proto__ and odd ids in own items and notes', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      '{"v":2,"days":2,"slots":{"1-sang":["__proto__","c_1","constructor"]},"unscheduled":["toString"],' +
+        '"custom":{"__proto__":{"title":"x","durationMin":30},"c_1":{"title":"ok","durationMin":30},"d_1":{"title":"x","durationMin":30},"c_xxxxxxxxxxxxxxxxx":{"title":"x","durationMin":30}},' +
+        '"notes":{"__proto__":"x","constructor":"x","c_1":"ghi"}}',
+    );
+    const plan = loadStoredPlan(known)!;
+    expect(Object.keys(plan.custom)).toEqual(['c_1']);
+    expect(Object.getPrototypeOf(plan.custom)).toBe(Object.prototype);
+    expect(plan.slots['1-sang']).toEqual(['c_1']);
+    expect(plan.unscheduled).toEqual([]);
+    expect(plan.notes).toEqual({ c_1: 'ghi' });
+    expect(Object.getPrototypeOf(plan.notes)).toBe(Object.prototype);
   });
 });

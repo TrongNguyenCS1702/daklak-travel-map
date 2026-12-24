@@ -3,19 +3,61 @@ import { upgradePlan, type Plan } from './itinerary';
 export const STORAGE_KEY = 'dl-plan-v2';
 /** Khoá cũ: chỉ đọc, không bao giờ xoá hay ghi đè. */
 export const LEGACY_KEY = 'dl-plan-v1';
+/** Chỗ cất nguyên văn lịch đã lưu mà không đọc được; bản khác nhau thì thêm `-2`, `-3`… */
+export const DAMAGED_KEY = 'dl-plan-v2-hong';
 
-/** Đọc lịch đã lưu; mọi lỗi (JSON hỏng, sai phiên bản, storage bị chặn) đều trả về null. */
-export function loadStoredPlan(knownIds: Set<string>): Plan | null {
+export interface StoredPlan {
+  plan: Plan | null;
+  /** Có lịch đã lưu nhưng không đọc được. */
+  damaged: boolean;
+}
+
+function parse(raw: string | null, knownIds: Set<string>): Plan | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY);
     return raw ? upgradePlan(JSON.parse(raw), knownIds) : null;
   } catch {
     return null;
   }
 }
 
+/** Cất bản hỏng vào chỗ trống đầu tiên; trả về false nếu không cất được. */
+function keepCopy(raw: string): boolean {
+  try {
+    for (let n = 1; ; n++) {
+      const key = n === 1 ? DAMAGED_KEY : `${DAMAGED_KEY}-${n}`;
+      const kept = window.localStorage.getItem(key);
+      if (kept === raw) return true;
+      if (kept !== null) continue;
+      window.localStorage.setItem(key, raw);
+      return true;
+    }
+  } catch {
+    return false;
+  }
+}
+
+/** Đọc lịch đã lưu; bản v2 hỏng thì cất lại rồi thử bản v1. */
+export function readStorage(knownIds: Set<string>): StoredPlan {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const plan = parse(raw, knownIds);
+    if (plan) return { plan, damaged: false };
+    if (raw !== null) keepCopy(raw);
+    const legacy = window.localStorage.getItem(LEGACY_KEY);
+    const old = parse(legacy, knownIds);
+    return { plan: old, damaged: raw !== null || (legacy !== null && !old) };
+  } catch {
+    return { plan: null, damaged: false };
+  }
+}
+
+export const loadStoredPlan = (knownIds: Set<string>): Plan | null => readStorage(knownIds).plan;
+
 export function storePlan(plan: Plan): void {
   try {
+    const old = window.localStorage.getItem(STORAGE_KEY);
+    // Không ghi đè lên bản hỏng khi chưa cất được nó.
+    if (old !== null && !parse(old, new Set()) && !keepCopy(old)) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
   } catch {
     /* chế độ riêng tư hoặc đầy bộ nhớ: bỏ qua */

@@ -58,3 +58,13 @@ describe('usePlanHistory', () => {
     expect(result.current).toMatchObject({ commit, undo, replace });
   });
 });
+
+describe('usePlanHistory with a key', () => {
+  it('folds following edits of the same thing into one undo step', () => {
+    const { result } = start();
+    act(() => result.current.commit(at(1), 'Ghi chú', 'note:a'));
+    act(() => result.current.commit(at(2), 'Ghi chú', 'note:a'));
+    act(() => result.current.undo());
+    expect(result.current.plan).toEqual(at(0));
+  });
+});

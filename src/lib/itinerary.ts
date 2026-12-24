@@ -204,6 +204,50 @@ export function setDays(plan: Plan, days: DayLength): Plan {
   return { ...plan, days, slots, unscheduled: [...plan.unscheduled, ...overflow] };
 }
 
+/**
+ * Lên hoặc xuống một bước theo thứ tự đi trong ngày: hết buổi thì sang buổi kề bên. Mục chưa xếp chỉ
+ * đổi chỗ trong danh sách. Đang ở đầu hay cuối ngày thì trả lại đúng lịch cũ.
+ */
+export function stepPlace(plan: Plan, id: string, dir: 1 | -1): Plan {
+  const at = placeAt(plan, id);
+  if (!at) return plan;
+  const list = at === 'unscheduled' ? plan.unscheduled : plan.slots[at]!;
+  const i = list.indexOf(id) + dir;
+  if (i >= 0 && i < list.length) return movePlace(plan, id, at, i);
+  if (at === 'unscheduled') return plan;
+  const sameDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(at));
+  const next = sameDay[sameDay.indexOf(at) + dir];
+  return next ? movePlace(plan, id, next, dir > 0 ? 0 : Infinity) : plan;
+}
+
+/**
+ * Thay các buổi bằng lịch gợi ý nhưng giữ những gì người dùng tự làm ra: ghi chú, ngày đi, số người,
+ * điểm chưa xếp và mục riêng. Mục riêng ở lại buổi cũ nếu còn đủ giờ, không thì vào "Chưa xếp".
+ */
+export function applySuggested(
+  plan: Plan,
+  suggestion: Plan,
+  places: Place[],
+  drive: (a: string, b: string) => number,
+): Plan {
+  const known = new Set(places.map((p) => p.id));
+  let next: Plan = { ...emptyPlan(plan.days), custom: plan.custom, notes: { ...suggestion.notes, ...plan.notes } };
+  for (const k of activeSlotKeys(plan.days)) next.slots[k] = (suggestion.slots[k] ?? []).filter((id) => known.has(id));
+  if (plan.startDate !== undefined) next.startDate = plan.startDate;
+  if (plan.people !== undefined) next.people = plan.people;
+  next = withDayStart(next, { ...suggestion.dayStart });
+
+  const rest = plan.unscheduled.filter((id) => !isCustom(plan, id) && placeAt(next, id) === null);
+  next.unscheduled = [...next.unscheduled, ...rest];
+  for (const id of Object.keys(plan.custom)) {
+    const was = placeAt(plan, id);
+    const slot = was && was !== 'unscheduled' ? was : null;
+    const kept = slot ? addToSlot(next, id, slot) : next;
+    next = slot && !slotLoad(kept, slot, places, drive).overloaded ? kept : addToSlot(next, id, 'unscheduled');
+  }
+  return next;
+}
+
 export interface Leg { from: string; to: string; minutes: number }
 export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[] }
 export interface RouteStop { id: string; driveMin: number; durationMin: number }

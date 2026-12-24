@@ -1,0 +1,90 @@
+import { useState } from 'react';
+import type { DayLength, Plan } from '../../lib/itinerary';
+import { encodePlan } from '../../lib/shareCodec';
+import Icon from '../Icon';
+import { daysText, planSize } from './board';
+
+const LENGTHS: DayLength[] = [2, 2.5, 3];
+
+export interface PlanHeaderProps {
+  plan: Plan;
+  desktop: boolean;
+  expanded: boolean;
+  onExpand: () => void;
+  onDays: (days: DayLength) => void;
+  shareBase: () => string;
+}
+
+/** Tên màn, độ dài chuyến, chia sẻ, mở rộng. */
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, shareBase }: PlanHeaderProps) {
+  const [status, setStatus] = useState('');
+  const [url, setUrl] = useState('');
+
+  const share = async () => {
+    const link = `${shareBase()}#p=${encodePlan(plan)}`;
+    setUrl('');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'Lịch trình Đắk Lắk', text: 'Lịch trình chuyến Đắk Lắk của mình', url: link });
+        setStatus('Đã mở chia sẻ.');
+        return;
+      } catch (e) {
+        if ((e as { name?: string })?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setStatus('Đã sao chép link lịch trình.');
+    } catch {
+      setUrl(link);
+      setStatus('Không tự sao chép được. Hãy chép link bên dưới.');
+    }
+  };
+
+  return (
+    <>
+      <div className="plan__dau">
+        <h2>Lịch trình</h2>
+        {desktop ? (
+          <div className="doan" role="group" aria-label="Độ dài chuyến đi">
+            {LENGTHS.map((n) => (
+              <button key={n} type="button" aria-pressed={plan.days === n} onClick={() => onDays(n)}>
+                {daysText(n)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <select
+            className="plan__ngay-chon"
+            aria-label="Độ dài chuyến đi"
+            value={plan.days}
+            onChange={(e) => onDays(Number(e.target.value) as DayLength)}
+          >
+            {LENGTHS.map((n) => (
+              <option key={n} value={n}>
+                {daysText(n)}
+              </option>
+            ))}
+          </select>
+        )}
+        <span className="plan__cach" />
+        <button type="button" className="nut-chu" onClick={share} disabled={planSize(plan) === 0}>
+          <Icon name="chia-se" size={20} />
+          <span className={desktop ? undefined : 'sr-only'}>Chia sẻ</span>
+        </button>
+        {desktop && (
+          <button type="button" className="nut-chu plan__rong-nut" onClick={onExpand}>
+            {expanded && <Icon name="thu-gon" size={20} />}
+            {expanded ? 'Thu gọn' : 'Mở rộng'}
+          </button>
+        )}
+      </div>
+      <div className="plan__bao" role="status">
+        {status && <p>{status}</p>}
+      </div>
+      {url && (
+        <input className="plan__link" readOnly value={url} aria-label="Link chia sẻ" onFocus={(e) => e.currentTarget.select()} />
+      )}
+    </>
+  );
+}

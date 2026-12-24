@@ -1,0 +1,302 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Place } from '../../data/types';
+import { emptyPlan, type DayLength, type Plan } from '../../lib/itinerary';
+import type { DayNumber } from '../../lib/route';
+import PlanView, { type PlanViewProps } from './PlanView';
+
+const mk = (id: string, name: string, durationMin = 60, extra: Partial<Place> = {}): Place => ({
+  id, name, category: 'thien-nhien', tier: 'goi-y', cluster: 'trung-tam', lngLat: [108, 12.6],
+  durationMin, bestSlot: 'sang', why: 'w', tips: [], photos: [], sources: [], verifiedAt: '2026-12-01', ...extra,
+});
+const places = [mk('a', 'Điểm A', 75), mk('b', 'Điểm B'), mk('c', 'Điểm C', 230), mk('d', 'Điểm D'), mk('x', 'Điểm Xa', 30, { coordPrecision: 'xa' })];
+const drive = () => 20;
+const suggested: Record<DayLength, Plan> = {
+  2: { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['a'], '1-chieu': ['b', 'ghost-id'] } },
+  2.5: emptyPlan(2.5),
+  3: emptyPlan(3),
+};
+const planOf = (slots: Plan['slots'], extra: Partial<Plan> = {}): Plan => ({ ...emptyPlan(2), ...extra, slots: { ...emptyPlan(2).slots, ...slots } });
+
+let latest: Plan;
+let labels: string[];
+function Harness({ initial, ...rest }: { initial: Plan } & Partial<PlanViewProps>) {
+  const [plan, setPlan] = useState(initial);
+  const [day, setDay] = useState<DayNumber>(rest.day ?? 1);
+  latest = plan;
+  return (
+    <PlanView
+      places={places}
+      drive={drive}
+      suggested={suggested}
+      trial={false}
+      desktop={false}
+      onAccept={() => {}}
+      onStartEmpty={() => {}}
+      onPreviewDays={() => {}}
+      onOpenPlace={() => {}}
+      {...rest}
+      plan={plan}
+      day={day}
+      onDay={setDay}
+      onChange={(next, label) => {
+        labels.push(label);
+        setPlan(next);
+      }}
+    />
+  );
+}
+const show = (initial: Plan, rest: Partial<PlanViewProps> = {}) => {
+  labels = [];
+  return render(<Harness initial={initial} {...rest} />);
+};
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const handle = (name: string) => screen.getByRole('button', { name: `Sắp xếp ${name}` });
+const slot = (key: string) => document.querySelector<HTMLElement>(`[data-drop="${key}"]`)!;
+const names = (key: string) => [...slot(key).querySelectorAll('.dong__ten')].map((e) => e.textContent);
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('board', () => {
+  it('shows times that agree with the duration, drive legs, order numbers and time left', () => {
+    show(planOf({ '1-sang': ['a', 'b'] }));
+    expect(screen.getByText('7:50–9:05')).toBeInTheDocument();
+    expect(screen.getByText(/chơi 1 giờ 15/)).toBeInTheDocument();
+    expect(screen.getByText('20 phút lái từ Buôn Ma Thuột')).toBeInTheDocument();
+    expect(screen.getByText('20 phút lái từ Điểm A')).toBeInTheDocument();
+    expect([...slot('1-sang').querySelectorAll('.moc')].map((e) => e.textContent)).toEqual(['1', '2']);
+    expect(screen.getByText('còn 1 giờ 5')).toBeInTheDocument();
+    expect(screen.queryByText(/Buổi này hơi dày/)).toBeNull();
+  });
+  it('explains an overloaded slot in words with how much is over', () => {
+    show(planOf({ '1-sang': ['c', 'a'] }));
+    expect(screen.getByText(/Buổi này hơi dày: quá 1 giờ 45\./).closest('p')).toHaveTextContent('Chơi và lái hết 5 giờ 45, buổi sáng chỉ có 4 giờ.');
+  });
+  it('shows one day at a time on a phone and switches with the day strips', () => {
+    show(planOf({ '1-sang': ['a'], '2-sang': ['b'] }));
+    expect(screen.queryByRole('button', { name: 'Điểm B' })).toBeNull();
+    click(/^Ngày 2, 1 điểm, từ 7:30 tới 8:50/);
+    expect(screen.getByRole('button', { name: 'Điểm B' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Điểm A' })).toBeNull();
+  });
+  it('shows all days side by side on a wide desktop panel', () => {
+    show(planOf({ '1-sang': ['a'], '2-sang': ['b'] }), { desktop: true });
+    click('Mở rộng');
+    expect(screen.getByRole('button', { name: 'Điểm A' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Điểm B' })).toBeInTheDocument();
+    click('Thu gọn');
+    expect(screen.queryByRole('button', { name: 'Điểm B' })).toBeNull();
+  });
+  it('changing the number of days keeps pushed places under "Chưa xếp"', () => {
+    show({ ...emptyPlan(3), slots: { '3-chieu': ['d'] } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '2' } });
+    const section = screen.getByRole('heading', { name: 'Chưa xếp' }).closest('section')!;
+    expect(within(section).getByText('Điểm D')).toBeInTheDocument();
+    expect(labels).toEqual(['Đã đổi sang 2 ngày. 1 mục chuyển vào Chưa xếp.']);
+  });
+  it('sets the start time of a day', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    const select = screen.getByRole('combobox', { name: 'Giờ xuất phát ngày 1' });
+    expect(select).toHaveDisplayValue('Xuất phát 7:30');
+    fireEvent.change(select, { target: { value: '420' } });
+    expect(latest.dayStart).toEqual({ 1: 420 });
+    expect(screen.getByText('7:20–8:35')).toBeInTheDocument();
+  });
+  it('opens a day in Google Maps without the places whose position is unsure', () => {
+    show(planOf({ '1-sang': ['a', 'x'] }));
+    const link = screen.getByRole('link', { name: 'Mở Google Maps ngày 1' });
+    expect(decodeURIComponent(link.getAttribute('href')!)).toContain('waypoints=12.6,108&');
+    expect(screen.getByText(/Đường đi bỏ qua Điểm Xa vì chưa rõ vị trí/)).toBeInTheDocument();
+  });
+  it('says when Google Maps cannot take every stop', () => {
+    const many = Array.from({ length: 11 }, (_, i) => mk(`p${i}`, `Quán ${i}`, 10));
+    show(planOf({ '1-sang': many.map((p) => p.id) }), { places: many });
+    expect(screen.getByText(/2 điểm cuối của ngày 1/)).toBeInTheDocument();
+  });
+});
+
+describe('hidden places kept in an old plan', () => {
+  const list = [...places, mk('h', 'Quán Ẩn', 30, { hidden: true, unverified: true })];
+  it('keeps the item as plain text with a note, unnumbered and out of directions', () => {
+    show(planOf({ '1-sang': ['h', 'a'] }), { places: list });
+    expect(names('1-sang')).toEqual(['Quán Ẩn', 'Điểm A']);
+    expect(screen.queryByRole('button', { name: 'Quán Ẩn' })).toBeNull();
+    expect(screen.getByText('Chưa xác minh còn hoạt động, nên đổi điểm khác')).toBeInTheDocument();
+    expect([...slot('1-sang').querySelectorAll('.moc')].map((e) => e.textContent)).toEqual(['1']);
+    const link = screen.getByRole('link', { name: 'Mở Google Maps ngày 1' });
+    expect(decodeURIComponent(link.getAttribute('href')!)).not.toContain('|');
+    fireEvent.click(handle('Quán Ẩn'));
+    click('Xuống');
+    expect(names('1-sang')).toEqual(['Điểm A', 'Quán Ẩn']);
+    click('Bỏ khỏi lịch');
+    expect(latest.slots['1-sang']).toEqual(['a']);
+  });
+});
+
+describe('editing with buttons and keyboard', () => {
+  it('moves down, to another slot through the slot picker, and removes', () => {
+    show(planOf({ '1-sang': ['a', 'b'] }));
+    fireEvent.click(handle('Điểm A'));
+    click('Xuống');
+    expect(names('1-sang')).toEqual(['Điểm B', 'Điểm A']);
+    click('Đổi buổi');
+    fireEvent.click(screen.getByRole('button', { name: /^Ngày 2, buổi tối/ }));
+    click('Chuyển sang Ngày 2, buổi tối');
+    expect(latest.slots['2-toi']).toEqual(['a']);
+    // Theo điểm sang ngày của nó.
+    expect(names('2-toi')).toEqual(['Điểm A']);
+    fireEvent.click(handle('Điểm A'));
+    click('Bỏ khỏi lịch');
+    expect(screen.queryByRole('button', { name: 'Điểm A' })).toBeNull();
+    expect(labels).toEqual(['Đã đưa Điểm A xuống.', 'Đã chuyển Điểm A sang Ngày 2, buổi tối.', 'Đã bỏ Điểm A khỏi Ngày 2.']);
+  });
+  it('moves with the arrow keys on the handle and keeps the focus there', () => {
+    show(planOf({ '1-sang': ['a', 'b'] }));
+    handle('Điểm B').focus();
+    fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowDown' });
+    expect(names('1-chieu')).toEqual(['Điểm B']);
+    expect(document.activeElement).toBe(handle('Điểm B'));
+    fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowRight' });
+    expect(latest.slots['2-chieu']).toEqual(['b']);
+    expect(document.activeElement).toBe(handle('Điểm B'));
+  });
+});
+
+describe('dragging', () => {
+  const drag = (name: string, over: Element | null) => {
+    Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => (over ? [over] : []) });
+    const h = handle(name);
+    fireEvent.pointerDown(h, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(window, { clientX: 10, clientY: 60 });
+    return h;
+  };
+  it('drops into another slot and says where it is going', () => {
+    show(planOf({ '1-sang': ['a', 'b'] }));
+    drag('Điểm A', slot('1-toi'));
+    expect(screen.getByTestId('keo-bao')).toHaveTextContent('Đang kéo Điểm A. Thả vào Ngày 1, buổi tối, vị trí 1.');
+    act(() => void fireEvent.pointerUp(window, { clientX: 10, clientY: 60 }));
+    expect(latest.slots['1-toi']).toEqual(['a']);
+    expect(labels).toEqual(['Đã chuyển Điểm A sang Ngày 1, buổi tối.']);
+  });
+  it('drops on a day strip to move to the same slot of that day', () => {
+    show(planOf({ '1-chieu': ['a'] }));
+    drag('Điểm A', document.querySelector('[data-drop-day="2"]'));
+    fireEvent.pointerUp(window, { clientX: 10, clientY: 60 });
+    expect(latest.slots['2-chieu']).toEqual(['a']);
+  });
+  it('takes the whole slot block as the drop zone, its title and buttons too', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    drag('Điểm A', within(slot('1-toi').closest('.buoi') as HTMLElement).getByRole('heading', { name: 'Tối' }));
+    fireEvent.pointerUp(window, { clientX: 10, clientY: 60 });
+    expect(latest.slots['1-toi']).toEqual(['a']);
+  });
+  it('still opens the menu from the keyboard after a drag that sent no click', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    drag('Điểm A', slot('1-toi'));
+    fireEvent.pointerUp(window, { clientX: 10, clientY: 60 });
+    fireEvent.click(handle('Điểm A'), { detail: 0 });
+    expect(screen.getByRole('button', { name: 'Bỏ khỏi lịch' })).toBeInTheDocument();
+  });
+  it('does nothing when cancelled or when the finger did not move', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    drag('Điểm A', slot('1-toi'));
+    fireEvent.pointerCancel(window);
+    fireEvent.pointerUp(window);
+    fireEvent.pointerDown(handle('Điểm A'), { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(window, { clientX: 10, clientY: 12 });
+    expect(labels).toEqual([]);
+  });
+});
+
+describe('own activities and notes', () => {
+  it('adds, notes, edits, moves and removes an own activity', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    fireEvent.click(within(slot('1-chieu').closest('.buoi')! as HTMLElement).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ăn trưa' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Thời gian' }), { target: { value: '45' } });
+    click('Thêm');
+    expect(names('1-chieu')).toEqual(['Ăn trưa']);
+    fireEvent.click(handle('Ăn trưa'));
+    const note = screen.getByRole('textbox', { name: 'Ghi chú cho Ăn trưa' });
+    fireEvent.change(note, { target: { value: 'Quán gần chợ' } });
+    fireEvent.blur(note);
+    expect(latest.notes.c_1).toBe('Quán gần chợ');
+    expect(screen.getByText('Quán gần chợ', { selector: '.dong__ghi' })).toBeInTheDocument();
+    click('Sửa tên, thời gian');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ăn trưa muộn' } });
+    click('Lưu');
+    expect(names('1-chieu')).toEqual(['Ăn trưa muộn']);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Chuyển sang buổi' }), { target: { value: 'unscheduled' } });
+    expect(latest.unscheduled).toEqual(['c_1']);
+    fireEvent.click(handle('Ăn trưa muộn'));
+    click('Bỏ khỏi lịch');
+    expect(latest.custom).toEqual({});
+  });
+  it('saves a note that is still being typed when the menu closes', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    fireEvent.click(handle('Điểm A'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Ghi chú cho Điểm A' }), { target: { value: 'mang áo' } });
+    fireEvent.click(handle('Điểm A'));
+    expect(latest.notes.a).toBe('mang áo');
+  });
+});
+
+describe('suggestion, trial and sharing', () => {
+  it('empty plan loads the suggestion without asking, dropping unknown ids', () => {
+    show(emptyPlan(2));
+    expect(screen.getByText(/Lịch trống/)).toBeInTheDocument();
+    click('Dùng lịch gợi ý');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(latest.slots['1-chieu']).toEqual(['b']);
+  });
+  it('asks before replacing a plan that has something', () => {
+    show(planOf({ '1-toi': ['d'] }));
+    click('Dùng lịch gợi ý');
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+    click('Giữ lịch của mình');
+    expect(latest.slots['1-toi']).toEqual(['d']);
+    click('Dùng lịch gợi ý');
+    click('Thay bằng lịch gợi ý');
+    expect(latest.slots['1-toi']).toEqual([]);
+    expect(labels).toEqual(['Đã thay bằng lịch gợi ý.']);
+  });
+  it('a trial offers to use it or start over, and previews other lengths', () => {
+    const onAccept = vi.fn();
+    const onStartEmpty = vi.fn();
+    const onPreviewDays = vi.fn();
+    show(suggested[2], { trial: true, onAccept, onStartEmpty, onPreviewDays });
+    expect(screen.getByText('Đây là lịch gợi ý, chưa lưu.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dùng lịch gợi ý' })).toBeNull();
+    click('Dùng lịch này');
+    click('Tự xếp từ đầu');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '3' } });
+    expect(onAccept).toHaveBeenCalled();
+    expect(onStartEmpty).toHaveBeenCalled();
+    expect(onPreviewDays).toHaveBeenCalledWith(3);
+    expect(labels).toEqual([]);
+  });
+  it('falls back to the clipboard, in a region that was already there', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    show(planOf({ '1-sang': ['a'] }));
+    const regions = screen.getAllByRole('status');
+    click('Chia sẻ');
+    const msg = await screen.findByText(/Đã sao chép/);
+    expect(regions).toContain(msg.closest('[role="status"]'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('#p='));
+  });
+  it('uses Web Share when available', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    show(planOf({ '1-sang': ['a'] }));
+    click('Chia sẻ');
+    await screen.findByText(/Đã mở chia sẻ/);
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('#p=') }));
+  });
+});

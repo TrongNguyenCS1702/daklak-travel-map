@@ -7,18 +7,19 @@ const MAX_STEPS = 20;
 interface History {
   plan: Plan;
   /** Lịch trước mỗi thay đổi, mới nhất ở cuối, kèm tên thay đổi đó. */
-  past: { plan: Plan; label: string }[];
+  past: { plan: Plan; label: string; key?: string }[];
 }
 
 export function usePlanHistory(initial: Plan) {
   const [{ plan, past }, setState] = useState<History>(() => ({ plan: initial, past: [] }));
 
-  const commit = useCallback((next: Plan, label: string) => {
-    setState((s) =>
-      samePlan(s.plan, next)
-        ? s
-        : { plan: next, past: [...s.past, { plan: s.plan, label }].slice(-MAX_STEPS) },
-    );
+  /** Các thay đổi liền nhau cùng `key` (gõ một ghi chú) gộp thành một bước hoàn tác. */
+  const commit = useCallback((next: Plan, label: string, key?: string) => {
+    setState((s) => {
+      if (samePlan(s.plan, next)) return s;
+      if (key && s.past[s.past.length - 1]?.key === key) return { ...s, plan: next };
+      return { plan: next, past: [...s.past, { plan: s.plan, label, key }].slice(-MAX_STEPS) };
+    });
   }, []);
 
   const undo = useCallback(() => {

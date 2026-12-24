@@ -1,0 +1,203 @@
+/** Bảng lịch trình: dải ngày để chọn, một ngày (hoặc các ngày cạnh nhau) và mục chưa xếp. */
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Place } from '../../data/types';
+import { DEFAULT_PLANS } from '../../lib/defaultPlans';
+import { driveMinutes } from '../../lib/driveTime';
+import {
+  activeSlotKeys,
+  addToSlot,
+  applySuggested,
+  movePlace,
+  placeAt,
+  removeFromPlan,
+  setDays,
+  type DayLength,
+  type DayNumber,
+  type Plan,
+} from '../../lib/itinerary';
+import { slotText } from '../explore/planText';
+import SlotPicker from '../explore/SlotPicker';
+import { BoardContext, dayCount, daysText, itemName, movedText, planSize, removedText, type Board } from './board';
+import DayColumn from './DayColumn';
+import DayTabs from './DayTabs';
+import PlanHeader from './PlanHeader';
+import PlanItem from './PlanItem';
+import SuggestButton from './SuggestButton';
+import TrialBanner from './TrialBanner';
+import { useDragItem, type DropTarget } from './useDragItem';
+import './plan.css';
+
+/** Màn từ cỡ này thì mở sẵn các ngày cạnh nhau. */
+const WIDE_FROM = 1360;
+
+export interface PlanViewProps {
+  plan: Plan;
+  places: Place[];
+  drive?: (a: string, b: string) => number;
+  suggested?: Record<DayLength, Plan>;
+  /** Đang xem thử lịch gợi ý, chưa lưu. */
+  trial: boolean;
+  desktop: boolean;
+  day: DayNumber;
+  onDay: (day: DayNumber) => void;
+  /** Trả về false nếu lịch không được đổi (đang xem lịch được gửi tới). */
+  onChange: (plan: Plan, label: string, key?: string) => boolean | void;
+  onAccept: () => void;
+  onStartEmpty: () => void;
+  onPreviewDays: (days: DayLength) => void;
+  onOpenPlace: (id: string) => void;
+  shareBase?: () => string;
+}
+
+const here = () => `${window.location.origin}${window.location.pathname}`;
+
+export default function PlanView(props: PlanViewProps) {
+  const { plan, places, drive = driveMinutes, suggested = DEFAULT_PLANS, trial, desktop, onDay } = props;
+  const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [picking, setPicking] = useState<Place | null>(null);
+  const [expanded, setExpanded] = useState(() => window.innerWidth >= WIDE_FROM);
+  const root = useRef<HTMLDivElement>(null);
+  const latest = useRef(plan);
+  latest.current = plan;
+  /** Chỗ cần nhận focus sau khi lịch vẽ lại. */
+  const focusNext = useRef<string | null>(null);
+
+  const count = dayCount(plan);
+  const days = Array.from({ length: count }, (_, i) => (i + 1) as DayNumber);
+  const day = Math.min(props.day, count) as DayNumber;
+  const wide = desktop && expanded;
+  const total = planSize(plan);
+
+  const edit = (next: Plan, label: string, key?: string) => props.onChange(next, label, key) !== false;
+
+  const follow = (id: string, next: Plan) => {
+    const at = placeAt(next, id);
+    if (at && at !== 'unscheduled' && Number(at[0]) !== day) onDay(Number(at[0]) as DayNumber);
+  };
+  const move = (id: string, next: Plan, label: string) => {
+    if (!edit(next, label)) return;
+    if (placeAt(plan, id) !== placeAt(next, id)) setOpenId(null);
+    follow(id, next);
+    focusNext.current = `[data-handle="${id}"]`;
+  };
+  const remove = (id: string) => {
+    const from = placeAt(plan, id);
+    if (!from || !edit(removeFromPlan(plan, id), removedText(itemName(plan, byId, id), from))) return;
+    setOpenId(null);
+    focusNext.current = `[data-drop="${from}"] :is(.buoi__them, .buoi__trong, [data-handle])`;
+  };
+  const drop = (id: string, to: DropTarget) => {
+    const now = latest.current;
+    const next = movePlace(now, id, to.slot, to.index);
+    const name = itemName(now, byId, id);
+    const same = placeAt(now, id) === to.slot;
+    edit(next, same ? `Đã đổi thứ tự ${name}.` : movedText(name, to.slot));
+  };
+  const { drag, startDrag, wasDragged } = useDragItem(latest, root, drop);
+
+  useEffect(() => {
+    if (!focusNext.current) return;
+    const el = root.current?.querySelector<HTMLElement>(focusNext.current);
+    if (!el) return;
+    focusNext.current = null;
+    el.focus();
+  });
+
+  const changeDays = (next: DayLength) => {
+    if (trial) return props.onPreviewDays(next);
+    const changed = setDays(plan, next);
+    const pushed = changed.unscheduled.length - plan.unscheduled.length;
+    edit(changed, `Đã đổi sang ${daysText(next)}.${pushed > 0 ? ` ${pushed} mục chuyển vào Chưa xếp.` : ''}`);
+  };
+  const useSuggestion = () => edit(applySuggested(plan, suggested[plan.days], places, drive), 'Đã thay bằng lịch gợi ý.');
+  const pickDay = (d: DayNumber) => {
+    onDay(d);
+    if (wide) root.current?.querySelector(`.ngay--${d}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
+
+  const board: Board = {
+    plan,
+    places,
+    byId,
+    drive,
+    edit,
+    move,
+    remove,
+    openPlace: props.onOpenPlace,
+    pickSlot: setPicking,
+    openId,
+    setOpenId,
+    drag,
+    startDrag,
+    wasDragged,
+  };
+
+  const dragText = !drag
+    ? ''
+    : `Đang kéo ${itemName(plan, byId, drag.id)}.${
+        drag.target ? ` Thả vào ${slotText(drag.target.slot)}, vị trí ${drag.target.index + 1}.` : ''
+      }`;
+
+  return (
+    <BoardContext.Provider value={board}>
+      <div className={`plan khu__cuon${wide ? ' plan--rong' : ''}${drag ? ' plan--keo' : ''}`} ref={root}>
+        <PlanHeader
+          plan={plan}
+          desktop={desktop}
+          expanded={expanded}
+          onExpand={() => setExpanded((v) => !v)}
+          onDays={changeDays}
+          shareBase={props.shareBase ?? here}
+        />
+        {trial && <TrialBanner onAccept={props.onAccept} onStartEmpty={props.onStartEmpty} />}
+        {total === 0 && (
+          <p className="plan__trong">
+            <b>Lịch trống. Bạn muốn bắt đầu từ đâu?</b> Dùng lịch gợi ý rồi sửa tiếp, hoặc chọn một điểm ở Khám phá rồi
+            bấm “Thêm vào lịch”.
+          </p>
+        )}
+        {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={useSuggestion} />}
+        <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
+        <div className="plan__cot" data-so={wide ? count : 1}>
+          {(wide ? days : [day]).map((d) => (
+            <DayColumn key={d} day={d} />
+          ))}
+        </div>
+        {(plan.unscheduled.length > 0 || drag) && (
+          <section className="ngay ngay--0" data-drop="unscheduled">
+            <div className="ngay__dau">
+              <h3>Chưa xếp</h3>
+            </div>
+            <ul className={`buoi__ds${drag?.target?.slot === 'unscheduled' ? ' buoi__ds--tha' : ''}`}>
+              {plan.unscheduled.map((id) => (
+                <PlanItem key={id} id={id} />
+              ))}
+              {plan.unscheduled.length === 0 && <li className="ngay__ghi">Thả vào đây để tạm cất.</li>}
+            </ul>
+          </section>
+        )}
+        {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
+        <p className="sr-only" role="status" data-testid="keo-bao">
+          {dragText}
+        </p>
+      </div>
+      {drag && (
+        <div className="bong" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+          {itemName(plan, byId, drag.id)}
+        </div>
+      )}
+      {picking && (
+        <SlotPicker
+          place={picking}
+          plan={plan}
+          known={places}
+          drive={drive}
+          onPick={(slot) => move(picking.id, addToSlot(plan, picking.id, slot), movedText(picking.name, slot))}
+          onClose={() => setPicking(null)}
+          fallbackFocus={() => root.current?.querySelector<HTMLElement>(`[data-handle="${picking.id}"]`)}
+        />
+      )}
+    </BoardContext.Provider>
+  );
+}
