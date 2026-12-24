@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import type { Place } from '../data/types';
+import { buildPins, shortName, stopText, type PinInput } from './clusters';
+
+const place = (id: string, x: number, y: number, over: Partial<Place> = {}): Place =>
+  ({ id, name: id.toUpperCase(), category: 'thien-nhien', tier: 'goi-y', cluster: 'trung-tam', lngLat: [x, y], ...over }) as Place;
+
+/** Phép chiếu giả: lngLat chính là toạ độ px. */
+const run = (places: Place[], over: Partial<PinInput> = {}) =>
+  buildPins({
+    places,
+    stops: [],
+    mode: 'kham-pha',
+    activeDay: null,
+    zoom: 10,
+    selectedId: null,
+    focusedId: null,
+    project: ([x, y]) => ({ x, y }),
+    size: { width: 1000, height: 800 },
+    drive: () => 15,
+    ...over,
+  });
+const byIds = (pins: ReturnType<typeof run>) => pins.map((p) => [...p.ids].sort().join('+')).sort();
+
+describe('grouping below zoom 9.3 (explore)', () => {
+  const places = [
+    place('a', 100, 100),
+    place('b', 400, 400, { cluster: 'ven-bmt' }),
+    place('c', 600, 100, { cluster: 'ho-lak' }),
+    place('d', 700, 200, { cluster: 'ho-lak' }),
+    place('e', 800, 600, { cluster: 'tay-bac-buon-don' }),
+    place('far', 900, 700, { cluster: 'xa' }),
+    place('far2', 950, 750, { cluster: 'xa' }),
+  ];
+
+  it('groups by region, joining trung-tam and ven-bmt, never the far ones', () => {
+    const pins = run(places, { zoom: 9 });
+    expect(byIds(pins)).toEqual(['a+b', 'c+d', 'e', 'far', 'far2']);
+    const bmt = pins.find((p) => p.ids.includes('a'))!;
+    expect(bmt).toMatchObject({ kind: 'cluster', text: '2', name: 'Buôn Ma Thuột', sub: 'trong 15 phút' });
+    expect(bmt.lngLat).toEqual([250, 250]);
+    expect(pins.find((p) => p.ids.includes('c'))).toMatchObject({ name: 'Hồ Lắk', sub: '15 phút' });
+    expect(pins.find((p) => p.ids.includes('e'))).toMatchObject({ kind: 'place', name: 'E', text: '' });
+  });
+
+  it('never groups the selected or focused place', () => {
+    expect(byIds(run(places, { zoom: 9, selectedId: 'a' }))).toContain('a');
+    const pins = run(places, { zoom: 9, focusedId: 'c' });
+    expect(pins.find((p) => p.ids.join() === 'c')).toMatchObject({ focused: true });
+  });
+});
+
+describe('grouping from zoom 9.3', () => {
+  it('groups pins whose centres are under 40px apart', () => {
+    const places = [place('a', 100, 100), place('b', 130, 100), place('c', 141, 100)];
+    expect(byIds(run(places))).toEqual(['a+b', 'c']);
+  });
+
+  it('merges same-day stops into one wide pin with their numbers', () => {
+    const places = [place('a', 100, 100), place('b', 110, 100)];
+    const pins = run(places, { stops: [{ day: 1, id: 'b', order: 3 }, { day: 1, id: 'a', order: 2 }] });
+    expect(pins).toHaveLength(1);
+    expect(pins[0]).toMatchObject({ day: 1, text: '2, 3', wide: true, name: 'A, B' });
+  });
+
+  it('keeps different days and unplanned places apart and nudges them to 40px', () => {
+    const places = [place('a', 100, 100), place('b', 105, 100), place('c', 110, 100)];
+    const pins = run(places, { stops: [{ day: 1, id: 'a', order: 1 }, { day: 2, id: 'b', order: 1 }] });
+    expect(pins).toHaveLength(3);
+    const xs = pins.map((p) => p.lngLat[0] + p.offsetX).sort((a, b) => a - b);
+    expect(xs[1] - xs[0]).toBeGreaterThanOrEqual(40);
+    expect(xs[2] - xs[1]).toBeGreaterThanOrEqual(40);
+  });
+
+  it('names only the biggest cluster of a region after the region', () => {
+    const places = [place('a', 100, 100), place('b', 110, 100), place('c', 120, 100), place('d', 300, 100), place('e', 310, 100)];
+    const pins = run(places, { zoom: 10 });
+    expect(byIds(pins)).toEqual(['a+b+c', 'd+e']);
+    expect(pins.map((p) => [p.name, p.sub])).toEqual([
+      ['Buôn Ma Thuột', 'trong 15 phút'],
+      ['D', 'và 1 điểm nữa'],
+    ]);
+  });
+
+  it('gives the bigger selected pin more room', () => {
+    const pins = run([place('a', 100, 100), place('b', 105, 100)], { selectedId: 'a' });
+    const x = (id: string) => pins.find((p) => p.ids[0] === id)!;
+    expect(Math.abs(x('b').lngLat[0] + x('b').offsetX - 100 - x('a').offsetX)).toBeGreaterThanOrEqual(49);
+  });
+
+  it('stops grouping at street level', () => {
+    const places = [place('a', 100, 100), place('b', 110, 100)];
+    expect(run(places, { zoom: 16.2 })).toHaveLength(2);
+  });
+});
+
+describe('which places get a pin', () => {
+  it('skips commune-level coordinates but keeps road-level ones', () => {
+    const places = [place('a', 100, 100, { coordPrecision: 'xa' }), place('b', 300, 300, { coordPrecision: 'duong' })];
+    expect(byIds(run(places))).toEqual(['b']);
+  });
+
+  it('carries the unverified flag and the category icon', () => {
+    const [pin] = run([place('a', 100, 100, { unverified: true, category: 'ca-phe' })]);
+    expect(pin).toMatchObject({ unverified: true, category: 'ca-phe', day: null });
+  });
+
+  it('plan mode shows only stops, and only the active day', () => {
+    const places = [place('a', 100, 100), place('b', 300, 300), place('c', 500, 500)];
+    const stops = [{ day: 1 as const, id: 'a', order: 1 }, { day: 2 as const, id: 'b', order: 1 }];
+    expect(byIds(run(places, { mode: 'lich-trinh', stops }))).toEqual(['a', 'b']);
+    expect(byIds(run(places, { mode: 'lich-trinh', stops, activeDay: 2 }))).toEqual(['b']);
+  });
+});
+
+describe('labels', () => {
+  it('puts the name on the right, or on the left near the right edge', () => {
+    const pins = run([place('a', 100, 100), place('b', 950, 300)]);
+    expect(pins.find((p) => p.ids[0] === 'a')!.label).toBe('phai');
+    expect(pins.find((p) => p.ids[0] === 'b')!.label).toBe('trai');
+  });
+
+  const crowded = [place('aaaaaaaaaa', 500, 300), place('bbbbbbbbbb', 545, 300), place('cccccccccc', 455, 300)];
+
+  it('drops the name below when both sides are taken', () => {
+    const pins = run(crowded);
+    expect(pins.find((p) => p.ids[0] === 'aaaaaaaaaa')!.label).toBe('duoi');
+  });
+
+  it('hides a name that would cover another pin wherever it went', () => {
+    const pins = run([...crowded, place('dddddddddd', 500, 340)]);
+    expect(pins.find((p) => p.ids[0] === 'aaaaaaaaaa')!.label).toBeNull();
+  });
+
+  it('shortens names and compresses runs of numbers', () => {
+    expect(shortName('Buôn Jun (nhà dài M’Nông)')).toBe('Buôn Jun');
+    expect(shortName('Hồ Lắk: thuyền độc mộc')).toBe('Hồ Lắk');
+    expect(stopText([3, 2])).toBe('2, 3');
+    expect(stopText([1, 2, 3, 4])).toBe('1–4');
+    expect(stopText([1, 3, 5])).toBe('1…5');
+  });
+});

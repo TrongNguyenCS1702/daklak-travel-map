@@ -1,20 +1,88 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification } from 'maplibre-gl';
-import { applyTheme } from './mapTheme';
+import { applyTheme, COLORS, DAY_COLORS } from './mapTheme';
+
+const fill = (id: string, extra: object = {}) => ({ id, type: 'fill', source: 'om', 'source-layer': 'x', ...extra });
+const line = (id: string, extra: object = {}) => ({ id, type: 'line', source: 'om', 'source-layer': 'x', ...extra });
+const symbol = (id: string, extra: object = {}) => ({
+  id, type: 'symbol', source: 'om', 'source-layer': 'x', layout: { 'text-field': ['get', 'name:nonlatin'] }, ...extra,
+});
+const base = {
+  version: 8,
+  glyphs: 'https://x/{fontstack}/{range}.pbf',
+  sources: { om: { type: 'vector', url: 'https://x' }, ne: { type: 'raster', url: 'https://x' } },
+  layers: [
+    { id: 'background', type: 'background' },
+    { id: 'natural_earth', type: 'raster', source: 'ne' },
+    fill('landuse_residential'),
+    fill('landcover_wood'),
+    fill('landcover_grass'),
+    fill('water'),
+    line('road_minor_casing'),
+    line('road_minor'),
+    line('road_trunk_primary_casing'),
+    line('road_trunk_primary'),
+    symbol('poi_r1'),
+    symbol('water_name_point_label'),
+    symbol('label_other', { minzoom: 8, filter: ['==', ['get', 'class'], 'hamlet'] }),
+    symbol('label_village', { minzoom: 9 }),
+    line('boundary_3'),
+    symbol('label_town'),
+  ],
+} as unknown as StyleSpecification;
+const out = applyTheme(base);
+const ids = out.layers.map((l) => l.id);
+const layer = (id: string) => out.layers.find((l) => l.id === id) as unknown as Record<string, any>;
 
 describe('applyTheme', () => {
-  it('never writes layout: undefined (MapLibre rejects it)', () => {
-    const style = {
-      version: 8,
-      sources: {},
-      layers: [
-        { id: 'background', type: 'background', paint: { 'background-color': '#fff' } },
-        { id: 'water', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', paint: { 'fill-color': '#00f' } },
-        { id: 'road_minor', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation', paint: { 'line-color': '#000' } },
-      ],
-    } as unknown as StyleSpecification;
-    for (const l of applyTheme(style).layers) {
-      if ('layout' in l) expect((l as { layout?: unknown }).layout).toBeDefined();
-    }
+  it('produces a style MapLibre accepts and leaves the original alone', () => {
+    expect(validateStyleMin(out as never)).toEqual([]);
+    expect(base.layers).toHaveLength(16);
+    expect(Object.keys(base.sources)).toEqual(['om', 'ne']);
+  });
+
+  it('stacks layers in the designed order', () => {
+    const order = ['background', 'do-cao', 'bong-nui', 'landcover_wood', 'water', 'landuse_residential', 'road_minor', 'di-1', 'water_name_point_label'];
+    expect(order.map((id) => ids.indexOf(id))).toEqual(order.map((id) => ids.indexOf(id)).sort((a, b) => a - b));
+    expect(order.every((id) => ids.includes(id))).toBe(true);
+  });
+
+  it('colours the land by elevation and shades it', () => {
+    expect(layer('background').paint['background-color']).toBe('#CEDAAC');
+    expect(layer('do-cao').type).toBe('color-relief');
+    expect(layer('do-cao').paint['color-relief-color'].slice(0, 5)).toEqual(['interpolate', ['linear'], ['elevation'], 150, '#EBDFA9']);
+    expect(layer('bong-nui').paint).toMatchObject({ 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#1F4740' });
+  });
+
+  it('paints water, town and roads, and drops covers that would hide the terrain', () => {
+    expect(layer('water').paint['fill-color']).toBe(COLORS.nuoc);
+    expect(layer('landuse_residential').paint).toMatchObject({ 'fill-color': '#DDA78E', 'fill-opacity': 0.7 });
+    expect(layer('road_trunk_primary').paint['line-color']).toBe('#FFFDF6');
+    expect(layer('road_trunk_primary_casing').paint['line-color']).toBe('#A9B79B');
+    expect(layer('road_minor').minzoom).toBe(11);
+    expect(layer('landcover_grass').layout.visibility).toBe('none');
+    expect(layer('natural_earth').layout.visibility).toBe('none');
+    expect(layer('poi_r1').layout.visibility).toBe('none');
+    expect(layer('boundary_3').layout.visibility).toBe('none');
+  });
+
+  it('labels places in Latin script only and holds hamlets back until zoom 12', () => {
+    expect(layer('label_town').layout['text-field']).toEqual(['coalesce', ['get', 'name:vi'], ['get', 'name:latin']]);
+    expect(layer('label_town').paint['text-color']).toBe(COLORS.muc);
+    expect(layer('water_name_point_label').paint['text-color']).toBe('#0B384C');
+    expect(layer('label_other').minzoom).toBe(12);
+    expect(JSON.stringify(layer('label_other').filter)).toContain('Tổ dân phố');
+    expect(layer('label_village').minzoom).toBe(12);
+    expect(layer('label_other').layout['text-transform']).toBe('none');
+  });
+
+  it('draws each day with its own line pattern', () => {
+    expect(layer('di-1').paint['line-color']).toBe(DAY_COLORS[1]);
+    expect(layer('di-1').paint['line-dasharray']).toBeUndefined();
+    expect(layer('di-2').paint['line-dasharray']).toEqual([2.8, 1.4]);
+    expect(layer('di-3').paint['line-dasharray'][0]).toBe(0);
+    expect(layer('di-3-vien').paint['line-color']).toBe(COLORS.muc);
+    expect(layer('di-1-thang').paint['line-width']).toBeLessThan(layer('di-1').paint['line-width']);
   });
 });

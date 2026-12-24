@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACES } from '../data/places';
-import { homeCamera, homePoints, type Camera, type Insets, type Size } from './homeCamera';
+import { homeCamera, homePoints, viewInsets, type Camera, type Insets, type Size } from './homeCamera';
 
 const points = homePoints(PLACES);
 const MOBILE = { width: 390, height: 782 };
@@ -51,5 +51,17 @@ describe('home camera', () => {
   it('stays usable with one point or none', () => {
     expect(homeCamera([[108, 12.6]], MOBILE, insets).zoom).toBe(14);
     expect(homeCamera([], MOBILE, insets).zoom).toBe(9);
+  });
+});
+
+describe('insets around the covered area', () => {
+  it('leaves room for the search box and the sheet on a phone', () => {
+    expect(viewInsets(false, { top: 0, bottom: 348 })).toEqual({ top: 112, bottom: 372, left: 40, right: 40 });
+  });
+  it('gives the plan the whole strip above its tall sheet, clear of the buttons', () => {
+    expect(viewInsets(false, { top: 0, bottom: 568 }, true)).toEqual({ top: 48, bottom: 576, left: 36, right: 68 });
+  });
+  it('keeps even margins and wider sides for names on a desktop', () => {
+    expect(viewInsets(true, { top: 0, bottom: 0 })).toEqual({ top: 64, bottom: 64, left: 120, right: 120 });
   });
 });

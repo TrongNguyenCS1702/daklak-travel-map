@@ -8,47 +8,54 @@
 .home-btn:hover { background: var(--suong); }
 
 /*
- * Pin: giọt nước màu theo loại, gắn nhãn khi chọn. `.pin` chỉ là khung: MapLibre ghi
- * transform inline lên nó, nên phần xoay nằm ở `.pin__drop`, icon và nhãn luôn nằm ngang.
+ * Cột mốc: hình cột cây số, đầu tròn chân phẳng, không xoay. `.pin` chỉ là khung: MapLibre ghi
+ * transform inline lên nó, nên nhấc và phóng to nằm ở `.pin__coc`.
  */
-.pin {
-  --pin: var(--bazan);
-  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0;
-  border-radius: 50%; background: transparent; color: #fff; font: inherit; cursor: pointer;
+.pin { display: block; width: 34px; height: 38px; padding: 0; border: 0; background: none; color: var(--muc); cursor: pointer; }
+.pin::after { content: ''; position: absolute; inset: -5px -5px -5px; }
+.pin--rong { width: 52px; }
+.pin__coc {
+  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 17px 17px 5px 5px;
+  background: var(--giay); font: 700 19px/1 var(--bien); box-shadow: 0 0 0 2px #fff, var(--noi);
 }
-.pin::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
-.pin__drop {
-  position: absolute; inset: 0; border: 2.5px solid var(--kem-sang); border-radius: 50% 50% 50% 8%;
-  transform: rotate(-45deg); background: var(--pin); box-shadow: 0 3px 8px rgba(40, 18, 8, 0.4);
+.pin--thien-nhien .pin__coc { color: var(--loai-thien-nhien); }
+.pin--buon-lang .pin__coc { color: var(--loai-buon-lang); }
+.pin--an-uong .pin__coc { color: var(--loai-an-uong); }
+.pin--ca-phe .pin__coc { color: var(--loai-ca-phe); }
+.pin--luu-tru .pin__coc { color: var(--loai-luu-tru); }
+.pin--n1 .pin__coc { background: var(--n1); color: #fff; }
+.pin--n2 .pin__coc { background: var(--n2); color: #fff; }
+.pin--n3 .pin__coc { background: var(--n3); color: var(--muc); }
+.pin--cum .pin__coc { background: var(--xanh-dam); color: #fff; }
+.pin--chua .pin__coc { outline: 2px dashed var(--muc-2); outline-offset: -4px; }
+.pin:hover .pin__coc, .pin--xem .pin__coc { transform: translateY(-3px); }
+.pin--xem .pin__coc { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--xanh), var(--noi); }
+.pin--chon .pin__coc {
+  transform: scale(1.18); transform-origin: 50% 100%; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--xanh), var(--noi);
 }
-.pin__icon { position: relative; font-size: 18px; line-height: 1; }
-.pin__label, .pin__later {
-  position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; z-index: 1;
-  white-space: nowrap; pointer-events: none; font: 600 12px/1.2 var(--font-body); color: var(--muc);
-  background: var(--kem-sang); padding: 3px 8px; border-radius: 10px; box-shadow: 0 1px 4px rgba(40, 18, 8, 0.3);
-  display: none;
-}
-.pin--thien-nhien { --pin: #3f6b4a; }
-.pin--buon-lang { --pin: #a8442a; }
-.pin--an-uong { --pin: #c4782a; }
-.pin--ca-phe { --pin: #5a3a2a; }
-.pin--luu-tru { --pin: #3c6572; }
-.pin--small { width: 32px; height: 32px; }
-.pin--small .pin__icon { font-size: 15px; }
-.pin--faded { opacity: 0.55; filter: grayscale(0.5); width: 30px; height: 30px; }
-.pin--faded::after { inset: -7px; } /* 30px + 2x7 = vùng chạm 44px */
-.pin--faded .pin__icon { font-size: 14px; }
-.pin--faded .pin__later { display: block; }
-.pin--selected { opacity: 1; filter: none; }
-.pin--selected .pin__drop { box-shadow: 0 0 0 4px rgba(217, 162, 62, 0.85), 0 4px 12px rgba(40, 18, 8, 0.5); }
-.pin--selected .pin__label { display: block; }
-.pin:focus-visible { outline: 3px solid var(--nghe); outline-offset: 3px; }
-@media (hover: hover) { .pin:hover .pin__label { display: block; } }
+.pin:focus { outline: none; }
+.pin:focus-visible .pin__coc { outline: 3px solid var(--xanh); outline-offset: 3px; }
 
-/* Pin được chọn nhô lên một chút, tôn trọng reduced motion. */
+/* Tên là chữ trần viền trắng, không có hộp. */
+.pin__ten {
+  position: absolute; top: 50%; translate: 0 -50%; width: max-content; pointer-events: none; text-align: left;
+  font: 700 15px/1.2 var(--chu); color: var(--muc); white-space: nowrap;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff;
+}
+.pin__ten small { display: block; font: 500 14px/1.25 var(--chu); }
+.pin--phai .pin__ten, .pin--an .pin__ten { left: calc(100% + 8px); }
+.pin--trai .pin__ten { right: calc(100% + 8px); text-align: right; }
+.pin--chon.pin--phai .pin__ten { left: calc(100% + 14px); }
+.pin--chon.pin--trai .pin__ten { right: calc(100% + 14px); }
+.pin--duoi .pin__ten { top: calc(100% + 6px); left: 50%; translate: -50% 0; text-align: center; }
+.pin--an .pin__ten { display: none; }
+.pin--an:hover .pin__ten, .pin--an:focus-visible .pin__ten, .pin--an.pin--xem .pin__ten, .pin--an.pin--chon .pin__ten { display: block; }
+
+/* Ngã Sáu, chấm xuất phát. */
+.goc { width: 14px; height: 14px; border: 3.5px solid var(--muc); border-radius: 50%; background: #fff; pointer-events: none; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .pin { transition: opacity 0.2s; }
-  .pin__drop { transition: box-shadow 0.2s; }
+  .pin__coc { transition: transform var(--bam) var(--dem), box-shadow var(--bam); }
 }
 
 /* Khung chờ trong lúc bản đồ tải. */
@@ -60,15 +67,33 @@
   .mapview__loading { animation: loading-pulse 1.6s ease-in-out infinite alternate; }
   @keyframes loading-pulse { to { background: var(--suong); } }
 }
-.maplibregl-ctrl-attrib { font-size: 12px; }
-/* Điện thoại chỉ có nút toàn cảnh; PC thêm phóng và thu, xếp trên nó. */
+.ba-d {
+  position: absolute; top: 68px; right: 12px; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: var(--bo-nut); background: var(--giay); color: var(--muc); box-shadow: var(--noi);
+  font: 700 15px/1 var(--chu); cursor: pointer;
+}
+.ba-d:hover { background: var(--suong); }
+.ba-d[aria-pressed='true'] { background: var(--xanh); color: #fff; }
+
+/* Thang độ cao, chỉ PC. */
+.thang { display: none; }
+
+.maplibregl-ctrl-attrib { font-size: 14px; }
+/* Điện thoại chỉ có nút toàn cảnh và 3D; PC thêm phóng và thu, xếp trên chúng. */
 .mapview .maplibregl-ctrl-top-right { display: none; }
 @media (min-width: 900px) {
   .mapview .maplibregl-ctrl-top-right { display: block; top: 6px; right: 2px; }
   .mapview .maplibregl-ctrl-group button { width: 44px; height: 44px; }
   .home-btn { top: 116px; }
+  .ba-d { top: 168px; }
+  .thang {
+    position: absolute; left: 16px; bottom: 16px; z-index: 2; display: block; width: 236px; padding: 8px 12px 9px;
+    border-radius: var(--bo-nut); background: var(--giay); box-shadow: var(--noi); color: var(--muc); font: 500 14px/1.3 var(--chu);
+  }
+  .thang__dai { display: block; height: 10px; margin: 5px 0 3px; border-radius: 2px; }
+  .thang__so { display: flex; justify-content: space-between; }
 }
-/* Ghi công bản đồ không bị tấm kéo che. */
+/* Ghi công thu vào nút (i), nằm ngay trên mép tấm kéo nên không che đầu bản đồ. */
 @media (max-width: 899px) {
-  .mapview .maplibregl-ctrl-bottom-right { bottom: auto; top: 6px; right: 64px; }
+  .mapview .maplibregl-ctrl-bottom-right { bottom: var(--che-duoi, 0px); }
 }

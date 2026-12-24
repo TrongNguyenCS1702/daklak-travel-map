@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { PLACES } from './data/places';
-import { CATEGORIES, type Category, type Place } from './data/types';
+import { PLACES, VISIBLE_PLACES } from './data/places';
+import type { Place } from './data/types';
 import { addToPlan } from './lib/itinerary';
+import { dayStops } from './lib/timeline';
 import { usePlanSession } from './lib/usePlanSession';
 import { useRoute } from './lib/useRoute';
 import { whereIs } from './lib/whereIs';
@@ -37,7 +38,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const visibleCategories = new Set<Category>(filter === 'all' ? CATEGORIES : [filter]);
+  const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
+  const mapPlaces = VISIBLE_PLACES.filter((p) => mapMode === 'lich-trinh' || filter === 'all' || p.category === filter);
+  const stops = ([1, 2, 3] as const).flatMap((day) => dayStops(plan, day).map((s) => ({ ...s, day })));
   const openPlace = (id: string) => {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
@@ -117,9 +120,10 @@ export default function App() {
         panel={panel}
         stage={
           <MapStage
-            places={PLACES}
-            visibleCategories={visibleCategories}
-            showLocked={plan.days === 3}
+            places={mapPlaces}
+            mode={mapMode}
+            stops={stops}
+            activeDay={(route.area === 'lich-trinh' && route.day) || null}
             selectedId={selected?.id ?? null}
             covered={sheet.covered}
             onSelect={(id) => (id ? openPlace(id) : nav.close())}
