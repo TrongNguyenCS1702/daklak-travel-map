@@ -1,0 +1,557 @@
+{
+  "updates": [
+    {
+      "id": "yok-don-voi",
+      "status": "xac-minh",
+      "changes": {
+        "ticket": "Tour voi nửa ngày: 850.000đ cho người lớn đầu tiên, mỗi người lớn thêm 650.000đ, trẻ em 350.000đ. Cả ngày: 1.500.000đ / 1.300.000đ / 650.000đ. Chưa gồm vé vào vườn 60.000đ/người lớn.",
+        "hours": "Nửa ngày 08:00–11:00 hoặc 13:30–16:00; cả ngày 08:00–16:30",
+        "address": "Yok Don Tourism Center, xã Buôn Đôn",
+        "tips": [
+          "Đặt trước qua yokdonnationalpark.vn hoặc hotline 0961 382 323 vì số khách mỗi ngày tuỳ số voi.",
+          "Mặc đồ thoáng, đi giày kín và mang nước.",
+          "Giữ yên lặng và đứng đúng khoảng cách để voi không bị làm phiền."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://yokdonnationalpark.vn/Tours/Detail/2",
+        "https://yokdonnationalpark.vn/",
+        "https://vietnam.travel/vi/node/880"
+      ],
+      "note": "Giá lấy từ trang đặt tour của chính vườn (đơn vị bán tour), trang không ghi ngày áp dụng. vietnam.travel ghi 800.000đ nửa ngày và 1.400.000đ cả ngày: nhiều khả năng là giá cũ. Toạ độ: OSM có một trung tâm du khách ở [107.808787, 12.873575], khác toạ độ hiện tại [107.8253, 12.8638] khoảng 2 km; chưa đổi."
+    },
+    {
+      "id": "cau-treo-buon-don",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://tuoitre.vn/du-khach-tuoi-ngo-duoc-li-xi-ve-tham-quan-cau-treo-buon-don-20260219171053652.htm",
+        "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+        "https://vietsensetravel.com/trung-tam-du-lich-buon-don-n.html",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Có đón khách dịp Tết 2/2026. Giá mâu thuẫn: 30.000đ ngày thường/40.000đ ngày lễ (VietSense, 2022); 40.000đ (Intour, Vexere); vé cổng 50.000đ, ngày lễ 60.000đ, combo 75.000–85.000đ (TicketGo). Giờ: 07:00–17:00 (TicketGo) hay 07:00–17:30 (Vexere). Bỏ trống giá và giờ. Toạ độ hiện tại trùng đúng nút làng Bản Đôn trên OSM, không phải chân cầu: chưa xác minh."
+    },
+    {
+      "id": "mo-vua-voi",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Còn được bán vé tham quan. Giá mâu thuẫn: 15.000đ (TicketGo) và 5.000đ (Intour 2022), nên bỏ trống. Không tìm thấy mộ trên OSM: toạ độ vẫn là ước lượng."
+    },
+    {
+      "id": "ho-lak",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://mydaklak.vn/du-lich-ho-lak/",
+        "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/"
+      ],
+      "note": "Thuyền độc mộc còn hoạt động (bài cập nhật 10/2026), giá thay đổi theo mùa và đoàn. Vexere ghi vé 150.000đ, không rõ là vé hay giá thuyền: không đưa lên."
+    },
+    {
+      "id": "buon-jun",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://mydaklak.vn/du-lich-ho-lak/"
+      ],
+      "note": "Còn đón khách, có nhà dài lưu trú. Lưu ý: khu vực hồ Lắk có thể vẫn còn mời cưỡi voi, web không nên gợi ý."
+    },
+    {
+      "id": "dray-nur",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Giá khoảng 30.000đ (Intour 2022) hoặc 30.000–40.000đ tuỳ thác (Vexere 2026); giờ 06:00–18:00 chỉ có một nguồn mở được. Bỏ trống."
+    },
+    {
+      "id": "ako-dhong",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://baodaklak.vn/van-hoa-xa-hoi/202607/de-xuat-giai-phap-phat-trien-du-lich-cong-dong-buon-ako-dhong-3480f4e/"
+      ],
+      "note": "Báo Đắk Lắk 21/7/2026: buôn đang đón khách."
+    },
+    {
+      "id": "biet-dien-bao-dai-ho-lak",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://mydaklak.vn/du-lich-ho-lak/",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Được nhắc là còn tham quan (10/2026). Giá 10.000đ chỉ có nguồn cũ (2022): bỏ trống."
+    },
+    {
+      "id": "bao-tang-dak-lak",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Đang đón khách dịp 2/9/2026. Giờ mở cửa và giá hiện tại chưa có nguồn mới."
+    },
+    {
+      "id": "chua-sac-tu",
+      "status": "xac-minh",
+      "changes": {
+        "hours": "08:00–18:00",
+        "address": "117 Phan Bội Châu, Buôn Ma Thuột",
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://mia.vn/cam-nang-du-lich/chua-sac-tu-khai-doan-va-ve-dep-co-kinh-lam-say-long-nguoi-5679",
+        "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+        "https://www.openstreetmap.org/way/241740050"
+      ],
+      "note": "mia.vn (2024) và Vexere (2026) cùng ghi 08:00–18:00. Toạ độ khớp OSM."
+    },
+    {
+      "id": "nha-day-buon-ma-thuot",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Đang đón khách dịp 2/9/2026. Chưa có giờ mở cửa và giá vé mới."
+    },
+    {
+      "id": "lang-ca-phe-trung-nguyen",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
+        "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Còn hoạt động. Toạ độ khớp OSM."
+    },
+    {
+      "id": "gia-long",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+        "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html"
+      ],
+      "note": "Không thấy thông báo chính thức nào về tình trạng đón khách; kết quả tìm kiếm mâu thuẫn giữa miễn phí và 30.000đ."
+    },
+    {
+      "id": "ho-ea-kao",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://blog.vexere.com/khu-du-lich-ea-kao/",
+        "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov"
+      ],
+      "note": "Hồ và khu du lịch còn được giới thiệu. Vexere ghi khu du lịch 07:00–19:00, vé khoảng 30.000đ, nguồn khác nói vào tự do: bỏ trống. Không thấy nguồn mới nói về SUP (Vexere ghi kayak). Toạ độ khớp OSM."
+    },
+    {
+      "id": "bao-tang-the-gioi-ca-phe",
+      "status": "xac-minh",
+      "changes": {
+        "ticket": "Người lớn khoảng 150.000đ, trẻ em 40.000đ; người cư trú tại Đắk Lắk được giá thấp hơn.",
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://daklak360.vn/post/bao-tang-the-gioi-ca-phe",
+        "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+        "https://vnexpress.net/bao-my-goi-ten-buon-ma-thuot-trong-top-diem-den-am-thuc-hang-dau-the-gioi-5079892.html"
+      ],
+      "note": "Hai nguồn cùng ghi 150.000đ/40.000đ. Giờ mâu thuẫn: 08:00–18:00 (daklak360) và 08:00–19:00 (Vexere): bỏ trống. Toạ độ khớp OSM."
+    },
+    {
+      "id": "banh-uot-ba-tui",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348",
+        "https://mia.vn/cam-nang-du-lich/quan-banh-uot-buon-ma-thuot-15350"
+      ],
+      "note": "Hai bài tổng hợp quán bánh ướt của mia.vn (4/2024) đều không có Ba Tui. Đề nghị bỏ khỏi lịch và hỏi chủ dự án; quán thay thế khả dĩ: Bánh ướt 45, 43 Trần Nhật Duật (mới có một nơi đăng)."
+    },
+    {
+      "id": "cho-dem-bmt",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://skhcn.daklak.gov.vn/tp--buon-ma-thuot-quyet-lap-lai-trat-tu-do-thi-2588.html"
+      ],
+      "note": "Thành phố đã chấm dứt hoạt động chợ đêm từ 1/4 (bài đăng 18/4/2017). Không tìm được nguồn đáng tin nào về việc mở lại. Đề nghị bỏ."
+    },
+    {
+      "id": "ca-te-quan",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://mia.vn/cam-nang-du-lich/dam-da-mon-bo-nhung-me-ca-te-quan-5530",
+        "https://mia.vn/cam-nang-du-lich/quan-ngon-buon-ma-thuot-15360"
+      ],
+      "note": "Địa chỉ mâu thuẫn: 57 Nguyễn Khuyến (mia, 9/2023) và 140 Lê Thánh Tông, 09:00–23:00 (mia, 4/2024). Không có nguồn 2025–2026. Không chọn địa chỉ nào; nên ẩn địa chỉ đến khi chủ dự án xác nhận."
+    },
+    {
+      "id": "antenna-glamping",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://www.threads.com/@anten.dichill"
+      ],
+      "note": "Tài khoản Threads @anten.dichill còn đăng bài quanh Giáng sinh, nhắc \"Méee Hồ\", nhưng không ghi địa chỉ hay giờ. Hồ Ông Giám có trên OSM, còn quán thì không."
+    },
+    {
+      "id": "com-camp",
+      "status": "xac-minh",
+      "changes": {
+        "hours": "Cà phê từ 08:00; BBQ 10:00–22:00",
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082"
+      ],
+      "note": "Bài mia.vn ghi ngày 18/9/2025, địa chỉ 242 Thôn 13, xã Hoà Khánh. Chỉ một nguồn được mở; toạ độ vẫn chỉ ở mức xã."
+    },
+    {
+      "id": "kbin-camp",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://mytour.vn/vi/blog/bai-viet/chieu-tai-k-bin-camp-noi-luu-giu-hoi-uc-lang-man-va-mo-mong.html",
+        "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063"
+      ],
+      "note": "mytour: K'Bin Camp ở Thôn 4, Cư Ê Bur. mia (9/2025) viết \"K'pin Camp\", cũng ở Cư Ê Bur, chưa rõ có phải một nơi. Toạ độ hiện tại nằm phía Ea Kao nên nhiều khả năng sai."
+    },
+    {
+      "id": "lak-tented-camp",
+      "status": "xac-minh",
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://www.traveloka.com/en-sg/hotel/vietnam/lak-tented-camp-3000010032998",
+        "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680"
+      ],
+      "note": "Còn nhận đặt phòng, có phản hồi của chủ ngày 17/12/2026. Địa chỉ 193 Nguyễn Tất Thành là văn phòng đón khách (mia); Traveloka ghi Yang Tao. Toạ độ khớp OSM."
+    },
+    {
+      "id": "ma-thien",
+      "status": "chua-xac-minh",
+      "changes": {},
+      "sources": [
+        "https://www.24h.com.vn/du-lich-24h/san-may-ngam-nui-rung-tay-nguyen-tu-dinh-ma-thien-huyen-ao-c76a1668152.html"
+      ],
+      "note": "Nguồn chỉ ghi huyện Krông Năng; kết quả tìm kiếm ghi ba xã khác nhau (Cư Pui, Cư Klông, Tam Giang). Không có trên OSM."
+    },
+    {
+      "id": "chu-yang-lak",
+      "status": "xac-minh",
+      "changes": {
+        "tips": [
+          "Cần xin phép ban quản lý Vườn quốc gia Chư Yang Sin trước khi leo.",
+          "Mang đủ nước, đèn pin và lều.",
+          "Đi cùng người dẫn đường địa phương."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "sources": [
+        "https://vntravellive.com/en/bien-may-tren-dinh-chu-yang-lak-d32427.html",
+        "https://www.openstreetmap.org/node/12050880317"
+      ],
+      "note": "Đỉnh khớp OSM. Thông tin xin phép từ bài 5/2021, nên hỏi lại."
+    }
+  ],
+  "newPlaces": [
+    {
+      "tier": "them",
+      "photos": [],
+      "verifiedAt": "2026-12-24",
+      "id": "bun-do-thu",
+      "name": "Bún đỏ Thu",
+      "category": "an-uong",
+      "cluster": "trung-tam",
+      "lngLat": [
+        108.046034,
+        12.677846
+      ],
+      "durationMin": 45,
+      "bestSlot": "chieu",
+      "why": "Bún đỏ là tô bún đặc trưng của Buôn Ma Thuột, sợi to màu cam đỏ ăn cùng trứng cút và rau. Quán Thu là cái tên quen, trước ở đường Phan Đình Giót.",
+      "tips": [
+        "Đi từ chiều, hỏi lại giờ bán trước khi đến.",
+        "Nếu thấy nhiều biển \"Thu\", tìm đúng số 26 Đinh Tiên Hoàng."
+      ],
+      "address": "26 Đinh Tiên Hoàng, Buôn Ma Thuột",
+      "sources": [
+        "https://vntravellive.com/bun-do--mon-an-binh-di-mang-mau-dat-bazan-cua-nguoi-buon-ma-thuot-d40551.html",
+        "https://www.openstreetmap.org/node/12564824124",
+        "https://mia.vn/cam-nang-du-lich/dac-san-bun-do-dak-lak-14200"
+      ]
+    },
+    {
+      "tier": "them",
+      "photos": [],
+      "verifiedAt": "2026-12-24",
+      "id": "soul-roastery",
+      "name": "Soul Roastery BMT",
+      "category": "ca-phe",
+      "cluster": "trung-tam",
+      "lngLat": [
+        108.050319,
+        12.697227
+      ],
+      "durationMin": 60,
+      "bestSlot": "bat-ky",
+      "why": "Quán rang xay nhỏ, hợp để uống một ly cà phê phin hoặc cà phê đặc sản và hỏi chuyện hạt trước khi mua mang về.",
+      "tips": [
+        "Vị trí trên bản đồ là ước lượng theo đường, tìm số 83."
+      ],
+      "address": "83 Nguyễn Khuyến, Buôn Ma Thuột",
+      "hours": "07:00–22:00",
+      "cultureSection": "ca-phe",
+      "sources": [
+        "https://mia.vn/cam-nang-du-lich/ghe-soul-roastery-bmt-de-thuong-thuc-huong-vi-ca-phe-phin-chuan-ban-me-5606",
+        "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+      ]
+    },
+    {
+      "tier": "them",
+      "photos": [],
+      "verifiedAt": "2026-12-24",
+      "id": "arul-coffee",
+      "name": "Arul Coffee",
+      "category": "ca-phe",
+      "cluster": "trung-tam",
+      "lngLat": [
+        108.052343,
+        12.693731
+      ],
+      "durationMin": 60,
+      "bestSlot": "bat-ky",
+      "why": "Uống cà phê trong nhà sàn gỗ kiểu Ê Đê có sân vườn, trên con đường dẫn về buôn Akô Dhông. Dễ ghép cùng buổi đi buôn.",
+      "tips": [
+        "Số 17–19 nằm ở đoạn kéo dài của đường, hỏi đường nếu không thấy.",
+        "Vị trí trên bản đồ là ước lượng."
+      ],
+      "address": "17-19 Trần Nhật Duật, Buôn Ma Thuột",
+      "cultureSection": "ca-phe",
+      "sources": [
+        "https://en.baobacninhtv.vn/sip-on-central-highlands-coffee-in-a-traditional-ede-wooden-house.bbg",
+        "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+      ]
+    },
+    {
+      "tier": "them",
+      "photos": [],
+      "verifiedAt": "2026-12-24",
+      "id": "aeroco-farm",
+      "name": "AeroCoco Coffee Farm (hồ Ea Kao)",
+      "category": "ca-phe",
+      "cluster": "ven-bmt",
+      "lngLat": [
+        108.04782,
+        12.617701
+      ],
+      "durationMin": 120,
+      "bestSlot": "sang",
+      "why": "Nông trại cà phê đặc sản gần hồ Ea Kao, đi một vòng xem cây, cách sơ chế rồi nếm ngay tại vườn. Ghép cùng buổi chiều ở hồ rất tiện.",
+      "tips": [
+        "Đặt tour trước.",
+        "Đi giày kín để dạo vườn."
+      ],
+      "address": "161 Tổ 6, phường Ea Kao",
+      "cultureSection": "ca-phe",
+      "januaryNote": "Tháng 1 là mùa khô, đi vườn thuận tiện.",
+      "sources": [
+        "https://vnexpress.net/bao-my-goi-ten-buon-ma-thuot-trong-top-diem-den-am-thuc-hang-dau-the-gioi-5079892.html",
+        "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
+        "https://www.openstreetmap.org/way/1417487354"
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "placeId": "ho-lak",
+      "file": "ho-lak-2.webp",
+      "credit": "Doron",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:LakLake.jpg",
+      "alt": "Thuyền độc mộc trên hồ Lắk, phía sau là đồng cỏ và núi"
+    },
+    {
+      "placeId": "dray-nur",
+      "file": "dray-nur-2.webp",
+      "credit": "Sketyl",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dray_Nur_Waterfall_(49483462012).jpg",
+      "alt": "Thác Dray Nur nhìn gần qua tán lá"
+    },
+    {
+      "placeId": "dray-nur",
+      "file": "dray-nur-3.webp",
+      "credit": "Tiên Ông",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_%C4%90ray_Nur.jpg",
+      "alt": "Toàn cảnh thác Dray Nur và mặt nước dưới chân thác"
+    },
+    {
+      "placeId": "nha-day-buon-ma-thuot",
+      "file": "nha-day-buon-ma-thuot-2.webp",
+      "credit": "Dominic Nelson",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bu%C3%B4n_Ma_Thu%E1%BB%99t_-_buildings_at_Exile_House_former_prison_Apr_2024_01.jpg",
+      "alt": "Sân và dãy nhà cửa xanh trong Nhà đày Buôn Ma Thuột"
+    },
+    {
+      "placeId": "nha-day-buon-ma-thuot",
+      "file": "nha-day-buon-ma-thuot-3.webp",
+      "credit": "Dominic Nelson",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bu%C3%B4n_Ma_Thu%E1%BB%99t_-_buildings_at_Exile_House_former_prison_Apr_2024_05.jpg",
+      "alt": "Dãy xà lim tường vàng ở Nhà đày Buôn Ma Thuột"
+    },
+    {
+      "placeId": "lang-ca-phe-trung-nguyen",
+      "file": "lang-ca-phe-trung-nguyen-2.webp",
+      "credit": "Pttp1991",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lang_ca_phe_Trung_Nguyen.JPG",
+      "alt": "Sân quán và hồ nước trong Làng cà phê Trung Nguyên"
+    },
+    {
+      "placeId": "lang-ca-phe-trung-nguyen",
+      "file": "lang-ca-phe-trung-nguyen-3.webp",
+      "credit": "FrozenSand",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entry_Sign.jpg",
+      "alt": "Tảng đá khắc tên Làng cà phê Trung Nguyên"
+    },
+    {
+      "placeId": "cau-treo-buon-don",
+      "file": "cau-treo-buon-don-2.webp",
+      "credit": "Đỗ Tuấn Hưng",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon02.JPG",
+      "alt": "Thuyền độc mộc trên sông Sêrêpốk đoạn qua Bản Đôn"
+    },
+    {
+      "placeId": "mo-vua-voi",
+      "file": "mo-vua-voi-2.webp",
+      "credit": "Đỗ Tuấn Hưng",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon04.JPG",
+      "alt": "Hai ngôi mộ cổ trong khu mộ Vua Voi ở Bản Đôn"
+    },
+    {
+      "placeId": "yok-don-voi",
+      "file": "yok-don-voi-2.webp",
+      "credit": "Đỗ Tuấn Hưng",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon4.JPG",
+      "alt": "Sông chảy qua Vườn quốc gia Yok Đôn nhìn qua hai tán cây"
+    },
+    {
+      "placeId": "yok-don-voi",
+      "file": "yok-don-voi-3.webp",
+      "credit": "Đỗ Tuấn Hưng",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon9.JPG",
+      "alt": "Rừng khộp mùa khô soi bóng bên sông ở Yok Đôn"
+    },
+    {
+      "placeId": "bao-tang-dak-lak",
+      "file": "bao-tang-dak-lak-2.webp",
+      "credit": "Daaé",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_1.JPG",
+      "alt": "Gùi đan được trưng bày trong Bảo tàng Đắk Lắk"
+    },
+    {
+      "placeId": "bao-tang-dak-lak",
+      "file": "bao-tang-dak-lak-3.webp",
+      "credit": "Daaé",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_5.JPG",
+      "alt": "Lối vào và ngôi nhà trong khuôn viên Bảo tàng Đắk Lắk"
+    },
+    {
+      "topic": "bun-do",
+      "file": "topic-bun-do.webp",
+      "credit": "Nlam.94",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%9AN_%C4%90%E1%BB%8E_%C4%90%E1%BA%AEK_L%E1%BA%AEK.jpg",
+      "alt": "Tô bún đỏ Đắk Lắk (ảnh món, không gắn với quán cụ thể)"
+    },
+    {
+      "topic": "ca-phe-phin",
+      "file": "topic-ca-phe-phin.webp",
+      "credit": "HungryHuy",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_coffee_brewing_with_metal_filter.jpg",
+      "alt": "Ly cà phê phin đang nhỏ giọt (ảnh minh hoạ, không chụp tại Đắk Lắk)"
+    },
+    {
+      "topic": "cong-chieng",
+      "file": "topic-cong-chieng.webp",
+      "credit": "Đỗ Tuấn Hưng",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congchieng01.JPG",
+      "alt": "Đêm diễn cồng chiêng trong lễ hội ở Đắk Lắk"
+    },
+    {
+      "topic": "qua-ca-phe",
+      "file": "topic-qua-ca-phe.webp",
+      "credit": "Daniel Schearf",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_coffee_beans_VOA.jpg",
+      "alt": "Quả cà phê đang chín ở một rẫy tại Buôn Ma Thuột"
+    },
+    {
+      "topic": "hoa-ca-phe",
+      "file": "topic-hoa-ca-phe.webp",
+      "credit": "DXLINH",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hoacaphevoidk.jpg",
+      "alt": "Rẫy cà phê vối nở hoa trắng ở Đắk Lắk"
+    },
+    {
+      "topic": "nha-dai",
+      "file": "topic-nha-dai.webp",
+      "credit": "DXLINH",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_house_on_stilts_of_Ede_people_in_a_central_highland.JPG",
+      "alt": "Nhà sàn của người Ê Đê ở Đắk Lắk"
+    }
+  ]
+}
