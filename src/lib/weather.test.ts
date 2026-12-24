@@ -46,6 +46,12 @@ describe('forecastWindow', () => {
     expect(forecastWindow(plan('2026-12-24'), night)).toMatchObject({ start: '2026-12-25' });
   });
 
+  it('names the day the UTC limit opens, at night too', () => {
+    const w = forecastWindow(plan('2027-01-09'), new Date('2026-12-24T18:00:00Z'));
+    // Mở lúc 00:00 UTC ngày 25/12, tức 7 giờ sáng ở Việt Nam.
+    expect(w.kind === 'later' && [w.from.getDate(), w.from.getMonth()]).toEqual([25, 11]);
+  });
+
   it('knows when the trip is over', () => expect(forecastWindow(plan('2026-12-01'), NOW).kind).toBe('past'));
 });
 

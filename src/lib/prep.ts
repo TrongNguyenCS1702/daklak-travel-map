@@ -177,6 +177,7 @@ export function readPrep(raw: string): { state: PrepState; damaged: boolean } {
     const amount = typeof a === 'number' && Number.isInteger(a) && a >= 0 && a <= MAX_AMOUNT ? a : null;
     const row: BudgetRow = { id: x.id, name: cut(x.name, MAX_NAME), amount, per: x.per };
     if (typeof x.goiY === 'string' && ID.test(x.goiY)) row.goiY = x.goiY;
+    if (x.auto === true && row.goiY) row.auto = true;
     state.rows.push(row);
   }
   return { state, damaged: JSON.stringify(state) !== JSON.stringify(o) };
@@ -184,6 +185,14 @@ export function readPrep(raw: string): { state: PrepState; damaged: boolean } {
 
 /** Bản trong bộ nhớ, chỉ dùng khi trình duyệt không cho đọc hay ghi. */
 let unsaved: PrepState | null = null;
+/** Bản gốc hỏng chưa cất được; chưa cất xong thì không ghi đè khoá chính. */
+let pendingBackup: string | null = null;
+
+function writeBackup(): void {
+  if (pendingBackup === null) return;
+  window.localStorage.setItem(BACKUP_KEY, pendingBackup);
+  pendingBackup = null;
+}
 
 export function loadPrep(): PrepState {
   if (unsaved) return unsaved;
@@ -191,7 +200,14 @@ export function loadPrep(): PrepState {
     const raw = window.localStorage.getItem(PREP_KEY);
     if (raw === null) return emptyPrep();
     const { state, damaged } = readPrep(raw);
-    if (damaged) window.localStorage.setItem(BACKUP_KEY, raw);
+    if (damaged) {
+      pendingBackup = raw;
+      try {
+        writeBackup();
+      } catch {
+        /* đầy bộ nhớ: savePrep thử lại trước khi ghi */
+      }
+    }
     return state;
   } catch {
     return emptyPrep();
@@ -200,6 +216,7 @@ export function loadPrep(): PrepState {
 
 export function savePrep(state: PrepState): void {
   try {
+    writeBackup();
     window.localStorage.setItem(PREP_KEY, JSON.stringify(state));
     unsaved = null;
   } catch {

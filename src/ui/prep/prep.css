@@ -77,13 +77,13 @@
 .cbi input[aria-invalid='true'] { border-color: var(--canh-bao); }
 
 .cbi-khoan {
-  display: grid; grid-template-columns: minmax(0, 1fr) 98px 44px; gap: 8px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 44px; gap: 8px; align-items: center;
   padding: 10px 0; border-top: 1px solid var(--ke);
 }
-.cbi input.cbi-khoan__ten { grid-column: 1 / 3; width: 100%; }
-.cbi-khoan .cbi-xoa { grid-column: 3; }
-.cbi-khoan select { grid-column: 1; }
-.cbi-khoan__tien { grid-column: 2 / 4; width: 100%; }
+.cbi input.cbi-khoan__ten { grid-column: 1 / -1; width: 100%; }
+.cbi-khoan .cbi-xoa { grid-column: 3; grid-row: 2; }
+.cbi-khoan select { grid-column: 1; grid-row: 2; }
+.cbi-khoan__tien { grid-column: 2; grid-row: 2; width: 100%; }
 .cbi .cbi-sai { grid-column: 1 / -1; color: var(--canh-bao); font-size: 14px; line-height: 20px; text-align: right; }
 .cbi-khoan__goi-y { grid-column: 1 / -1; }
 .cbi-khoan__goi-y a { display: flex; width: fit-content; }

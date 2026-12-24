@@ -13,7 +13,7 @@ export interface ForecastDay { date: string; code: number; max: number; min: num
 
 export type ForecastWindow =
   | { kind: 'none' | 'past' }
-  /** `from`: ngày đầu tiên xem được dự báo cho ngày đi. */
+  /** `from`: ngày mở dự báo cho ngày đi, lúc 00:00 UTC tức 7 giờ sáng ở Việt Nam. */
   | { kind: 'later'; from: Date }
   | { kind: 'forecast'; start: string; end: string };
 

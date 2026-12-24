@@ -1,12 +1,12 @@
 /** Ngày đi, số người, và cảnh báo điểm nghỉ đúng ngày đã xếp. */
 import { useEffect, useState } from 'react';
+import { MAX_PEOPLE } from '../../lib/budget';
 import type { DayNumber, Plan } from '../../lib/itinerary';
 import { closedVisits } from '../../lib/prep';
 import { parseDate, shortDate } from '../../lib/tripDate';
 import Icon from '../Icon';
 
 export const DEFAULT_PEOPLE = 2;
-const MAX_PEOPLE = 10;
 
 interface Props {
   plan: Plan;
@@ -43,7 +43,7 @@ export default function TripForm({ plan, onChangePlan, onOpenPlace, onOpenDay }:
         <div className="cbi-o" role="group" aria-label="Số người">
           Số người
           <div className="cbi-dem">
-            <button type="button" aria-label="Bớt một người" disabled={people <= 1} onClick={() => count(Math.min(people - 1, MAX_PEOPLE))}>
+            <button type="button" aria-label="Bớt một người" disabled={people <= 1} onClick={() => count(people - 1)}>
               <Icon name="tru" size={20} />
             </button>
             <output data-testid="so-nguoi">{people}</output>

@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { formatMoney, parseMoney, resolveSuggestion, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
+import { formatMoney, parseMoney, resolveSuggestion, rowAmount, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
 import { MAX_NAME } from '../../lib/prep';
 import Icon from '../Icon';
+
+export type RowPatch = Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>;
 
 interface Props {
   row: BudgetRow;
   index: number;
   people: number;
-  onEdit: (patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>) => void;
+  onEdit: (patch: RowPatch) => void;
   onRemove: () => void;
 }
 
@@ -44,7 +46,7 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
         aria-label={`Số tiền: ${label}`}
         aria-invalid={wrong}
         placeholder="Nhập số tiền"
-        value={text}
+        value={row.auto ? shown(rowAmount(row, people)) : text}
         maxLength={20}
         onChange={(e) => {
           setText(e.target.value);
@@ -52,6 +54,7 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
           onEdit({ amount: parseMoney(e.target.value) ?? null });
         }}
         onBlur={() => {
+          if (row.auto) return; // chưa gõ gì: số đang theo số người
           const value = parseMoney(text);
           if (value === undefined) setWrong(true);
           else setText(shown(value));

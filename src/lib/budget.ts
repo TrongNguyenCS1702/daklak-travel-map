@@ -11,17 +11,23 @@ export interface BudgetRow {
   per: Per;
   /** Gợi ý đã sinh ra dòng này. */
   goiY?: string;
+  /** Số tiền tính theo số người từ gợi ý, cho tới khi người dùng tự gõ. */
+  auto?: true;
 }
 
 export const MAX_AMOUNT = 10_000_000_000;
+/** Bằng giới hạn `people` của Plan trong itinerary.ts (ở đó không export). */
+export const MAX_PEOPLE = 20;
 
-/** null là để trống, undefined là gõ sai. Nhận "600.000", "600000", "600k", "1,5tr". */
+/** null là để trống, undefined là gõ sai. Nhận "600.000", "600k", "1,5tr", "1tr5", "1,5 triệu". */
 export function parseMoney(text: string): number | null | undefined {
-  const s = text.toLowerCase().replace(/\s/g, '').replace(/(đ|₫|vnd)$/, '');
+  const s = text.normalize('NFC').toLowerCase().replace(/\s/g, '').replace(/(đ|₫|vnd)$/, '');
   if (!s) return null;
   let value: number;
-  const unit = /^(\d+(?:[.,]\d{1,2})?)(k|tr)$/.exec(s);
+  const unit = /^(\d+(?:[.,]\d{1,2})?)(k|tr|triệu)$/.exec(s);
+  const mixed = /^(\d+)(?:tr|triệu)(\d{1,3})$/.exec(s); // "1tr5" là 1.500.000
   if (unit) value = Math.round(Number(unit[1].replace(',', '.')) * (unit[2] === 'k' ? 1000 : 1_000_000));
+  else if (mixed) value = Number(mixed[1]) * 1_000_000 + Number(mixed[2].padEnd(6, '0'));
   else if (/^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}(,\d{3})+)$/.test(s)) value = Number(s.replace(/[.,]/g, ''));
   else return undefined;
   return value <= MAX_AMOUNT ? value : undefined;
@@ -30,15 +36,25 @@ export function parseMoney(text: string): number | null | undefined {
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 export const formatMoney = (n: number): string => `${number.format(n)}đ`;
 
+/** Số tiền đang tính của một dòng; dòng tự động đổi theo số người. */
+export function rowAmount(row: BudgetRow, people: number): number | null {
+  if (!row.auto) return row.amount;
+  return SUGGESTIONS.find((s) => s.id === row.goiY)?.amount?.(people) ?? null;
+}
+
 export function totals(rows: BudgetRow[], people: number) {
   let total = 0;
   let filled = 0;
   for (const r of rows) {
-    if (r.amount === null) continue;
+    const amount = rowAmount(r, people);
+    if (amount === null) continue;
     filled++;
-    total += r.amount * (r.per === 'moi' ? people : 1);
+    total += amount * (r.per === 'moi' ? people : 1);
   }
-  return { total, perPerson: Math.round(total / people), filled, count: rows.length };
+  // Chia không hết thì làm tròn lên 1.000đ để góp không bị thiếu.
+  const rounded = total % people !== 0;
+  const perPerson = rounded ? Math.ceil(total / people / 1000) * 1000 : total / people;
+  return { total, perPerson, rounded, filled, count: rows.length };
 }
 
 const checked = GUIDE_VERIFIED_AT.split('-').reverse().join('/');
@@ -54,7 +70,9 @@ export interface SuggestionDef {
   numbers: number[];
   sourceId: string;
   /** Một giá duy nhất thì điền được; khoảng giá thì để người dùng tự nhập. */
-  amount?: (people: number) => number;
+  amount?: (people: number) => number | null;
+  /** Nguồn không nói giá cho đoàn đông hơn chừng này. */
+  maxPeople?: number;
   note?: string;
 }
 
@@ -63,7 +81,7 @@ const range = ([low, high]: number[]) => `${number.format(low)}-${formatMoney(hi
 export const SUGGESTIONS: SuggestionDef[] = [
   {
     id: 'yok-don-tour', name: 'Tour voi Yok Đôn (nửa ngày)', per: 'chia', placeId: 'yok-don-voi', sourceId: 'yokdon-tour',
-    numbers: [850_000, 650_000], amount: (n) => 850_000 + 650_000 * (n - 1), note: 'chưa gồm vé vào vườn',
+    numbers: [850_000, 650_000], maxPeople: 10, amount: (n) => (n <= 10 ? 850_000 + 650_000 * (n - 1) : null), note: 'chưa gồm vé vào vườn',
   },
   { id: 'yok-don-ve', name: 'Vé vào vườn Yok Đôn', per: 'moi', placeId: 'yok-don-voi', sourceId: 'yokdon-tour', numbers: [60_000], amount: () => 60_000, note: 'người lớn' },
   { id: 'bao-tang-dak-lak', name: 'Vé Bảo tàng Đắk Lắk', per: 'moi', placeId: 'bao-tang-dak-lak', sourceId: 'bt-daklak', numbers: [30_000], amount: () => 30_000, note: 'người lớn, biểu phí 2019' },
@@ -85,6 +103,7 @@ export interface Suggestion {
   name: string;
   per: Per;
   amount: number | null;
+  auto?: true;
   hint: string;
   url?: string;
   source?: string;
@@ -92,6 +111,7 @@ export interface Suggestion {
 
 export function resolveSuggestion(def: SuggestionDef, people: number): Suggestion {
   const amount = def.amount?.(people) ?? null;
+  const beyond = def.maxPeople !== undefined && people > def.maxPeople;
   const price =
     amount === null
       ? `${range(def.numbers)}${def.per === 'moi' ? ' một người' : ''}`
@@ -102,7 +122,10 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
     name: def.name,
     per: def.per,
     amount,
-    hint: `Tham khảo ${price}${def.note ? `, ${def.note}` : ''}. Xem ngày ${checked}.`,
+    ...(def.amount && { auto: true as const }),
+    hint: beyond
+      ? `Nguồn chỉ có giá tới ${def.maxPeople} người một nhóm. Hỏi lại rồi nhập tay. Xem ngày ${checked}.`
+      : `Tham khảo ${price}${def.note ? `, ${def.note}` : ''}. Xem ngày ${checked}.`,
     url: source?.url,
     source: source && new URL(source.url).hostname.replace(/^www\./, ''),
   };

@@ -46,7 +46,7 @@ export default function Weather({ plan, onOpenGuide }: { plan: Plan; onOpenGuide
             </p>
             <p className="cbi-phu">
               Số trung bình tháng 1. {TEMPERATURE}{' '}
-              {range.kind === 'later' && `Có dự báo từ ngày ${shortDate(range.from)}.`}
+              {range.kind === 'later' && `Có dự báo từ 7 giờ sáng ngày ${shortDate(range.from)}.`}
               {range.kind === 'past' && 'Ngày đi đã qua.'}
             </p>
             <button type="button" className="cbi-chu" onClick={() => onOpenGuide('thoi-tiet')}>

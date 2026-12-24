@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { formatMoney, suggestionsFor, totals, type BudgetRow } from '../../lib/budget';
 import type { Plan } from '../../lib/itinerary';
 import Icon from '../Icon';
-import BudgetRowItem from './BudgetRowItem';
+import BudgetRowItem, { type RowPatch } from './BudgetRowItem';
 
 interface Props {
   plan: Plan;
   people: number;
   rows: BudgetRow[];
   onAdd: (row: Omit<BudgetRow, 'id'>) => void;
-  onEdit: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>) => void;
+  onEdit: (id: string, patch: RowPatch) => void;
   onRemove: (id: string) => void;
 }
 
@@ -42,7 +42,10 @@ export default function Budget({ plan, people, rows, onAdd, onEdit, onRemove }: 
         </div>
         <div>
           <dt>Mỗi người ({people} người)</dt>
-          <dd data-testid="moi-nguoi">{formatMoney(sum.perPerson)}</dd>
+          <dd data-testid="moi-nguoi">
+            {sum.rounded && 'khoảng '}
+            {formatMoney(sum.perPerson)}
+          </dd>
         </div>
       </dl>
       {sum.filled < sum.count && (
@@ -66,7 +69,7 @@ export default function Budget({ plan, people, rows, onAdd, onEdit, onRemove }: 
                     </a>
                   )}
                 </div>
-                <button type="button" className="cbi-nut" aria-label={`Thêm ${s.name}`} onClick={() => onAdd({ name: s.name, amount: s.amount, per: s.per, goiY: s.id })}>
+                <button type="button" className="cbi-nut" aria-label={`Thêm ${s.name}`} onClick={() => onAdd({ name: s.name, amount: s.amount, per: s.per, goiY: s.id, ...(s.auto && { auto: s.auto }) })}>
                   Thêm
                 </button>
               </li>

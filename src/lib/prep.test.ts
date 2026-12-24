@@ -120,6 +120,35 @@ describe('storage', () => {
     expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
   });
 
+  it('keeps the automatic flag only on a suggested row', () => {
+    const rows = [
+      { id: 'r1', name: 'Tour', amount: 1500000, per: 'chia', goiY: 'yok-don-tour', auto: true },
+      { id: 'r2', name: 'Xe', amount: 1, per: 'chia', auto: true },
+    ];
+    const read = readPrep(JSON.stringify({ v: 1, done: [], items: [], rows }));
+    expect(read.state.rows[0].auto).toBe(true);
+    expect(read.state.rows[1]).not.toHaveProperty('auto');
+  });
+
+  it('never overwrites a damaged value before its backup is written', () => {
+    const raw = '{"v":1,"done":["ok",5],"items":[],"rows":[]}';
+    localStorage.setItem(PREP_KEY, raw);
+    const real = Storage.prototype.setItem;
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key === BACKUP_KEY) throw new Error('full');
+      real.call(this, key, value);
+    });
+    const salvaged = loadPrep();
+    expect(salvaged.done).toEqual(['ok']);
+    savePrep({ ...salvaged, done: ['ok', 'b'] });
+    expect(localStorage.getItem(PREP_KEY)).toBe(raw);
+    expect(loadPrep().done).toEqual(['ok', 'b']);
+    set.mockRestore();
+    savePrep({ ...salvaged, done: ['c'] });
+    expect(localStorage.getItem(BACKUP_KEY)).toBe(raw);
+    expect(loadPrep().done).toEqual(['c']);
+  });
+
   it('keeps the session when storage is blocked', () => {
     const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');

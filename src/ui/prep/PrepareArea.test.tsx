@@ -81,15 +81,15 @@ describe('dates and people', () => {
     expect('startDate' in changed.mock.lastCall![0]).toBe(false);
   });
 
-  it('counts 1 to 10 people, two to begin with', () => {
+  it('counts 1 to 20 people, two to begin with', () => {
     show();
     const people = () => screen.getByTestId('so-nguoi').textContent;
     expect(people()).toBe('2');
     click('Bớt một người');
     expect(changed.mock.lastCall![0].people).toBe(1);
     expect(button('Bớt một người')).toBeDisabled();
-    for (let i = 0; i < 12; i++) click('Thêm một người');
-    expect(people()).toBe('10');
+    for (let i = 0; i < 22; i++) click('Thêm một người');
+    expect(people()).toBe('20');
     expect(button('Thêm một người')).toBeDisabled();
   });
 
@@ -104,7 +104,7 @@ describe('dates and people', () => {
 describe('weather', () => {
   it('shows the January climate and when the forecast starts', () => {
     show(planWith('2027-01-16'));
-    expect(screen.getByText(/Có dự báo từ ngày 1\/1/)).toBeInTheDocument();
+    expect(screen.getByText(/Có dự báo từ 7 giờ sáng ngày 1\/1/)).toBeInTheDocument();
     expect(screen.getByText(/Mùa khô/)).toBeInTheDocument();
     expect(fetcher).not.toHaveBeenCalled();
     click('Thời tiết trong Cẩm nang');
@@ -189,6 +189,34 @@ describe('checklists', () => {
 });
 
 describe('budget', () => {
+  const add = 'Thêm Tour voi Yok Đôn (nửa ngày)';
+  const amount = () => screen.getByLabelText('Số tiền: Tour voi Yok Đôn (nửa ngày)');
+
+  it('recomputes the tour when the head count changes, until a value is typed', () => {
+    show(planWith(undefined, 'yok-don-voi'));
+    click(add);
+    click('Thêm một người');
+    expect(amount()).toHaveValue('2.150.000đ');
+    expect(screen.getByTestId('tong')).toHaveTextContent('2.150.000đ');
+    expect(screen.getByTestId('moi-nguoi')).toHaveTextContent('khoảng 717.000đ');
+    type('Số tiền: Tour voi Yok Đôn (nửa ngày)', '2tr');
+    fireEvent.blur(amount());
+    click('Thêm một người');
+    expect(amount()).toHaveValue('2.000.000đ');
+    expect(screen.getByTestId('moi-nguoi')).toHaveTextContent('500.000đ');
+    expect(screen.getByTestId('moi-nguoi')).not.toHaveTextContent('khoảng');
+  });
+
+  it('leaves the amount empty when the source has no price for that many people', () => {
+    show({ ...planWith(undefined, 'yok-don-voi'), people: 10 });
+    click(add);
+    expect(amount()).toHaveValue('6.700.000đ');
+    click('Thêm một người');
+    expect(amount()).toHaveValue('');
+    expect(screen.getByTestId('tong')).toHaveTextContent('0đ');
+    expect(screen.getByText(/Nguồn chỉ có giá tới 10 người/)).toBeInTheDocument();
+  });
+
   it('totals typed rows and splits them', () => {
     show();
     click('Thêm khoản');

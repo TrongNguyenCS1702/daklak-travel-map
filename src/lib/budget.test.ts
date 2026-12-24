@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import guide from '../content/guide.json';
-import places from '../data/places.json';
-import { formatMoney, parseMoney, SUGGESTIONS, suggestionsFor, totals } from './budget';
-import { addToSlot, emptyPlan } from './itinerary';
+import { GUIDE } from '../content/guide';
+import { formatMoney, MAX_PEOPLE, parseMoney, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
+import { addToSlot, emptyPlan, upgradePlan } from './itinerary';
 
 describe('parseMoney', () => {
   it.each([
@@ -14,11 +13,15 @@ describe('parseMoney', () => {
     ['1,5tr', 1500000],
     ['600,000', 600000],
     ['0', 0],
+    ['1tr5', 1500000],
+    ['1tr250', 1250000],
+    ['1,5 triệu', 1500000],
+    ['2 Triệu', 2000000],
   ])('reads %s', (text, value) => expect(parseMoney(text)).toBe(value));
 
   it('tells empty from wrong', () => {
     expect(parseMoney('   ')).toBeNull();
-    for (const bad of ['abc', '6.00', '-5', '1e9', '600kk', '9999999999999']) expect(parseMoney(bad), bad).toBeUndefined();
+    for (const bad of ['abc', '6.00', '-5', '1e9', '600kk', '1,5tr5', '1tr2345', '9999999999999']) expect(parseMoney(bad), bad).toBeUndefined();
   });
 });
 
@@ -33,7 +36,30 @@ it('adds shared and per-person rows, then splits', () => {
     ],
     3,
   );
-  expect(t).toEqual({ total: 780000, perPerson: 260000, filled: 2, count: 3 });
+  expect(t).toEqual({ total: 780000, perPerson: 260000, rounded: false, filled: 2, count: 3 });
+});
+
+it('rounds an uneven split up to the next 1.000đ', () => {
+  const rows: BudgetRow[] = [{ id: 'r1', name: 'Xe', amount: 1_000_000, per: 'chia' }];
+  expect(totals(rows, 3)).toMatchObject({ perPerson: 334000, rounded: true });
+  expect(totals(rows, 4)).toMatchObject({ perPerson: 250000, rounded: false });
+});
+
+it('recomputes an automatic row for the head count, only within what the source prices', () => {
+  const tour: BudgetRow = { id: 'r1', name: 'Tour', amount: 1_500_000, per: 'chia', goiY: 'yok-don-tour', auto: true };
+  expect(rowAmount(tour, 3)).toBe(2_150_000);
+  expect(totals([tour], 3)).toMatchObject({ total: 2_150_000, filled: 1 });
+  expect(rowAmount(tour, 10)).toBe(6_700_000);
+  expect(rowAmount(tour, 11)).toBeNull();
+  expect(totals([tour], 11)).toMatchObject({ total: 0, filled: 0 });
+  expect(rowAmount({ ...tour, auto: undefined }, 3)).toBe(1_500_000);
+});
+
+it('shares one head-count maximum with the saved plan', () => {
+  expect(MAX_PEOPLE).toBe(20);
+  const read = (people: number) => upgradePlan({ ...emptyPlan(2), people }, new Set())!.people;
+  expect(read(MAX_PEOPLE)).toBe(MAX_PEOPLE);
+  expect(read(MAX_PEOPLE + 1)).toBeUndefined();
 });
 
 describe('suggestions', () => {
@@ -55,8 +81,17 @@ describe('suggestions', () => {
     expect(suggestionsFor(emptyPlan(2), 2).find((s) => s.id === 'thue-o-to')!.amount).toBeNull();
   });
 
-  it('quotes only numbers found in the sourced data', () => {
-    const data = JSON.stringify(guide) + JSON.stringify(places);
-    for (const s of SUGGESTIONS) for (const n of s.numbers) expect(data, `${s.id} ${n}`).toContain(formatMoney(n).slice(0, -1));
+  const facts = GUIDE.flatMap((s) => s.blocks.flatMap((b) => ('items' in b ? b.items : [])));
+  const says = (text: string, n: number) =>
+    new RegExp(`(?<![\\d.])${formatMoney(n).slice(0, -1).replace(/\./g, '\\.')}(?!\\.?\\d)`).test(text);
+
+  it.each(SUGGESTIONS)('quotes $id from its own guide fact', (s) => {
+    const own = facts.filter((f) => f.sourceIds?.includes(s.sourceId) && (!s.placeId || f.placeIds?.includes(s.placeId)));
+    expect(own.filter((f) => s.numbers.every((n) => says(f.detail ?? '', n)))).not.toHaveLength(0);
+  });
+
+  it('limits the Yok Đôn tour to the group size the source states', () => {
+    const fact = facts.find((f) => f.label === 'Tour voi Yok Đôn')!;
+    expect(fact.detail).toContain(`tối đa ${SUGGESTIONS.find((s) => s.id === 'yok-don-tour')!.maxPeople} khách`);
   });
 });

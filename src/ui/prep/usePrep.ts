@@ -61,9 +61,12 @@ export function usePrep() {
     editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>) =>
       update((s) => ({
         ...s,
-        rows: s.rows.map((r) =>
-          r.id === id ? { ...r, ...patch, ...(patch.name !== undefined && { name: cut(patch.name, MAX_NAME) }) } : r,
-        ),
+        rows: s.rows.map((r) => {
+          if (r.id !== id) return r;
+          const next = { ...r, ...patch, ...(patch.name !== undefined && { name: cut(patch.name, MAX_NAME) }) };
+          if (patch.amount !== undefined) delete next.auto; // đã gõ tay
+          return next;
+        }),
       })),
     removeRow: (id: string) => {
       const index = latest.current.rows.findIndex((x) => x.id === id);
