@@ -16,6 +16,13 @@
 .plan__dau { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .plan__dau h2 { font: 700 28px/1.15 var(--bien); }
 .plan__cach { flex: 1; }
+/* Điện thoại 360px: tên, độ dài, hoàn tác và chia sẻ nằm vừa một hàng. */
+@media (max-width: 899px) {
+  .plan__dau { column-gap: 2px; }
+  .plan__dau h2 { font-size: 24px; white-space: nowrap; }
+  .plan .plan__ngay-chon { padding: 0 2px; }
+  .plan__dau .nut-chu { padding: 0; }
+}
 .plan .plan__ngay-chon { border: 0; color: var(--xanh); font-weight: 700; }
 .doan { display: flex; padding: 3px; border-radius: var(--bo-nut); background: var(--suong); }
 .doan button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--muc-2); cursor: pointer; white-space: nowrap; }

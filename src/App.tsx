@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
-import { CATEGORIES, type Category } from './data/types';
+import type { Category } from './data/types';
 import { usePlanSession } from './lib/usePlanSession';
 import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
 import { useRoute } from './lib/useRoute';
+import { planStops } from './lib/planStops';
+import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
 import GuideArea from './ui/areas/GuideArea';
 import ItineraryArea from './ui/areas/ItineraryArea';
@@ -19,21 +21,23 @@ import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
-const ALL_CATEGORIES = new Set(CATEGORIES);
+/** Vị trí chỉ đoán được tới xã: bản đồ không có cột, không vẽ đường tới đó. */
+const ROUGH = new Set(PLACES.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
 
 export default function App() {
   const session = usePlanSession(KNOWN_IDS);
   const { plan } = session;
   const nav = useRoute();
   const { route } = nav;
-  const selected = (route.area === 'kham-pha' && PLACES.find((p) => p.id === route.placeId)) || null;
+  const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  /** Thẻ đang đứng yên trong dải vuốt: bản đồ mới sẽ đọc để dời tới điểm đó. */
+  /** Thẻ đang đứng yên trong dải vuốt, hay dòng lịch vừa chạm: bản đồ dời tới điểm đó. */
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  void focusedId;
+  /** Cụm vừa bấm trên bản đồ: danh sách chỉ còn các điểm đó, bản đồ vẫn đủ. */
+  const [cluster, setCluster] = useState<string[] | null>(null);
   const exploring = route.area === 'kham-pha';
   const shown = useMemo(() => filterPlaces(VISIBLE_PLACES, query, categories), [query, categories]);
   // Bản đồ hiện đúng những điểm đang lọc; điểm đang mở thì luôn có.
@@ -41,6 +45,23 @@ export default function App() {
     const list = exploring ? shown : VISIBLE_PLACES;
     return selected && !list.includes(selected) ? [...list, selected] : list;
   }, [exploring, shown, selected]);
+  const listed = useMemo(() => (cluster ? shown.filter((p) => cluster.includes(p.id)) : shown), [shown, cluster]);
+  const desktop = sheet.mode === 'page';
+  useEffect(() => {
+    setFocusedId(null);
+    setHoveredId(null);
+  }, [route.area, selected?.id]);
+  /** Đổi cách tìm thì bỏ lọc theo cụm và thôi bám theo thẻ cũ. */
+  const refilter = () => {
+    setCluster(null);
+    setFocusedId(null);
+  };
+  const openCluster = (ids: string[]) => {
+    if (!exploring) return;
+    setCluster(ids);
+    setFocusedId(null);
+    if (selected) nav.close();
+  };
   /** Điện thoại: ô tìm nổi che mép trên bản đồ. */
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   /** Ngày đang xem ở Lịch trình; địa chỉ không ghi thì là ngày 1. */
@@ -50,6 +71,10 @@ export default function App() {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);
 
+  const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
+  const stops = planStops(plan).filter((s) => !ROUGH.has(s.id));
+  /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
+  const [allDays, setAllDays] = useState(false);
   const openPlace = (id: string) => {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
@@ -108,13 +133,21 @@ export default function App() {
     >
       {route.area === 'kham-pha' && (
         <ExploreArea
-          places={shown}
+          places={listed}
+          cluster={cluster && `${cluster.length} điểm quanh ${clusterName(cluster, VISIBLE_PLACES)}`}
+          onClearCluster={() => setCluster(null)}
           allPlaces={PLACES}
           plan={plan}
           query={query}
-          onQuery={setQuery}
+          onQuery={(q) => {
+            refilter();
+            setQuery(q);
+          }}
           categories={categories}
-          onCategories={setCategories}
+          onCategories={(v) => {
+            refilter();
+            setCategories(v);
+          }}
           selected={selected}
           level={sheet.level}
           floating={sheet.mode === 'sheet'}
@@ -135,7 +168,12 @@ export default function App() {
           trial={session.trial}
           desktop={sheet.mode === 'page'}
           day={activeDay}
-          onDay={(day) => nav.replace({ area: 'lich-trinh', day })}
+          onDay={(day) => {
+            setFocusedId(null);
+            nav.replace({ area: 'lich-trinh', day });
+          }}
+          onWide={setAllDays}
+          onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}
@@ -166,12 +204,20 @@ export default function App() {
         stage={
           <MapStage
             places={mapPlaces}
-            visibleCategories={ALL_CATEGORIES}
-            showLocked={plan.days === 3}
+            mode={mapMode}
+            stops={stops}
+            activeDay={route.area === 'lich-trinh' && !allDays ? activeDay : null}
             selectedId={selected?.id ?? null}
+            hoveredId={desktop && exploring ? hoveredId : null}
+            onHover={desktop ? setHoveredId : undefined}
+            focusedId={exploring && desktop ? null : focusedId}
+            onOpenCluster={openCluster}
             covered={{ top: searchCover, bottom: sheet.covered.bottom }}
             onSelect={(id) => (id ? openPlace(id) : nav.close())}
-            onUserPan={sheet.lower}
+            onUserPan={() => {
+              setFocusedId(null);
+              sheet.lower();
+            }}
           />
         }
       />

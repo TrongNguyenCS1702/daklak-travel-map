@@ -48,9 +48,10 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   };
 
   return (
-    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id}>
+    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}>
       {drive && <p className="dong__lai">{drive}</p>}
-      <div className="dong__hang">
+      {/* Chạm vào dòng (ngoài các nút) là xem điểm đó trên bản đồ; bàn phím thì focus vào dòng là đủ. */}
+      <div className="dong__hang" onClick={(e) => !(e.target as Element).closest('button') && board.focusPlace(id)}>
         {order ? (
           <span className={`moc moc--${day}`} aria-hidden="true">
             {order}

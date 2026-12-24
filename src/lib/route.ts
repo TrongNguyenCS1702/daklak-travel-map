@@ -1,6 +1,6 @@
 /** Địa chỉ trong trang (hash) ↔ khu đang xem. */
 import { GUIDE } from '../content/guide';
-import { PLACES } from '../data/places';
+import { VISIBLE_PLACES } from '../data/places';
 
 export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
 export type DayNumber = 1 | 2 | 3;
@@ -10,7 +10,8 @@ export type Route =
   | { area: 'cam-nang'; sectionId?: string }
   | { area: 'chuan-bi' };
 
-const PLACE_IDS = new Set(PLACES.map((p) => p.id));
+// Điểm ẩn không có trang: địa chỉ của nó đưa về danh sách.
+const PLACE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
 const HOME: Route = { area: 'kham-pha' };
 
 export const isShareHash = (hash: string) => hash.startsWith('#p=');

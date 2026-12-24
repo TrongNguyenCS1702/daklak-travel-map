@@ -50,6 +50,10 @@ export interface PlanViewProps {
   /** Tên thay đổi sẽ được hoàn tác; không có là chưa có gì. */
   undoLabel?: string | null;
   onUndo?: () => void;
+  /** Đang bày các ngày cạnh nhau hay một ngày. */
+  onWide?: (wide: boolean) => void;
+  /** Dòng lịch vừa được chạm hay focus. */
+  onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
 }
 
@@ -74,6 +78,8 @@ export default function PlanView(props: PlanViewProps) {
   const day = Math.min(props.day, count) as DayNumber;
   const wide = desktop && expanded;
   const total = planSize(plan);
+  const { onWide } = props;
+  useEffect(() => onWide?.(wide), [wide, onWide]);
 
   const edit = (next: Plan, label: string, key?: string) => props.onChange(next, label, key) !== false;
 
@@ -131,6 +137,10 @@ export default function PlanView(props: PlanViewProps) {
     move,
     remove,
     openPlace: props.onOpenPlace,
+    focusPlace: (id) => {
+      const place = byId.get(id);
+      if (place && !place.hidden) props.onFocusPlace?.(id);
+    },
     pickSlot: setPicking,
     openId,
     setOpenId,

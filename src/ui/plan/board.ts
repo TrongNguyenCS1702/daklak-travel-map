@@ -16,6 +16,8 @@ export interface Board {
   move: (id: string, next: Plan, label: string) => void;
   remove: (id: string) => void;
   openPlace: (id: string) => void;
+  /** Dời bản đồ tới điểm của dòng đang chạm. */
+  focusPlace: (id: string) => void;
   /** Mở lớp chọn buổi cho một địa điểm. */
   pickSlot: (place: Place) => void;
   openId: string | null;

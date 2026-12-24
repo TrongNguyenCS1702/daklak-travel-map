@@ -65,6 +65,13 @@ export default function PlaceDetail(props: PlaceDetailProps) {
   const back = useRef<HTMLButtonElement>(null);
   const planned = placeAt(plan, place.id) !== null;
   useEffect(() => back.current?.focus({ preventScroll: true }), []);
+  // "Bỏ khỏi lịch", "Xem trên bản đồ" và ảnh tự biến mất khi dùng: kéo focus về để Escape vẫn đóng được.
+  const showsMap = !!props.onShowOnMap;
+  useEffect(() => {
+    const active = document.activeElement;
+    const lost = !active || active === document.body || (props.compact && !!active.closest('.ct__nut'));
+    if (lost) back.current?.focus({ preventScroll: true });
+  }, [planned, showsMap, props.compact]);
 
   return (
     <article

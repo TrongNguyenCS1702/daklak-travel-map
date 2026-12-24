@@ -56,14 +56,16 @@ export default function SlotPicker({ place, plan, known, drive, onPick, onClose,
     if (e.key !== 'Tab') return;
     const all = [...dialog.current!.querySelectorAll<HTMLElement>(FOCUSABLE)];
     const edge = e.shiftKey ? all[0] : all.at(-1);
-    if (document.activeElement !== edge) return;
+    // Bấm vào chữ thì focus nằm ở cả hộp: Shift+Tab từ đó cũng không được lọt ra sau.
+    const onPanel = e.shiftKey && document.activeElement === dialog.current;
+    if (document.activeElement !== edge && !onPanel) return;
     e.preventDefault();
     (e.shiftKey ? all.at(-1) : all[0])?.focus();
   };
 
   return createPortal(
     <div className="chon" data-nodrag onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="chon__tam" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="chon-ten" onKeyDown={onKeyDown}>
+      <div className="chon__tam" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="chon-ten" onKeyDown={onKeyDown}>
         <div className="chon__dau">
           <h2 id="chon-ten">Xếp vào buổi nào?</h2>
           <button type="button" className="chon__dong" aria-label="Đóng" onClick={close}>

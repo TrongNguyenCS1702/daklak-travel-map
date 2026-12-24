@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BMT_ORIGIN, type Place } from '../../data/types';
 import { durationLabel, fmtMinutes } from '../../lib/format';
 import Icon from '../Icon';
@@ -20,6 +21,9 @@ export interface PlaceCardProps {
 
 export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover }: PlaceCardProps) {
   const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
+  const [noPhoto, setNoPhoto] = useState(false);
+  const photo = noPhoto ? undefined : place.photos[0];
+  const credit = photo && `Ảnh: ${photo.credit}, ${photo.license}`;
   return (
     <li
       className={`the${marked ? ' the--chon' : ''}`}
@@ -52,7 +56,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
           </span>
         </span>
         <span className="the__o">
-          <PlacePhoto place={place} variant="card" />
+          <PlacePhoto place={place} variant="card" onBroken={() => setNoPhoto(true)} />
           <span className="the__nhan">
             {at && (
               <span className={`nhan nhan--${day}`}>
@@ -64,6 +68,12 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
           </span>
         </span>
       </button>
+      {/* Nằm ngoài nút, phủ đúng khung ảnh; bấm xuyên qua được. Bản đầy đủ kèm liên kết ở trang chi tiết. */}
+      {credit && (
+        <span className="the__gc">
+          <span title={credit}>{credit}</span>
+        </span>
+      )}
       {!at && (
         <button type="button" className="the__them" aria-label={`Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
           <Icon name="cong" size={22} />

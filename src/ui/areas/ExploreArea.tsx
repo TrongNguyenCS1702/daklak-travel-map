@@ -6,6 +6,7 @@ import ExploreView from '../explore/ExploreView';
 import PlaceDetail from '../explore/PlaceDetail';
 import { slotText } from '../explore/planText';
 import SlotPicker from '../explore/SlotPicker';
+import { useStaleLayerGuard } from '../explore/useBackLayer';
 import { cardSelector, useReturnFocus } from '../explore/useReturnFocus';
 import type { Level } from '../shell/sheetLevels';
 import '../explore/explore.css';
@@ -34,6 +35,9 @@ export interface ExploreAreaProps {
   onChangePlan: (plan: Plan, message: string) => void;
   onOpenCulture: (id: CultureSectionId) => void;
   onShowOnMap: () => void;
+  /** Chip "N điểm quanh …" khi vừa bấm một cụm trên bản đồ; `places` đã được lọc theo cụm. */
+  cluster?: string | null;
+  onClearCluster?: () => void;
   drive?: (a: string, b: string) => number;
 }
 
@@ -43,6 +47,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
   const [picking, setPicking] = useState<Place | null>(null);
   const list = useRef<HTMLDivElement>(null);
   useReturnFocus(selected?.id ?? null, list);
+  useStaleLayerGuard();
 
   const pick = (place: Place, slot: SlotKey) => {
     const verb = placeAt(plan, place.id) === null ? 'thêm vào' : 'chuyển sang';
@@ -74,6 +79,8 @@ export default function ExploreArea(props: ExploreAreaProps) {
           onAdd={setPicking}
           onHover={props.onHoverPlace}
           onFocusPlace={props.onFocusPlace}
+          cluster={props.cluster}
+          onClearCluster={props.onClearCluster}
         />
       </div>
       {selected && (

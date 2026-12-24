@@ -129,6 +129,11 @@ describe('list', () => {
     const onFocus = vi.fn();
     render(<Harness level="vua" floating onFocusPlace={onFocus} />);
     const strip = screen.getByRole('list');
+    // Cuộn do chương trình (đổi bộ lọc, đưa focus) không tính là vuốt.
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(onFocus).not.toHaveBeenCalled();
+    fireEvent.touchMove(strip);
     fireEvent.scroll(strip);
     act(() => void vi.advanceTimersByTime(100));
     expect(onFocus).not.toHaveBeenCalled();
@@ -269,11 +274,31 @@ describe('keyboard focus', () => {
     pin.remove();
   });
 
-  it('goes to the list heading for a deep link', () => {
+  it('tries the card first when the area was mounted with the detail already open', () => {
     render(<Harness open="ho" />);
     expect(back()).toHaveFocus();
     fireEvent.click(back());
-    expect(heading()).toHaveFocus();
+    expect(card('Hồ Mẫu')).toHaveFocus();
+  });
+
+  it('keeps focus inside after "Bỏ khỏi lịch", so Escape still closes', () => {
+    render(<Harness open="ho" initial={addToSlot(emptyPlan(3), 'ho', '2-sang')} />);
+    chip('Bỏ khỏi lịch').focus();
+    fireEvent.click(chip('Bỏ khỏi lịch'));
+    expect(back()).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it.each([
+    ['the "Xem trên bản đồ" button', () => chip('Xem trên bản đồ')],
+    ['a gallery link', () => screen.getByRole('link', { name: 'CC BY-SA 4.0' })],
+    ['the primary button', () => chip('Thêm vào lịch')],
+  ])('keeps focus inside when the sheet goes compact and drops %s', (_, control) => {
+    const { rerender } = render(<Harness open="ho" floating level="vua" />);
+    control().focus();
+    rerender(<Harness open="ho" floating level="thap" />);
+    expect(back()).toHaveFocus();
   });
 
   it('goes to the list heading when the card is gone', () => {
@@ -292,5 +317,74 @@ describe('keyboard focus', () => {
     fireEvent.click(chip('Thêm vào Ngày 1, buổi sáng'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(card('Hồ Mẫu')).toHaveFocus();
+  });
+});
+
+describe('slot picker layer', () => {
+  const layer = () => !!(window.history.state as { lop?: boolean } | null)?.lop;
+
+  it('keeps focus in the dialog after a click on its text', () => {
+    render(<Harness open="ho" />);
+    fireEvent.click(chip('Thêm vào lịch'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('tabindex', '-1');
+    dialog.focus();
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    expect(chip('Thêm vào Ngày 1, buổi sáng')).toHaveFocus();
+    // Tab xuôi từ hộp thì trình duyệt tự vào nút đầu tiên bên trong: không chặn.
+    dialog.focus();
+    expect(fireEvent.keyDown(dialog, { key: 'Tab' })).toBe(true);
+  });
+
+  it('drops a history entry left over from a reload', async () => {
+    window.history.pushState({ lop: true }, '');
+    render(<Harness />);
+    await waitFor(() => expect(layer()).toBe(false));
+  });
+
+  it('does not stop on the old entry when going Forward after closing', async () => {
+    render(<Harness open="ho" />);
+    fireEvent.click(chip('Thêm vào lịch'));
+    fireEvent.click(chip('Đóng'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const popped = () => new Promise((done) => window.addEventListener('popstate', done, { once: true }));
+    const forward = popped();
+    act(() => window.history.forward());
+    await act(async () => void (await forward));
+    await waitFor(() => expect(layer()).toBe(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('detail content', () => {
+  it('shows the January note', () => {
+    const noted = { ...lake, januaryNote: 'Ít nước' };
+    render(<Harness selected={noted} />);
+    expect(screen.getByRole('heading', { name: 'Tháng 1' })).toBeInTheDocument();
+    expect(screen.getByText('Ít nước')).toBeInTheDocument();
+  });
+
+  it('opens the culture section from its link', () => {
+    const open = vi.fn();
+    render(<Harness open="ho" onOpenCulture={open} />);
+    fireEvent.click(screen.getByRole('button', { name: /Đọc về/ }));
+    expect(open).toHaveBeenCalledWith('voi');
+  });
+});
+
+describe('card credit', () => {
+  const item = (name: string) => card(name).closest('li')!;
+
+  it('credits every card photo, outside the button', () => {
+    render(<Harness />);
+    const credit = within(item('Hồ Mẫu')).getByText('Ảnh: Người Chụp, CC BY-SA 4.0');
+    expect(card('Hồ Mẫu')).not.toContainElement(credit);
+    expect(within(item('Lều Mẫu')).queryByText(/^Ảnh:/)).toBeNull();
+  });
+
+  it('drops the credit when the photo fails to load', () => {
+    render(<Harness />);
+    fireEvent.error(card('Hồ Mẫu').querySelector('img')!);
+    expect(within(item('Hồ Mẫu')).queryByText(/^Ảnh:/)).toBeNull();
   });
 });

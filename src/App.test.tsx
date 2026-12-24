@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PLACES } from './data/places';
 import { emptyPlan, type Plan } from './lib/itinerary';
 import { encodePlan } from './lib/shareCodec';
 import { STORAGE_KEY, storePlan } from './lib/storage';
 
-const map = vi.hoisted(() => ({ mounts: 0 }));
+const map = vi.hoisted(() => ({ mounts: 0, props: null as any }));
 vi.mock('./map/MapView', async () => {
   const { useEffect } = await import('react');
   return {
-    default: ({ onFallback, selectedId }: { onFallback: () => void; selectedId: string | null }) => {
+    default: (props: any) => {
+      const { onFallback, selectedId } = props;
+      map.props = props;
       useEffect(() => {
         map.mounts += 1;
       }, []);
@@ -162,6 +165,61 @@ describe('plan board: undo', () => {
   });
 });
 
+describe('plan on the map', () => {
+  const plan: Plan = {
+    ...emptyPlan(2),
+    slots: { ...emptyPlan(2).slots, '1-sang': ['yok-don-voi', 'mo-vua-voi', 'cau-treo-buon-don'], '1-chieu': ['c_1', 'cho-dem-bmt'], '2-sang': ['ho-lak'] },
+    custom: { c_1: { title: 'Ăn trưa', durationMin: 45 } },
+  };
+  const open = (hash: string) => {
+    storePlan(plan);
+    openLink(hash);
+    render(<App />);
+  };
+  const desktop = () =>
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('900'), addEventListener() {}, removeEventListener() {} }));
+  const row = (id: string) => document.querySelector<HTMLElement>(`[data-item="${id}"] .dong__hang`)!;
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gets the stops without hidden, roughly located or own items, and the day being viewed', () => {
+    open('#/lich-trinh/ngay-2');
+    expect(map.props.mode).toBe('lich-trinh');
+    expect(map.props.activeDay).toBe(2);
+    expect(map.props.stops).toEqual([
+      { day: 1, id: 'yok-don-voi', order: 1 },
+      { day: 1, id: 'cau-treo-buon-don', order: 3 },
+      { day: 2, id: 'ho-lak', order: 1 },
+    ]);
+  });
+  it('has no single day while all days are side by side', () => {
+    desktop();
+    vi.stubGlobal('innerWidth', 1440);
+    open('#/lich-trinh/ngay-2');
+    expect(map.props.activeDay).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Thu gọn' }));
+    expect(map.props.activeDay).toBe(2);
+  });
+  it('moves to a row that is tapped or focused, and lets go on another day, a pan or another area', () => {
+    open('#/lich-trinh');
+    expect(map.props.focusedId).toBeNull();
+    fireEvent.click(row('yok-don-voi'));
+    expect(map.props.focusedId).toBe('yok-don-voi');
+    fireEvent.focus(screen.getByRole('button', { name: /^Sắp xếp Cầu treo/ }));
+    expect(map.props.focusedId).toBe('cau-treo-buon-don');
+    act(() => map.props.onUserPan());
+    expect(map.props.focusedId).toBeNull();
+    fireEvent.click(row('mo-vua-voi'));
+    expect(map.props.focusedId).toBeNull();
+    fireEvent.click(row('yok-don-voi'));
+    fireEvent.click(screen.getByRole('button', { name: /^Ngày 2,/ }));
+    expect(map.props.focusedId).toBeNull();
+    fireEvent.click(row('ho-lak'));
+    fireEvent.click(screen.getByRole('link', { name: 'Khám phá' }));
+    expect(map.props.focusedId).toBeNull();
+    expect(map.props.mode).toBe('kham-pha');
+  });
+});
+
 describe('map fallback', () => {
   it('offers to load the map again', () => {
     render(<App />);
@@ -169,6 +227,17 @@ describe('map fallback', () => {
     expect(screen.queryByRole('button', { name: 'bản đồ giả' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tải lại bản đồ' }));
     expect(screen.getByRole('button', { name: 'bản đồ giả' })).toBeInTheDocument();
+  });
+});
+
+describe('hidden places', () => {
+  it.each(['cho-dem-bmt', 'banh-uot-ba-tui', 'khong-co'])('a link to %s falls back to the list', (id) => {
+    openLink(`#/kham-pha/${id}`);
+    render(<App />);
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Thêm vào lịch' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'bản đồ giả' })).toHaveAttribute('data-selected', '');
+    expect(window.location.hash).toBe('#/kham-pha');
   });
 });
 
@@ -228,5 +297,91 @@ describe('shell', () => {
     render(<App />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('article', { current: true })).toHaveAttribute('data-section', 'voi');
+  });
+});
+
+describe('map wiring', () => {
+  const ids = () => map.props.places.map((p: { id: string }) => p.id);
+  const hidden = PLACES.filter((p) => p.hidden).map((p) => p.id);
+  const chipFor = (name: string) => screen.getByRole('button', { name });
+  const wide = (desktop: boolean) =>
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: desktop && q.includes('900'), addEventListener() {}, removeEventListener() {} }));
+  const listed = () => [...document.querySelectorAll('.the')].map((el) => (el as HTMLElement).dataset.id);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the open place on the map even when the filter excludes it, never hidden ones', () => {
+    openLink('#/kham-pha/ho-lak');
+    render(<App />);
+    fireEvent.click(chipFor('Cà phê'));
+    expect(ids()).toContain('ho-lak');
+    expect(ids()).not.toContain('dray-nur');
+    expect(ids().filter((id: string) => hidden.includes(id))).toEqual([]);
+  });
+
+  it('gives the plan every visible place whatever the explore filter', async () => {
+    render(<App />);
+    fireEvent.click(chipFor('Cà phê'));
+    fireEvent.click(screen.getByRole('link', { name: 'Lịch trình' }));
+    await waitFor(() => expect(map.props.mode).toBe('lich-trinh'));
+    expect(ids()).toContain('dray-nur');
+    expect(ids().filter((id: string) => hidden.includes(id))).toEqual([]);
+  });
+
+  it('shows just the tapped cluster, with a chip that removes it', () => {
+    render(<App />);
+    const all = listed().length;
+    act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
+    expect(listed().sort()).toEqual(['ako-dhong', 'bao-tang-dak-lak']);
+    expect(ids().length).toBeGreaterThan(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ lọc: 2 điểm quanh Buôn Ma Thuột' }));
+    expect(listed()).toHaveLength(all);
+  });
+
+  it.each([
+    ['typing', () => fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ho' } })],
+    ['a category', () => fireEvent.click(chipFor('Cà phê'))],
+  ])('drops the cluster chip on %s', (_, change) => {
+    render(<App />);
+    act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
+    change();
+    expect(screen.queryByRole('button', { name: /^Bỏ lọc:/ })).toBeNull();
+  });
+
+  it('closes an open place to show the cluster list', async () => {
+    openLink('#/kham-pha/ho-lak');
+    render(<App />);
+    act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
+    await waitFor(() => expect(map.props.selectedId).toBeNull());
+    expect(listed()).toHaveLength(2);
+  });
+
+  it('lifts the pin of a hovered card and marks the card of a hovered pin, on a PC', () => {
+    wide(true);
+    render(<App />);
+    const card = () => document.querySelector('[data-id="ho-lak"]')!;
+    fireEvent.mouseEnter(card());
+    expect(map.props.hoveredId).toBe('ho-lak');
+    fireEvent.mouseLeave(card());
+    act(() => map.props.onHover('ho-lak'));
+    expect(card().classList.contains('the--chon')).toBe(true);
+  });
+
+  it('pans to the resting card only after a real swipe', () => {
+    vi.useFakeTimers();
+    wide(false);
+    render(<App />);
+    expect(map.props.hoveredId).toBeNull();
+    const strip = document.querySelector('.kp__dai')!;
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(map.props.focusedId).toBeNull();
+    fireEvent.touchMove(strip);
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(map.props.focusedId).toBeTruthy();
+    // Người dùng tự kéo bản đồ thì thôi bám theo thẻ.
+    act(() => map.props.onUserPan());
+    expect(map.props.focusedId).toBeNull();
+    vi.useRealTimers();
   });
 });
