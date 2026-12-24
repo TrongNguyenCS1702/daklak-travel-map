@@ -34,3 +34,15 @@ describe('useShellSheet', () => {
     expect(n.collapse).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('useShellSheet on a wide screen', () => {
+  it('leaves a high entry alone when it is reached again by Forward', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const collapse = vi.fn();
+    const { rerender } = renderHook(({ expanded }) => useShellSheet(route, { expanded, expand: vi.fn(), collapse }), {
+      initialProps: { expanded: false },
+    });
+    rerender({ expanded: true });
+    expect(collapse).not.toHaveBeenCalled();
+  });
+});

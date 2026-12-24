@@ -424,3 +424,52 @@ describe('map wiring', () => {
     vi.useRealTimers();
   });
 });
+
+describe('phone held sideways', () => {
+  let wide = false;
+  const listeners = new Set<() => void>();
+  const turn = (sideways: boolean) => {
+    wide = sideways;
+    act(() => listeners.forEach((l) => l()));
+  };
+  const stub = () =>
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      get matches() {
+        return wide && q.includes('max-height');
+      },
+      addEventListener: (_: string, l: () => void) => listeners.add(l),
+      removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+    }));
+  afterEach(() => {
+    wide = false;
+    listeners.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('switches to two columns and back, keeping the open place and the history', () => {
+    stub();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
+    const length = window.history.length;
+    expect(document.querySelector('.tam--sheet')).not.toBeNull();
+    turn(true);
+    expect(document.documentElement.dataset.boCuc).toBe('ngang');
+    expect(document.querySelector('.tam--sheet')).toBeNull();
+    expect(screen.getByRole('article', { name: /Hồ Lắk/ })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/kham-pha/ho-lak');
+    expect(window.history.length).toBe(length);
+    turn(false);
+    expect(document.documentElement.dataset.boCuc).toBe('tam');
+    expect(screen.getByRole('article', { name: /Hồ Lắk/ })).toBeInTheDocument();
+  });
+
+  it('keeps the day being viewed', () => {
+    stub();
+    storePlan(emptyPlan(3));
+    openLink('#/lich-trinh/ngay-2');
+    render(<App />);
+    turn(true);
+    expect(screen.getByRole('heading', { name: 'Ngày 2' })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/lich-trinh/ngay-2');
+  });
+});

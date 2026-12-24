@@ -166,7 +166,7 @@ export default function App() {
           plan={plan}
           places={PLACES}
           trial={session.trial}
-          desktop={sheet.mode === 'page'}
+          desktop={sheet.layout === 'cot'}
           day={activeDay}
           onDay={(day) => {
             setFocusedId(null);

@@ -109,16 +109,14 @@
 .moc--2 { background: var(--n2); color: var(--giay); }
 .moc--3 { background: var(--n3); color: var(--muc); }
 
-@media (min-width: 600px) and (max-width: 899px) {
-  .kp__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) {
+  :where(:root:not([data-cot])) .kp__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 900px) {
-  .tim--vien { margin: 18px 22px 10px; }
-  .loc { flex-wrap: wrap; overflow: visible; padding: 0 22px; }
-  .kp__so { margin: 12px 22px 0; }
-  .kp__luoi { padding-inline: 22px; }
-  .kp__trong { padding-inline: 22px; }
-}
+:where([data-cot]) .tim--vien { margin: 18px 22px 10px; }
+:where([data-cot]) .loc { flex-wrap: wrap; overflow: visible; padding: 0 22px; }
+:where([data-cot]) .kp__so { margin: 12px 22px 0; }
+:where([data-cot]) .kp__luoi { padding-inline: 22px; }
+:where([data-cot]) .kp__trong { padding-inline: 22px; }
 @media (min-width: 1200px) {
   .kp__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -13,6 +13,4 @@
 .hoantac :focus-visible { outline: 3px solid var(--giay); outline-offset: 2px; }
 /* Vùng đọc vẫn nằm sẵn trong trang khi chưa có chữ. */
 .hoantac--an { padding: 0; background: none; box-shadow: none; pointer-events: none; }
-@media (min-width: 900px) {
-  .hoantac { left: 112px; bottom: 20px; }
-}
+:where([data-cot]) .hoantac { left: 112px; bottom: 20px; }

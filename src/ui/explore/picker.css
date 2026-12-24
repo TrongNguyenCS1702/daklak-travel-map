@@ -21,8 +21,7 @@
 .chon__o[aria-pressed='true'] { background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
 .chon__khong { text-align: center; color: var(--muc-2); }
 .chon__chu { margin: 12px 0; color: var(--muc-2); font-size: 14px; line-height: 1.4; }
-.chon__xong { width: 100%; }
-@media (min-width: 900px) {
-  .chon { align-items: center; padding: 16px; }
-  .chon__tam { border-radius: var(--bo-tam); }
-}
+/* Màn thấp: nút xác nhận dính đáy, không phải cuộn đi tìm. */
+.chon__xong { position: sticky; bottom: 0; width: 100%; box-shadow: 0 0 0 8px var(--giay); }
+:where([data-cot]) .chon { align-items: center; padding: 16px; }
+:where([data-cot]) .chon__tam { border-radius: var(--bo-tam); }

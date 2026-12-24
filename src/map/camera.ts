@@ -1,5 +1,6 @@
 /** Khung nhìn: ôm các điểm vào phần bản đồ không bị tấm kéo, bảng hay nút che. */
 import { VISIBLE_PLACES } from '../data/places';
+import { readLayout } from '../ui/shell/layout';
 import { BMT_ORIGIN, type Place } from '../data/types';
 import type { Day, MapMode, Stop } from './clusters';
 import { homeCamera, homePoints, viewInsets, type Size } from './homeCamera';
@@ -18,8 +19,11 @@ export const PITCH_3D = 55;
 const PLAN_MAX_ZOOM = 13;
 const CLUSTER_MAX_ZOOM = 17;
 
-export function isDesktop(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 900px)').matches;
+/** Đệm quanh vùng cần ôm. Điện thoại nằm ngang: bản đồ chỉ còn nửa màn, đệm PC ăn gần hết. */
+function insetsFor(covered: Covered, plan = false) {
+  const layout = readLayout();
+  if (layout === 'ngang') return { top: covered.top + 48, bottom: covered.bottom + 24, left: 40, right: 72 };
+  return viewInsets(layout === 'cot', covered, plan);
 }
 
 export const sizeOf = (host: HTMLElement): Size => ({
@@ -29,7 +33,7 @@ export const sizeOf = (host: HTMLElement): Size => ({
 
 /** Toàn cảnh: khu Lịch trình ôm ngày đang xem, còn lại ôm các điểm gợi ý quanh BMT. */
 export function homeView(host: HTMLElement, { places, stops, mode, activeDay, covered }: Scene, pitch: number) {
-  const insets = viewInsets(isDesktop(), covered, mode === 'lich-trinh');
+  const insets = insetsFor(covered, mode === 'lich-trinh');
   const ids = new Set(stops.filter((s) => activeDay === null || s.day === activeDay).map((s) => s.id));
   const day = mode === 'lich-trinh' ? places.filter((p) => ids.has(p.id)).map((p) => p.lngLat) : [];
   const camera = day.length
@@ -41,7 +45,7 @@ export function homeView(host: HTMLElement, { places, stops, mode, activeDay, co
 /** Tâm giữa các điểm của cụm, phóng đủ để chúng tách ra, lệch theo phần bị che. */
 export function clusterView(host: HTMLElement, points: LngLat[], covered: Covered, zoomNow: number) {
   const size = sizeOf(host);
-  const insets = viewInsets(isDesktop(), covered);
+  const insets = insetsFor(covered);
   const fit = homeCamera(points, size, insets, CLUSTER_MAX_ZOOM);
   const middle = homeCamera(points, size, { top: 0, bottom: 0, left: 0, right: 0 }, CLUSTER_MAX_ZOOM);
   return {
