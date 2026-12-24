@@ -44,7 +44,7 @@ const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> 
   },
   'ho-lak': {
     title: 'Thuyền độc mộc hồ Lắk: hỏi giá',
-    detail: 'Đi ở bến buôn Jun. Hỏi giá và thời gian chèo trước khi xuống thuyền.',
+    detail: 'Đi ở bến buôn Jun. Tham khảo khoảng 150.000đ một thuyền 2 khách, chừng 30 phút; giờ chạy và nơi bán vé hỏi tại chỗ.',
   },
   'chu-yang-lak': {
     title: 'Xin phép leo Chư Yang Lak',

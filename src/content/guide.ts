@@ -15,9 +15,17 @@ export interface GuideItem {
   detail?: string;
   sourceIds?: string[];
   placeIds?: string[];
+  address?: string;
+  /** Câu giá, giữ nguyên con số của nguồn. */
+  price?: string;
+  /** Số gọi được, hiện thành link gọi (kể cả đầu 1900). */
+  phones?: string[];
+  site?: { name: string; url: string };
+  /** Ngày xem (yyyy-mm-dd) khi khác `GUIDE_VERIFIED_AT`. */
+  checkedAt?: string;
 }
 export type GuideBlock =
-  | { type: 'facts' | 'list' | 'checklist' | 'warning'; title: string; items: GuideItem[] }
+  | { type: 'facts' | 'list' | 'checklist' | 'warning'; title: string; intro?: string; items: GuideItem[] }
   | { type: 'text'; title: string; text: string; sourceIds?: string[] }
   /** Bài văn hoá: markdown ngắn như trong culture.ts (đoạn văn, "- ", **đậm**). */
   | { type: 'markdown'; title: string; text: string };

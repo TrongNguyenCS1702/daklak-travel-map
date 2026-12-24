@@ -97,7 +97,7 @@ describe('GuideView', () => {
     const { container } = render(<Harness start="toi-bmt" />);
     const open = within(article(container, 'toi-bmt'));
     expect(open.getByRole('heading', { level: 5, name: 'Máy bay' })).toBeInTheDocument();
-    expect(open.getByText('Kiểm tra ngày 24/12/2026')).toBeInTheDocument();
+    expect(open.getByText(/^Kiểm tra ngày 24\/12\/2026/)).toBeInTheDocument();
     fireEvent.click(open.getByRole('button', { name: /^Nguồn \(/ }));
     const link = open.getByRole('link', { name: /grab\.com/ });
     expect(link).toHaveAttribute('target', '_blank');
@@ -126,12 +126,12 @@ describe('GuideView', () => {
   });
 
   it('has a button for each mentioned place that opens it', () => {
-    const { container } = render(<Harness start="ngu-o-dau" />);
-    const ids = GUIDE.find((s) => s.id === 'ngu-o-dau')!.blocks.flatMap((b) =>
+    const { container } = render(<Harness start="an-gi" />);
+    const ids = GUIDE.find((s) => s.id === 'an-gi')!.blocks.flatMap((b) =>
       'items' in b ? b.items.flatMap((i) => i.placeIds ?? []) : [],
     );
     expect(ids.length).toBeGreaterThan(5);
-    const buttons = [...article(container, 'ngu-o-dau').querySelectorAll<HTMLButtonElement>('.cn-diem button')];
+    const buttons = [...article(container, 'an-gi').querySelectorAll<HTMLButtonElement>('.cn-diem button')];
     expect(buttons.map((b) => b.textContent)).toEqual(
       ids.map((id) => `Xem điểm: ${PLACES.find((p) => p.id === id)!.name}`),
     );
@@ -162,7 +162,7 @@ describe('GuideView', () => {
     const list = document.getElementById(button.getAttribute('aria-controls')!)!;
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(list).not.toBeVisible();
-    expect(open.getByText('Kiểm tra ngày 24/12/2026')).toBeVisible();
+    expect(open.getByText(/^Kiểm tra ngày 24\/12\/2026/)).toBeVisible();
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(list).toBeVisible();
@@ -223,5 +223,16 @@ describe('the search text', () => {
     render(<Harness start="thoi-tiet" />);
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(toggle('thoi-tiet')).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('a named place', () => {
+  it('shows address, price, the day seen, a call link and the site by name', () => {
+    render(<Harness start="ngu-o-dau" />);
+    const hotel = screen.getByText('Khách sạn Sài Gòn - Ban Mê').closest('li')!;
+    expect(hotel).toHaveTextContent('01-03 Phan Chu Trinh');
+    expect(hotel).toHaveTextContent('Xem ngày 25/12/2026');
+    expect(within(hotel).getByRole('link', { name: '0262 3685 666' })).toHaveAttribute('href', 'tel:02623685666');
+    expect(within(hotel).getByRole('link', { name: 'saigonbanmehotel.com.vn' })).toHaveAttribute('href', 'https://saigonbanmehotel.com.vn/');
   });
 });

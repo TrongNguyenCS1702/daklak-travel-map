@@ -324,7 +324,7 @@ describe('price ranges', () => {
 
   it('says the head count in a per person row and names rows without a price', () => {
     show();
-    click('Thêm Xe khách TP.HCM, một chiều');
+    click('Thêm Xe giường nằm TP.HCM, một chiều');
     expect(screen.getByText('× 2 người')).toBeInTheDocument();
     click('Thêm khoản');
     type('Tên khoản 2', 'Vé máy bay');
@@ -336,7 +336,7 @@ describe('price ranges', () => {
     click('Thêm Vé thác Dray Nur');
     click('Thêm các khoản theo lịch');
     const names = () => screen.queryAllByLabelText(/^Tên khoản/).map((x) => (x as HTMLInputElement).value);
-    expect(names()).toEqual(['Vé thác Dray Nur', 'Tour voi Yok Đôn (nửa ngày)', 'Vé vào vườn Yok Đôn', 'Vé Bảo tàng Đắk Lắk']);
+    expect(names()).toEqual(['Vé thác Dray Nur', 'Tour voi Yok Đôn (nửa ngày)', 'Vé vào vườn Yok Đôn', 'Bữa trưa ở Yok Đôn', 'Vé Bảo tàng Đắk Lắk']);
     expect(screen.queryByRole('button', { name: 'Thêm các khoản theo lịch' })).toBeNull();
     click('Hoàn tác');
     expect(names()).toEqual(['Vé thác Dray Nur']);
@@ -396,7 +396,7 @@ describe('focus stays in the page', () => {
 
   it('after adding a reference price, down to the last one', () => {
     show();
-    const offers = () => screen.queryAllByRole('button', { name: /^Thêm (Thuê|Taxi|Phòng|Xe)/ });
+    const offers = () => screen.queryAllByRole('button', { name: /^Thêm (Thuê|Taxi|Phòng|Khách sạn|Xe)/ });
     while (offers().length) {
       const next = offers()[0];
       next.focus();

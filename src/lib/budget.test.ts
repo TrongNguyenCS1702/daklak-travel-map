@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
-import { defaultTimes, formatRange, formatTotal, parseMoney, formatMoney, priceRow, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
+import { defaultTimes, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
 import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan } from './itinerary';
 
 describe('parseMoney', () => {
@@ -87,7 +87,7 @@ describe('suggestions', () => {
 
   it.each(SUGGESTIONS)('quotes $id from its own guide fact', (s) => {
     const own = facts.filter((f) => f.sourceIds?.includes(s.sourceId) && (!s.placeId || f.placeIds?.includes(s.placeId)));
-    expect(own.filter((f) => s.numbers.every((n) => says(f.detail ?? '', n)))).not.toHaveLength(0);
+    expect(own.filter((f) => s.numbers.every((n) => says(`${f.price ?? ''} ${f.detail ?? ''}`, n)))).not.toHaveLength(0);
   });
 
   it('limits the Yok Đôn tour to the group size the source states', () => {
@@ -111,7 +111,7 @@ describe('price ranges', () => {
 
   it('multiplies a per person price by the head count', () => {
     const coach: BudgetRow = { id: 'r2', name: 'Xe khách', amount: null, per: 'moi', goiY: 'xe-khach' };
-    expect(priceRow(coach, 3, 2)).toMatchObject({ times: 1, heads: 3, total: [960_000, 1_350_000] });
+    expect(priceRow(coach, 3, 2)).toMatchObject({ times: 1, heads: 3, total: [960_000, 1_500_000] });
   });
 
   it('keeps the group price when the way of counting is switched', () => {
@@ -139,5 +139,31 @@ describe('price ranges', () => {
     expect(formatTotal(120_000, 180_000)).toBe('Khoảng 120.000–180.000đ');
     expect(formatTotal(40_000, 1_200_000)).toBe('Khoảng 40.000–1.200.000đ');
     expect(formatTotal(2_150_000, 2_150_000)).toBe('2.150.000đ');
+  });
+});
+
+describe('suggestions from the places-to-stay research', () => {
+  const at = (id: string, people = 2) => resolveSuggestion(SUGGESTIONS.find((s) => s.id === id)!, people);
+  const offered = (placeId?: string) => suggestionsFor(placeId ? addToSlot(emptyPlan(2), placeId, '1-sang') : emptyPlan(2), 2).map((s) => s.id);
+
+  it('counts a boat for every two people, only with Hồ Lắk in the plan', () => {
+    expect(offered()).not.toContain('thuyen-ho-lak');
+    expect(offered('ho-lak')).toContain('thuyen-ho-lak');
+    expect([1, 2, 3, 5].map((n) => at('thuyen-ho-lak', n).amount)).toEqual([150_000, 150_000, 300_000, 450_000]);
+    expect(at('thuyen-ho-lak', 3).hint).toMatch(/300\.000đ cho 3 người/);
+    expect(at('thuyen-ho-lak').hint).toContain('25/12/2026');
+  });
+
+  it('offers hotel nights by class and lunch at Yok Đôn, not the 2024 room range', () => {
+    expect(offered()).toEqual(expect.arrayContaining(['phong-pho-thong', 'phong-kha']));
+    expect(offered()).not.toContain('phong');
+    expect(offered('yok-don-voi')).toContain('com-yok-don');
+    expect(at('phong-pho-thong').hint).toContain('470.000-1.080.000đ một đêm');
+    expect(at('xe-khach').hint).toContain('320.000-500.000đ');
+  });
+
+  it('still prices a stored row of a range that is no longer offered', () => {
+    const old: BudgetRow = { id: 'r1', name: 'Phòng khách sạn (1 đêm)', amount: null, per: 'chia', goiY: 'phong' };
+    expect(priceRow(old, 2, 2).total).toEqual([300_000, 900_000]);
   });
 });

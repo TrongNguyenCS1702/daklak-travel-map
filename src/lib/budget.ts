@@ -107,7 +107,7 @@ export function totals(rows: BudgetRow[], people: number, days: DayLength = 2) {
   return { low, high, perLow: split(low), perHigh: split(high), ranged: low !== high, rounded: low % people !== 0, missing };
 }
 
-const checked = GUIDE_VERIFIED_AT.split('-').reverse().join('/');
+const date = (iso: string) => iso.split('-').reverse().join('/');
 const SOURCES = new Map(GUIDE.flatMap((s) => s.sources.map((x) => [x.id, x] as const)));
 
 export interface SuggestionDef {
@@ -126,6 +126,10 @@ export interface SuggestionDef {
   note?: string;
   /** Giá của nguồn là cho một ngày hoặc một đêm. */
   unit?: Unit;
+  /** Ngày xem, khi khác ngày chung của Cẩm nang. */
+  checkedAt?: string;
+  /** Không mời thêm nữa; giữ để dòng đã lưu vẫn hiểu được. */
+  retired?: true;
 }
 
 const range = ([low, high]: number[]) => `${number.format(low)}-${formatMoney(high)}`;
@@ -136,6 +140,11 @@ export const SUGGESTIONS: SuggestionDef[] = [
     numbers: [850_000, 650_000], maxPeople: 10, amount: (n) => (n <= 10 ? 850_000 + 650_000 * (n - 1) : null), note: 'chưa gồm vé vào vườn',
   },
   { id: 'yok-don-ve', name: 'Vé vào vườn Yok Đôn', per: 'moi', placeId: 'yok-don-voi', sourceId: 'yokdon-tour', numbers: [60_000], amount: () => 60_000, note: 'người lớn' },
+  { id: 'com-yok-don', name: 'Bữa trưa ở Yok Đôn', per: 'moi', placeId: 'yok-don-voi', sourceId: 'yokdon-an', numbers: [100_000, 300_000], note: 'đặt theo thực đơn', checkedAt: '2026-12-25' },
+  {
+    id: 'thuyen-ho-lak', name: 'Thuyền độc mộc hồ Lắk', per: 'chia', placeId: 'ho-lak', sourceId: 'gsm-holak', numbers: [150_000],
+    amount: (n) => Math.ceil(n / 2) * 150_000, note: 'một thuyền 2 khách, giờ chạy hỏi tại chỗ', checkedAt: '2026-12-25',
+  },
   { id: 'bao-tang-dak-lak', name: 'Vé Bảo tàng Đắk Lắk', per: 'moi', placeId: 'bao-tang-dak-lak', sourceId: 'bt-daklak', numbers: [30_000], amount: () => 30_000, note: 'người lớn, biểu phí 2019' },
   { id: 'nha-day', name: 'Vé Nhà đày Buôn Ma Thuột', per: 'moi', placeId: 'nha-day-buon-ma-thuot', sourceId: 'bt-daklak', numbers: [30_000], amount: () => 30_000, note: 'người lớn, biểu phí 2019' },
   { id: 'bao-tang-ca-phe', name: 'Vé Bảo tàng Thế giới Cà phê', per: 'moi', placeId: 'bao-tang-the-gioi-ca-phe', sourceId: 'wcm-faq', numbers: [150_000, 165_000], note: 'các nguồn ghi khác nhau' },
@@ -146,8 +155,10 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'thue-o-to', name: 'Thuê ô tô tự lái', per: 'chia', unit: 'ngày', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
   { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
   { id: 'taxi', name: 'Taxi sân bay, một lượt', per: 'chia', sourceId: 'vna-san-bay', numbers: [150_000, 200_000], note: 'trang không ghi ngày' },
-  { id: 'phong', name: 'Phòng khách sạn', per: 'chia', unit: 'đêm', sourceId: 'vne-cam-nang', numbers: [300_000, 900_000], note: 'số cũ, bài 1/2024' },
-  { id: 'xe-khach', name: 'Xe khách TP.HCM, một chiều', per: 'moi', sourceId: 'gsm-ben-nam', numbers: [320_000, 450_000], note: 'bài 5/2025' },
+  { id: 'phong-pho-thong', name: 'Khách sạn phổ thông, trung tâm', per: 'chia', unit: 'đêm', sourceId: 'bmth-site', numbers: [470_000, 1_080_000], note: 'theo Khách sạn Buôn Ma Thuột', checkedAt: '2026-12-25' },
+  { id: 'phong-kha', name: 'Khách sạn tầm trung khá', per: 'chia', unit: 'đêm', sourceId: 'sgbm-home', numbers: [1_050_000, 1_350_000], note: 'theo khách sạn Sài Gòn - Ban Mê', checkedAt: '2026-12-25' },
+  { id: 'phong', name: 'Phòng khách sạn', per: 'chia', unit: 'đêm', sourceId: 'vne-cam-nang', numbers: [300_000, 900_000], note: 'số cũ, bài 1/2024', retired: true },
+  { id: 'xe-khach', name: 'Xe giường nằm TP.HCM, một chiều', per: 'moi', sourceId: 'lv-mia', numbers: [320_000, 500_000], note: 'hai nhà xe', checkedAt: '2026-12-25' },
 ];
 
 export interface Suggestion {
@@ -171,8 +182,9 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
   const price =
     amount === null
       ? `${range(def.numbers)}${def.per === 'moi' ? ' một người' : ''}${def.unit ? ` một ${def.unit}` : ''}`
-      : `${formatMoney(amount)}${def.per === 'moi' ? ' một người' : def.numbers.length > 1 ? ` cho ${people} người` : ''}`;
+      : `${formatMoney(amount)}${def.per === 'moi' ? ' một người' : def.numbers.length > 1 || amount !== def.numbers[0] ? ` cho ${people} người` : ''}`;
   const source = SOURCES.get(def.sourceId);
+  const checked = date(def.checkedAt ?? GUIDE_VERIFIED_AT);
   return {
     id: def.id,
     name: def.name,
@@ -191,4 +203,4 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
 }
 
 export const suggestionsFor = (plan: Plan, people: number): Suggestion[] =>
-  SUGGESTIONS.filter((s) => !s.placeId || placeAt(plan, s.placeId) !== null).map((s) => resolveSuggestion(s, people));
+  SUGGESTIONS.filter((s) => !s.retired && (!s.placeId || placeAt(plan, s.placeId) !== null)).map((s) => resolveSuggestion(s, people));

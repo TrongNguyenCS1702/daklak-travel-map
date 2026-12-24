@@ -45,6 +45,8 @@ export function validateGuide(
       for (const item of list(b?.items)) {
         if (!isStr(item?.label)) err('mục thiếu label');
         checkSources(item?.sourceIds);
+        if (item?.site && (!isStr(item.site.name) || !String(item.site.url).startsWith('https://'))) err('trang của mục phải có tên và URL https');
+        if (item?.checkedAt !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(item.checkedAt)) err('ngày xem sai dạng');
         for (const id of list(item?.placeIds)) {
           const p = byId.get(id);
           if (!p) err(`không có điểm ${id}`);
