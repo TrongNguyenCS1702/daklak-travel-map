@@ -250,7 +250,19 @@ export function applySuggested(
 
 export interface Leg { from: string; to: string; minutes: number }
 export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[] }
-export interface RouteStop { id: string; driveMin: number; durationMin: number }
+export interface RouteStop {
+  id: string;
+  driveMin: number;
+  durationMin: number;
+  /** Giờ tour bắt đầu (phút từ 0h), chỉ có ở buổi sáng; tới sớm thì chờ `waitMin`. */
+  fixedMin?: number;
+  waitMin: number;
+}
+
+const clockMin = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
 
 /**
  * Đường đi trong một buổi, dùng chung cho mức đầy và dòng thời gian. Xuất phát từ địa điểm gần nhất
@@ -269,6 +281,10 @@ export function slotRoute(
 
   const dur = durations(plan, places);
   const legs: Leg[] = [];
+  // Giờ cố định chỉ tính ở buổi sáng, buổi duy nhất bắt đầu theo giờ xuất phát của ngày.
+  const morning = slotOf(key) === 'sang';
+  const fixed = new Map(morning ? places.flatMap((p) => (p.startsAt ? [[p.id, clockMin(p.startsAt)] as const] : [])) : []);
+  let clock = plan.dayStart?.[day as DayNumber] ?? DEFAULT_DAY_START;
   const stops = (plan.slots[key] ?? []).map((id): RouteStop => {
     let driveMin = 0;
     if (!isCustom(plan, id)) {
@@ -276,7 +292,12 @@ export function slotRoute(
       legs.push({ from, to: id, minutes: driveMin });
       from = id;
     }
-    return { id, driveMin, durationMin: dur.get(id) ?? 0 };
+    const durationMin = dur.get(id) ?? 0;
+    const fixedMin = fixed.get(id);
+    clock += driveMin;
+    const waitMin = fixedMin === undefined ? 0 : Math.max(0, fixedMin - clock);
+    clock += waitMin + durationMin;
+    return { id, driveMin, durationMin, waitMin, ...(fixedMin !== undefined && { fixedMin }) };
   });
   return { stops, legs, end: from };
 }
@@ -295,7 +316,7 @@ export function slotLoad(
   if (key === lastOfDay && end !== 'bmt') legs.push({ from: end, to: 'bmt', minutes: drive(end, 'bmt') });
 
   const usedMin =
-    stops.reduce((s, x) => s + x.durationMin, 0) + legs.reduce((s, l) => s + l.minutes, 0);
+    stops.reduce((s, x) => s + x.waitMin + x.durationMin, 0) + legs.reduce((s, l) => s + l.minutes, 0);
   return { usedMin, capacityMin, overloaded: usedMin > capacityMin, legs };
 }
 

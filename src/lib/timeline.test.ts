@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
 import { addCustom, addToSlot, emptyPlan, setDayStart, slotLoad, type Plan } from './itinerary';
-import { dayStops, fmtClock, slotTimeline } from './timeline';
+import { dayStops, fmtClock, slotTimeline, startNote } from './timeline';
 
 const mk = (id: string, durationMin: number): Place => ({ id, durationMin }) as Place;
 const places = [mk('a', 60), mk('b', 45), mk('c', 30)];
@@ -14,15 +14,15 @@ describe('slotTimeline', () => {
   it('adds driving and visit time over several legs', () => {
     const plan = fill(emptyPlan(2), ['a', '1-sang'], ['b', '1-sang']);
     expect(slotTimeline(plan, '1-sang', places, drive)).toEqual([
-      { id: 'a', arriveMin: 470, leaveMin: 530, driveMin: 20 },
-      { id: 'b', arriveMin: 545, leaveMin: 590, driveMin: 15 },
+      { id: 'a', arriveMin: 470, startMin: 470, leaveMin: 530, driveMin: 20 },
+      { id: 'b', arriveMin: 545, startMin: 545, leaveMin: 590, driveMin: 15 },
     ]);
   });
 
   it('starts each slot at its own hour, driving from the previous slot', () => {
     const plan = fill(emptyPlan(2), ['b', '1-sang'], ['c', '1-toi']);
     expect(slotTimeline(plan, '1-toi', places, drive)).toEqual([
-      { id: 'c', arriveMin: 1090, leaveMin: 1120, driveMin: 10 },
+      { id: 'c', arriveMin: 1090, startMin: 1090, leaveMin: 1120, driveMin: 10 },
     ]);
     const afternoon = fill(emptyPlan(2), ['a', '1-chieu']);
     expect(slotTimeline(afternoon, '1-chieu', places, drive)[0].arriveMin).toBe(830);
@@ -86,5 +86,33 @@ describe('evening after a long afternoon', () => {
     const afternoon = slotTimeline(plan, '1-chieu', places, () => 0);
     expect(afternoon[0].leaveMin).toBe(1110);
     expect(slotTimeline(plan, '1-toi', places, () => 0)[0].arriveMin).toBe(1110);
+  });
+});
+
+describe('fixed start time', () => {
+  const tour = { id: 't', durationMin: 180, startsAt: '08:00' } as Place;
+  const all = [...places, tour];
+  const toTour = () => 50;
+  const morning = (start: number) => setDayStart(addToSlot(emptyPlan(2), 't', '1-sang'), 1, start);
+
+  it('waits for the start, and the wait counts in the slot load', () => {
+    const [t] = slotTimeline(morning(420), '1-sang', all, toTour);
+    expect(t).toMatchObject({ arriveMin: 470, startMin: 480, leaveMin: 660 });
+    expect(startNote(tour, '1-sang', t)).toEqual({ text: 'đến 7:50, chờ 10 phút', warn: false });
+    // 50 đi + 10 chờ + 180 chơi + 50 về (buổi tối trống nên chưa tính đường về).
+    expect(slotLoad(morning(420), '1-sang', all, toTour).usedMin).toBe(240);
+  });
+  it('warns when arriving after the start', () => {
+    const [t] = slotTimeline(morning(450), '1-sang', all, toTour);
+    expect(t).toMatchObject({ arriveMin: 500, startMin: 500, leaveMin: 680 });
+    expect(startNote(tour, '1-sang', t)).toEqual({ text: 'Tour bắt đầu 8:00, đến 8:20 là trễ', warn: true });
+    expect(slotLoad(morning(450), '1-sang', all, toTour).usedMin).toBe(230);
+  });
+  it('says the tour runs in the morning when it sits in another slot', () => {
+    const plan = addToSlot(emptyPlan(2), 't', '1-chieu');
+    const [t] = slotTimeline(plan, '1-chieu', all, toTour);
+    expect(t.startMin).toBe(t.arriveMin);
+    expect(startNote(tour, '1-chieu', t)).toEqual({ text: 'Tour này chạy buổi sáng, 8:00', warn: true });
+    expect(startNote(places[0], '1-chieu', t)).toBeNull();
   });
 });

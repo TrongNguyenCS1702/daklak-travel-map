@@ -440,3 +440,21 @@ describe('focus and keyboard on the board', () => {
     await focused(() => handle('Ăn'));
   });
 });
+
+describe('fixed start time on the board', () => {
+  const tour = mk('t', 'Tour Sáng', 180, { startsAt: '08:00' });
+  const rows = (plan: Plan) => show(plan, { places: [...places, tour], drive: () => 50 });
+
+  it('shows the tour hours and the wait', () => {
+    rows(planOf({ '1-sang': ['t'] }, { dayStart: { 1: 420 } }));
+    expect(screen.getByText('8:00–11:00')).toBeInTheDocument();
+    expect(screen.getByText('đến 7:50, chờ 10 phút')).toBeInTheDocument();
+  });
+  it('warns when late, and when the tour sits outside the morning', () => {
+    rows(planOf({ '1-sang': ['t'] }));
+    expect(screen.getByText('Tour bắt đầu 8:00, đến 8:20 là trễ')).toBeInTheDocument();
+    cleanup();
+    rows(planOf({ '1-chieu': ['t'] }));
+    expect(screen.getByText('Tour này chạy buổi sáng, 8:00')).toBeInTheDocument();
+  });
+});

@@ -68,7 +68,7 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
             >
               {times.map((t) => [
                 t.driveMin > 0 && <i key={`l-${t.id}`} className="di" style={box(t.arriveMin - t.driveMin, t.arriveMin)} />,
-                <i key={t.id} className="det" style={box(t.arriveMin, t.leaveMin)} title={itemName(plan, byId, t.id)} />,
+                <i key={t.id} className="det" style={box(t.startMin, t.leaveMin)} title={itemName(plan, byId, t.id)} />,
               ])}
               {last.times.length > 0 && home > 0 && <i className="di" style={box(end - home, end)} />}
               {slots.map((s) => {

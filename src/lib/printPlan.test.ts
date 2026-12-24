@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACES } from '../data/places';
-import { emptyPlan, type Plan } from './itinerary';
+import { addToSlot, emptyPlan, setDayStart, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { printData } from './printPlan';
 import { decodePlan } from './shareCodec';
@@ -76,5 +76,14 @@ describe('print data', () => {
     const oldest = ['ho-lak', 'yok-don-voi', 'dray-nur'].map((id) => byId.get(id)!.verifiedAt).sort()[0];
     const [y, m, d] = oldest.split('-').map(Number);
     expect(data().checked).toBe(`${d}/${m}/${y}`);
+  });
+});
+
+describe('printed fixed start time', () => {
+  it('prints the tour hours and the wait, like the board', () => {
+    const plan = setDayStart(addToSlot(emptyPlan(2), 'yok-don-voi', '1-sang'), 1, 420);
+    const item = printData(plan, PLACES, BASE, () => 50).days[0].items[0];
+    expect(item.time).toBe('8:00–11:00');
+    expect(item.flags).toContain('đến 7:50, chờ 10 phút');
   });
 });
