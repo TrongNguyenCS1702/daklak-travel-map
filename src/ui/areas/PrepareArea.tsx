@@ -45,7 +45,7 @@ export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGui
     <div className="khu">
       <div className="khu__cuon khu__trang">
         <div className="cbi" ref={root}>
-          <h2 className="khu__ten">Chuẩn bị</h2>
+          <h2 className="khu__ten" tabIndex={-1}>Chuẩn bị</h2>
           <TripForm plan={plan} onChangePlan={onChangePlan} onOpenPlace={onOpenPlace} onOpenDay={onOpenDay} />
           <Weather plan={plan} onOpenGuide={onOpenGuide} />
           <p className="cbi-rieng" role="status">

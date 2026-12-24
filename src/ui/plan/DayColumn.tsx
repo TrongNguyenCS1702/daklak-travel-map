@@ -8,6 +8,7 @@ import Icon from '../Icon';
 import LunchBreak from './LunchBreak';
 import { useBoard } from './board';
 import SlotBlock from './SlotBlock';
+import ThumbCredits from './ThumbCredits';
 
 /** 5:00 tới 10:00, cách nhau nửa tiếng. */
 const STARTS = Array.from({ length: 11 }, (_, i) => 300 + i * 30);
@@ -62,6 +63,7 @@ export default function DayColumn({ day }: { day: DayNumber }) {
           <SlotBlock slotKey={k} orders={orders} />
         </Fragment>
       ))}
+      <ThumbCredits ids={keys.flatMap((k) => plan.slots[k] ?? [])} />
       {noWayBack && <p className="ngay__ghi">Chưa tính đường về.</p>}
       {route && (
         <a className="btn ngay__map" href={route.url} target="_blank" rel="noreferrer noopener">

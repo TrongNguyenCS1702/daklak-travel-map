@@ -6,7 +6,6 @@ import ExploreView from '../explore/ExploreView';
 import PlaceDetail from '../explore/PlaceDetail';
 import { slotText } from '../explore/planText';
 import SlotPicker from '../explore/SlotPicker';
-import { useStaleLayerGuard } from '../explore/useBackLayer';
 import { cardSelector, useReturnFocus } from '../explore/useReturnFocus';
 import type { Level } from '../shell/sheetLevels';
 import '../explore/explore.css';
@@ -51,7 +50,6 @@ export default function ExploreArea(props: ExploreAreaProps) {
   const [picking, setPicking] = useState<Place | null>(null);
   const list = useRef<HTMLDivElement>(null);
   useReturnFocus(selected?.id ?? null, list, props.cluster);
-  useStaleLayerGuard();
 
   const pick = (place: Place, slot: SlotKey) => {
     const verb = placeAt(plan, place.id) === null ? 'thêm vào' : 'chuyển sang';

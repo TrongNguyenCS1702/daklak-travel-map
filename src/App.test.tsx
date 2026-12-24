@@ -836,3 +836,39 @@ describe('bad address', () => {
     expect(screen.queryByRole('button', { name: 'Đóng thông báo' })).toBeNull();
   });
 });
+
+describe('headings that can take focus', () => {
+  it.each(['#/chuan-bi', '#/cam-nang'])('%s', (hash) => {
+    openLink(hash);
+    render(<App />);
+    expect(document.querySelector('.khu__ten')).toHaveAttribute('tabindex', '-1');
+  });
+});
+
+describe('reload with the slot picker open', () => {
+  it.each(['#/lich-trinh', '#/chuan-bi'])('drops the leftover layer entry on %s', async (hash) => {
+    storePlan(mine);
+    window.history.pushState({ dl: { i: 0 } }, '', `/${hash}`);
+    window.history.pushState({ dl: { i: 0 }, lop: true }, '', `/${hash}`);
+    render(<App />);
+    await waitFor(() => expect(window.history.state?.lop).toBeUndefined());
+  });
+});
+
+describe('photo credits on the board', () => {
+  const photo = (id: string) => PLACES.find((p) => p.id === id)!.photos[0];
+  const line = (id: string) => `${photo(id).credit}, ${photo(id).license}`;
+  it('lists the credits of the thumbnails under each day, also for unscheduled ones', () => {
+    storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['dray-nur'] }, unscheduled: ['ho-lak'] });
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(document.querySelector('.ngay--1 .ngay__anh')).toHaveTextContent(line('dray-nur'));
+    expect(document.querySelector('.ngay--0 .ngay__anh')).toHaveTextContent(line('ho-lak'));
+  });
+  it('has no line for a day without thumbnails', () => {
+    storePlan(emptyPlan(2));
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(document.querySelector('.ngay__anh')).toBeNull();
+  });
+});

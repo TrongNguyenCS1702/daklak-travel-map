@@ -8,7 +8,7 @@ let unwinding = false;
 
 /**
  * Bỏ mục lịch sử thừa (tải lại trang khi lớp đang mở, hay bấm Tiến sau khi đã đóng), để Back không
- * tốn một lần bấm mà chẳng thấy gì. Đặt ở khu có mở lớp.
+ * tốn một lần bấm mà chẳng thấy gì. Gắn một lần ở `App`.
  */
 export function useStaleLayerGuard() {
   useEffect(() => {

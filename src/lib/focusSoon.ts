@@ -18,10 +18,15 @@ function take(target: FocusTarget, options?: FocusOptions): boolean {
 /** `targets` theo thứ tự ưu tiên; chờ hết lượt mà không có thì về vùng nội dung. */
 export function focusSoon(targets: FocusTarget | FocusTarget[], options?: FocusOptions): void {
   const list = Array.isArray(targets) ? targets : [targets];
+  /** Nút vừa bấm có thể còn đang giữ focus lúc gọi. */
+  const from = document.activeElement;
+  /** Người dùng đã sang chỗ khác thì thôi, không giật focus về. */
+  const movedOn = () => document.activeElement !== document.body && document.activeElement !== from;
   const attempt = (left: number) => {
     timer = setTimeout(
       () => {
         if (typeof document === 'undefined' || list.some((t) => take(t, options))) return;
+        if (movedOn()) return;
         if (left > 1) attempt(left - 1);
         else take('#noi-dung', options);
       },

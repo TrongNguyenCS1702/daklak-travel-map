@@ -14,6 +14,7 @@ import ExploreArea from './ui/areas/ExploreArea';
 import { GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
 import PrintPlan from './ui/print/PrintPlan';
 import { filterPlaces } from './ui/explore/filterPlaces';
+import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
@@ -70,6 +71,7 @@ export default function App() {
   const activeDay: DayNumber = (route.area === 'lich-trinh' && route.day && route.day <= dayCount(plan) && route.day) || 1;
 
   useEffect(preloadWhenIdle, []);
+  useStaleLayerGuard();
   useEffect(() => {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);

@@ -79,6 +79,7 @@
 .ngay--3 { --n: var(--n3); }
 .ngay--0 { --n: var(--vien); margin-top: 16px; border-top: 1px solid var(--ke); }
 .ngay__ghi { margin: 6px 0; color: var(--muc-2); font-size: 14px; line-height: 1.45; }
+.ngay__anh { margin: 6px 0; color: var(--muc-2); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .ngay__map { gap: 8px; width: 100%; margin-top: 8px; color: var(--xanh); }
 
 .buoi__dau { display: flex; align-items: baseline; gap: 8px; padding-top: 12px; font-size: 15px; }

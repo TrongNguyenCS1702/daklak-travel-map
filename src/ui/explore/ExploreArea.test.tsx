@@ -7,6 +7,7 @@ import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
 import ExploreArea, { type ExploreAreaProps } from '../areas/ExploreArea';
 import { filterPlaces } from './filterPlaces';
 import SlotPicker from './SlotPicker';
+import { useStaleLayerGuard } from './useBackLayer';
 
 const lake: Place = {
   id: 'ho', name: 'Hồ Mẫu', category: 'thien-nhien', tier: 'goi-y', cluster: 'ho-lak', lngLat: [108.17, 12.41],
@@ -36,6 +37,7 @@ function Harness({ initial = emptyPlan(3), open, onPlan, ...over }: HarnessProps
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [id, setId] = useState(open ?? '');
+  useStaleLayerGuard(); // ở trang thật do App gắn
   return (
     <ExploreArea
       places={filterPlaces(all, query, categories)}

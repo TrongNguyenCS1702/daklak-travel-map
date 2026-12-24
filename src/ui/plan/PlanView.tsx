@@ -25,6 +25,7 @@ import DayTabs from './DayTabs';
 import PlanHeader from './PlanHeader';
 import PlanItem from './PlanItem';
 import SuggestButton from './SuggestButton';
+import ThumbCredits from './ThumbCredits';
 import TrialBanner from './TrialBanner';
 import { useDragItem, type DropTarget } from './useDragItem';
 import './plan.css';
@@ -207,6 +208,7 @@ export default function PlanView(props: PlanViewProps) {
               ))}
               {plan.unscheduled.length === 0 && <li className="ngay__ghi">Thả vào đây để tạm cất.</li>}
             </ul>
+            <ThumbCredits ids={plan.unscheduled} />
           </section>
         )}
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}

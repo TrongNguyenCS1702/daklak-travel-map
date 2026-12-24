@@ -111,5 +111,5 @@
 [data-ngang] .ct__than .ct__ten { font-size: 24px; }
 [data-ngang] .plan { padding: 8px 14px 72px; }
 [data-ngang] .plan__dau h2 { font-size: 24px; }
-[data-ngang] .hoantac { left: calc(88px + env(safe-area-inset-left)); bottom: 10px; }
+[data-ngang] .hoantac { left: calc(88px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); }
 [data-ngang] .chon__tam { max-height: 96dvh; }

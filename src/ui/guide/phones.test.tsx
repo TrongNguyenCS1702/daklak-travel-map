@@ -62,3 +62,12 @@ describe('linkPhones', () => {
     expect(screen.getByRole('link')).toHaveAccessibleName('0866 526 439');
   });
 });
+
+// Safari trước 16.4 không nạp được đoạn mã có lookbehind: mất luôn số khẩn cấp.
+describe('old Safari', () => {
+  const sources = import.meta.glob(['../../**/*.{ts,tsx}', '!../../**/*.test.*'], { query: '?raw', import: 'default', eager: true });
+  it('has no lookbehind regex in the shipped source', () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+    expect(Object.entries(sources).filter(([, text]) => /\(\?<[=!]/.test(text as string)).map(([file]) => file)).toEqual([]);
+  });
+});

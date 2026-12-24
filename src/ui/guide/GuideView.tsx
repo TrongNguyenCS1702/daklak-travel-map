@@ -65,7 +65,7 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
 
   return (
     <div ref={root} className="cn">
-      <h2 className="khu__ten">Cẩm nang</h2>
+      <h2 className="khu__ten" tabIndex={-1}>Cẩm nang</h2>
       <ul className="cn-goi" aria-label="Số khẩn cấp">
         {EMERGENCY.map((e) => (
           <li key={e.number}>
