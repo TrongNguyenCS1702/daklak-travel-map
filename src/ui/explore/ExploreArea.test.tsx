@@ -405,3 +405,11 @@ describe('swipe flag', () => {
     vi.useRealTimers();
   });
 });
+
+describe('price and hours', () => {
+  it('does not ask again when a tip already says to ask on the spot', () => {
+    render(<Harness selected={{ ...lake, tips: ['Giá khoảng 150.000đ. Giờ chạy chưa xác minh, hỏi tại chỗ.'] }} />);
+    expect(screen.queryByRole('heading', { name: 'Vé và giờ mở cửa' })).toBeNull();
+    expect(screen.queryByText('Hỏi lại trước khi đi.')).toBeNull();
+  });
+});
