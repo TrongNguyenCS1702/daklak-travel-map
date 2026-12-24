@@ -12,6 +12,7 @@ import { forgetPlan, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from 
 
 export const READ_ONLY_TEXT = 'Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.';
 const TRIAL_DAYS: DayLength = 2.5;
+const NOT_SAVED_TEXT = 'Máy này không cho lưu, bấm "Chia sẻ" để giữ link.';
 const OTHER_TAB_TEXT = 'Lịch vừa được lưu ở tab khác. Đang mở lịch đó.';
 
 /** Câu báo ở chân màn; `undo` là có nút "Hoàn tác". */
@@ -70,7 +71,13 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
   }, []);
 
   useEffect(() => {
-    if (!viewingShared && !trial) storePlan(plan);
+    if (viewingShared || trial || storePlan(plan)) return;
+    // Thay luôn câu vừa báo: không được nói là đã lưu.
+    setMessage((m) => {
+      if (m?.text.includes(NOT_SAVED_TEXT)) return m;
+      const done = m ? `${m.text.replace(' và lưu lại', '')} ` : '';
+      return { key: m?.key ?? ++count.current, text: done + NOT_SAVED_TEXT, undo: m?.undo ?? false };
+    });
   }, [plan, viewingShared, trial]);
 
   /** Lấy lịch tab khác vừa lưu làm lịch đang xem; các bước cũ không được ghi đè lên nó. */

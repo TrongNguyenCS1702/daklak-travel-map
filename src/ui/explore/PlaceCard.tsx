@@ -19,9 +19,11 @@ export interface PlaceCardProps {
   onHover: (id: string | null) => void;
   /** Thẻ nằm ngay trên màn đầu tiên. */
   eager?: boolean;
+  /** Đã nằm trong lịch gợi ý chưa nhận: nút là chuyển buổi, không phải thêm. */
+  suggested?: boolean;
 }
 
-export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover, eager }: PlaceCardProps) {
+export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover, eager, suggested }: PlaceCardProps) {
   const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
   const [noPhoto, setNoPhoto] = useState(false);
   const photo = noPhoto ? undefined : place.photos[0];
@@ -77,7 +79,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
         </span>
       )}
       {!at && (
-        <button type="button" className="the__them" aria-label={`Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
+        <button type="button" className="the__them" aria-label={suggested ? `Đổi buổi cho ${place.name}, đã có trong lịch gợi ý` : `Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
           <Icon name="cong" size={22} />
         </button>
       )}

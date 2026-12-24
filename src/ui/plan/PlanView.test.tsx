@@ -375,6 +375,20 @@ describe('suggestion, trial and sharing', () => {
   });
 });
 
+describe('share link left over', () => {
+  it('is cleared, with its message, when the plan changes', async () => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('no')) }, configurable: true });
+    show(planOf({ '1-sang': ['a'] }));
+    click('Chia sẻ');
+    await screen.findByText(/Không tự sao chép được/);
+    expect(screen.getByRole('textbox', { name: 'Link chia sẻ' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '3' } });
+    expect(screen.queryByText(/Không tự sao chép được/)).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Link chia sẻ' })).toBeNull();
+  });
+});
+
 describe('real dates on the board', () => {
   const list = [...places, mk('bao-tang-dak-lak', 'Bảo tàng Đắk Lắk')];
 
@@ -455,7 +469,7 @@ describe('fixed start time on the board', () => {
     expect(screen.getByText('Tour bắt đầu 8:00, đến 8:20 là trễ')).toBeInTheDocument();
     cleanup();
     rows(planOf({ '1-chieu': ['t'] }));
-    expect(screen.getByText('Tour này chạy buổi sáng, 8:00')).toBeInTheDocument();
+    expect(screen.getByText('Giờ ở đây chỉ tính cho tour sáng 8:00; muốn đi tour chiều thì hỏi khi đặt.')).toBeInTheDocument();
   });
 });
 

@@ -33,9 +33,14 @@ export function slotOptions(
   });
 }
 
-/** Ô chọn sẵn: buổi hợp nhất còn đủ giờ, rồi tới ô bất kỳ còn đủ giờ; bỏ qua ô đang đứng. */
-export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky'): SlotKey {
+/**
+ * Ô chọn sẵn: buổi hợp nhất còn đủ giờ, rồi tới ô bất kỳ còn đủ giờ; bỏ qua ô đang đứng. Cả lái xe
+ * thì không ô nào đủ: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã kín.
+ */
+export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0): SlotKey {
   const others = options.filter((o) => !o.current);
   const matches = best === 'bat-ky' ? others : others.filter((o) => o.key.endsWith(`-${best}`));
-  return (matches.find((o) => o.fits) ?? others.find((o) => o.fits) ?? matches[0] ?? others[0]).key;
+  const roomy = (o: SlotOption) => o.freeMin >= need;
+  const pick = matches.find((o) => o.fits) ?? others.find((o) => o.fits) ?? matches.find(roomy) ?? others.find(roomy);
+  return (pick ?? matches[0] ?? others[0]).key;
 }

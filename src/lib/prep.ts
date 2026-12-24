@@ -222,12 +222,15 @@ export function loadPrep(): PrepState {
   }
 }
 
-export function savePrep(state: PrepState): void {
+/** Trả về false nếu máy không cho lưu; bản mới vẫn giữ trong bộ nhớ. */
+export function savePrep(state: PrepState): boolean {
   try {
     writeBackup();
     window.localStorage.setItem(PREP_KEY, JSON.stringify(state));
     unsaved = null;
+    return true;
   } catch {
     unsaved = state;
+    return false;
   }
 }

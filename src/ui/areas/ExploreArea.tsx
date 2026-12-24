@@ -117,6 +117,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
           onPick={(slot) => pick(picking, slot)}
           onClose={() => setPicking(null)}
           // Nút + trên thẻ biến mất sau khi thêm: focus về chính thẻ đó.
+          trial={props.trial}
           fallbackFocus={() => list.current?.querySelector<HTMLElement>(cardSelector(picking.id))}
         />
       )}

@@ -92,11 +92,11 @@ export default function App() {
   // Báo "không có địa điểm" chỉ cho tới khi đi chỗ khác.
   const arrived = useRef<string | null>(null);
   useEffect(() => {
-    if (!nav.missingPlace) return void (arrived.current = null);
+    if (!nav.missing) return void (arrived.current = null);
     const at = `${route.area}/${selected?.id ?? ''}`;
     if (arrived.current === null) arrived.current = at;
     else if (arrived.current !== at) nav.dismissMissing();
-  }, [nav.missingPlace, route.area, selected?.id, nav.dismissMissing]);
+  }, [nav.missing, route.area, selected?.id, nav.dismissMissing]);
   const openPlace = (id: string) => {
     openedFromBoard.current = route.area === 'lich-trinh' ? id : null;
     sheet.resetDetail();
@@ -132,14 +132,12 @@ export default function App() {
     <PlanNotice
       message={
         session.viewingShared
-          ? `Lịch này được gửi cho bạn. Sửa ở đây không đổi lịch của người gửi.${session.hasOwnPlan ? ' Lịch của bạn vẫn còn nguyên.' : ''}`
+          ? `Lịch này được gửi cho bạn. Bấm "Dùng lịch này" để lưu và sửa. Lịch của người gửi không đổi.${session.hasOwnPlan ? ' Lịch của bạn vẫn còn nguyên.' : ''}`
           : session.linkError
             ? 'Link lịch trình bị thiếu hoặc hỏng'
             : session.damaged
               ? 'Lịch đã lưu trên máy bị hỏng nên chưa đọc được. Bản gốc vẫn được giữ lại.'
-              : nav.missingPlace
-                ? 'Không có địa điểm này nữa.'
-                : ''
+              : nav.missing
       }
     >
       {session.viewingShared ? (

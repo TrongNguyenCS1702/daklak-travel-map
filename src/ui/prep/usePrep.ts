@@ -12,13 +12,14 @@ const insert = <T,>(list: T[], index: number, value: T) => [...list.slice(0, ind
 export function usePrep() {
   const [state, setState] = useState(loadPrep);
   const [undo, setUndo] = useState<Undo | null>(null);
+  const [notSaved, setNotSaved] = useState(false);
   const latest = useRef(state);
   const undoCount = useRef(0);
 
   const update = useCallback((change: (s: PrepState) => PrepState) => {
     // Đọc lại bản mới nhất: tab khác có thể vừa lưu.
     latest.current = change(loadPrep());
-    savePrep(latest.current);
+    setNotSaved(!savePrep(latest.current));
     setState(latest.current);
   }, []);
   useEffect(() => {
@@ -35,6 +36,7 @@ export function usePrep() {
 
   return {
     state,
+    notSaved,
     undo,
     applyUndo: () => {
       if (undo) update(undo.restore);

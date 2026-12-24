@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../data/types';
 import { addToSlot, emptyPlan } from '../../lib/itinerary';
 import { filterPlaces } from './filterPlaces';
-import { slotOptions, suggestSlot } from './slotOptions';
+import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
   id, name: id, category: 'thien-nhien', tier: 'goi-y', cluster: 'ho-lak', lngLat: [108, 12.5],
@@ -44,6 +44,15 @@ describe('slotOptions', () => {
     expect(slotOptions(plan, d, [...known, d], drive)[2].fits).toBe(false);
   });
 
+  it('when nothing fits with the drive, does not preselect a full slot while another has the time', () => {
+    const option = (key: string, freeMin: number) => ({ key, freeMin, count: 1, fits: false, current: false }) as SlotOption;
+    const options = [option('1-sang', 0), option('1-chieu', 140), option('2-sang', 80), option('2-chieu', 60)];
+    expect(suggestSlot(options, 'sang', 75)).toBe('2-sang');
+    expect(suggestSlot(options, 'sang', 100)).toBe('1-chieu');
+    expect(suggestSlot(options, 'bat-ky', 75)).toBe('1-chieu');
+    expect(suggestSlot(options, 'sang', 500)).toBe('1-sang');
+    expect(suggestSlot([{ ...option('1-sang', 90), current: true }, ...options.slice(1)], 'sang', 75)).toBe('2-sang');
+  });
   it('suggests the best slot that fits, else any that fits, and never the current one', () => {
     const plan = addToSlot(emptyPlan(2), 'b', '1-sang');
     expect(suggestSlot(slotOptions(plan, a, known, drive), 'sang')).toBe('2-sang');

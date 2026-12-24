@@ -48,7 +48,9 @@ export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGui
           <h2 className="khu__ten">Chuẩn bị</h2>
           <TripForm plan={plan} onChangePlan={onChangePlan} onOpenPlace={onOpenPlace} onOpenDay={onOpenDay} />
           <Weather plan={plan} onOpenGuide={onOpenGuide} />
-          <p className="cbi-rieng">Phần này chỉ lưu trên máy bạn, không đi kèm link chia sẻ.</p>
+          <p className="cbi-rieng" role="status">
+            {prep.notSaved ? 'Máy này không cho lưu, đóng trang là mất phần này.' : 'Phần này chỉ lưu trên máy bạn, không đi kèm link chia sẻ.'}
+          </p>
           <div className="cbi-cot">
             <div>
               <Checklist title="Cần đặt trước" unit="việc" addLabel="Thêm việc cần đặt" sectionId="dat-truoc" tasks={bookingTasks(plan)} {...list('dat')} />

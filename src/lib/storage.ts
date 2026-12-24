@@ -69,13 +69,15 @@ export function forgetPlan(plan: Plan): void {
   }
 }
 
-export function storePlan(plan: Plan): void {
+/** Trả về false nếu máy không cho lưu. */
+export function storePlan(plan: Plan): boolean {
   try {
     const old = window.localStorage.getItem(STORAGE_KEY);
     // Không ghi đè lên bản hỏng khi chưa cất được nó.
-    if (old !== null && !parse(old, new Set()) && !keepCopy(old)) return;
+    if (old !== null && !parse(old, new Set()) && !keepCopy(old)) return false;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+    return true;
   } catch {
-    /* chế độ riêng tư hoặc đầy bộ nhớ: bỏ qua */
+    return false; // chế độ riêng tư hoặc đầy bộ nhớ
   }
 }

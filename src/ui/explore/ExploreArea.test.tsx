@@ -6,6 +6,7 @@ import type { Category, Place } from '../../data/types';
 import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
 import ExploreArea, { type ExploreAreaProps } from '../areas/ExploreArea';
 import { filterPlaces } from './filterPlaces';
+import SlotPicker from './SlotPicker';
 
 const lake: Place = {
   id: 'ho', name: 'Hồ Mẫu', category: 'thien-nhien', tier: 'goi-y', cluster: 'ho-lak', lngLat: [108.17, 12.41],
@@ -411,5 +412,28 @@ describe('price and hours', () => {
     render(<Harness selected={{ ...lake, tips: ['Giá khoảng 150.000đ. Giờ chạy chưa xác minh, hỏi tại chỗ.'] }} />);
     expect(screen.queryByRole('heading', { name: 'Vé và giờ mở cửa' })).toBeNull();
     expect(screen.queryByText('Hỏi lại trước khi đi.')).toBeNull();
+  });
+});
+
+describe('tour with a fixed start, in the slot picker', () => {
+  it('says the time is only worked out for the morning tour', () => {
+    render(<SlotPicker place={{ ...lake, startsAt: '08:00' }} plan={emptyPlan(2)} known={all} drive={drive} onPick={() => {}} onClose={() => {}} />);
+    expect(screen.getByText('Giờ ở đây chỉ tính cho tour sáng 8:00; muốn đi tour chiều thì hỏi khi đặt.')).toBeInTheDocument();
+    cleanup();
+    render(<SlotPicker place={lake} plan={emptyPlan(2)} known={all} drive={drive} onPick={() => {}} onClose={() => {}} />);
+    expect(screen.queryByText('Giờ ở đây chỉ tính cho tour sáng 8:00; muốn đi tour chiều thì hỏi khi đặt.')).toBeNull();
+  });
+});
+
+describe('trial plan, place already in the suggestion', () => {
+  it('says so on the card button and in the picker, with no day badge', () => {
+    render(<Harness initial={addToSlot(emptyPlan(3), 'ho', '2-sang')} trial />);
+    expect(card('Hồ Mẫu')).not.toHaveTextContent('Ngày 2');
+    expect(screen.queryByRole('button', { name: 'Thêm Hồ Mẫu vào lịch' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi buổi cho Hồ Mẫu, đã có trong lịch gợi ý' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Đã có trong lịch gợi ý, chọn buổi để chuyển.');
+    expect(within(dialog).getByRole('button', { name: /^Chuyển sang Ngày/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thêm Lều Mẫu vào lịch' })).toBeInTheDocument();
   });
 });

@@ -136,6 +136,7 @@ export default function ExploreView(props: ExploreViewProps) {
                 eager={i < (strip ? 2 : 4)}
                 place={p}
                 at={props.trial ? null : placeAt(props.plan, p.id)}
+                suggested={props.trial && placeAt(props.plan, p.id) !== null}
                 marked={props.hoveredId === p.id}
                 drive={props.drive}
                 onOpen={props.onOpen}

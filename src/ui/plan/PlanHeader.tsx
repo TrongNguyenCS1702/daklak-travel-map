@@ -24,6 +24,11 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
   const [url, setUrl] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
   const undid = useRef(false);
+  // Link và câu báo là của lịch cũ: lịch đổi thì bỏ.
+  useEffect(() => {
+    setStatus('');
+    setUrl('');
+  }, [plan]);
   // Hoàn tác bước cuối thì nút bị tắt: đưa focus về tên màn.
   useEffect(() => {
     if (undid.current && undoLabel === null) title.current?.focus({ preventScroll: true });

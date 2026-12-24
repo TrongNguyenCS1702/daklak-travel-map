@@ -54,6 +54,10 @@ export function slotTimeline(
   });
 }
 
+/** Giờ chỉ tính được cho chuyến sáng; chuyến chiều phải tự hỏi. */
+export const tourNote = (startsAt: string): string =>
+  `Giờ ở đây chỉ tính cho tour sáng ${startsAt.replace(/^0/, '')}; muốn đi tour chiều thì hỏi khi đặt.`;
+
 /** Câu về giờ tour của một mục: đang chờ, đã trễ, hay xếp nhầm buổi. */
 export function startNote(
   place: Place | undefined,
@@ -62,7 +66,7 @@ export function startNote(
 ): { text: string; warn: boolean } | null {
   if (!place?.startsAt) return null;
   if (t.fixedMin === undefined) {
-    return key.endsWith('-sang') ? null : { text: `Tour này chạy buổi sáng, ${place.startsAt.replace(/^0/, '')}`, warn: true };
+    return key.endsWith('-sang') ? null : { text: tourNote(place.startsAt), warn: true };
   }
   if (t.arriveMin > t.fixedMin) return { text: `Tour bắt đầu ${fmtClock(t.fixedMin)}, đến ${fmtClock(t.arriveMin)} là trễ`, warn: true };
   if (t.arriveMin === t.fixedMin) return null;

@@ -112,7 +112,7 @@ describe('fixed start time', () => {
     const plan = addToSlot(emptyPlan(2), 't', '1-chieu');
     const [t] = slotTimeline(plan, '1-chieu', all, toTour);
     expect(t.startMin).toBe(t.arriveMin);
-    expect(startNote(tour, '1-chieu', t)).toEqual({ text: 'Tour này chạy buổi sáng, 8:00', warn: true });
+    expect(startNote(tour, '1-chieu', t)).toEqual({ text: 'Giờ ở đây chỉ tính cho tour sáng 8:00; muốn đi tour chiều thì hỏi khi đặt.', warn: true });
     expect(startNote(places[0], '1-chieu', t)).toBeNull();
   });
 });

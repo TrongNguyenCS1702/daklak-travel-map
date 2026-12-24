@@ -32,7 +32,7 @@ const mine: Plan = { ...emptyPlan(3), unscheduled: ['ho-lak'] };
 const shared: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['dray-nur'] } };
 const openLink = (hash: string) => window.history.replaceState(null, '', `/${hash}`);
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Plan | null;
-const BANNER = /^Lịch này được gửi cho bạn\. Sửa ở đây không đổi lịch của người gửi\./;
+const BANNER = /^Lịch này được gửi cho bạn\. Bấm "Dùng lịch này" để lưu và sửa\. Lịch của người gửi không đổi\./;
 
 // Các khu nạp khi cần: nạp sẵn để test thấy ngay, như lúc máy đã rảnh.
 beforeAll(() => preloadAreas());
@@ -769,5 +769,70 @@ describe('a received link and the history', () => {
     await waitFor(() => expect(hash()).toBe('#/lich-trinh'));
     expect(banner()).toBeNull();
     vi.restoreAllMocks();
+  });
+});
+
+describe('device that cannot save', () => {
+  const block = () => {
+    const real = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k: string, v: string) {
+      if (this === window.localStorage) throw new Error('full');
+      real.call(this, k, v);
+    });
+  };
+  const SAID = 'Máy này không cho lưu, bấm "Chia sẻ" để giữ link.';
+  afterEach(() => vi.restoreAllMocks());
+
+  it('does not claim the suggestion was saved', () => {
+    block();
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Bảo tàng Đắk Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào lịch' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Thêm vào Ngày/ }));
+    expect(screen.getByTestId('toast')).toHaveTextContent(SAID);
+    expect(screen.getByTestId('toast')).not.toHaveTextContent('lưu lại');
+  });
+  it('says so after "Dùng lịch này" on the trial', () => {
+    block();
+    openLink('#/lich-trinh');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
+    expect(screen.getByTestId('toast')).toHaveTextContent(SAID);
+  });
+  it('says so in Chuẩn bị', () => {
+    block();
+    openLink('#/chuan-bi');
+    render(<App />);
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    expect(screen.getByText('Máy này không cho lưu, đóng trang là mất phần này.')).toBeInTheDocument();
+    expect(screen.queryByText(/^Phần này chỉ lưu trên máy bạn/)).toBeNull();
+  });
+});
+
+describe('stop number on the place page', () => {
+  it('skips hidden places, like the board and the map', () => {
+    storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['cho-dem-bmt', 'ho-lak'] } });
+    openLink('#/kham-pha/ho-lak');
+    render(<App />);
+    expect(document.querySelector('.tt .moc')).toHaveTextContent('1');
+  });
+});
+
+describe('bad address', () => {
+  it.each([
+    ['#/cam-nang/khong-co', 'Không có mục này trong cẩm nang.'],
+    ['#/sai', 'Không có trang này.'],
+    ['#/lich-trinh/ngay-9', 'Không có trang này.'],
+  ])('%s says so', (hash, text) => {
+    openLink(hash);
+    render(<App />);
+    expect(screen.getByText(text)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }));
+    expect(screen.queryByText(text)).toBeNull();
+  });
+  it.each(['', '#/', '#/kham-pha/', '#/cam-nang/voi', '#/chuan-bi'])('"%s" does not', (hash) => {
+    openLink(hash);
+    render(<App />);
+    expect(screen.queryByRole('button', { name: 'Đóng thông báo' })).toBeNull();
   });
 });

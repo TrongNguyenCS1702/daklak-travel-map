@@ -22,6 +22,14 @@ export const isMissingPlace = (hash: string) => {
 
 export const isShareHash = (hash: string) => hash.startsWith('#p=');
 
+/** Câu báo cho địa chỉ trỏ tới thứ không có; rỗng là địa chỉ dùng được. */
+export function missingText(hash: string): string {
+  if (isMissingPlace(hash)) return 'Không có địa điểm này nữa.';
+  const path = hash.replace(/\/+$/, '');
+  if (!path.startsWith('#/') || path === formatRoute(parseRoute(path))) return '';
+  return /^#\/cam-nang\/[^/]+$/.test(path) ? 'Không có mục này trong cẩm nang.' : 'Không có trang này.';
+}
+
 export function parseRoute(hash: string): Route {
   if (isShareHash(hash)) return { area: 'lich-trinh' };
   const [root, area, sub, ...rest] = hash.split('/');

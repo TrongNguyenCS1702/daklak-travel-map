@@ -1,6 +1,7 @@
 import type { Place } from '../../data/types';
 import { placeAt, type Plan } from '../../lib/itinerary';
-import { dayStops, fmtClock, slotTimeline, startNote } from '../../lib/timeline';
+import { planStops } from '../../lib/planStops';
+import { fmtClock, slotTimeline, startNote } from '../../lib/timeline';
 import { dayOf, slotText } from './planText';
 
 export interface PlanStatusProps {
@@ -19,7 +20,7 @@ export default function PlanStatus({ place, plan, known, drive, onRemove, trial 
   const day = at === 'unscheduled' ? 0 : dayOf(at);
   const time = at === 'unscheduled' ? null : slotTimeline(plan, at, known, drive).find((e) => e.id === place.id);
   const tour = at !== 'unscheduled' && time ? startNote(place, at, time) : null;
-  const order = dayStops(plan, day).find((s) => s.id === place.id)?.order;
+  const order = planStops(plan, known).find((s) => s.id === place.id)?.order;
   return (
     <div className={`tt tt--${day}`}>
       {order && (

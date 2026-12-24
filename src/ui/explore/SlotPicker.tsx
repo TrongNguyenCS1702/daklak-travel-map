@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { SLOTS, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { placeAt, type Plan, type SlotKey } from '../../lib/itinerary';
+import { tourNote } from '../../lib/timeline';
 import { playTime } from './PlaceCard';
 import { dayOf, slotText, SLOT_NAME } from './planText';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
@@ -18,6 +19,8 @@ export interface SlotPickerProps {
   onClose: () => void;
   /** Chỗ nhận focus khi nút đã mở lớp này không còn. */
   fallbackFocus?: () => HTMLElement | null | undefined;
+  /** Lịch đang xem là lịch gợi ý chưa nhận. */
+  trial?: boolean;
 }
 
 const FOCUSABLE = 'button:not(:disabled)';
@@ -34,9 +37,9 @@ const cellLabel = (o: SlotOption) =>
     .join(', ');
 
 /** Lớp chọn buổi: lưới ngày x buổi. Ô không đủ giờ vẫn chọn được. */
-export default function SlotPicker({ place, plan, known, drive, onPick, onClose, fallbackFocus }: SlotPickerProps) {
+export default function SlotPicker({ place, plan, known, drive, onPick, onClose, fallbackFocus, trial }: SlotPickerProps) {
   const options = slotOptions(plan, place, known, drive);
-  const [chosen, setChosen] = useState<SlotKey>(() => suggestSlot(options, place.bestSlot));
+  const [chosen, setChosen] = useState<SlotKey>(() => suggestSlot(options, place.bestSlot, place.durationMin));
   const close = useBackLayer(onClose);
   const dialog = useRef<HTMLDivElement>(null);
   const moving = placeAt(plan, place.id) !== null;
@@ -76,6 +79,8 @@ export default function SlotPicker({ place, plan, known, drive, onPick, onClose,
           {place.name}, chơi {playTime(place.durationMin)}.{' '}
           {place.bestSlot === 'bat-ky' ? 'Đi buổi nào cũng được.' : `Hợp nhất là buổi ${SLOT_NAME[place.bestSlot]}.`}
         </p>
+        {trial && moving && <p className="chon__mo">Đã có trong lịch gợi ý, chọn buổi để chuyển.</p>}
+        {place.startsAt && <p className="chon__mo">{tourNote(place.startsAt)}</p>}
         <div className="chon__luoi">
           <span aria-hidden="true">Ngày</span>
           {SLOTS.map((s) => (
