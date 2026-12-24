@@ -92,7 +92,7 @@
 .cn-nguon b { font-weight: 600; text-decoration: underline; }
 .cn-nguon a span { color: var(--muc-2); }
 
-/* Đệm dọc của chữ trong dòng nới vùng chạm lên 44px mà không đẩy các dòng ra. */
-.cn-goi-so { position: relative; padding: 13px 0; font-weight: 600; white-space: nowrap; }
+/* Cao đủ 44px và đẩy dòng giãn ra, để vùng chạm không đè lên chữ hay nút ở dòng kề. */
+.cn-goi-so { display: inline-block; line-height: 44px; font-weight: 600; white-space: nowrap; }
 
 .cn-trong { display: grid; justify-items: start; gap: 12px; margin-top: 24px; }

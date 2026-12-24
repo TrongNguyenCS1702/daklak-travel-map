@@ -13,6 +13,7 @@ const openPlace = vi.fn();
 const changed = vi.fn();
 
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   Element.prototype.scrollIntoView = scroll;
 });
@@ -132,7 +133,7 @@ describe('GuideView', () => {
     expect(ids.length).toBeGreaterThan(5);
     const buttons = [...article(container, 'ngu-o-dau').querySelectorAll<HTMLButtonElement>('.cn-diem button')];
     expect(buttons.map((b) => b.textContent)).toEqual(
-      ids.map((id) => `Xem trên bản đồ: ${PLACES.find((p) => p.id === id)!.name}`),
+      ids.map((id) => `Xem điểm: ${PLACES.find((p) => p.id === id)!.name}`),
     );
     buttons.forEach((b) => fireEvent.click(b));
     expect(openPlace.mock.calls).toEqual(ids.map((id) => [id]));
@@ -203,5 +204,24 @@ describe('GuideView', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByRole('searchbox')).toHaveFocus();
     expect(container.querySelectorAll('[data-section]')).toHaveLength(GUIDE.length);
+  });
+});
+
+describe('the search text', () => {
+  it('is still there after leaving the area and coming back', () => {
+    const first = render(<Harness />);
+    search('xang');
+    first.unmount();
+    render(<Harness />);
+    expect(screen.getByRole('searchbox')).toHaveValue('xang');
+  });
+
+  it('gives way when a link opens a section it would hide', () => {
+    const first = render(<Harness />);
+    search('qqqq');
+    first.unmount();
+    render(<Harness start="thoi-tiet" />);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(toggle('thoi-tiet')).toHaveAttribute('aria-expanded', 'true');
   });
 });

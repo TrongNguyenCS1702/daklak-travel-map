@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { MAX_TEXT, type OwnItem, type Task } from '../../lib/prep';
 import { linkPhones } from '../guide/phones';
 import CheckRow from './CheckRow';
+import { focusNear } from './focus';
 
 interface Props {
   title: string;
@@ -22,6 +23,7 @@ interface Props {
 export default function Checklist(p: Props) {
   const heading = useId();
   const [text, setText] = useState('');
+  const addInput = useRef<HTMLInputElement>(null);
   const all = [...p.tasks, ...p.own];
   const count = all.filter((x) => p.done.includes(x.id)).length;
 
@@ -57,7 +59,14 @@ export default function Checklist(p: Props) {
             title={x.text}
             done={p.done.includes(x.id)}
             onToggle={() => p.onToggle(x.id)}
-            own={{ onRename: (next) => p.onRename(x.id, next), onRemove: () => p.onRemove(x.id) }}
+            id={x.id}
+            own={{
+              onRename: (next) => p.onRename(x.id, next),
+              onRemove: (button) => {
+                focusNear(button, 'input[type="checkbox"]', addInput.current);
+                p.onRemove(x.id);
+              },
+            }}
           />
         ))}
       </ul>
@@ -68,7 +77,7 @@ export default function Checklist(p: Props) {
           if (p.onAdd(text)) setText('');
         }}
       >
-        <input type="text" aria-label={p.addLabel} placeholder={p.addLabel} value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} />
+        <input ref={addInput} type="text" aria-label={p.addLabel} placeholder={p.addLabel} value={text} maxLength={MAX_TEXT} onChange={(e) => setText(e.target.value)} />
         <button type="submit" className="cbi-nut">
           Thêm
         </button>

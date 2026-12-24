@@ -1,6 +1,6 @@
 /** Chi phí: đọc số tiền, cộng và chia đầu người, gợi ý giá có nguồn. */
 import { GUIDE, GUIDE_VERIFIED_AT } from '../content/guide';
-import { placeAt, type Plan } from './itinerary';
+import { placeAt, type DayLength, type Plan } from './itinerary';
 
 export type Per = 'chia' | 'moi';
 export interface BudgetRow {
@@ -13,7 +13,16 @@ export interface BudgetRow {
   goiY?: string;
   /** Số tiền tính theo số người từ gợi ý, cho tới khi người dùng tự gõ. */
   auto?: true;
+  /** Số ngày hoặc đêm người dùng chọn; để trống thì theo độ dài lịch. */
+  times?: number;
+  /** `amount` là giá một ngày (một đêm). Dòng lưu từ bản trước không có: số đã gõ là cả khoản. */
+  donVi?: true;
 }
+
+export type Unit = 'ngày' | 'đêm';
+export type Range = [low: number, high: number];
+export const MAX_TIMES = 14;
+export const defaultTimes = (unit: Unit, days: DayLength): number => Math.ceil(days) - (unit === 'đêm' ? 1 : 0);
 
 export const MAX_AMOUNT = 10_000_000_000;
 
@@ -40,19 +49,62 @@ export function rowAmount(row: BudgetRow, people: number): number | null {
   return SUGGESTIONS.find((s) => s.id === row.goiY)?.amount?.(people) ?? null;
 }
 
-export function totals(rows: BudgetRow[], people: number) {
-  let total = 0;
-  let filled = 0;
-  for (const r of rows) {
-    const amount = rowAmount(r, people);
-    if (amount === null) continue;
-    filled++;
-    total += amount * (r.per === 'moi' ? people : 1);
-  }
+export const formatRange = (low: number, high: number): string =>
+  low === high ? formatMoney(low) : `${number.format(low)}–${formatMoney(high)}`;
+
+const million = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Tổng dạng khoảng thì làm tròn ra ngoài, tính bằng triệu khi đủ lớn. */
+export function formatTotal(low: number, high: number): string {
+  if (low === high) return formatMoney(low);
+  if (low < 100_000 || high < 1_000_000) return `Khoảng ${formatRange(low, high)}`;
+  return `Khoảng ${million.format(Math.floor(low / 100_000) / 10)}–${million.format(Math.ceil(high / 100_000) / 10)} triệu`;
+}
+
+export interface RowPrice {
+  unit?: Unit;
+  /** Số ngày hoặc đêm; 1 nếu giá không tính theo ngày. */
+  times: number;
+  /** Số người được nhân vào; 1 nếu số tiền là cho cả nhóm. */
+  heads: number;
+  /** Một đơn vị: [thấp, cao]; null là chưa có số nào. */
+  price: Range | null;
+  total: Range | null;
+}
+
+/** Khoảng giá của nguồn, quy theo cách tính của dòng. */
+function sourced(def: SuggestionDef, per: Per, people: number): Range {
+  const convert = (n: number) => (per === def.per ? n : per === 'moi' ? Math.ceil(n / people / 1000) * 1000 : n * people);
+  return [convert(Math.min(...def.numbers)), convert(Math.max(...def.numbers))];
+}
+
+export function priceRow(row: BudgetRow, people: number, days: DayLength): RowPrice {
+  const def = SUGGESTIONS.find((s) => s.id === row.goiY);
+  const unit = def?.unit;
+  const times = !unit ? 1 : (row.times ?? (row.amount !== null && !row.donVi ? 1 : defaultTimes(unit, days)));
+  const heads = row.per === 'moi' ? people : 1;
+  const amount = rowAmount(row, people);
+  // Nguồn chỉ ghi khoảng giá và người dùng chưa gõ số của mình.
+  const price: Range | null = amount !== null ? [amount, amount] : def && !def.amount ? sourced(def, row.per, people) : null;
+  return { unit, times, heads, price, total: price && [price[0] * times * heads, price[1] * times * heads] };
+}
+
+export function totals(rows: BudgetRow[], people: number, days: DayLength = 2) {
+  let low = 0;
+  let high = 0;
+  const missing: string[] = [];
+  rows.forEach((r, i) => {
+    const { total } = priceRow(r, people, days);
+    if (!total) {
+      const name = r.name.trim() || `khoản ${i + 1}`;
+      missing.push(name.charAt(0).toLocaleLowerCase('vi') + name.slice(1));
+      return;
+    }
+    low += total[0];
+    high += total[1];
+  });
   // Chia không hết thì làm tròn lên 1.000đ để góp không bị thiếu.
-  const rounded = total % people !== 0;
-  const perPerson = rounded ? Math.ceil(total / people / 1000) * 1000 : total / people;
-  return { total, perPerson, rounded, filled, count: rows.length };
+  const split = (n: number) => (n % people ? Math.ceil(n / people / 1000) * 1000 : n / people);
+  return { low, high, perLow: split(low), perHigh: split(high), ranged: low !== high, rounded: low % people !== 0, missing };
 }
 
 const checked = GUIDE_VERIFIED_AT.split('-').reverse().join('/');
@@ -67,11 +119,13 @@ export interface SuggestionDef {
   /** Các con số trích từ dữ liệu có nguồn. */
   numbers: number[];
   sourceId: string;
-  /** Một giá duy nhất thì điền được; khoảng giá thì để người dùng tự nhập. */
+  /** Một giá duy nhất (tính được) thì điền sẵn; không có thì dòng mang khoảng `numbers`. */
   amount?: (people: number) => number | null;
   /** Nguồn không nói giá cho đoàn đông hơn chừng này. */
   maxPeople?: number;
   note?: string;
+  /** Giá của nguồn là cho một ngày hoặc một đêm. */
+  unit?: Unit;
 }
 
 const range = ([low, high]: number[]) => `${number.format(low)}-${formatMoney(high)}`;
@@ -89,10 +143,10 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'cau-treo', name: 'Vé cổng cầu treo Buôn Đôn', per: 'moi', placeId: 'cau-treo-buon-don', sourceId: 'ticketgo-bandon', numbers: [40_000, 50_000], note: 'lễ Tết có thể cao hơn' },
   { id: 'ea-kao', name: 'Vé khu du lịch hồ Ea Kao', per: 'moi', placeId: 'ho-ea-kao', sourceId: 'vexere-eakao', numbers: [30_000], amount: () => 30_000 },
   { id: 'aeroco', name: 'Tour nông trại Aeroco', per: 'moi', placeId: 'aeroco-farm', sourceId: 'aeroco', numbers: [250_000], amount: () => 250_000 },
-  { id: 'thue-o-to', name: 'Thuê ô tô tự lái (1 ngày)', per: 'chia', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
-  { id: 'thue-xe-may', name: 'Thuê 1 xe máy (1 ngày)', per: 'chia', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
+  { id: 'thue-o-to', name: 'Thuê ô tô tự lái', per: 'chia', unit: 'ngày', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
+  { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
   { id: 'taxi', name: 'Taxi sân bay, một lượt', per: 'chia', sourceId: 'vna-san-bay', numbers: [150_000, 200_000], note: 'trang không ghi ngày' },
-  { id: 'phong', name: 'Phòng khách sạn (1 đêm)', per: 'chia', sourceId: 'vne-cam-nang', numbers: [300_000, 900_000], note: 'số cũ, bài 1/2024' },
+  { id: 'phong', name: 'Phòng khách sạn', per: 'chia', unit: 'đêm', sourceId: 'vne-cam-nang', numbers: [300_000, 900_000], note: 'số cũ, bài 1/2024' },
   { id: 'xe-khach', name: 'Xe khách TP.HCM, một chiều', per: 'moi', sourceId: 'gsm-ben-nam', numbers: [320_000, 450_000], note: 'bài 5/2025' },
 ];
 
@@ -103,6 +157,10 @@ export interface Suggestion {
   amount: number | null;
   auto?: true;
   hint: string;
+  /** Câu dưới dòng đang hiện khoảng giá: không nhắc lại con số. */
+  note: string;
+  donVi?: true;
+  placeId?: string;
   url?: string;
   source?: string;
 }
@@ -112,7 +170,7 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
   const beyond = def.maxPeople !== undefined && people > def.maxPeople;
   const price =
     amount === null
-      ? `${range(def.numbers)}${def.per === 'moi' ? ' một người' : ''}`
+      ? `${range(def.numbers)}${def.per === 'moi' ? ' một người' : ''}${def.unit ? ` một ${def.unit}` : ''}`
       : `${formatMoney(amount)}${def.per === 'moi' ? ' một người' : def.numbers.length > 1 ? ` cho ${people} người` : ''}`;
   const source = SOURCES.get(def.sourceId);
   return {
@@ -121,6 +179,9 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
     per: def.per,
     amount,
     ...(def.amount && { auto: true as const }),
+    ...(def.unit && { donVi: true as const }),
+    placeId: def.placeId,
+    note: `${def.note ? `${def.note.charAt(0).toUpperCase()}${def.note.slice(1)}. ` : ''}Xem ngày ${checked}.`,
     hint: beyond
       ? `Nguồn chỉ có giá tới ${def.maxPeople} người một nhóm. Hỏi lại rồi nhập tay. Xem ngày ${checked}.`
       : `Tham khảo ${price}${def.note ? `, ${def.note}` : ''}. Xem ngày ${checked}.`,

@@ -1,26 +1,32 @@
-import { useState } from 'react';
-import { formatMoney, parseMoney, resolveSuggestion, rowAmount, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
+import { useId, useState } from 'react';
+import { formatMoney, formatRange, MAX_TIMES, parseMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
+import type { DayLength } from '../../lib/itinerary';
 import { MAX_NAME } from '../../lib/prep';
 import Icon from '../Icon';
 
-export type RowPatch = Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>;
+export type RowPatch = Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times'>>;
 
 interface Props {
   row: BudgetRow;
   index: number;
   people: number;
+  days: DayLength;
   onEdit: (patch: RowPatch) => void;
-  onRemove: () => void;
+  onRemove: (button: HTMLButtonElement) => void;
 }
 
 const shown = (amount: number | null) => (amount === null ? '' : formatMoney(amount));
 
-export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: Props) {
+export default function BudgetRowItem({ row, index, people, days, onEdit, onRemove }: Props) {
   const [text, setText] = useState(shown(row.amount));
   const [wrong, setWrong] = useState(false);
   const label = row.name.trim() || `khoản ${index + 1}`;
   const def = SUGGESTIONS.find((s) => s.id === row.goiY);
   const hint = def && resolveSuggestion(def, people);
+  const errorId = useId();
+  const { unit, times, heads, price, total } = priceRow(row, people, days);
+  const ranged = price !== null && price[0] !== price[1];
+  const multiplied = times * heads !== 1;
 
   /** Giá tự động đang là số của một cách tính: đổi cách tính thì quy đổi để tổng cả nhóm không đổi. */
   const switchPer = (per: BudgetRow['per']) => {
@@ -32,7 +38,7 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
   };
 
   return (
-    <li className="cbi-khoan">
+    <li className="cbi-khoan" data-id={row.id}>
       <input
         type="text"
         className="cbi-khoan__ten"
@@ -51,7 +57,10 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
         className="cbi-khoan__tien"
         aria-label={`Số tiền: ${label}`}
         aria-invalid={wrong}
-        placeholder="Nhập số tiền"
+        aria-describedby={wrong ? errorId : undefined}
+        name={`so-tien-${row.id}`}
+        autoComplete="off"
+        placeholder={unit ? `Giá 1 ${unit}` : 'Nhập số tiền'}
         value={row.auto ? shown(rowAmount(row, people)) : text}
         maxLength={20}
         onChange={(e) => {
@@ -66,13 +75,37 @@ export default function BudgetRowItem({ row, index, people, onEdit, onRemove }: 
           else setText(shown(value));
         }}
       />
-      <button type="button" className="cbi-xoa" aria-label={`Xoá khoản ${row.name.trim() || index + 1}`} onClick={onRemove}>
+      <button type="button" className="cbi-xoa" aria-label={`Xoá khoản ${row.name.trim() || index + 1}`} onClick={(e) => onRemove(e.currentTarget)}>
         <Icon name="dong" size={20} />
       </button>
-      {wrong && <p className="cbi-sai">Chưa hiểu số này. Gõ như 600.000 hoặc 600k.</p>}
+      {wrong && (
+        <p className="cbi-sai" id={errorId} role="alert">
+          Chưa hiểu số này. Gõ như 600.000 hoặc 600k.
+        </p>
+      )}
+      {(ranged || unit || row.per === 'moi') && (
+        <div className="cbi-khoan__tinh">
+          {ranged && (
+            <span>
+              <strong>{formatRange(price[0], price[1])}</strong>, tham khảo
+            </span>
+          )}
+          {unit && (
+            <select aria-label={`Số ${unit}: ${label}`} value={times} onChange={(e) => onEdit({ times: Number(e.target.value) })}>
+              {Array.from({ length: MAX_TIMES }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  × {i + 1} {unit}
+                </option>
+              ))}
+            </select>
+          )}
+          {row.per === 'moi' && <span>× {people} người</span>}
+          {total && multiplied && <span>= {formatRange(total[0], total[1])}</span>}
+        </div>
+      )}
       {hint && (
         <p className="cbi-phu cbi-khoan__goi-y">
-          {hint.hint}{' '}
+          {ranged ? hint.note : hint.hint}{' '}
           {hint.url && (
             <a className="cbi-nguon" href={hint.url} target="_blank" rel="noreferrer">
               {hint.source}

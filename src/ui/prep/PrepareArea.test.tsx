@@ -238,7 +238,7 @@ describe('budget', () => {
     type('Số tiền: khoản 1', 'nhiều');
     fireEvent.blur(screen.getByLabelText('Số tiền: khoản 1'));
     expect(screen.getByText(/Chưa hiểu số này/)).toBeInTheDocument();
-    expect(screen.getByText('Mới có 0 trong 1 khoản. Điền thêm để ra tổng gần đúng.')).toBeInTheDocument();
+    expect(screen.getByText('Chưa có giá: khoản 1')).toBeInTheDocument();
   });
 
   it('adds a sourced suggestion only when tapped, and undoes a delete', () => {
@@ -247,8 +247,6 @@ describe('budget', () => {
     click('Thêm Tour voi Yok Đôn (nửa ngày)');
     expect(screen.getByTestId('tong')).toHaveTextContent('1.500.000đ');
     expect(screen.queryByRole('button', { name: 'Thêm Tour voi Yok Đôn (nửa ngày)' })).toBeNull();
-    click('Thêm Thuê ô tô tự lái (1 ngày)');
-    expect(screen.getByLabelText('Số tiền: Thuê ô tô tự lái (1 ngày)')).toHaveValue('');
     click('Xoá khoản Tour voi Yok Đôn (nửa ngày)');
     expect(screen.getByTestId('tong')).toHaveTextContent('0đ');
     click('Hoàn tác');
@@ -299,5 +297,147 @@ describe('a refused change', () => {
     );
     type('Ngày đi', '2027-01-16');
     expect(screen.getByLabelText('Ngày đi')).toHaveValue('');
+  });
+});
+
+describe('price ranges', () => {
+  const car = 'Thuê ô tô tự lái';
+  const money = () => screen.getByLabelText(`Số tiền: ${car}`);
+  const total = () => screen.getByTestId('tong');
+
+  it('shows the range, totals low to high and lets a typed amount replace it', () => {
+    show();
+    click(`Thêm ${car}`);
+    expect(money()).toHaveValue('');
+    expect(screen.getByText('600.000–1.100.000đ')).toBeInTheDocument();
+    expect(screen.getByLabelText(`Số ngày: ${car}`)).toHaveValue('3');
+    expect(total()).toHaveTextContent('Khoảng 1,8–3,3 triệu cho 2 người');
+    expect(screen.getByTestId('moi-nguoi')).toHaveTextContent('Khoảng 900.000–1.650.000đ'.replace('900.000–1.650.000đ', '0,9–1,7 triệu'));
+    fireEvent.change(screen.getByLabelText(`Số ngày: ${car}`), { target: { value: '2' } });
+    expect(total()).toHaveTextContent('Khoảng 1,2–2,2 triệu cho 2 người');
+    type(`Số tiền: ${car}`, '700k');
+    fireEvent.blur(money());
+    expect(total()).toHaveTextContent('1.400.000đ');
+    expect(total()).not.toHaveTextContent('Khoảng');
+    expect(screen.queryByText('600.000–1.100.000đ')).toBeNull();
+  });
+
+  it('says the head count in a per person row and names rows without a price', () => {
+    show();
+    click('Thêm Xe khách TP.HCM, một chiều');
+    expect(screen.getByText('× 2 người')).toBeInTheDocument();
+    click('Thêm khoản');
+    type('Tên khoản 2', 'Vé máy bay');
+    expect(screen.getByText('Chưa có giá: vé máy bay')).toBeInTheDocument();
+  });
+
+  it('adds the prices that match the plan once, and undoes it', () => {
+    show(planWith(undefined, 'yok-don-voi', 'bao-tang-dak-lak', 'dray-nur'));
+    click('Thêm Vé thác Dray Nur');
+    click('Thêm các khoản theo lịch');
+    const names = () => screen.queryAllByLabelText(/^Tên khoản/).map((x) => (x as HTMLInputElement).value);
+    expect(names()).toEqual(['Vé thác Dray Nur', 'Tour voi Yok Đôn (nửa ngày)', 'Vé vào vườn Yok Đôn', 'Vé Bảo tàng Đắk Lắk']);
+    expect(screen.queryByRole('button', { name: 'Thêm các khoản theo lịch' })).toBeNull();
+    click('Hoàn tác');
+    expect(names()).toEqual(['Vé thác Dray Nur']);
+  });
+
+  it('has no such button when the plan matches no price', () => {
+    show();
+    expect(screen.queryByRole('button', { name: 'Thêm các khoản theo lịch' })).toBeNull();
+  });
+});
+
+describe('money field', () => {
+  it('ties the error to the field and announces it', () => {
+    show();
+    click('Thêm khoản');
+    const field = screen.getByLabelText('Số tiền: khoản 1');
+    type('Số tiền: khoản 1', 'nhiều');
+    fireEvent.blur(field);
+    expect(screen.getByRole('alert')).toHaveTextContent('Chưa hiểu số này');
+    expect(field).toHaveAccessibleDescription(/Chưa hiểu số này/);
+    expect(field).toHaveAttribute('autocomplete', 'off');
+    expect(field).toHaveAttribute('name');
+    expect(field).not.toHaveAttribute('inputmode');
+  });
+});
+
+describe('focus stays in the page', () => {
+  const addItem = (text: string) => {
+    type('Thêm đồ mang theo', text);
+    fireEvent.submit(screen.getByLabelText('Thêm đồ mang theo').closest('form')!);
+  };
+  const press = (name: string | RegExp) => {
+    button(name).focus();
+    click(name);
+  };
+
+  it('after renaming, and after giving up', () => {
+    show();
+    addItem('Ô');
+    press('Sửa Ô');
+    type('Tên mới', 'Dù');
+    fireEvent.submit(screen.getByLabelText('Tên mới').closest('form')!);
+    expect(button('Sửa Dù')).toHaveFocus();
+    press('Sửa Dù');
+    fireEvent.keyDown(screen.getByLabelText('Tên mới'), { key: 'Escape' });
+    expect(button('Sửa Dù')).toHaveFocus();
+  });
+
+  it('after deleting an item and bringing it back', () => {
+    show();
+    addItem('Ô');
+    press('Xoá Ô');
+    expect(document.activeElement).not.toBe(document.body);
+    press('Hoàn tác');
+    expect(screen.getByRole('checkbox', { name: 'Ô' })).toHaveFocus();
+  });
+
+  it('after adding a reference price, down to the last one', () => {
+    show();
+    const offers = () => screen.queryAllByRole('button', { name: /^Thêm (Thuê|Taxi|Phòng|Xe)/ });
+    while (offers().length) {
+      const next = offers()[0];
+      next.focus();
+      fireEvent.click(next);
+      expect(document.activeElement).not.toBe(document.body);
+      expect(document.activeElement?.isConnected).toBe(true);
+    }
+  });
+
+  it('after deleting a budget row and bringing it back', () => {
+    show();
+    click('Thêm khoản');
+    click('Thêm khoản');
+    press('Xoá khoản 1');
+    expect(button('Xoá khoản 1')).toHaveFocus();
+    press('Xoá khoản 1');
+    expect(button('Thêm khoản')).toHaveFocus();
+    press('Hoàn tác');
+    expect(button('Xoá khoản 1')).toHaveFocus();
+  });
+
+  it('after adding the plan prices and undoing', () => {
+    show(planWith(undefined, 'dray-nur'));
+    press('Thêm các khoản theo lịch');
+    expect(button('Thêm khoản')).toHaveFocus();
+    press('Hoàn tác');
+    expect(button('Thêm các khoản theo lịch')).toHaveFocus();
+  });
+
+  it('when the head count reaches its limit', () => {
+    show();
+    press('Bớt một người');
+    expect(button('Thêm một người')).toHaveFocus();
+  });
+
+  it('when the forecast is asked for again', async () => {
+    fetcher.mockRejectedValueOnce(new Error('offline'));
+    show(planWith('2027-01-02'));
+    await flush();
+    press('Thử lại');
+    await flush();
+    expect(screen.getByRole('region', { name: 'Thời tiết' })).toHaveFocus();
   });
 });

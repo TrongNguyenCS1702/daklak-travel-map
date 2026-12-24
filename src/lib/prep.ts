@@ -2,7 +2,7 @@
 import { GUIDE } from '../content/guide';
 import { PLACES } from '../data/places';
 import type { Place, Slot } from '../data/types';
-import { MAX_AMOUNT, type BudgetRow } from './budget';
+import { MAX_AMOUNT, MAX_TIMES, type BudgetRow } from './budget';
 import { activeSlotKeys, placeAt, type DayNumber, type Plan } from './itinerary';
 import { dayDate, dayLabel } from './tripDate';
 
@@ -144,6 +144,10 @@ export const cut = (s: string, max: number): string => Array.from(s).slice(0, ma
 const asObject = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
+/** Chuỗi để so hai bản, không kể thứ tự khoá. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_, v) => (asObject(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+
 /** Đọc chuỗi đã lưu. `damaged`: có thứ phải bỏ, nên giữ bản gốc lại. */
 export function readPrep(raw: string): { state: PrepState; damaged: boolean } {
   let o: Record<string, unknown> | null = null;
@@ -178,9 +182,12 @@ export function readPrep(raw: string): { state: PrepState; damaged: boolean } {
     const row: BudgetRow = { id: x.id, name: cut(x.name, MAX_NAME), amount, per: x.per };
     if (typeof x.goiY === 'string' && ID.test(x.goiY)) row.goiY = x.goiY;
     if (x.auto === true && row.goiY) row.auto = true;
+    if (x.donVi === true && row.goiY) row.donVi = true;
+    const n = x.times;
+    if (row.goiY && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_TIMES) row.times = n;
     state.rows.push(row);
   }
-  return { state, damaged: JSON.stringify(state) !== JSON.stringify(o) };
+  return { state, damaged: canonical(state) !== canonical(o) };
 }
 
 /** Bản trong bộ nhớ, chỉ dùng khi trình duyệt không cho đọc hay ghi. */

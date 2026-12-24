@@ -1,9 +1,10 @@
 /** Phần lưu trên máy của khu Chuẩn bị, kèm một lần hoàn tác sau khi xoá. */
 import { useCallback, useRef, useState } from 'react';
-import type { BudgetRow } from '../../lib/budget';
+import { SUGGESTIONS, type BudgetRow } from '../../lib/budget';
 import { cut, loadPrep, MAX_ITEMS, MAX_NAME, MAX_ROWS, MAX_TEXT, savePrep, type ListKey, type PrepState } from '../../lib/prep';
 
-export interface Undo { key: number; message: string; restore: (s: PrepState) => PrepState }
+/** `focus`: bộ chọn của phần tử nhận focus sau khi hoàn tác. */
+export interface Undo { key: number; message: string; focus: string; restore: (s: PrepState) => PrepState }
 
 const newId = (prefix: string) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const insert = <T,>(list: T[], index: number, value: T) => [...list.slice(0, index), value, ...list.slice(index)];
@@ -19,8 +20,8 @@ export function usePrep() {
     savePrep(latest.current);
     setState(latest.current);
   }, []);
-  const offerUndo = (message: string, restore: Undo['restore']) =>
-    setUndo({ key: ++undoCount.current, message, restore });
+  const offerUndo = (message: string, focus: string, restore: Undo['restore']) =>
+    setUndo({ key: ++undoCount.current, message, focus, restore });
 
   return {
     state,
@@ -48,7 +49,7 @@ export function usePrep() {
       if (!item) return;
       const ticked = latest.current.done.includes(id);
       update((s) => ({ ...s, items: s.items.filter((x) => x.id !== id), done: s.done.filter((x) => x !== id) }));
-      offerUndo(`Đã xoá "${item.text}".`, (s) => ({
+      offerUndo(`Đã xoá "${item.text}".`, `[data-id="${id}"] input[type="checkbox"]`, (s) => ({
         ...s,
         items: insert(s.items, index, item),
         done: ticked ? [...s.done, id] : s.done,
@@ -58,13 +59,25 @@ export function usePrep() {
       if (latest.current.rows.length >= MAX_ROWS) return;
       update((s) => ({ ...s, rows: [...s.rows, { id: newId('r'), ...row }] }));
     },
-    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per'>>) =>
+    /** Thêm một loạt khoản theo lịch, hoàn tác bỏ cả loạt. */
+    addPlanRows: (rows: Omit<BudgetRow, 'id'>[]) => {
+      const added = rows.slice(0, MAX_ROWS - latest.current.rows.length).map((row) => ({ id: newId('r'), ...row }));
+      if (!added.length) return;
+      update((s) => ({ ...s, rows: [...s.rows, ...added] }));
+      const ids = new Set(added.map((r) => r.id));
+      offerUndo(`Đã thêm ${added.length} khoản theo lịch.`, '[data-them-lich]', (s) => ({ ...s, rows: s.rows.filter((r) => !ids.has(r.id)) }));
+    },
+    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times'>>) =>
       update((s) => ({
         ...s,
         rows: s.rows.map((r) => {
           if (r.id !== id) return r;
           const next = { ...r, ...patch, ...(patch.name !== undefined && { name: cut(patch.name, MAX_NAME) }) };
-          if (patch.amount !== undefined) delete next.auto; // đã gõ tay
+          if (patch.amount !== undefined) {
+            delete next.auto; // đã gõ tay
+            // Gõ vào ô đang trống: từ giờ là giá một ngày, một đêm.
+            if (r.amount === null && SUGGESTIONS.find((d) => d.id === r.goiY)?.unit) next.donVi = true;
+          }
           return next;
         }),
       })),
@@ -73,7 +86,7 @@ export function usePrep() {
       const row = latest.current.rows[index];
       if (!row) return;
       update((s) => ({ ...s, rows: s.rows.filter((x) => x.id !== id) }));
-      offerUndo(`Đã xoá khoản${row.name ? ` "${row.name}"` : ''}.`, (s) => ({ ...s, rows: insert(s.rows, index, row) }));
+      offerUndo(`Đã xoá khoản${row.name ? ` "${row.name}"` : ''}.`, `[data-id="${id}"] .cbi-xoa`, (s) => ({ ...s, rows: insert(s.rows, index, row) }));
     },
   };
 }

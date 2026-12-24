@@ -18,7 +18,7 @@ function Item({ item, onOpenPlace }: { item: GuideItem; onOpenPlace: (id: string
           {item.placeIds.map((id) => (
             <button key={id} type="button" onClick={() => onOpenPlace(id)}>
               <Icon name="kham-pha" size={18} />
-              <span className="sr-only">Xem trên bản đồ: </span>
+              <span className="sr-only">Xem điểm: </span>
               {PLACE_NAME.get(id)}
             </button>
           ))}
