@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
 import { CATEGORIES, type Category } from './data/types';
 import { usePlanSession } from './lib/usePlanSession';
+import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import ExploreArea from './ui/areas/ExploreArea';
@@ -52,6 +53,11 @@ export default function App() {
   const openPlace = (id: string) => {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
+  };
+  /** Người mới thêm một điểm từ Khám phá thì cũng nhận luôn lịch gợi ý chưa chắc đã xem: nói rõ. */
+  const changeFromExplore = (next: Plan, message: string) => {
+    const added = PLACES.find((p) => placeAt(plan, p.id) === null && placeAt(next, p.id) !== null);
+    session.change(next, message, undefined, added && `Đã thêm ${added.name} vào lịch gợi ý và lưu lại.`);
   };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
@@ -117,7 +123,7 @@ export default function App() {
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
-          onChangePlan={session.change}
+          onChangePlan={changeFromExplore}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
           onShowOnMap={() => sheet.setLevel('thap')}
         />
@@ -135,6 +141,8 @@ export default function App() {
           onStartEmpty={session.startEmpty}
           onPreviewDays={session.previewDays}
           onOpenPlace={openPlace}
+          undoLabel={session.undoLabel}
+          onUndo={session.undo}
         />
       )}
       {route.area === 'cam-nang' && (

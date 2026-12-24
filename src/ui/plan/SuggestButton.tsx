@@ -14,7 +14,7 @@ export default function SuggestButton({ days, empty, onUse }: SuggestButtonProps
     return (
       <div className="hoi" role="alertdialog" aria-label="Xác nhận thay lịch">
         <p>
-          Thay các buổi bằng lịch gợi ý {daysText(days)}? Ghi chú và việc riêng vẫn giữ, và có thể hoàn tác.
+          Thay các buổi bằng lịch gợi ý {daysText(days)}? Giờ xuất phát các ngày cũng đổi theo lịch gợi ý. Ghi chú và việc riêng vẫn giữ, và có thể hoàn tác.
         </p>
         <button
           type="button"

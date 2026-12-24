@@ -68,3 +68,21 @@ describe('usePlanHistory with a key', () => {
     expect(result.current.plan).toEqual(at(0));
   });
 });
+
+describe('usePlanHistory: keyed steps after undo', () => {
+  it('does not merge new typing into an older step that undo brought back to the top', () => {
+    const { result } = start();
+    act(() => result.current.commit(at(1), 'Ghi chú', 'note:a'));
+    act(() => result.current.commit(at(2), 'Khác'));
+    act(() => result.current.undo());
+    act(() => result.current.commit(at(3), 'Ghi chú', 'note:a'));
+    act(() => result.current.undo());
+    expect(result.current.plan).toEqual(at(1));
+  });
+  it('drops a keyed step that ended where it began', () => {
+    const { result } = start();
+    act(() => result.current.commit(at(1), 'Ghi chú', 'note:a'));
+    act(() => result.current.commit(at(0), 'Ghi chú', 'note:a'));
+    expect(result.current.undoLabel).toBeNull();
+  });
+});

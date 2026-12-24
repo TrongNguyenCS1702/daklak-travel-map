@@ -106,3 +106,70 @@ describe('usePlanSession: messages', () => {
     expect(result.current.message).toMatchObject({ text: 'Đã hoàn tác.', undo: false });
   });
 });
+
+describe('usePlanSession: another tab', () => {
+  const other: Plan = { ...emptyPlan(3), unscheduled: ['dray-nur', 'ho-lak'] };
+  const fromOtherTab = (plan: Plan) => {
+    storePlan(plan);
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: JSON.stringify(plan) })));
+  };
+
+  it.each([
+    ['accepting', (s: ReturnType<typeof usePlanSession>) => s.accept()],
+    ['editing', (s: ReturnType<typeof usePlanSession>) => void s.change({ ...s.plan, unscheduled: ['dray-nur'] }, 'x')],
+    ['starting empty', (s: ReturnType<typeof usePlanSession>) => s.startEmpty()],
+  ])('%s a trial does not overwrite a plan saved meanwhile', (_, act_) => {
+    const { result } = start();
+    storePlan(other);
+    act(() => act_(result.current));
+    expect(loadStoredPlan(known)).toEqual(other);
+    expect(result.current.plan).toEqual(other);
+    expect(result.current.trial).toBe(false);
+    expect(result.current.message?.text).toMatch(/tab khác/);
+  });
+  it('an open trial picks up the plan saved in another tab', () => {
+    const { result } = start();
+    fromOtherTab(other);
+    expect(result.current.plan).toEqual(other);
+    expect(result.current.trial).toBe(false);
+  });
+  it('an open plan follows the other tab, and undo cannot put the old one back over it', () => {
+    storePlan(mine);
+    const { result } = start();
+    act(() => void result.current.change({ ...mine, unscheduled: [] }, 'x'));
+    fromOtherTab(other);
+    expect(result.current.plan).toEqual(other);
+    expect(result.current.undoLabel).toBeNull();
+  });
+  it('"Giữ lịch của mình" changes nothing, even if my plan changed meanwhile', () => {
+    storePlan(mine);
+    openShared();
+    const { result } = start();
+    storePlan(other);
+    act(() => result.current.chooseShared(false));
+    expect(result.current.plan).toEqual(other);
+    expect(loadStoredPlan(known)).toEqual(other);
+  });
+  it('using the shared plan keeps the newest own one behind undo', () => {
+    storePlan(mine);
+    openShared();
+    const { result } = start();
+    storePlan(other);
+    act(() => result.current.chooseShared(true));
+    act(() => result.current.undo());
+    expect(result.current.plan).toEqual(other);
+    expect(loadStoredPlan(known)).toEqual(other);
+  });
+});
+
+describe('usePlanSession: undoing the edit that accepted the trial', () => {
+  it('goes back to the unsaved trial and leaves nothing stored', () => {
+    const { result } = start();
+    act(() => void result.current.change({ ...result.current.plan, unscheduled: ['dray-nur'] }, 'x', undefined, 'Đã thêm A vào lịch gợi ý và lưu lại.'));
+    expect(result.current.message?.text).toBe('Đã thêm A vào lịch gợi ý và lưu lại.');
+    act(() => result.current.undo());
+    expect(result.current.trial).toBe(true);
+    expect(result.current.plan).toEqual(suggested[2.5]);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});

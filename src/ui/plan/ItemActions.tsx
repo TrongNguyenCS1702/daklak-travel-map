@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   activeSlotKeys,
   addToSlot,
@@ -14,10 +14,17 @@ import Icon from '../Icon';
 import { itemName, movedText, useBoard } from './board';
 import CustomItemForm from './CustomItemForm';
 
+/** Mỗi lần đặt con trỏ vào ô ghi chú là một bước hoàn tác riêng. */
+let typing = 0;
+
 /** Các nút của một mục: thay cho kéo thả, và là chỗ viết ghi chú. */
 export default function ItemActions({ id }: { id: string }) {
   const { plan, byId, edit, move, remove, pickSlot } = useBoard();
   const [editing, setEditing] = useState(false);
+  const session = useRef(++typing);
+  const endSession = () => {
+    session.current = ++typing;
+  };
   const name = itemName(plan, byId, id);
   const at = placeAt(plan, id)!;
   const place = byId.get(id);
@@ -97,7 +104,9 @@ export default function ItemActions({ id }: { id: string }) {
           rows={2}
           maxLength={300}
           value={plan.notes[id] ?? ''}
-          onChange={(e) => edit(setNote(plan, id, e.target.value), 'Đã sửa ghi chú.', `note:${id}`)}
+          onFocus={endSession}
+          onBlur={endSession}
+          onChange={(e) => edit(setNote(plan, id, e.target.value), 'Đã sửa ghi chú.', `note:${id}:${session.current}`)}
         />
       </label>
     </div>

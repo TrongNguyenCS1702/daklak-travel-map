@@ -14,8 +14,8 @@ export interface DropTarget { slot: Where; index: number }
 export interface DragState { id: string; x: number; y: number; target: DropTarget | null }
 
 export function findTarget(plan: Plan, x: number, y: number, id: string): DropTarget | null {
-  const hit = document.elementsFromPoint?.(x, y) ?? [];
-  const zone = hit.map((e) => e.closest<HTMLElement>('[data-drop], [data-drop-day]')).find(Boolean);
+  // Chỉ xét thứ nằm trên cùng: thả lên thông báo hay thanh tab không được rơi xuống buổi bị che bên dưới.
+  const zone = document.elementsFromPoint?.(x, y)[0]?.closest<HTMLElement>('[data-drop], [data-drop-day]');
   if (!zone) return null;
   const day = zone.dataset.dropDay;
   if (day) {
@@ -41,12 +41,16 @@ export function useDragItem(
   const [press, setPress] = useState<{ id: string; x: number; y: number; pointer: number } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const dragged = useRef(false);
+  /** Đang có ngón tay giữ một tay nắm: ngón thứ hai không giành được. */
+  const busy = useRef(false);
   const drop = useRef(onDrop);
   drop.current = onDrop;
 
   const startDrag = useCallback((e: ReactPointerEvent, id: string) => {
+    if (busy.current) return;
     dragged.current = false;
     if (e.button > 0) return;
+    busy.current = true;
     setPress({ id, x: e.clientX, y: e.clientY, pointer: e.pointerId });
   }, []);
 
@@ -57,6 +61,7 @@ export function useDragItem(
     let frame = 0;
     const show = () => at && setDrag({ id, ...at, target: findTarget(plan.current!, at.x, at.y, id) });
     const stop = () => {
+      busy.current = false;
       at = null;
       setPress(null);
       setDrag(null);
@@ -89,16 +94,18 @@ export function useDragItem(
       stop();
       if (target) drop.current(id, target);
     };
+    const cancel = (e: PointerEvent) => e.pointerId === press.pointer && stop();
     const key = (e: KeyboardEvent) => e.key === 'Escape' && stop();
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', stop);
+    window.addEventListener('pointercancel', cancel);
     window.addEventListener('keydown', key);
     return () => {
+      busy.current = false;
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', stop);
+      window.removeEventListener('pointercancel', cancel);
       window.removeEventListener('keydown', key);
     };
   }, [press, plan, scroller]);

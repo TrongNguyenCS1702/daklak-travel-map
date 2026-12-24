@@ -14,6 +14,7 @@ import {
   type DayLength,
   type DayNumber,
   type Plan,
+  type SlotKey,
 } from '../../lib/itinerary';
 import { slotText } from '../explore/planText';
 import SlotPicker from '../explore/SlotPicker';
@@ -46,6 +47,9 @@ export interface PlanViewProps {
   onStartEmpty: () => void;
   onPreviewDays: (days: DayLength) => void;
   onOpenPlace: (id: string) => void;
+  /** Tên thay đổi sẽ được hoàn tác; không có là chưa có gì. */
+  undoLabel?: string | null;
+  onUndo?: () => void;
   shareBase?: () => string;
 }
 
@@ -62,6 +66,8 @@ export default function PlanView(props: PlanViewProps) {
   latest.current = plan;
   /** Chỗ cần nhận focus sau khi lịch vẽ lại. */
   const focusNext = useRef<string | null>(null);
+  /** Buổi vừa chọn trong lớp chọn buổi, chờ lớp đóng xong mới chuyển. */
+  const picked = useRef<SlotKey | null>(null);
 
   const count = dayCount(plan);
   const days = Array.from({ length: count }, (_, i) => (i + 1) as DayNumber);
@@ -89,6 +95,8 @@ export default function PlanView(props: PlanViewProps) {
   };
   const drop = (id: string, to: DropTarget) => {
     const now = latest.current;
+    // Vừa bị gỡ (Ctrl+Z giữa lúc kéo) thì thôi.
+    if (placeAt(now, id) === null) return;
     const next = movePlace(now, id, to.slot, to.index);
     const name = itemName(now, byId, id);
     const same = placeAt(now, id) === to.slot;
@@ -98,10 +106,8 @@ export default function PlanView(props: PlanViewProps) {
 
   useEffect(() => {
     if (!focusNext.current) return;
-    const el = root.current?.querySelector<HTMLElement>(focusNext.current);
-    if (!el) return;
+    root.current?.querySelector<HTMLElement>(focusNext.current)?.focus();
     focusNext.current = null;
-    el.focus();
   });
 
   const changeDays = (next: DayLength) => {
@@ -148,6 +154,8 @@ export default function PlanView(props: PlanViewProps) {
           expanded={expanded}
           onExpand={() => setExpanded((v) => !v)}
           onDays={changeDays}
+          undoLabel={props.undoLabel ?? null}
+          onUndo={() => props.onUndo?.()}
           shareBase={props.shareBase ?? here}
         />
         {trial && <TrialBanner onAccept={props.onAccept} onStartEmpty={props.onStartEmpty} />}
@@ -193,8 +201,14 @@ export default function PlanView(props: PlanViewProps) {
           plan={plan}
           known={places}
           drive={drive}
-          onPick={(slot) => move(picking.id, addToSlot(plan, picking.id, slot), movedText(picking.name, slot))}
-          onClose={() => setPicking(null)}
+          onPick={(slot) => (picked.current = slot)}
+          // Đổi ngày trong địa chỉ khi lớp còn mở sẽ làm hỏng mục lịch sử của lớp.
+          onClose={() => {
+            setPicking(null);
+            const slot = picked.current;
+            picked.current = null;
+            if (slot) move(picking.id, addToSlot(plan, picking.id, slot), movedText(picking.name, slot));
+          }}
           fallbackFocus={() => root.current?.querySelector<HTMLElement>(`[data-handle="${picking.id}"]`)}
         />
       )}

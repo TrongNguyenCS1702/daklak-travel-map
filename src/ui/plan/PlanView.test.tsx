@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Place } from '../../data/types';
@@ -139,7 +139,7 @@ describe('hidden places kept in an old plan', () => {
 });
 
 describe('editing with buttons and keyboard', () => {
-  it('moves down, to another slot through the slot picker, and removes', () => {
+  it('moves down, to another slot through the slot picker, and removes', async () => {
     show(planOf({ '1-sang': ['a', 'b'] }));
     fireEvent.click(handle('Điểm A'));
     click('Xuống');
@@ -147,7 +147,8 @@ describe('editing with buttons and keyboard', () => {
     click('Đổi buổi');
     fireEvent.click(screen.getByRole('button', { name: /^Ngày 2, buổi tối/ }));
     click('Chuyển sang Ngày 2, buổi tối');
-    expect(latest.slots['2-toi']).toEqual(['a']);
+    // Lớp đóng xong (Back) rồi mới chuyển.
+    await waitFor(() => expect(latest.slots['2-toi']).toEqual(['a']));
     // Theo điểm sang ngày của nó.
     expect(names('2-toi')).toEqual(['Điểm A']);
     fireEvent.click(handle('Điểm A'));
@@ -164,6 +165,79 @@ describe('editing with buttons and keyboard', () => {
     fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowRight' });
     expect(latest.slots['2-chieu']).toEqual(['b']);
     expect(document.activeElement).toBe(handle('Điểm B'));
+  });
+});
+
+describe('dragging safely', () => {
+  const stack = (...els: Element[]) => Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => els });
+  const press = (name: string, pointerId: number) => fireEvent.pointerDown(handle(name), { button: 0, pointerId, clientX: 10, clientY: 10 });
+  const to = (type: 'pointerMove' | 'pointerUp' | 'pointerCancel', pointerId: number) =>
+    act(() => void fireEvent[type](window, { pointerId, clientX: 10, clientY: 60 }));
+
+  it('ignores what is hidden under the topmost element, such as below the toast or the tab bar', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    stack(document.body, slot('1-toi'));
+    press('Điểm A', 1);
+    to('pointerMove', 1);
+    to('pointerUp', 1);
+    expect(labels).toEqual([]);
+  });
+  it('is not taken over or cancelled by a second finger', () => {
+    show(planOf({ '1-sang': ['a', 'b'] }));
+    stack(slot('1-toi'));
+    press('Điểm A', 1);
+    to('pointerMove', 1);
+    press('Điểm B', 2);
+    to('pointerCancel', 2);
+    to('pointerUp', 1);
+    expect(latest.slots['1-toi']).toEqual(['a']);
+    expect(latest.slots['1-sang']).toEqual(['b']);
+  });
+  it('does not bring back an item removed while it was being dragged', () => {
+    let setOuter: (p: Plan) => void = () => {};
+    function Undoable() {
+      const [plan, setPlan] = useState(planOf({ '1-sang': ['a'] }));
+      setOuter = setPlan;
+      return (
+        <PlanView plan={plan} places={places} drive={drive} trial={false} desktop={false} day={1} onDay={() => {}}
+          onChange={(next, label) => void (labels.push(label), setPlan(next))}
+          onAccept={() => {}} onStartEmpty={() => {}} onPreviewDays={() => {}} onOpenPlace={() => {}} />
+      );
+    }
+    labels = [];
+    render(<Undoable />);
+    stack(slot('1-toi'));
+    press('Điểm A', 1);
+    to('pointerMove', 1);
+    act(() => setOuter(emptyPlan(2)));
+    to('pointerUp', 1);
+    expect(labels).toEqual([]);
+  });
+});
+
+describe('own activity limit and undo button', () => {
+  it('keeps the form and its text when no more own items fit', () => {
+    const custom = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`c_${i}`, { title: `v${i}`, durationMin: 5 }]));
+    show(planOf({ '1-sang': Object.keys(custom) }, { custom }));
+    fireEvent.click(within(slot('1-toi')).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Việc thứ 31' } });
+    click('Thêm');
+    expect(screen.getByRole('textbox', { name: 'Tên việc' })).toHaveValue('Việc thứ 31');
+    expect(screen.getByRole('alert')).toHaveTextContent('Đã đủ 30 việc riêng');
+  });
+  it('has an undo button in the header that says what it undoes', () => {
+    const onUndo = vi.fn();
+    const view = show(emptyPlan(2), { undoLabel: 'Đã bỏ Điểm A khỏi Ngày 1.', onUndo });
+    click('Hoàn tác: Đã bỏ Điểm A khỏi Ngày 1.');
+    expect(onUndo).toHaveBeenCalled();
+    view.unmount();
+    show(emptyPlan(2));
+    expect(screen.getByRole('button', { name: 'Hoàn tác: chưa có gì để hoàn tác' })).toBeDisabled();
+  });
+  it('says that the suggestion also replaces the departure times', () => {
+    show(planOf({ '1-toi': ['d'] }));
+    click('Dùng lịch gợi ý');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Giờ xuất phát');
   });
 });
 

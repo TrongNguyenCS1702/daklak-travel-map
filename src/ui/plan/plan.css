@@ -130,6 +130,7 @@ button.dong__ten { display: flex; align-items: center; min-width: 44px; min-heig
 .viec { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0; }
 .viec__ten { flex: 1 1 180px; }
 .viec .btn--primary { flex: none; }
+.viec__loi { flex: 1 0 100%; margin: 0; color: var(--canh-bao); font-size: 14px; }
 
 .bong {
   position: fixed; z-index: 30; width: max-content; max-width: 240px; padding: 8px 14px; border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--giay);

@@ -53,6 +53,15 @@ export function readStorage(knownIds: Set<string>): StoredPlan {
 
 export const loadStoredPlan = (knownIds: Set<string>): Plan | null => readStorage(knownIds).plan;
 
+/** Gỡ lịch đã lưu, chỉ khi nó đúng là `plan` (không đụng lịch của tab khác). */
+export function forgetPlan(plan: Plan): void {
+  try {
+    if (window.localStorage.getItem(STORAGE_KEY) === JSON.stringify(plan)) window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage bị chặn: không có gì để gỡ */
+  }
+}
+
 export function storePlan(plan: Plan): void {
   try {
     const old = window.localStorage.getItem(STORAGE_KEY);

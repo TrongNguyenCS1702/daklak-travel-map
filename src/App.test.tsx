@@ -133,6 +133,35 @@ describe('plan board', () => {
   });
 });
 
+describe('plan board: undo', () => {
+  it('brings back a note that was typed, left, then cleared', () => {
+    storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['ho-lak'] } });
+    openLink('#/lich-trinh');
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Sắp xếp Hồ Lắk/ }));
+    const note = () => screen.getByRole('textbox', { name: /^Ghi chú cho/ });
+    fireEvent.focus(note());
+    fireEvent.change(note(), { target: { value: 'đi sớm' } });
+    fireEvent.blur(note());
+    fireEvent.focus(note());
+    fireEvent.change(note(), { target: { value: '' } });
+    fireEvent.blur(note());
+    fireEvent.click(screen.getByRole('button', { name: /^Hoàn tác: / }));
+    expect(stored()?.notes['ho-lak']).toBe('đi sớm');
+  });
+
+  it('tells a first-time visitor that adding saved the suggestion, and undo takes that back', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Buôn Đôn|^Bảo tàng Đắk Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào lịch' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Thêm vào Ngày/ }));
+    expect(screen.getByText(/^Đã thêm Bảo tàng Đắk Lắk.* vào lịch gợi ý và lưu lại\.$/)).toBeInTheDocument();
+    expect(stored()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
+    expect(stored()).toBeNull();
+  });
+});
+
 describe('map fallback', () => {
   it('offers to load the map again', () => {
     render(<App />);

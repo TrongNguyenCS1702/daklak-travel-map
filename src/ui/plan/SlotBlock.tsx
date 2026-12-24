@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Slot } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
-import { addCustom, DEFAULT_DAY_START, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
-import { fmtClock, slotTimeline } from '../../lib/timeline';
+import { addCustom, MAX_CUSTOM, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
+import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
 import { slotText, SLOT_NAME } from '../explore/planText';
 import Icon from '../Icon';
 import { useBoard } from './board';
@@ -10,22 +10,17 @@ import CustomItemForm from './CustomItemForm';
 import PlanItem from './PlanItem';
 
 const TITLE: Record<Slot, string> = { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' };
-const STARTS = { chieu: 810, toi: 1080 };
 
 export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; orders: Map<string, number> }) {
   const { plan, places, byId, drive, edit, drag } = useBoard();
   const [adding, setAdding] = useState(false);
+  const [full, setFull] = useState(false);
   const day = Number(slotKey[0]) as DayNumber;
   const slot = slotKey.slice(2) as Slot;
   const times = slotTimeline(plan, slotKey, places, drive);
   const load = slotLoad(plan, slotKey, places, drive);
   const over = load.usedMin - load.capacityMin;
-  const first = times[0];
-  const from = first
-    ? first.arriveMin - first.driveMin
-    : slot === 'sang'
-      ? (plan.dayStart?.[day] ?? DEFAULT_DAY_START)
-      : STARTS[slot];
+  const from = slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
@@ -74,10 +69,16 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
       {adding ? (
         <CustomItemForm
           submitLabel="Thêm"
-          onCancel={() => setAdding(false)}
-          onSubmit={(item) => {
-            edit(addCustom(plan, slotKey, item), `Đã thêm ${item.title.trim()} vào ${slotText(slotKey)}.`);
+          error={full ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
+          onCancel={() => {
             setAdding(false);
+            setFull(false);
+          }}
+          onSubmit={(item) => {
+            const next = addCustom(plan, slotKey, item);
+            // Không thêm được (đầy, hoặc đang chỉ xem) thì giữ nguyên chữ đã gõ.
+            if (next === plan) return setFull(true);
+            if (edit(next, `Đã thêm ${item.title.trim()} vào ${slotText(slotKey)}.`)) setAdding(false);
           }}
         />
       ) : (

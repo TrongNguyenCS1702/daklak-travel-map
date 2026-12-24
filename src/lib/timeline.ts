@@ -14,23 +14,29 @@ const SLOT_START = { chieu: 810, toi: 1080 };
 
 export interface TimelineEntry { id: string; arriveMin: number; leaveMin: number; driveMin: number }
 
+/** Giờ một buổi bắt đầu: buổi trước kéo quá giờ thì buổi sau đợi nó xong, không chồng lên nhau. */
+export function slotStart(
+  plan: Plan,
+  key: SlotKey,
+  places: Place[],
+  drive: (a: string, b: string) => number,
+): number {
+  const [day, slot] = key.split('-') as [string, Slot];
+  if (slot === 'sang') return plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
+  const before = `${day}-${slot === 'toi' ? 'chieu' : 'sang'}` as SlotKey;
+  const last = slotTimeline(plan, before, places, drive).at(-1);
+  // Buổi chiều trống thì buổi tối còn phải đợi buổi sáng.
+  const free = last?.leaveMin ?? (slot === 'toi' ? slotStart(plan, before, places, drive) : 0);
+  return Math.max(SLOT_START[slot], free);
+}
+
 export function slotTimeline(
   plan: Plan,
   key: SlotKey,
   places: Place[],
   drive: (a: string, b: string) => number,
 ): TimelineEntry[] {
-  const [day, slot] = key.split('-') as [string, Slot];
-  let clock: number;
-  if (slot === 'sang') {
-    clock = plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
-  } else if (slot === 'chieu') {
-    // Buổi sáng kéo quá giờ thì buổi chiều bắt đầu lúc sáng xong.
-    const morning = slotTimeline(plan, `${day}-sang` as SlotKey, places, drive);
-    clock = Math.max(SLOT_START.chieu, morning.at(-1)?.leaveMin ?? 0);
-  } else {
-    clock = SLOT_START.toi;
-  }
+  let clock = slotStart(plan, key, places, drive);
   return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin }) => {
     const arriveMin = clock + driveMin;
     clock = arriveMin + durationMin;

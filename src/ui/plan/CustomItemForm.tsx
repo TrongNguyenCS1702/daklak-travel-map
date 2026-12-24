@@ -9,10 +9,11 @@ export interface CustomItemFormProps {
   submitLabel: string;
   onSubmit: (item: CustomItem) => void;
   onCancel: () => void;
+  error?: string;
 }
 
 /** Tên và thời gian của một hoạt động riêng (ăn trưa, trả phòng…). */
-export default function CustomItemForm({ initial, submitLabel, onSubmit, onCancel }: CustomItemFormProps) {
+export default function CustomItemForm({ initial, submitLabel, onSubmit, onCancel, error }: CustomItemFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [min, setMin] = useState(initial?.durationMin ?? 60);
   const options = DURATIONS.includes(min) ? DURATIONS : [...DURATIONS, min].sort((a, b) => a - b);
@@ -42,6 +43,11 @@ export default function CustomItemForm({ initial, submitLabel, onSubmit, onCance
       <button type="button" className="nut-chu" onClick={onCancel}>
         Huỷ
       </button>
+      {error && (
+        <p className="viec__loi" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

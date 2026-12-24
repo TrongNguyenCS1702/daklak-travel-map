@@ -12,11 +12,13 @@ export interface PlanHeaderProps {
   expanded: boolean;
   onExpand: () => void;
   onDays: (days: DayLength) => void;
+  undoLabel: string | null;
+  onUndo: () => void;
   shareBase: () => string;
 }
 
 /** Tên màn, độ dài chuyến, chia sẻ, mở rộng. */
-export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, shareBase }: PlanHeaderProps) {
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
 
@@ -68,6 +70,20 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           </select>
         )}
         <span className="plan__cach" />
+        {/* Còn đó khi câu báo đã tắt: điện thoại không có Ctrl+Z. */}
+        <button
+          type="button"
+          className="nut-chu"
+          aria-label={`Hoàn tác: ${undoLabel ?? 'chưa có gì để hoàn tác'}`}
+          title={undoLabel ? `Hoàn tác: ${undoLabel}` : undefined}
+          disabled={undoLabel === null}
+          onClick={onUndo}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" />
+          </svg>
+          {desktop && <span>Hoàn tác</span>}
+        </button>
         <button type="button" className="nut-chu" onClick={share} disabled={planSize(plan) === 0}>
           <Icon name="chia-se" size={20} />
           <span className={desktop ? undefined : 'sr-only'}>Chia sẻ</span>

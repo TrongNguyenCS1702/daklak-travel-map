@@ -78,3 +78,13 @@ describe('slotTimeline with a day start', () => {
     expect(slotTimeline(plan, '1-chieu', long, drive)[0].arriveMin).toBe(855);
   });
 });
+
+describe('evening after a long afternoon', () => {
+  const places = [{ id: 'long', durationMin: 300 }, { id: 'eat', durationMin: 60 }] as never;
+  it('starts when the afternoon ends instead of overlapping it', () => {
+    const plan = { ...emptyPlan(2), slots: { '1-chieu': ['long'], '1-toi': ['eat'] } };
+    const afternoon = slotTimeline(plan, '1-chieu', places, () => 0);
+    expect(afternoon[0].leaveMin).toBe(1110);
+    expect(slotTimeline(plan, '1-toi', places, () => 0)[0].arriveMin).toBe(1110);
+  });
+});

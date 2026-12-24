@@ -7,10 +7,11 @@ import { DEFAULT_PLANS } from './defaultPlans';
 import { emptyPlan, upgradePlan, type DayLength, type Plan } from './itinerary';
 import { openPlan, samePlan } from './planLink';
 import { usePlanHistory } from './planHistory';
-import { readStorage, storePlan } from './storage';
+import { forgetPlan, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from './storage';
 
 export const READ_ONLY_TEXT = 'Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.';
 const TRIAL_DAYS: DayLength = 2.5;
+const OTHER_TAB_TEXT = 'Lịch vừa được lưu ở tab khác. Đang mở lịch đó.';
 
 /** Câu báo ở chân màn; `undo` là có nút "Hoàn tác". */
 export interface SessionMessage {
@@ -32,7 +33,7 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     const first = link.incoming ?? (trial ? suggestionFor(TRIAL_DAYS) : link.own);
     return { ...link, trial, first, damaged: stored.damaged };
   });
-  const { plan, commit, undo, undoLabel, reset } = usePlanHistory(opened.first);
+  const { plan, commit, undo, undoLabel, undoesTrial, reset } = usePlanHistory(opened.first);
   // Đang xem lịch được gửi tới hoặc xem thử: chưa lưu gì cho đến khi người dùng chọn.
   const [viewingShared, setViewingShared] = useState(opened.incoming !== null);
   const [trial, setTrial] = useState(opened.trial);
@@ -48,27 +49,63 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     if (!viewingShared && !trial) storePlan(plan);
   }, [plan, viewingShared, trial]);
 
-  /** `key`: thay đổi gõ dần (ghi chú), không báo ở chân màn. */
-  const change = (next: Plan, label: string, key?: string): boolean => {
+  /** Lấy lịch tab khác vừa lưu làm lịch đang xem; các bước cũ không được ghi đè lên nó. */
+  const adopt = useCallback(
+    (stored: Plan) => {
+      reset(stored);
+      setTrial(false);
+      say(OTHER_TAB_TEXT, false);
+    },
+    [reset, say],
+  );
+
+  const latest = useRef({ plan, viewingShared, trial });
+  latest.current = { plan, viewingShared, trial };
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      // Đang xem lịch được gửi thì lúc chọn mới đọc lại.
+      if (e.key !== STORAGE_KEY || latest.current.viewingShared) return;
+      const stored = loadStoredPlan(knownIds);
+      if (stored && (latest.current.trial || !samePlan(stored, latest.current.plan))) adopt(stored);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [knownIds, adopt]);
+
+  /** Trước khi rời xem thử: có lịch mới được lưu thì mở nó, không ghi đè. */
+  const savedMeanwhile = (): boolean => {
+    const stored = loadStoredPlan(knownIds);
+    if (stored) adopt(stored);
+    return !!stored;
+  };
+
+  /**
+   * `key`: thay đổi gõ dần (ghi chú), không báo ở chân màn. `trialText`: câu báo riêng nếu thay đổi
+   * này cũng là lúc nhận lịch gợi ý.
+   */
+  const change = (next: Plan, label: string, key?: string, trialText?: string): boolean => {
     if (viewingShared) {
       say(READ_ONLY_TEXT, false);
       return false;
     }
     if (samePlan(plan, next)) return false;
-    commit(next, label, key);
+    if (trial && savedMeanwhile()) return false;
+    commit(next, label, key, trial);
     // Sửa lúc đang xem thử là đã nhận lịch đó.
     if (trial) {
       setTrial(false);
-      say(key ? 'Đã dùng lịch gợi ý.' : `Đã dùng lịch gợi ý. ${label}`, !key);
+      say(trialText ?? (key ? 'Đã dùng lịch gợi ý.' : `Đã dùng lịch gợi ý. ${label}`), !key);
     } else if (key) setMessage(null);
     else say(label, true);
     return true;
   };
 
   const chooseShared = (use: boolean) => {
-    reset(opened.own);
+    // Đọc lại: lịch của mình có thể đã đổi ở tab khác kể từ lúc mở link.
+    const own = loadStoredPlan(knownIds) ?? opened.own;
+    reset(own);
     // Lịch cũ của mình nằm ngay dưới một bước hoàn tác.
-    if (use) {
+    if (use && !samePlan(own, plan)) {
       commit(plan, 'Đang dùng lịch được gửi.');
       say('Đang dùng lịch được gửi.', true);
     } else setMessage(null);
@@ -80,6 +117,10 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     change,
     undo: () => {
       if (undoLabel === null) return;
+      if (undoesTrial) {
+        forgetPlan(plan);
+        setTrial(true);
+      }
       undo();
       say('Đã hoàn tác.', false);
     },
@@ -88,12 +129,14 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     clearMessage: useCallback(() => setMessage(null), []),
     trial,
     accept: () => {
+      if (savedMeanwhile()) return;
       setTrial(false);
       say('Đã dùng lịch gợi ý.', false);
     },
     startEmpty: () => {
+      if (savedMeanwhile()) return;
       setTrial(false);
-      commit(emptyPlan(plan.days), 'Đã bắt đầu lịch trống.');
+      commit(emptyPlan(plan.days), 'Đã bắt đầu lịch trống.', undefined, true);
       say('Đã bắt đầu lịch trống.', true);
     },
     /** Đổi độ dài khi đang xem thử chỉ là xem lịch gợi ý khác. */

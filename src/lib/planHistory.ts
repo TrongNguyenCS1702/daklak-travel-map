@@ -7,25 +7,43 @@ const MAX_STEPS = 20;
 interface History {
   plan: Plan;
   /** Lịch trước mỗi thay đổi, mới nhất ở cuối, kèm tên thay đổi đó. */
-  past: { plan: Plan; label: string; key?: string }[];
+  past: Step[];
+}
+
+export interface Step {
+  plan: Plan;
+  label: string;
+  key?: string;
+  /** Bước này là lúc nhận lịch gợi ý: hoàn tác là về lại xem thử. */
+  fromTrial?: boolean;
 }
 
 export function usePlanHistory(initial: Plan) {
   const [{ plan, past }, setState] = useState<History>(() => ({ plan: initial, past: [] }));
 
   /** Các thay đổi liền nhau cùng `key` (gõ một ghi chú) gộp thành một bước hoàn tác. */
-  const commit = useCallback((next: Plan, label: string, key?: string) => {
+  const commit = useCallback((next: Plan, label: string, key?: string, fromTrial?: boolean) => {
     setState((s) => {
       if (samePlan(s.plan, next)) return s;
-      if (key && s.past[s.past.length - 1]?.key === key) return { ...s, plan: next };
-      return { plan: next, past: [...s.past, { plan: s.plan, label, key }].slice(-MAX_STEPS) };
+      const last = s.past[s.past.length - 1];
+      if (key && last?.key === key) {
+        // Gõ rồi xoá hết trong cùng một lần: bước đó không còn gì để hoàn tác.
+        const nothing = samePlan(last.plan, next) && !last.fromTrial;
+        return { plan: next, past: nothing ? s.past.slice(0, -1) : s.past };
+      }
+      return { plan: next, past: [...s.past, { plan: s.plan, label, key, fromTrial }].slice(-MAX_STEPS) };
     });
   }, []);
 
   const undo = useCallback(() => {
     setState((s) => {
       const last = s.past[s.past.length - 1];
-      return last ? { plan: last.plan, past: s.past.slice(0, -1) } : s;
+      if (!last) return s;
+      const past = s.past.slice(0, -1);
+      // Bước lộ ra sau khi hoàn tác đã khép: chữ gõ tiếp không gộp vào nó.
+      const top = past[past.length - 1];
+      if (top?.key) past[past.length - 1] = { ...top, key: undefined };
+      return { plan: last.plan, past };
     });
   }, []);
 
@@ -35,6 +53,7 @@ export function usePlanHistory(initial: Plan) {
   /** Bắt đầu lại từ một lịch khác: các bước cũ không còn hoàn tác được. */
   const reset = useCallback((next: Plan) => setState({ plan: next, past: [] }), []);
 
-  const undoLabel: string | null = past[past.length - 1]?.label ?? null;
-  return { plan, commit, undo, undoLabel, replace, reset };
+  const last = past[past.length - 1];
+  const undoLabel: string | null = last?.label ?? null;
+  return { plan, commit, undo, undoLabel, undoesTrial: !!last?.fromTrial, replace, reset };
 }

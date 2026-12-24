@@ -27,7 +27,7 @@ const MAX_DAY_START = 600;
 const DAY_NUMBERS: DayNumber[] = [1, 2, 3];
 
 const DAY_SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
-const MAX_CUSTOM = 30;
+export const MAX_CUSTOM = 30;
 const MAX_TITLE = 80;
 const MAX_NOTE = 300;
 const MIN_DURATION = 5;
