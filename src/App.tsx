@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
 import type { Category } from './data/types';
 import { usePlanSession } from './lib/usePlanSession';
 import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
+import { focusSoon } from './lib/focusSoon';
+import { isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
@@ -75,10 +77,28 @@ export default function App() {
   const stops = planStops(plan).filter((s) => !ROUGH.has(s.id));
   /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
   const [allDays, setAllDays] = useState(false);
+  /** Dòng lịch đã mở trang chi tiết: đóng lại thì focus về đúng dòng đó. */
+  const openedFromBoard = useRef<string | null>(null);
   const openPlace = (id: string) => {
+    openedFromBoard.current = route.area === 'lich-trinh' ? id : null;
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
   };
+  useEffect(() => {
+    const id = openedFromBoard.current;
+    if (!id || isDetail(route)) return;
+    openedFromBoard.current = null;
+    // Tấm chưa kéo hết thì người dùng không tự cuộn lại được: đừng để focus làm trôi bảng.
+    const still = sheet.mode === 'sheet' && sheet.level !== 'cao';
+    if (route.area === 'lich-trinh') focusSoon(`[data-item="${id}"] button.dong__ten`, { preventScroll: still });
+  }, [route.area, selected?.id]);
+  const backLabel = nav.from?.startsWith('#/lich-trinh')
+    ? 'Quay lại lịch trình'
+    : nav.from?.startsWith('#/cam-nang')
+      ? 'Quay lại cẩm nang'
+      : nav.from?.startsWith('#/chuan-bi')
+        ? 'Quay lại Chuẩn bị'
+        : undefined;
   /** Người mới thêm một điểm từ Khám phá thì cũng nhận luôn lịch gợi ý chưa chắc đã xem: nói rõ. */
   const changeFromExplore = (next: Plan, message: string) => {
     const added = PLACES.find((p) => placeAt(plan, p.id) === null && placeAt(next, p.id) !== null);
@@ -87,6 +107,7 @@ export default function App() {
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
     nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
   };
 
   const notice = (
@@ -114,7 +135,10 @@ export default function App() {
         <button
           type="button"
           className="btn btn--ghost"
-          onClick={session.linkError ? session.dismissLinkError : session.dismissDamaged}
+          onClick={() => {
+            (session.linkError ? session.dismissLinkError : session.dismissDamaged)();
+            focusSoon('#noi-dung', { preventScroll: true });
+          }}
           aria-label="Đóng thông báo"
         >
           Đóng
@@ -156,6 +180,7 @@ export default function App() {
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
+          backLabel={backLabel}
           onChangePlan={changeFromExplore}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
           onShowOnMap={() => sheet.setLevel('thap')}
@@ -174,7 +199,10 @@ export default function App() {
           }}
           onWide={setAllDays}
           onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
-          onPickDate={() => nav.navigate({ area: 'chuan-bi' })}
+          onPickDate={() => {
+            nav.navigate({ area: 'chuan-bi' });
+            focusSoon('.cbi input[type="date"]');
+          }}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}

@@ -22,7 +22,12 @@ export default function CustomItemForm({ initial, submitLabel, onSubmit, onCance
     if (title.trim()) onSubmit({ title, durationMin: min });
   };
   return (
-    <form className="viec" onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <form className="viec" onSubmit={submit} onKeyDown={(e) => {
+      if (e.key !== 'Escape') return;
+      // Đánh dấu đã xử lý: menu của dòng không đóng theo.
+      e.preventDefault();
+      onCancel();
+    }}>
       <label className="viec__ten">
         Tên việc
         <input value={title} maxLength={80} autoFocus placeholder="Ăn trưa, trả phòng…" onChange={(e) => setTitle(e.target.value)} />

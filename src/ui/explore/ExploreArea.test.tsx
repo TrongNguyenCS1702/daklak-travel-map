@@ -389,3 +389,19 @@ describe('card credit', () => {
     expect(within(item('Hồ Mẫu')).queryByText(/^Ảnh:/)).toBeNull();
   });
 });
+
+describe('swipe flag', () => {
+  it('forgets a swipe once the strip has rested', () => {
+    vi.useFakeTimers();
+    const onFocus = vi.fn();
+    render(<Harness level="vua" floating onFocusPlace={onFocus} />);
+    const strip = screen.getByRole('list');
+    fireEvent.touchMove(strip);
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+});

@@ -39,6 +39,8 @@ export interface ExploreAreaProps {
   cluster?: string | null;
   onClearCluster?: () => void;
   drive?: (a: string, b: string) => number;
+  /** Chữ của nút quay lại, khi điểm được mở từ khu khác. */
+  backLabel?: string;
 }
 
 /** Khu Khám phá: danh sách thẻ, trang chi tiết nằm đè lên để giữ vị trí cuộn, lớp chọn buổi. */
@@ -46,7 +48,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
   const { plan, selected, floating, drive = driveMinutes } = props;
   const [picking, setPicking] = useState<Place | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  useReturnFocus(selected?.id ?? null, list);
+  useReturnFocus(selected?.id ?? null, list, props.cluster);
   useStaleLayerGuard();
 
   const pick = (place: Place, slot: SlotKey) => {
@@ -93,6 +95,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
             drive={drive}
             compact={floating && props.level === 'thap'}
             onShowOnMap={floating ? props.onShowOnMap : undefined}
+            backLabel={props.backLabel}
             onClose={props.onClosePlace}
             onPickSlot={() => setPicking(selected)}
             onRemove={() => remove(selected)}

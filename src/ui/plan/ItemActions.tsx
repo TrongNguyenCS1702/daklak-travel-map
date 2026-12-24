@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   activeSlotKeys,
   addToSlot,
@@ -22,6 +22,12 @@ export default function ItemActions({ id }: { id: string }) {
   const { plan, byId, edit, move, remove, pickSlot } = useBoard();
   const [editing, setEditing] = useState(false);
   const session = useRef(++typing);
+  const rename = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (!editing && wasEditing.current) rename.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
   const endSession = () => {
     session.current = ++typing;
   };
@@ -79,7 +85,7 @@ export default function ItemActions({ id }: { id: string }) {
           )
         )}
         {isCustom(plan, id) && !editing && (
-          <button type="button" className="nut-nho" onClick={() => setEditing(true)}>
+          <button type="button" className="nut-nho" ref={rename} onClick={() => setEditing(true)}>
             Sửa tên, thời gian
           </button>
         )}

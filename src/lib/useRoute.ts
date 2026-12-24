@@ -24,11 +24,11 @@ function read() {
   const { hash } = window.location;
   const route = parseRoute(hash);
   if (!isShareHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
-  return { route, expanded: !!entry().cao };
+  return { route, expanded: !!entry().cao, from: entry().from };
 }
 
 export function useRoute() {
-  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao }));
+  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from }));
   const sync = useCallback(() => setView(read()), []);
   /** Đang chờ `history.go` chạy xong: bấm đúp không được lùi hai lần. */
   const leaving = useRef<{ then?: () => void } | null>(null);

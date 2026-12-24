@@ -50,7 +50,13 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   };
 
   return (
-    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}>
+    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
+        board.setOpenId(null);
+        e.currentTarget.querySelector<HTMLElement>('[data-handle]')?.focus();
+      }}
+    >
       {drive && <p className="dong__lai">{drive}</p>}
       {/* Chạm vào dòng (ngoài các nút) là xem điểm đó trên bản đồ; bàn phím thì focus vào dòng là đủ. */}
       <div className="dong__hang" onClick={(e) => !(e.target as Element).closest('button') && board.focusPlace(id)}>

@@ -1,5 +1,6 @@
 /** Câu báo ở chân màn, kèm "Hoàn tác". Đếm 8 giây, dừng đếm khi rê vào hay focus. Ctrl+Z cũng hoàn tác. */
 import { useEffect, useRef, useState } from 'react';
+import { focusSoon } from '../../lib/focusSoon';
 import type { SessionMessage } from '../../lib/usePlanSession';
 import './toast.css';
 
@@ -17,6 +18,8 @@ export default function UndoToast({ message, onUndo, onClose }: UndoToastProps) 
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const left = useRef({ key: 0, ms: SHOW_MS });
+  /** Chỗ đang đứng trước khi vào câu báo. */
+  const from = useRef<HTMLElement | null>(null);
   const undo = useRef(onUndo);
   undo.current = onUndo;
   const key = message?.key;
@@ -56,12 +59,23 @@ export default function UndoToast({ message, onUndo, onClose }: UndoToastProps) 
       data-testid="toast"
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
-      onFocus={() => setFocus(true)}
+      onFocus={(e) => {
+        setFocus(true);
+        const before = e.relatedTarget as HTMLElement | null;
+        if (before && !e.currentTarget.contains(before)) from.current = before;
+      }}
       onBlur={() => setFocus(false)}
     >
       <div role="status">{message && <p key={message.key}>{message.text}</p>}</div>
       {message?.undo && (
-        <button type="button" onClick={onUndo}>
+        <button
+          type="button"
+          onClick={() => {
+            onUndo();
+            // Nút này biến mất: về chỗ cũ, không còn thì tên màn đang xem.
+            focusSoon([from.current, '.plan__dau h2', '.ct__lui', '.kp__dau', '.khu__ten'], { preventScroll: true });
+          }}
+        >
           Hoàn tác
         </button>
       )}

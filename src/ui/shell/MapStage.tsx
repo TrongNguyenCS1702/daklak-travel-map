@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MapView, { type MapViewProps } from '../../map/MapView';
+import { focusSoon } from '../../lib/focusSoon';
 import Icon from '../Icon';
 
 export type MapStageProps = Omit<MapViewProps, 'onFallback'>;
@@ -11,6 +12,7 @@ export default function MapStage(props: MapStageProps) {
   const retry = () => {
     setFailed(false);
     setAttempt((n) => n + 1);
+    focusSoon('.home-btn');
   };
   return (
     <>

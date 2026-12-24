@@ -473,3 +473,95 @@ describe('phone held sideways', () => {
     expect(window.location.hash).toBe('#/lich-trinh/ngay-2');
   });
 });
+
+describe('focus never falls to the page body', () => {
+  const click = (name: string | RegExp) => {
+    const el = screen.getByRole('button', { name });
+    el.focus();
+    fireEvent.click(el);
+  };
+  const heading = () => screen.getByRole('heading', { name: 'Lịch trình' });
+  const focused = (el: () => Element) => waitFor(() => expect(el()).toHaveFocus());
+  const planned = (): Plan => ({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '2-sang': ['ho-lak'] } });
+
+  it('after "Dùng lịch này" on the trial banner', async () => {
+    openLink('#/lich-trinh');
+    render(<App />);
+    click('Dùng lịch này');
+    await focused(heading);
+  });
+  it('after "Tự xếp từ đầu"', async () => {
+    openLink('#/lich-trinh');
+    render(<App />);
+    click('Tự xếp từ đầu');
+    await focused(heading);
+  });
+  it.each(['Dùng lịch này', 'Giữ lịch của mình'])('after "%s" on a shared link', async (name) => {
+    storePlan(mine);
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+    click(name);
+    await focused(heading);
+  });
+  it('after cancelling or adding an own item', async () => {
+    storePlan(emptyPlan(2));
+    openLink('#/lich-trinh');
+    render(<App />);
+    const add = () => screen.getAllByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' })[0];
+    add().focus();
+    fireEvent.click(add());
+    click('Huỷ');
+    await focused(add);
+    fireEvent.click(add());
+    fireEvent.change(screen.getByLabelText('Tên việc'), { target: { value: 'Ăn trưa' } });
+    click('Thêm');
+    await focused(() => screen.getByRole('button', { name: 'Thêm việc riêng' }));
+  });
+  it('after "Hoàn tác" in the toast', async () => {
+    storePlan(emptyPlan(2));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào lịch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào Ngày 1, buổi sáng' }));
+    click('Hoàn tác');
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+    expect(screen.getByTestId('toast')).not.toContainElement(document.activeElement as HTMLElement);
+  });
+  it('after "Xoá tìm kiếm"', async () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'khongco' } });
+    click('Xoá tìm kiếm');
+    await focused(() => screen.getByRole('searchbox'));
+  });
+  it('after "Chọn ngày đi"', async () => {
+    storePlan(planned());
+    openLink('#/lich-trinh');
+    render(<App />);
+    const link = screen.getByRole('link', { name: 'Chọn ngày đi' });
+    link.focus();
+    fireEvent.click(link);
+    await focused(() => screen.getByLabelText('Ngày đi'));
+  });
+  it('after removing the chip of a map cluster', async () => {
+    render(<App />);
+    act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
+    click(/^Bỏ lọc:/);
+    await focused(() => screen.getByRole('button', { name: 'Thiên nhiên' }));
+  });
+  it('goes to the cluster chip when a cluster is opened over an open place', async () => {
+    render(<App />);
+    click(/^Hồ Lắk/);
+    act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
+    await focused(() => screen.getByRole('button', { name: /^Bỏ lọc:/ }));
+  });
+  it('returns to the row of the board that opened a place, with a label that says so', async () => {
+    storePlan(planned());
+    openLink('#/lich-trinh/ngay-2');
+    render(<App />);
+    click(/^Hồ Lắk/);
+    const back = screen.getByRole('button', { name: 'Quay lại lịch trình' });
+    fireEvent.keyDown(back, { key: 'Escape' });
+    await waitFor(() => expect(window.location.hash).toBe('#/lich-trinh/ngay-2'));
+    await focused(() => screen.getByRole('button', { name: /^Hồ Lắk/ }));
+  });
+});

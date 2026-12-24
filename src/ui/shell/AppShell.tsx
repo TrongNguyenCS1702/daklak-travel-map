@@ -56,7 +56,7 @@ export default function AppShell({ area, onArea, onIntent, notice, panel, stage 
         ))}
       </nav>
       <div className="khung__bao">{notice}</div>
-      <main className="khung__chinh">
+      <main className="khung__chinh" id="noi-dung" tabIndex={-1}>
         <h1 className="sr-only">Đắk Lắk, chuyến của mình</h1>
         {panel}
         <div className="khung__bando">{stage}</div>

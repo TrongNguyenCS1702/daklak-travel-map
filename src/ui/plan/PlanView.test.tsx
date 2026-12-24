@@ -399,3 +399,44 @@ describe('real dates on the board', () => {
     expect(screen.getAllByText('Nghỉ thứ Hai, đổi ngày')).toHaveLength(1);
   });
 });
+
+describe('focus and keyboard on the board', () => {
+  const focused = (el: () => Element) => waitFor(() => expect(el()).toHaveFocus());
+  const full = () => planOf({ '1-sang': ['a'] });
+
+  it('asks before replacing: cancel is focused, Escape closes and focus goes back', async () => {
+    show(full());
+    const open = () => screen.getByRole('button', { name: 'Dùng lịch gợi ý' });
+    fireEvent.click(open());
+    await focused(() => screen.getByRole('button', { name: 'Giữ lịch của mình' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await focused(open);
+    fireEvent.click(open());
+    click('Giữ lịch của mình');
+    await focused(open);
+  });
+  it('keeps focus on the board after filling an empty plan with the suggestion', async () => {
+    show(emptyPlan(2));
+    click('Dùng lịch gợi ý');
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+  });
+  it('keeps focus after renaming an own item', async () => {
+    show(planOf({ '1-sang': ['c_1'] }, { custom: { c_1: { title: 'Ăn', durationMin: 30 } } }));
+    fireEvent.click(handle('Ăn'));
+    click('Sửa tên, thời gian');
+    click('Lưu');
+    await focused(() => screen.getByRole('button', { name: 'Sửa tên, thời gian' }));
+  });
+  it('Escape closes the row menu and focuses its handle; inside a form it closes only the form', async () => {
+    show(planOf({ '1-sang': ['c_1'] }, { custom: { c_1: { title: 'Ăn', durationMin: 30 } } }));
+    fireEvent.click(handle('Ăn'));
+    click('Sửa tên, thời gian');
+    fireEvent.keyDown(screen.getByLabelText('Tên việc'), { key: 'Escape' });
+    expect(screen.queryByLabelText('Tên việc')).toBeNull();
+    expect(handle('Ăn')).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Bỏ khỏi lịch' }), { key: 'Escape' });
+    expect(handle('Ăn')).toHaveAttribute('aria-expanded', 'false');
+    await focused(() => handle('Ăn'));
+  });
+});

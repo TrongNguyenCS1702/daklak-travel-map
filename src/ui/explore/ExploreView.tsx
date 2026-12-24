@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Category, Place } from '../../data/types';
+import { focusSoon } from '../../lib/focusSoon';
 import { placeAt, type Plan } from '../../lib/itinerary';
 import PlaceCard from './PlaceCard';
 import { FilterChips, SearchBox } from './SearchFilter';
@@ -84,6 +85,7 @@ export default function ExploreView(props: ExploreViewProps) {
               onClick={() => {
                 props.onQuery('');
                 props.onCategories([]);
+                focusSoon('input[type="search"][aria-label="Tìm điểm"]');
               }}
             >
               Xoá tìm kiếm
@@ -100,6 +102,8 @@ export default function ExploreView(props: ExploreViewProps) {
               clearTimeout(timer.current);
               if (!strip || !swiped.current) return;
               timer.current = setTimeout(() => {
+                // Đã đứng yên: cuộn do chương trình sau đó không dời bản đồ nữa.
+                swiped.current = false;
                 const id = restingCard(el);
                 if (id) props.onFocusPlace(id);
               }, REST_MS);
