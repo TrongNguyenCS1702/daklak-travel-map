@@ -1,0 +1,533 @@
+{
+  "note": "lngLat và changes áp dụng được cả với 'chua-xac-minh' (chưa chắc tình trạng hoạt động). 'an-pin': không vẽ ghim. offsetKm so với ghim đang dùng.",
+  "decisions": [
+    {
+      "placeId": "cau-treo-buon-don",
+      "decision": "dung",
+      "lngLat": [
+        107.78194,
+        12.88691
+      ],
+      "coordPrecision": "diem",
+      "offsetKm": 0.7,
+      "changes": {
+        "ticket": "Vé vào cổng khoảng 40.000-50.000đ, lễ Tết có thể cao hơn (tham khảo 2026).",
+        "hours": "07:00-17:00",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://www.trip.com/travel-guide/attraction/krong-na/buon-don-tourist-center-137675973/",
+          "seenAt": "2026-12-24",
+          "says": "Toạ độ trung tâm du lịch 12.886912, 107.781944"
+        },
+        {
+          "url": "https://www.openstreetmap.org/node/12392874625",
+          "seenAt": "2026-12-24",
+          "says": "Làng Buôn Trí ở 12.88716, 107.78297 (đọc qua Photon/Overpass)"
+        },
+        {
+          "url": "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+          "publishedAt": "2026",
+          "says": "Dray Nur 30.000-40.000đ, 06:00-18:00; Buôn Đôn 40.000đ, 07:00-17:30"
+        },
+        {
+          "url": "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+          "seenAt": "2026-12-24",
+          "says": "Vé cổng 50.000đ (lễ 60.000đ), 07:00-17:00; trang không ghi ngày"
+        }
+      ],
+      "reason": "Toạ độ trung tâm du lịch khớp làng Buôn Trí. Giờ lấy mốc đóng sớm hơn (17:00). Trang bán vé không ghi ngày."
+    },
+    {
+      "placeId": "mo-vua-voi",
+      "decision": "an-pin",
+      "coordPrecision": "xa",
+      "offsetKm": null,
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://thanhnien.vn/nghia-dia-cua-vua-va-nhung-chien-binh-san-voi-o-buon-don-185260625162619028.htm",
+          "publishedAt": "2026-06-26",
+          "says": "Nghĩa địa thuộc buôn Trí, cách trung tâm xã 2-4 km tuỳ đường, khoảng 10 phút xe máy từ khu du lịch"
+        },
+        {
+          "url": "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_%C4%90%C3%B4n",
+          "seenAt": "2026-12-24",
+          "says": "Khu mộ nằm trong nghĩa địa buôn Yang Lành"
+        },
+        {
+          "url": "https://www.openstreetmap.org/node/12392874624",
+          "seenAt": "2026-12-24",
+          "says": "Buôn Jang Lành cách ghim hiện tại khoảng 1,4 km (đọc qua Photon/Overpass)"
+        },
+        {
+          "url": "https://mia.vn/cam-nang-du-lich/mo-vua-voi-buon-ma-thuot-14100",
+          "publishedAt": "2023-12-22",
+          "says": "Vé 20.000đ, mâu thuẫn với nguồn khác ghi 15.000đ và 5.000đ"
+        }
+      ],
+      "reason": "Không nguồn nào cho toạ độ; ghim hiện tại chỉ là nút làng, các mô tả vị trí mâu thuẫn và có thể lệch hơn 1 km. Ẩn ghim, ghi đi cùng cụm cầu treo và hỏi đường tại đó. Không đưa giá."
+    },
+    {
+      "placeId": "kbin-camp",
+      "decision": "chua-xac-minh",
+      "lngLat": [
+        108.00232,
+        12.7257
+      ],
+      "coordPrecision": "duong",
+      "offsetKm": 13.8,
+      "changes": {
+        "address": "Thôn 4, Cư Êbur, Buôn Ma Thuột",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://vn.trip.com/travel-guide/attraction/buon-ma-thuot/k-bin-camp-147529734/",
+          "seenAt": "2026-12-24",
+          "says": "Địa chỉ thôn 4, toạ độ 12.725702, 108.002323"
+        },
+        {
+          "url": "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063",
+          "seenAt": "2026-12-24",
+          "says": "K'pin Camp ở Cư Ê Bur"
+        },
+        {
+          "url": "https://gody.vn/chau-a/viet-nam/dak-lak/kbin-camp",
+          "seenAt": "2026-12-24",
+          "says": "K'Bin Camp ở Cư Ê Bur"
+        }
+      ],
+      "reason": "Phải dời ghim: ghim Ea Kao sai. Toạ độ chỉ từ Trip.com, xã được 2 nguồn khác xác nhận. Chưa có nguồn 2025-2026 chắc chắn về việc còn mở."
+    },
+    {
+      "placeId": "com-camp",
+      "decision": "chua-xac-minh",
+      "lngLat": [
+        107.98339,
+        12.63419
+      ],
+      "coordPrecision": "xa",
+      "offsetKm": 14.8,
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082",
+          "seenAt": "2026-12-24",
+          "says": "242 Thôn 13, xã Hoà Khánh"
+        },
+        {
+          "url": "https://mytour.vn/vi/blog/bai-viet/com-camp-and-glamping-diem-cam-trai-hot-nhat-tai-buon-ma-thuot.html",
+          "seenAt": "2026-12-24",
+          "says": "242 Thôn 13 xã Hoà Khánh, cách trung tâm khoảng 8 km: đi QL14 khoảng 7,4 km rồi rẽ phải 500 m"
+        },
+        {
+          "url": "https://photon.komoot.io/reverse?lat=12.6341866&lon=107.9833917",
+          "seenAt": "2026-12-24",
+          "says": "OSM: Thôn 13 (Hoà Khánh) tại 12.63419, 107.98339, sát QL14"
+        }
+      ],
+      "reason": "Ghim cũ nằm phía Ea Ktur, sai xã. Dời về Thôn 13 Hoà Khánh (chỉ đúng cấp thôn). Chưa có nguồn 2025-2026 đã mở xác nhận còn hoạt động."
+    },
+    {
+      "placeId": "antenna-glamping",
+      "decision": "dung",
+      "lngLat": [
+        108.07258,
+        12.67227
+      ],
+      "coordPrecision": "diem",
+      "offsetKm": 0.1,
+      "changes": {
+        "address": "Đường Trần Quý Cáp, phường Tân Lập, Buôn Ma Thuột (bên hồ Ông Giám)",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://www.trip.com/travel-guide/attraction/buon-ma-thuot/antenna-glamping-136733854/",
+          "seenAt": "2026-12-24",
+          "says": "Trần Quý Cáp, Tân Lập; toạ độ 12.672272, 108.072577"
+        },
+        {
+          "url": "https://www.openstreetmap.org/way/161019440",
+          "seenAt": "2026-12-24",
+          "says": "Hồ Ông Giám tại 12.67329, 108.07283 (đọc qua Photon/Overpass)"
+        },
+        {
+          "url": "https://caonguyentravel.com/glamping-buon-ma-thuot-trai-nghiem-dinh-cao-giua-rung-ca-phe/",
+          "seenAt": "2026-12-24",
+          "says": "Antenna ở Trần Quý Cáp (đăng khoảng 5/2026 theo thư mục ảnh)"
+        }
+      ],
+      "reason": "Hai toạ độ độc lập khớp nhau."
+    },
+    {
+      "placeId": "ma-thien",
+      "decision": "dung",
+      "lngLat": [
+        108.43626,
+        13.06979
+      ],
+      "coordPrecision": "duong",
+      "offsetKm": 9.2,
+      "changes": {
+        "address": "Xã Cư Klông (huyện Krông Năng cũ)",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://exotrails.com/routes/dinh-ma-thien-krong-nang-dak-lak",
+          "seenAt": "2026-12-24",
+          "says": "Cung đi bộ 1,9 km đỉnh Ma Thiên, toạ độ 13.06979, 108.43626"
+        },
+        {
+          "url": "https://luhanhvietnam.com.vn/du-lich/dinh-ma-thien-krong-nang-daklak.html",
+          "publishedAt": "2023-11-30",
+          "says": "Xã Cư Klông, cách BMT khoảng 86 km"
+        },
+        {
+          "url": "https://daklak.me/du-lich/dinh-ma-thien-tai-dak-lak/",
+          "publishedAt": "2022-03-28",
+          "says": "Xã Cư Klông, khoảng 86 km"
+        },
+        {
+          "url": "https://photon.komoot.io/reverse?lat=13.0345&lon=108.5131",
+          "seenAt": "2026-12-24",
+          "says": "Ghim cũ trùng núi Chư Dliê Ya (xã Tam Giang), không phải Ma Thiên"
+        }
+      ],
+      "reason": "Ghim cũ là đỉnh khác. Dời về toạ độ cung đường; chỉ một nguồn có toạ độ, xã khớp nhiều nguồn."
+    },
+    {
+      "placeId": "ho-lak",
+      "decision": "chua-xac-minh",
+      "coordPrecision": "xa",
+      "offsetKm": 0.7,
+      "changes": {},
+      "evidence": [
+        {
+          "url": "https://mydaklak.vn/du-lich-ho-lak/",
+          "publishedAt": "2026-10-18",
+          "says": "Có thuyền độc mộc, không ghi bến"
+        },
+        {
+          "url": "https://photon.komoot.io/api/?q=Bu%C3%B4n+Jun",
+          "seenAt": "2026-12-24",
+          "says": "OSM: buôn Jun tại 12.41470, 108.16866, cách ghim 0,7 km"
+        }
+      ],
+      "reason": "Không nguồn nào chỉ rõ bến thuyền. Giữ ghim (lệch dưới 1 km so với Buôn Jun), dặn hỏi bến tại Buôn Jun hoặc khu du lịch."
+    },
+    {
+      "placeId": "yok-don-voi",
+      "decision": "dung",
+      "lngLat": [
+        107.80879,
+        12.87357
+      ],
+      "coordPrecision": "diem",
+      "offsetKm": 2.1,
+      "changes": {
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://yokdonnationalpark.vn/",
+          "seenAt": "2026-12-24",
+          "says": "Bản đồ nhúng chính thức: 12°52'24.6\"N 107°48'31.8\"E"
+        },
+        {
+          "url": "https://www.openstreetmap.org/node/7837711992",
+          "seenAt": "2026-12-24",
+          "says": "Trung tâm du khách, cổng Yok Đôn tại 12.87357, 107.80879 (đọc qua Photon/Overpass)"
+        }
+      ],
+      "reason": "Trang chính thức và OSM khớp nhau."
+    },
+    {
+      "placeId": "dray-nur",
+      "decision": "dung",
+      "coordPrecision": "diem",
+      "offsetKm": 0.1,
+      "changes": {
+        "ticket": "Khoảng 30.000-40.000đ (theo nguồn 2026).",
+        "hours": "06:00-18:00",
+        "why": "Thác rộng đổ xuống sông Sêrêpốk giữa núi rừng. Dừng chân lý tưởng trên đường từ hồ Lắk về thành phố.",
+        "tips": [
+          "Đi giày có độ bám vì đá quanh thác trơn.",
+          "Cầu treo ở thác bị lũ cuốn cuối 2025 (báo đăng 2/2026), đừng tính đi qua cầu.",
+          "Không leo qua hàng rào hoặc xuống sát dòng nước."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm",
+          "publishedAt": "2026-02-24",
+          "says": "Dray Nur đông khách Tết 2026; cầu treo hơn 70m bị lũ bão tháng 11/2025 cuốn trôi"
+        },
+        {
+          "url": "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+          "publishedAt": "2026",
+          "says": "Dray Nur 30.000-40.000đ, 06:00-18:00; Buôn Đôn 40.000đ, 07:00-17:30"
+        },
+        {
+          "url": "https://mytour.vn/vi/blog/bai-viet/thac-dray-nur-kham-pha-ve-dep-hoang-so-hung-vi-cua-tu-nhien.html",
+          "publishedAt": "2026-12-01",
+          "says": "Vé 30.000đ, cập nhật 1/12/2026"
+        },
+        {
+          "url": "https://focusvietnam.org/blog/thac-dray-nur-buon-ma-thuot/",
+          "publishedAt": "2026-04-18",
+          "says": "06:00-18:00, dẫn theo MIA.vn"
+        },
+        {
+          "url": "https://vi.wikipedia.org/wiki/Th%C3%A1c_%C4%90ray_Nur",
+          "seenAt": "2026-12-24",
+          "says": "Toạ độ 12.541851, 107.889689, khớp OSM node 5744397029"
+        }
+      ],
+      "reason": "Đang đón khách. Bỏ câu nói có cầu treo trong mô tả cũ."
+    },
+    {
+      "placeId": "gia-long",
+      "decision": "chua-xac-minh",
+      "coordPrecision": "diem",
+      "offsetKm": 0,
+      "changes": {
+        "tips": [
+          "Thác nay thuộc Lâm Đồng, đường vào riêng, không đi chung cổng Dray Nur.",
+          "Hỏi trước xem khu tham quan có đang mở không."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://mydaklak.vn/thac-dep-dak-lak/",
+          "publishedAt": "2026-10-18",
+          "says": "Gia Long và Dray Sáp ở bờ bên kia, từ 1/7/2025 thuộc Lâm Đồng, có đường vào riêng"
+        },
+        {
+          "url": "https://www.openstreetmap.org/node/8620572874",
+          "seenAt": "2026-12-24",
+          "says": "Thác Gia Long tại 12.52833, 107.91482, trùng ghim (đọc qua Photon/Overpass)"
+        },
+        {
+          "url": "https://www.diadanh.net/2026/03/du-lich-lat-bat-ngo-sut-giam.html",
+          "publishedAt": "2026-03-24",
+          "says": "Cụm Dray Sáp - Gia Long đón khách Tết Ất Tỵ 2025"
+        }
+      ],
+      "reason": "Không có nguồn 2026 xác nhận đang mở hay đóng; giá mâu thuẫn nên bỏ. Giữ ở hạng 'them'."
+    },
+    {
+      "placeId": "ho-ea-kao",
+      "decision": "dung",
+      "coordPrecision": "diem",
+      "offsetKm": 0,
+      "changes": {
+        "ticket": "Khu du lịch ven hồ: khoảng 30.000đ (theo nguồn 2024-2026).",
+        "why": "Hồ nhân tạo rộng cách trung tâm chừng 12 km, mặt nước êm, hợp đi dạo ven bờ và ngắm hoàng hôn.",
+        "tips": [
+          "Đến trước hoàng hôn khoảng một giờ.",
+          "Khu du lịch ở cuối đường Y Wang; hỏi giá thuê thuyền tại chỗ."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://blog.vexere.com/khu-du-lich-ea-kao/",
+          "publishedAt": "2026-04-13",
+          "says": "Vé khoảng 30.000đ, 07:00-19:00, cuối đường Y Wang, có kayak"
+        },
+        {
+          "url": "https://www.greensm.com/news/ho-ea-kao-dak-lak",
+          "publishedAt": "2024-12-20",
+          "says": "Vé cổng khu du lịch 30.000đ"
+        },
+        {
+          "url": "https://www.openstreetmap.org/way/161021638",
+          "seenAt": "2026-12-24",
+          "says": "Hồ Ea Kao trùng ghim (đọc qua Photon/Overpass)"
+        }
+      ],
+      "reason": "Vé áp dụng cho khu du lịch ven hồ. Giờ chỉ một nguồn nên bỏ; SUP không có nguồn nên bỏ."
+    },
+    {
+      "placeId": "bao-tang-dak-lak",
+      "decision": "dung",
+      "coordPrecision": "diem",
+      "offsetKm": 0,
+      "changes": {
+        "address": "02 Y Ngông (cổng phụ 12 Lê Duẩn), phường Buôn Ma Thuột",
+        "hours": "Thứ Ba-Sáu 08:00-17:00; Thứ Bảy, Chủ nhật, lễ 08:00-16:00; thứ Hai nghỉ",
+        "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi",
+        "tips": [
+          "Ghé trước khi đi buôn làng để hiểu những gì sẽ thấy.",
+          "Tránh thứ Hai vì bảo tàng nghỉ."
+        ],
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+          "publishedAt": "2026-05-09",
+          "says": "Ảnh thông báo chính thức: bảo tàng 08:00-17:00 thứ Ba-Sáu, 08:00-16:00 cuối tuần và lễ; Nhà đày và Biệt điện (do bảo tàng quản lý) 07:30-11:30, 13:30-17:00, thứ Ba-Chủ nhật"
+        },
+        {
+          "url": "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+          "publishedAt": "2019-09-16",
+          "says": "Ảnh biểu phí chính thức: người lớn 30.000đ, trẻ 6-16 tuổi 20.000đ mỗi điểm (bảo tàng, Nhà đày, Biệt điện)"
+        },
+        {
+          "url": "https://www.ivivu.com/blog/2025/10/bao-tang-dak-lak-dau-an-van-hoa-va-ky-uc-song-dong-giua-dai-ngan-tay-nguyen/",
+          "publishedAt": "2025-10-21",
+          "says": "02 Y Ngông, cổng phụ 12 Lê Duẩn; 30.000đ / 20.000đ"
+        },
+        {
+          "url": "https://www.openstreetmap.org/way/239932350",
+          "seenAt": "2026-12-24",
+          "says": "Toạ độ trùng ghim (đọc qua Photon/Overpass)"
+        }
+      ],
+      "reason": "Trang chính thức còn cập nhật."
+    },
+    {
+      "placeId": "bao-tang-the-gioi-ca-phe",
+      "decision": "dung",
+      "coordPrecision": "diem",
+      "offsetKm": 0,
+      "changes": {
+        "hours": "07:00-18:00",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://baotangthegioicaphe.com/",
+          "seenAt": "2026-12-24",
+          "says": "Giờ mở cửa 7:00-18:00, đường Nguyễn Đình Chiểu"
+        },
+        {
+          "url": "https://www.openstreetmap.org/way/1545026830",
+          "seenAt": "2026-12-24",
+          "says": "07:00-18:00, kiểm ngày 2026-10-02; toạ độ trùng ghim (đọc qua Photon/Overpass)"
+        }
+      ],
+      "reason": "Trang chính thức và OSM khớp."
+    },
+    {
+      "placeId": "biet-dien-bao-dai-ho-lak",
+      "decision": "chua-xac-minh",
+      "coordPrecision": "diem",
+      "offsetKm": 0,
+      "changes": {},
+      "evidence": [
+        {
+          "url": "https://daklak360.vn/post/khu-du-lich-ho-lak",
+          "seenAt": "2026-12-24",
+          "says": "Vé 10.000đ, trang không ghi ngày"
+        },
+        {
+          "url": "https://nhanghitaynguyen.com/ho-lak/",
+          "publishedAt": "2022-06-04",
+          "says": "Vé 10.000đ"
+        },
+        {
+          "url": "https://mydaklak.vn/du-lich-ho-lak/",
+          "publishedAt": "2026-10-18",
+          "says": "Nhắc đến như điểm ngắm hồ, không ghi giá giờ"
+        },
+        {
+          "url": "https://photon.komoot.io/reverse?lat=12.4145&lon=108.1769",
+          "seenAt": "2026-12-24",
+          "says": "OSM: Biệt điện Bảo Đại tại 12.41452, 108.17693, trùng ghim"
+        }
+      ],
+      "reason": "Không nguồn 2025-2026 có ngày rõ cho giá, giờ: bỏ. Không dùng giờ của bảo tàng tỉnh vì 'Biệt điện Bảo Đại' ở đó nhiều khả năng là toà ở Buôn Ma Thuột (suy luận)."
+    },
+    {
+      "placeId": "nha-day-buon-ma-thuot",
+      "decision": "dung",
+      "coordPrecision": "xa",
+      "offsetKm": null,
+      "changes": {
+        "address": "18 Tán Thuật, Buôn Ma Thuột",
+        "hours": "Thứ Ba-Chủ nhật 07:30-11:30 và 13:30-17:00",
+        "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi",
+        "verifiedAt": "2026-12-24"
+      },
+      "evidence": [
+        {
+          "url": "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+          "publishedAt": "2026-05-09",
+          "says": "Ảnh thông báo chính thức: bảo tàng 08:00-17:00 thứ Ba-Sáu, 08:00-16:00 cuối tuần và lễ; Nhà đày và Biệt điện (do bảo tàng quản lý) 07:30-11:30, 13:30-17:00, thứ Ba-Chủ nhật"
+        },
+        {
+          "url": "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+          "publishedAt": "2019-09-16",
+          "says": "Ảnh biểu phí chính thức: người lớn 30.000đ, trẻ 6-16 tuổi 20.000đ mỗi điểm (bảo tàng, Nhà đày, Biệt điện)"
+        },
+        {
+          "url": "https://localvietnam.com/dak-lak/buon-ma-thuot-prison/",
+          "publishedAt": "2026-05-26",
+          "says": "18 Tán Thuật, vé 30.000đ"
+        },
+        {
+          "url": "https://mia.vn/cam-nang-du-lich/nha-day-buon-ma-thuot-14092",
+          "publishedAt": "2025-01-11",
+          "says": "18 Tán Thuật, 07:30-17:00"
+        }
+      ],
+      "reason": "Giờ, giá lấy từ đơn vị quản lý. Toạ độ giữ nguyên, chưa kiểm được (OSM không có điểm này)."
+    }
+  ],
+  "photos": [],
+  "photosNotFound": [
+    "ho-ea-kao",
+    "bao-tang-the-gioi-ca-phe",
+    "banh-uot-ba-tui",
+    "cho-dem-bmt",
+    "ca-te-quan",
+    "antenna-glamping",
+    "com-camp",
+    "kbin-camp",
+    "lak-tented-camp",
+    "ma-thien",
+    "chu-yang-lak"
+  ],
+  "photoCandidates": [
+    {
+      "placeId": "ho-ea-kao",
+      "title": "Hoàng hôn buông hồ Ea Kao",
+      "credit": "Nambian47",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://www.flickr.com/photos/139784290@N06/44295696550",
+      "imageUrl": "https://live.staticflickr.com/4824/44295696550_bf4de6cd94_b.jpg",
+      "status": "Chưa tải được (Flickr trả 502), chưa xem ảnh. Phải tải và xem trước khi dùng."
+    },
+    {
+      "placeId": "ho-ea-kao",
+      "title": "Hồ Ea Kao",
+      "credit": "Nambian47",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://www.flickr.com/photos/139784290@N06/48529458146",
+      "imageUrl": "https://live.staticflickr.com/65535/48529458146_8464073c0f_b.jpg",
+      "status": "Chưa tải được (Flickr trả 502), chưa xem ảnh. Phải tải và xem trước khi dùng."
+    },
+    {
+      "placeId": "ho-ea-kao",
+      "title": "Lang thang lúc xế chiều",
+      "credit": "Nambian47",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://www.flickr.com/photos/139784290@N06/32876255138",
+      "imageUrl": "https://live.staticflickr.com/7881/32876255138_0e8d19013c_b.jpg",
+      "status": "Chưa tải được (Flickr trả 502), chưa xem ảnh. Phải tải và xem trước khi dùng."
+    }
+  ],
+  "photoSearchGaps": "Openverse hết hạn mức trước khi tra com-camp, kbin-camp, lak-tented-camp, ma-thien, chu-yang-lak; KartaView không tra được (API trả 404). Commons tìm theo toạ độ 600 m quanh các điểm: không có ảnh."
+}
