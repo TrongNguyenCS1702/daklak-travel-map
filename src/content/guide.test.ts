@@ -30,8 +30,26 @@ describe('guide data', () => {
   });
 
   it('drops the unreliable hospital site, unsourced numbers and outdated advice', () => {
-    for (const gone of [/thienhanhhospital/, /Thiện Hạnh/, /114:|cứu hỏa/, /trước 20:00/, /80\.000đ\/thuyền/, /150\.000đ\/thuyền/, /8h-17h/])
+    for (const gone of [/thienhanhhospital/, /Thiện Hạnh/, /trước 20:00/, /80\.000đ\/thuyền/, /150\.000đ\/thuyền/, /8h-17h/])
       expect(text).not.toMatch(gone);
+  });
+
+  it('lists 114 for fire and rescue, with a source', () => {
+    const safety = GUIDE.find((s) => s.id === 'an-toan')!;
+    const item = safety.blocks.flatMap((b) => ('items' in b ? b.items : [])).find((i) => i.label.startsWith('114'))!;
+    expect(item.label).toMatch(/cứu hỏa/);
+    expect(item.sourceIds?.length).toBeGreaterThan(0);
+  });
+
+  it('says costs may be old, cites both car rental pages and dates the fee sheet', () => {
+    const costs = GUIDE.find((s) => s.id === 'chi-phi')!;
+    expect(costs.summary).toMatch(/đã cũ/);
+    const items = costs.blocks.flatMap((b) => ('items' in b ? b.items : []));
+    expect(items.find((i) => i.label === 'Thuê ô tô tự lái')!.sourceIds).toEqual(['thue-bmt', 'touring-oto']);
+    expect(items.find((i) => i.label.startsWith('Bảo tàng Đắk Lắk'))!.detail).toMatch(/2019/);
+    expect(text).toMatch(/Sêrêpốk/);
+    expect(text).not.toMatch(/Sêrêpôk/);
+    expect(text).toMatch(/nối dài/);
   });
 
   it('carries the second round of checks', () => {

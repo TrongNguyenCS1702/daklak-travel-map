@@ -30,6 +30,7 @@ export function encodePlan(plan: Plan): string {
       n: filled(plan.notes),
       sd: plan.startDate,
       p: plan.people,
+      ds: filled(plan.dayStart ?? {}),
     }),
   );
 }
@@ -49,6 +50,7 @@ export function decodePlan(code: string, knownIds: Set<string>): Plan | null {
         notes: o.n,
         startDate: o.sd,
         people: o.p,
+        dayStart: o.ds,
       },
       knownIds,
     );

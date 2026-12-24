@@ -475,7 +475,7 @@
             },
             {
               "label": "Cá lăng nướng hoặc lẩu",
-              "detail": "Cá sông Sêrêpôk, thịt chắc.",
+              "detail": "Cá sông Sêrêpốk, thịt chắc.",
               "sourceIds": [
                 "vna-dak-lak"
               ]
@@ -538,7 +538,7 @@
             },
             {
               "label": "Arul House",
-              "detail": "188-190 Trần Nhật Duật, món Ê Đê và cà phê trong nhà dài, 6:30-21:30.",
+              "detail": "188-190 Trần Nhật Duật (nối dài), món Ê Đê và cà phê trong nhà dài, 6:30-21:30.",
               "sourceIds": [
                 "arul"
               ],
@@ -826,7 +826,7 @@
       "group": "thuc-te",
       "id": "chi-phi",
       "title": "Chi phí có nguồn",
-      "summary": "Chỉ liệt kê số tra được; mỗi số ghi ngày của nguồn, phần còn lại hỏi lại khi đặt.",
+      "summary": "Số có nguồn, một số đã cũ nên hỏi lại trước khi đi.",
       "blocks": [
         {
           "type": "facts",
@@ -881,7 +881,7 @@
             },
             {
               "label": "Bảo tàng Đắk Lắk, Nhà đày",
-              "detail": "Mỗi nơi 30.000đ người lớn, 20.000đ trẻ em 6-16 tuổi.",
+              "detail": "Mỗi nơi 30.000đ người lớn, 20.000đ trẻ em 6-16 tuổi (biểu phí năm 2019).",
               "sourceIds": [
                 "bt-daklak"
               ],
@@ -952,7 +952,8 @@
               "label": "Thuê ô tô tự lái",
               "detail": "Khoảng 600.000-1.100.000đ/ngày tùy xe 5 hay 7 chỗ.",
               "sourceIds": [
-                "thue-bmt"
+                "thue-bmt",
+                "touring-oto"
               ]
             },
             {
@@ -1039,6 +1040,12 @@
           "title": "Vexere: thuê xe máy Anh Hưng",
           "url": "https://vexere.com/vn/thue-xe/xe-may-anh-hung.vi",
           "publishedAt": "2026-10-20"
+        },
+        {
+          "id": "touring-oto",
+          "title": "Touring.vn: thuê xe tự lái Buôn Ma Thuột",
+          "url": "https://touring.vn/thue-xe-tu-lai-buon-ma-thuot-dak-lak/",
+          "publishedAt": "2026-06-18"
         }
       ]
     },
@@ -1256,6 +1263,13 @@
               ]
             },
             {
+              "label": "114: cứu hỏa, cứu nạn",
+              "detail": "Gọi khi có cháy, nổ hoặc cần cứu nạn, cứu hộ.",
+              "sourceIds": [
+                "baophapluat-114"
+              ]
+            },
+            {
               "label": "115: cấp cứu y tế",
               "detail": "Đang trong giai đoạn chuyển dần sang điều phối qua 113. Gọi 115 không được thì gọi 113.",
               "sourceIds": [
@@ -1366,6 +1380,12 @@
           "title": "Thanh Niên: thác Dray Nur sau bão lũ",
           "url": "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm",
           "publishedAt": "2026-02-24"
+        },
+        {
+          "id": "baophapluat-114",
+          "title": "Báo Pháp Luật: báo cháy và sự cố qua 114",
+          "url": "https://baophapluat.vn/cong-an-huong-dan-cach-bao-chay-va-su-co-hang-ngay-qua-114-post427307.html",
+          "publishedAt": "2021-12-21"
         }
       ]
     },

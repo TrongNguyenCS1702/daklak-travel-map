@@ -66,6 +66,8 @@ describe('samePlan', () => {
     expect(samePlan(base, { ...base, notes: { c_1: 'x' } })).toBe(false);
     expect(samePlan(base, { ...base, startDate: '2027-01-15' })).toBe(false);
     expect(samePlan(base, { ...base, people: 2 })).toBe(false);
+    expect(samePlan(base, { ...base, dayStart: { 1: 420 } })).toBe(false);
+    expect(samePlan(base, { ...base, dayStart: { 1: 450 } })).toBe(true);
   });
 
   it('ignores the internal id of a custom item', () => {

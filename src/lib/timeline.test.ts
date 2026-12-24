@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
-import { addCustom, addToSlot, emptyPlan, type Plan } from './itinerary';
+import { addCustom, addToSlot, emptyPlan, setDayStart, slotLoad, type Plan } from './itinerary';
 import { dayStops, fmtClock, slotTimeline } from './timeline';
 
 const mk = (id: string, durationMin: number): Place => ({ id, durationMin }) as Place;
@@ -57,5 +57,24 @@ describe('dayStops', () => {
     expect(dayStops(plan, 1)).toEqual([{ id: 'a', order: 1 }, { id: 'b', order: 2 }]);
     expect(dayStops(plan, 2)).toEqual([{ id: 'c', order: 1 }]);
     expect(dayStops(plan, 3)).toEqual([]);
+  });
+});
+
+describe('slotTimeline with a day start', () => {
+  const plan = setDayStart(fill(emptyPlan(2), ['a', '1-sang'], ['b', '1-chieu'], ['c', '1-toi']), 1, 420);
+
+  it('moves only the morning of that day', () => {
+    expect(slotTimeline(plan, '1-sang', places, drive)[0].arriveMin).toBe(440);
+    expect(slotTimeline(plan, '1-chieu', places, drive)[0].arriveMin).toBe(825);
+    expect(slotTimeline(plan, '1-toi', places, drive)[0].arriveMin).toBe(1090);
+    const day2 = addToSlot(plan, 'a', '2-sang');
+    expect(slotTimeline(day2, '2-sang', places, drive)[0].arriveMin).toBe(470);
+    expect(slotLoad(plan, '1-sang', places, drive)).toEqual(slotLoad({ ...plan, dayStart: undefined }, '1-sang', places, drive));
+  });
+
+  it('starts the afternoon when a long morning ends', () => {
+    const long = [mk('a', 400), ...places.slice(1)];
+    // 7:00 + 20 + 400 = 14:00, rồi lái 15 phút.
+    expect(slotTimeline(plan, '1-chieu', long, drive)[0].arriveMin).toBe(855);
   });
 });

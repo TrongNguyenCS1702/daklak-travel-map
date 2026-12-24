@@ -17,7 +17,9 @@ const make = (days: DayLength, extra: Plan['slots'], notes: Plan['notes'] = {}):
   slots: { ...days12, ...extra },
   unscheduled: [],
   custom: {},
-  notes: { 'yok-don-voi': 'Tour sáng bắt đầu 8:00: đặt trước và rời phố khoảng 7:00.', ...notes },
+  notes,
+  // Tour voi Yok Đôn buổi sáng bắt đầu 8:00.
+  dayStart: { 1: 420 },
 });
 
 export const DEFAULT_PLANS: Record<DayLength, Plan> = {
@@ -26,8 +28,8 @@ export const DEFAULT_PLANS: Record<DayLength, Plan> = {
   3: make(
     3,
     {
-      '3-sang': ['ako-dhong', 'bao-tang-dak-lak'],
-      '3-chieu': ['bao-tang-the-gioi-ca-phe', 'ho-ea-kao'],
+      '3-sang': ['bao-tang-the-gioi-ca-phe', 'ako-dhong'],
+      '3-chieu': ['bao-tang-dak-lak', 'ho-ea-kao'],
       '3-toi': ['bun-do-thu'],
     },
     { 'bao-tang-dak-lak': 'Bảo tàng nghỉ thứ Hai: nếu trúng thứ Hai thì đổi buổi này sang ngày khác.' },

@@ -5,6 +5,7 @@ export type SlotKey = `${1 | 2 | 3}-${Slot}`;
 export type CustomId = `c_${string}`;
 /** Mục người dùng tự thêm (ăn trưa, trả phòng…): có thời lượng nhưng không có toạ độ. */
 export interface CustomItem { title: string; durationMin: number }
+export type DayNumber = 1 | 2 | 3;
 export interface Plan {
   v: 2;
   days: DayLength;
@@ -14,9 +15,16 @@ export interface Plan {
   notes: Record<string, string>; // khoá: id điểm hoặc CustomId
   startDate?: string; // YYYY-MM-DD
   people?: number; // 1..20
+  /** Giờ rời chỗ nghỉ buổi sáng của từng ngày, phút từ 0h; không ghi là 7:30. */
+  dayStart?: Partial<Record<DayNumber, number>>;
 }
 
 export const SLOT_CAPACITY: Record<Slot, number> = { sang: 240, chieu: 240, toi: 210 };
+
+export const DEFAULT_DAY_START = 450;
+const MIN_DAY_START = 300;
+const MAX_DAY_START = 600;
+const DAY_NUMBERS: DayNumber[] = [1, 2, 3];
 
 const DAY_SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
 const MAX_CUSTOM = 30;
@@ -25,6 +33,7 @@ const MAX_NOTE = 300;
 const MIN_DURATION = 5;
 const MAX_DURATION = 720;
 const MAX_PEOPLE = 20;
+const CUSTOM_ID = /^c_[\w-]{1,16}$/;
 
 export function activeSlotKeys(days: DayLength): SlotKey[] {
   const keys: SlotKey[] = [];
@@ -135,6 +144,34 @@ export function updateCustom(plan: Plan, id: CustomId, patch: Partial<CustomItem
   return { ...plan, custom: { ...plan.custom, [id]: { title, durationMin } } };
 }
 
+function withDayStart(plan: Plan, dayStart: NonNullable<Plan['dayStart']>): Plan {
+  const next = { ...plan };
+  if (Object.keys(dayStart).length) next.dayStart = dayStart;
+  else delete next.dayStart;
+  return next;
+}
+
+/** Đổi giờ xuất phát của một ngày, kẹp trong 5:00–10:00. Trùng giờ mặc định thì không lưu. */
+export function setDayStart(plan: Plan, day: DayNumber, minutes: number): Plan {
+  if (!Number.isFinite(minutes)) return plan;
+  const value = Math.min(MAX_DAY_START, Math.max(MIN_DAY_START, Math.round(minutes)));
+  if (value === (plan.dayStart?.[day] ?? DEFAULT_DAY_START)) return plan;
+  const dayStart = { ...plan.dayStart, [day]: value };
+  if (value === DEFAULT_DAY_START) delete dayStart[day];
+  return withDayStart(plan, dayStart);
+}
+
+function readDayStart(raw: unknown): NonNullable<Plan['dayStart']> {
+  const o = asObject(raw) ?? {};
+  const dayStart: NonNullable<Plan['dayStart']> = {};
+  for (const day of DAY_NUMBERS) {
+    const v = o[day];
+    if (typeof v !== 'number' || !Number.isInteger(v) || v === DEFAULT_DAY_START) continue;
+    if (v >= MIN_DAY_START && v <= MAX_DAY_START) dayStart[day] = v;
+  }
+  return dayStart;
+}
+
 /** Ghi chú trống thì xoá. Không cắt khoảng trắng để còn gõ tiếp được trong ô nhập. */
 export function setNote(plan: Plan, id: string, text: string): Plan {
   const note = text.trim() ? cut(text, MAX_NOTE) : '';
@@ -226,7 +263,7 @@ function readCustom(raw: unknown): Plan['custom'] {
   let count = 0;
   for (const [id, value] of Object.entries(asObject(raw) ?? {})) {
     const item = asObject(value);
-    if (count >= MAX_CUSTOM || !id.startsWith('c_') || typeof item?.title !== 'string') continue;
+    if (count >= MAX_CUSTOM || !CUSTOM_ID.test(id) || typeof item?.title !== 'string') continue;
     const title = cleanTitle(item.title);
     const min = item.durationMin;
     if (!title || typeof min !== 'number' || !Number.isFinite(min)) continue;
@@ -279,5 +316,5 @@ export function upgradePlan(raw: unknown, known: Set<string>): Plan | null {
   if (typeof people === 'number' && Number.isInteger(people) && people >= 1 && people <= MAX_PEOPLE) {
     plan.people = people;
   }
-  return plan;
+  return withDayStart(plan, readDayStart(o.dayStart));
 }

@@ -5,6 +5,8 @@ import type { Place } from '../data/types';
 import { driveMinutes } from './driveTime';
 import { DEFAULT_PLANS } from './defaultPlans';
 import { activeSlotKeys, slotLoad, upgradePlan, type Plan } from './itinerary';
+import { slotTimeline } from './timeline';
+import { BMT_ORIGIN } from '../data/types';
 
 const byId = new Map(PLACES.map((p) => [p.id, p]));
 const plans = Object.values(DEFAULT_PLANS);
@@ -81,6 +83,56 @@ describe('real data: suggested plans', () => {
   });
 });
 
+describe('real data: suggested days', () => {
+  const km = (a: [number, number], b: [number, number]) =>
+    Math.hypot((a[0] - b[0]) * 108.5, (a[1] - b[1]) * 111);
+  const orders = <T>(list: T[]): T[][] =>
+    list.length < 2 ? [list] : list.flatMap((x, i) => orders(list.filter((_, j) => j !== i)).map((r) => [x, ...r]));
+
+  it('visit the daytime places in an order close to the shortest one on the map', () => {
+    for (const plan of plans) {
+      for (const day of daysOf(plan)) {
+        const stops = stopsOf(plan, day, ['sang', 'chieu']);
+        const end = stopsOf(plan, day, ['toi'])[0]?.lngLat ?? BMT_ORIGIN.lngLat;
+        const length = (order: Place[]) =>
+          [BMT_ORIGIN.lngLat, ...order.map((p) => p.lngLat), end].reduce((n, at, i, all) => n + (i ? km(all[i - 1], at) : 0), 0);
+        const best = Math.min(...orders(stops).map(length));
+        // Chừa 15% vì hồ Ea Kao phải đi cuối để kịp hoàng hôn, dù đi trước thì ngắn hơn một chút.
+        expect(length(stops) / best, `${plan.days} day ${day}`).toBeLessThan(1.15);
+      }
+    }
+  });
+
+  it('reach the Yok Đôn morning tour before 8:00', () => {
+    for (const plan of plans) {
+      expect(plan.dayStart).toEqual({ 1: 420 });
+      expect(slotTimeline(plan, '1-sang', PLACES, driveMinutes)[0]).toMatchObject({ id: 'yok-don-voi' });
+      expect(slotTimeline(plan, '1-sang', PLACES, driveMinutes)[0].arriveMin).toBeLessThan(480);
+      expect(plan.notes['yok-don-voi']).toBeUndefined();
+    }
+  });
+
+  it('arrive at places with known hours while they are open', () => {
+    const open: Record<string, [number, number]> = {
+      'bao-tang-dak-lak': [480, 1020],
+      'bao-tang-the-gioi-ca-phe': [420, 1080],
+      'dray-nur': [360, 1080],
+      'cau-treo-buon-don': [420, 1020],
+      'arul-coffee': [390, 1290],
+      'bun-do-thu': [360, 1410],
+    };
+    for (const plan of plans) {
+      for (const key of activeSlotKeys(plan.days)) {
+        for (const e of slotTimeline(plan, key, PLACES, driveMinutes)) {
+          if (!open[e.id]) continue;
+          expect(e.arriveMin, `${plan.days} ${e.id} arrive`).toBeGreaterThanOrEqual(open[e.id][0]);
+          expect(e.leaveMin, `${plan.days} ${e.id} leave`).toBeLessThanOrEqual(open[e.id][1]);
+        }
+      }
+    }
+  });
+});
+
 describe('real data: places', () => {
   const where = (f: (p: Place) => unknown) => PLACES.filter(f).map((p) => p.id).sort();
 
@@ -88,7 +140,7 @@ describe('real data: places', () => {
     expect(where((p) => p.unverified)).toEqual(['com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
     expect(where((p) => p.hidden)).toEqual(['banh-uot-ba-tui', 'cho-dem-bmt']);
     expect(where((p) => p.coordPrecision === 'xa')).toEqual(['com-camp', 'mo-vua-voi']);
-    expect(where((p) => p.coordPrecision === 'duong')).toEqual(['kbin-camp', 'ma-thien']);
+    expect(where((p) => p.coordPrecision === 'duong')).toEqual(['kbin-camp', 'ma-thien', 'nha-day-buon-ma-thuot']);
   });
 
   it('keeps hidden places readable but out of VISIBLE_PLACES', () => {
@@ -119,6 +171,13 @@ describe('real data: places', () => {
     expect(byId.get('dray-nur')!.photos[0].src).toBe('photos/dray-nur-2.webp');
     expect(byId.get('cau-treo-buon-don')!.photos[0].alt).toMatch(/cầu tre/i);
     expect(byId.get('mo-vua-voi')!.photos.at(-1)!.alt).toMatch(/Ama Kông/);
+  });
+
+  it('keeps the full Arul address and drops the unconfirmed grill phone', () => {
+    expect(byId.get('arul-coffee')!.address).toContain('(nối dài)');
+    expect(byId.get('ga-nuong-linh')!.phone).toBeUndefined();
+    expect(byId.get('ga-nuong-linh')!.tips.join(' ')).not.toMatch(/\d{4} \d{3}/);
+    expect(byId.get('antenna-glamping')!.tips.join(' ')).not.toMatch(/gọi/i);
   });
 
   it('points at photo files that exist', () => {

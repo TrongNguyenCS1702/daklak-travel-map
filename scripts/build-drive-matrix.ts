@@ -10,6 +10,9 @@ const nodes: P[] = [BMT, ...places];
 const CHUNK = 50; // 2 chunk = 100 toạ độ mỗi request
 const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
+/** OSRM tính đường thông thoáng; thực tế đường tỉnh, đèo dốc chậm hơn chừng này. */
+const SLOW_ROAD_FACTOR = 1.2;
+
 async function table(srcs: P[], dsts: P[]): Promise<number[][]> {
   const all = [...srcs, ...dsts];
   const coords = all.map((p) => `${p.lngLat[0]},${p.lngLat[1]}`).join(';');
@@ -35,7 +38,7 @@ for (let i = 0; i < nodes.length; i += CHUNK) {
         const sec = dur[ai][bi];
         if (sec == null) return;
         const k = key(a.id, b.id);
-        const m = Math.ceil(sec / 60 / 5) * 5;
+        const m = Math.ceil((sec * SLOW_ROAD_FACTOR) / 60 / 5) * 5;
         minutes[k] = minutes[k] === undefined ? m : Math.max(minutes[k], m);
       }),
     );

@@ -56,6 +56,7 @@ export function validateGuide(
     for (const ph of list(s?.photos)) {
       for (const k of ['src', 'credit', 'license', 'sourceUrl', 'alt'])
         if (!isStr(ph?.[k])) err(`ảnh thiếu ${k}`);
+      if (isStr(ph?.sourceUrl) && !ph.sourceUrl.startsWith('https://')) err('nguồn ảnh phải là URL https');
       if (photoExists && isStr(ph?.src) && !photoExists(ph.src)) err(`không có file ảnh ${ph.src}`);
     }
   }

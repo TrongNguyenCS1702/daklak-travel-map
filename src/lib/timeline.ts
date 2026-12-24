@@ -1,8 +1,16 @@
 import type { Place, Slot } from '../data/types';
-import { activeSlotKeys, isCustom, slotRoute, type Plan, type SlotKey } from './itinerary';
+import {
+  activeSlotKeys,
+  DEFAULT_DAY_START,
+  isCustom,
+  slotRoute,
+  type DayNumber,
+  type Plan,
+  type SlotKey,
+} from './itinerary';
 
-/** Giờ bắt đầu mỗi buổi, tính bằng phút từ 0h: 7:30, 13:30, 18:00. */
-const SLOT_START: Record<Slot, number> = { sang: 450, chieu: 810, toi: 1080 };
+/** Giờ bắt đầu buổi chiều và tối, phút từ 0h: 13:30, 18:00. Buổi sáng theo giờ xuất phát của ngày. */
+const SLOT_START = { chieu: 810, toi: 1080 };
 
 export interface TimelineEntry { id: string; arriveMin: number; leaveMin: number; driveMin: number }
 
@@ -12,7 +20,17 @@ export function slotTimeline(
   places: Place[],
   drive: (a: string, b: string) => number,
 ): TimelineEntry[] {
-  let clock = SLOT_START[key.split('-')[1] as Slot];
+  const [day, slot] = key.split('-') as [string, Slot];
+  let clock: number;
+  if (slot === 'sang') {
+    clock = plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
+  } else if (slot === 'chieu') {
+    // Buổi sáng kéo quá giờ thì buổi chiều bắt đầu lúc sáng xong.
+    const morning = slotTimeline(plan, `${day}-sang` as SlotKey, places, drive);
+    clock = Math.max(SLOT_START.chieu, morning.at(-1)?.leaveMin ?? 0);
+  } else {
+    clock = SLOT_START.toi;
+  }
   return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin }) => {
     const arriveMin = clock + driveMin;
     clock = arriveMin + durationMin;

@@ -1,3 +1,4 @@
+import * as plan from './itinerary';
 import { describe, it, expect } from 'vitest';
 import {
   activeSlotKeys, addCustom, addToPlan, addToSlot, emptyPlan, movePlace, placeAt, removeFromPlan,
@@ -248,5 +249,44 @@ describe('upgradePlan', () => {
       const p = upgradePlan(v2({ startDate, people }), known)!;
       expect('startDate' in p || 'people' in p).toBe(false);
     }
+  });
+});
+
+describe('day start', () => {
+  const base = plan.emptyPlan(2);
+
+  it('is stored only when it differs from 7:30, rounded and kept between 5:00 and 10:00', () => {
+    expect(plan.setDayStart(base, 1, 420).dayStart).toEqual({ 1: 420 });
+    expect(plan.setDayStart(base, 2, 100).dayStart).toEqual({ 2: 300 });
+    expect(plan.setDayStart(base, 2, 900.4).dayStart).toEqual({ 2: 600 });
+    expect(plan.setDayStart(base, 1, 450)).toBe(base);
+    expect(plan.setDayStart(base, 1, NaN)).toBe(base);
+    expect('dayStart' in plan.setDayStart(plan.setDayStart(base, 1, 420), 1, 450)).toBe(false);
+  });
+
+  it('is cleaned when read back', () => {
+    const raw = { ...base, dayStart: { 1: 420, 2: 450, 3: 299, 4: 400, x: 400 } };
+    expect(plan.upgradePlan(raw, new Set())!.dayStart).toEqual({ 1: 420 });
+    for (const bad of [{ 1: 420.5 }, { 1: '420' }, 'x', [420], { 1: 601 }])
+      expect('dayStart' in plan.upgradePlan({ ...base, dayStart: bad }, new Set())!, JSON.stringify(bad)).toBe(false);
+  });
+});
+
+describe('untrusted ids', () => {
+  const read = (json: string) => plan.upgradePlan(JSON.parse(json), new Set(['a']))!;
+
+  it('keeps only short, plain custom ids', () => {
+    const item = '{"title":"T","durationMin":30}';
+    const p = read(`{"v":2,"days":2,"slots":{},"unscheduled":[],"custom":{"c_ok-1":${item},"c_":${item},"c_has space":${item},"c_${'x'.repeat(17)}":${item}}}`);
+    expect(Object.keys(p.custom)).toEqual(['c_ok-1']);
+  });
+
+  it('ignores "__proto__" keys in custom items and notes', () => {
+    const p = read('{"v":2,"days":2,"slots":{"1-sang":["__proto__","a"]},"unscheduled":["__proto__"],"custom":{"__proto__":{"title":"T","durationMin":30}},"notes":{"__proto__":"x","a":"ghi"}}');
+    expect(p.slots['1-sang']).toEqual(['a']);
+    expect(p.unscheduled).toEqual([]);
+    expect(p.custom).toEqual({});
+    expect(p.notes).toEqual({ a: 'ghi' });
+    expect(Object.getPrototypeOf(p.notes)).toBe(Object.prototype);
   });
 });

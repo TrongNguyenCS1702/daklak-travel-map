@@ -1,4 +1,4 @@
-import { activeSlotKeys, emptyPlan, isCustom, type Plan } from './itinerary';
+import { activeSlotKeys, DEFAULT_DAY_START, emptyPlan, isCustom, type Plan } from './itinerary';
 import { decodePlan } from './shareCodec';
 
 export interface OpenedPlan {
@@ -17,7 +17,8 @@ const hasContent = (plan: Plan) =>
   Object.values(plan.slots).some((l) => l?.length) ||
   Object.keys(plan.notes).length > 0 ||
   plan.startDate !== undefined ||
-  plan.people !== undefined;
+  plan.people !== undefined ||
+  plan.dayStart !== undefined;
 
 /** Những gì người dùng nhìn thấy; mã nội bộ của mục riêng không tính. */
 function fingerprint(plan: Plan): string {
@@ -36,6 +37,7 @@ function fingerprint(plan: Plan): string {
     placeNotes,
     plan.startDate ?? null,
     plan.people ?? null,
+    ([1, 2, 3] as const).map((d) => plan.dayStart?.[d] ?? DEFAULT_DAY_START),
   ]);
 }
 

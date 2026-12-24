@@ -60,3 +60,11 @@ describe('validatePlaces: trạng thái và liên hệ', () => {
     expect(validatePlaces([{ ...p, photos: [{ ...p.photos[0], alt: '' }] }]).ok).toBe(false);
   });
 });
+
+describe('validatePlaces: nguồn https', () => {
+  it('rejects http sources and photo source links', () => {
+    const p = valid();
+    expect(validatePlaces([{ ...p, sources: ['http://example.org'] }]).ok).toBe(false);
+    expect(validatePlaces([{ ...p, photos: [{ ...p.photos[0], sourceUrl: 'http://example.org/x' }] }]).ok).toBe(false);
+  });
+});

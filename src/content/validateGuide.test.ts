@@ -25,6 +25,7 @@ describe('validateGuide', () => {
     ['non https source', (s: any) => (s.sources[0].url = 'http://example.org'), /https/],
     ['missing photo file', (s: any) => (s.photos[0].src = 'photos/none.webp'), /none\.webp/],
     ['photo without credit', (s: any) => (s.photos[0].credit = ''), /credit/],
+    ['photo with an http source', (s: any) => (s.photos[0].sourceUrl = 'http://example.org/p'), /https/],
     ['unknown block type', (s: any) => (s.blocks[0].type = 'video'), /video/],
   ])('rejects %s', (_name, breakIt, message) => {
     const s = section();

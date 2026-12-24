@@ -10,6 +10,7 @@ const plan: Plan = {
   notes: { 'ho-lak': 'Đặt thuyền trước', c_1: 'Trước 17h' },
   startDate: '2027-01-15',
   people: 2,
+  dayStart: { 1: 420, 3: 540 },
 };
 const known = new Set(['yok-don-voi', 'ế-đặc-biệt', 'ho-lak', 'dray-nur']);
 const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

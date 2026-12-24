@@ -4,6 +4,7 @@ import { CATEGORIES, CLUSTERS, CULTURE_SECTION_IDS, SLOTS, TIERS, type Place } f
 export const HIGHLAND_BOX = { minLng: 107.4, maxLng: 109.0, minLat: 12.0, maxLat: 13.6 };
 
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isHttps = (v: unknown) => isStr(v) && v.startsWith('https://');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validatePlaces(
@@ -41,9 +42,11 @@ export function validatePlaces(
       (p.photos as Record<string, unknown>[]).forEach((ph, j) => {
         for (const k of ['src', 'credit', 'license', 'sourceUrl'])
           if (!isStr(ph?.[k])) err(`photos[${j}] thiếu ${k}`);
+        if (isStr(ph?.sourceUrl) && !isHttps(ph.sourceUrl)) err(`photos[${j}] sourceUrl phải là https`);
         if (ph?.alt !== undefined && !isStr(ph.alt)) err(`photos[${j}] alt sai`);
       });
     if (!Array.isArray(p.sources) || p.sources.length === 0 || p.sources.some((s) => !isStr(s))) err('thiếu sources');
+    else if (!p.sources.every(isHttps)) err('sources phải là URL https');
     if (!isStr(p.verifiedAt) || !DATE_RE.test(p.verifiedAt)) err('verifiedAt phải là YYYY-MM-DD');
     for (const k of ['januaryNote', 'ticket', 'hours', 'address', 'phone'])
       if (p[k] !== undefined && !isStr(p[k])) err(`${k} sai`);

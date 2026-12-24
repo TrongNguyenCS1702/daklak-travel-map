@@ -348,7 +348,8 @@
         "src": "photos/biet-dien-bao-dai-ho-lak-1.webp",
         "credit": "Đỗ Tuấn Hưng (Dotuanhungdaklak)",
         "license": "CC BY-SA 3.0",
-        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Holak01.JPG"
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Holak01.JPG",
+        "alt": "Dãy nhà trong khu Biệt điện Bảo Đại bên hồ Lắk"
       }
     ],
     "sources": [
@@ -502,7 +503,8 @@
     "verifiedAt": "2026-12-24",
     "address": "18 Tán Thuật, Buôn Ma Thuột",
     "hours": "Thứ Ba-Chủ nhật 07:30-11:30 và 13:30-17:00",
-    "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi"
+    "ticket": "30.000đ người lớn; 20.000đ trẻ em 6-16 tuổi",
+    "coordPrecision": "duong"
   },
   {
     "id": "lang-ca-phe-trung-nguyen",
@@ -744,7 +746,7 @@
     "why": "Quán cà phê kiểu glamping bên hồ Ông Giám, nhìn ra rìa thành phố, hợp ngồi chiều tối thư giãn.",
     "tips": [
       "Đi lúc chiều muộn để thấy cả ánh nắng và đèn lên.",
-      "Gọi hỏi giờ mở cửa trước khi đi."
+      "Chưa rõ giờ mở cửa, nên xem tin mới của quán trước khi đi."
     ],
     "photos": [],
     "sources": [
@@ -984,8 +986,7 @@
     "bestSlot": "toi",
     "why": "Gà nướng than ăn với cơm lam ống tre, kiểu bữa Tây Nguyên không cần ra tận buôn xa.",
     "tips": [
-      "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi.",
-      "Gọi đặt gà trước để đỡ chờ: 0932 514 226."
+      "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi."
     ],
     "photos": [],
     "sources": [
@@ -994,8 +995,7 @@
     ],
     "verifiedAt": "2026-12-24",
     "address": "30/4 Phạm Văn Đồng, Buôn Ma Thuột",
-    "hours": "09:00–21:30",
-    "phone": "0932 514 226"
+    "hours": "09:00–21:30"
   },
   {
     "id": "soul-roastery",
@@ -1044,7 +1044,7 @@
       "https://wanderlog.com/place/details/7144592/arul-house"
     ],
     "verifiedAt": "2026-12-24",
-    "address": "188-190 Trần Nhật Duật, Buôn Ma Thuột",
+    "address": "188-190 Trần Nhật Duật (nối dài), buôn Akô Dhông, Buôn Ma Thuột",
     "hours": "06:30–21:30",
     "cultureSection": "ca-phe",
     "phone": "0916 434 478"
