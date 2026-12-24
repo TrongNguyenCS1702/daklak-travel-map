@@ -107,13 +107,26 @@ Test tối thiểu: nâng cấp v1, link v1 cũ đọc được, dữ liệu h�
 - Góc nhìn mặc định pitch 0 theo thiết kế. Thêm nút "3D" bật tắt góc nghiêng (pitch 55) ở mọi khu có bản đồ; mở một điểm thì nghiêng theo thiết kế.
 - Không tăng thời gian thấy nội dung đầu tiên. Tắt địa hình 3D và đường xoay khi `prefers-reduced-motion`.
 
-## Task 7: Cẩm nang và dữ liệu địa điểm
+## Task 7: Nhập dữ liệu đã xác minh
 
-**File:** `src/data/places.json`, `src/data/types.ts`, `src/data/validatePlaces.ts`, `src/lib/defaultPlans.ts`, `src/data/driveMatrix.json`, ảnh mới trong `public/photos/`, mới `src/content/guide.json`, `src/ui/guide/*`.
+**File:** `src/data/places.json`, `src/data/types.ts`, `src/data/validatePlaces.ts`, `src/lib/defaultPlans.ts`, `src/lib/mapsLink.ts`, `src/data/driveMatrix.json`, ảnh mới trong `public/photos/`, mới `src/content/guide.json`, `src/content/guide.ts`, `src/content/validateGuide.ts` và test. Không làm giao diện.
 
-- Nhập kết quả từ `docs/research/2026-12-24/`. Thêm trường `unverified?: true`. Chạy lại `npm run build:matrix` khi có điểm mới hoặc đổi toạ độ.
-- Cẩm nang: mục lục nhanh, tìm được, mỗi mục có nguồn và ngày kiểm tra; điểm được nhắc tới bấm vào là mở trên bản đồ. Phần văn hoá cũ nằm trong Cẩm nang, id mục giữ nguyên. Số khẩn cấp là link `tel:`.
-- Validator và test phủ dữ liệu mới: id tồn tại, nguồn là URL, ảnh có file thật.
+- Nguồn trong `docs/research/2026-12-24/`, thứ tự ưu tiên khi khác nhau: `xac-minh-2-dia-diem.json` và `xac-minh-2-an-uong.json`, rồi `dia-diem.json`, rồi dữ liệu cũ.
+- Thêm vào `Place`: `unverified?: true`, `hidden?: true`, `coordPrecision?: 'duong' | 'xa'` (không ghi nghĩa là đúng điểm), `phone?: string`.
+- `unverified`: `gia-long`, `ma-thien`, `kbin-camp`, `com-camp`. `hidden` (không hiện ở đâu, nhưng lịch cũ và link cũ còn chứa thì vẫn đọc được tên): `cho-dem-bmt`, `banh-uot-ba-tui`.
+- `coordPrecision: 'xa'`: `mo-vua-voi`, `com-camp`; `'duong'`: `kbin-camp`, `ma-thien`. Với các điểm này `placeUrl` mở Google Maps bằng tên và địa chỉ, và lộ trình cả ngày cũng dùng tên và địa chỉ, không dùng toạ độ.
+- Thêm các quán có quyết định `dung` trong `xac-minh-2-an-uong.json`. Giá hoặc giờ chỉ lấy khi quyết định là `dung`.
+- Ảnh mới ở `.superpowers/sdd/2026-12-24-bang-ke-hoach-du-lich/photos/`, thông tin credit trong `dia-diem.json`. Ảnh đẹp và đúng nhất đứng đầu: hồ Lắk và Dray Nur đổi ảnh đầu sang ảnh mới có thuyền và thác. Ảnh món và chủ đề dùng cho Cẩm nang.
+- Chạy lại `npm run build:matrix` vì toạ độ đổi. Cập nhật thời gian chạy vào `generatedAt`.
+- Lịch gợi ý 2, 2,5 và 3 ngày: chỉ gồm điểm không `unverified`, không `hidden`, không `coordPrecision: 'xa'`; không buổi nào quá tải theo `slotLoad`; không chạy ngược hướng; buổi tối dùng quán đã xác minh; có ít nhất một buổi tối ở Arul House hoặc đường Nguyễn Khuyến. Bảo tàng Đắk Lắk nghỉ thứ Hai. Test khoá các điều này.
+- `guide.json` từ `cam-nang.json`: bỏ nguồn `thienhanhhospital.com` (trang có dấu hiệu bị tấn công) và bỏ dữ kiện chỉ dựa vào nguồn đó; bỏ số liệu không có nguồn; cập nhật theo vòng xác minh 2 (thuê xe, thuyền hồ Lắk, buổi tối, quán). Bỏ câu "Nhớ đi trước 20:00". Thêm mục `buoi-toi` từ `eveningOptions`.
+- `guide.ts` xuất kiểu và dữ liệu đã nối phần văn hoá từ `culture.ts` (id mục giữ nguyên). Validator: id điểm tồn tại và không `hidden`, `sourceIds` tồn tại, nguồn là URL https, ảnh có file thật.
+
+## Task 7b: Giao diện Cẩm nang
+
+**File:** mới `src/ui/guide/*` kèm CSS và test; bỏ `CultureGuide` khi không còn dùng.
+
+- Theo thiết kế mục 4 và 5: ba ô số khẩn cấp là link `tel:`; danh sách mục có câu trả lời ngắn, mở ra có nội dung, nguồn và "Kiểm tra ngày 24/12/2026"; biểu đồ thời gian lái từ BMT tính từ `driveMinutes`; điểm được nhắc tới bấm vào là mở trên Khám phá; route `#/cam-nang/<id>` mở đúng mục.
 
 ## Task 8: Chuẩn bị
 
