@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GUIDE, type GuideSection } from '../../content/guide';
 import Icon from '../Icon';
 import GuideSectionRow from './GuideSectionRow';
@@ -26,15 +26,25 @@ export interface GuideViewProps {
 export default function GuideView({ sections = GUIDE, sectionId, onSectionChange, onOpenPlace }: GuideViewProps) {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const searching = query.trim() !== '';
   const matches = searchGuide(sections.filter((s) => s.sources.length > 0), query);
+  // Chỉ khi địa chỉ đổi (kể cả lần đầu), không phải khi dòng hiện lại sau lúc tìm: đưa đầu mục lên trên,
+  // vì mục vừa đóng phía trên làm trang xê đi.
+  useEffect(() => {
+    const rows = [...(root.current?.querySelectorAll<HTMLElement>('[data-section]') ?? [])];
+    const row = rows.find((el) => el.dataset.section === sectionId);
+    row?.querySelector<HTMLButtonElement>('h4 button')?.focus({ preventScroll: true });
+    row?.scrollIntoView?.({ block: 'start' });
+  }, [sectionId]);
+
   const clear = () => {
     setQuery('');
     input.current?.focus();
   };
 
   return (
-    <div className="cn">
+    <div ref={root} className="cn">
       <h2 className="khu__ten">Cẩm nang</h2>
       <ul className="cn-goi" aria-label="Số khẩn cấp">
         {EMERGENCY.map((e) => (

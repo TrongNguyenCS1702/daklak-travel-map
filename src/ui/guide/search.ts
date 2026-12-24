@@ -1,4 +1,4 @@
-/** Tìm trong cẩm nang, bỏ dấu: một mục khớp khi có một dòng chứa đủ mọi từ. */
+/** Tìm trong cẩm nang, bỏ dấu: một mục khớp khi tiêu đề cùng một dòng của nó chứa đủ mọi từ. */
 import type { GuideBlock, GuideSection } from '../../content/guide';
 import { normalizeVi } from '../../lib/search';
 
@@ -52,13 +52,16 @@ function snippet(line: string, query: string): string {
 export function searchGuide(sections: GuideSection[], query: string): GuideMatch[] {
   const wanted = words(query);
   if (!wanted.length) return sections.map((section) => ({ section, line: null }));
-  const has = (line: string) => {
-    const flat = normalizeVi(line);
+  const has = (text: string) => {
+    const flat = normalizeVi(text);
     return wanted.every((w) => flat.includes(w));
   };
   return sections.flatMap<GuideMatch>((section) => {
-    const line = section.blocks.flatMap(blockLines).find(has);
-    if (line) return [{ section, line: snippet(line, query) }];
-    return has(section.title) || has(section.summary) ? [{ section, line: null }] : [];
+    const lines = section.blocks.flatMap(blockLines);
+    const own = lines.find(has);
+    if (own) return [{ section, line: snippet(own, query) }];
+    if (has(section.title) || has(section.summary)) return [{ section, line: null }];
+    const joined = lines.find((line) => has(`${section.title} ${line}`));
+    return joined ? [{ section, line: snippet(joined, query) }] : [];
   });
 }

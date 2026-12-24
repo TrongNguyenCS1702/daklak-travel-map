@@ -2,6 +2,7 @@ import type { GuideBlock, GuideItem } from '../../content/guide';
 import { PLACES } from '../../data/places';
 import Icon from '../Icon';
 import { renderMarkdown } from '../miniMarkdown';
+import { linkPhones } from './phones';
 
 const PLACE_NAME = new Map(PLACES.map((p) => [p.id, p.name]));
 
@@ -9,8 +10,8 @@ function Item({ item, onOpenPlace }: { item: GuideItem; onOpenPlace: (id: string
   return (
     <li>
       <p>
-        <strong>{item.label}</strong>
-        {item.detail && <span>{item.detail}</span>}
+        <strong>{linkPhones(item.label)}</strong>
+        {item.detail && <span>{linkPhones(item.detail)}</span>}
       </p>
       {item.placeIds && (
         <div className="cn-diem">
@@ -34,7 +35,7 @@ export default function GuideBlocks({ blocks, onOpenPlace }: { blocks: GuideBloc
         <div key={i} className={`cn-khoi cn-khoi--${b.type}`}>
           {b.title && <h5>{b.title}</h5>}
           {b.type === 'text' ? (
-            <p>{b.text}</p>
+            <p>{linkPhones(b.text)}</p>
           ) : b.type === 'markdown' ? (
             <div className="cn-bai">{renderMarkdown(b.text)}</div>
           ) : (

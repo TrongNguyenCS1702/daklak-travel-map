@@ -30,7 +30,7 @@ export default function DriveChart() {
           </li>
         ))}
       </ul>
-      <p className="cn-phu">Tính từ dữ liệu đường OSRM, đã cộng thêm cho đường tỉnh. Đi thực tế có thể lâu hơn.</p>
+      <p className="cn-phu">Ước tính từ dữ liệu bản đồ, đã cộng thêm cho đường tỉnh. Đi thực tế có thể lâu hơn.</p>
     </div>
   );
 }

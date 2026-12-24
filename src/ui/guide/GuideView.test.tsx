@@ -97,6 +97,7 @@ describe('GuideView', () => {
     const open = within(article(container, 'toi-bmt'));
     expect(open.getByRole('heading', { level: 5, name: 'Máy bay' })).toBeInTheDocument();
     expect(open.getByText('Kiểm tra ngày 24/12/2026')).toBeInTheDocument();
+    fireEvent.click(open.getByRole('button', { name: /^Nguồn \(/ }));
     const link = open.getByRole('link', { name: /grab\.com/ });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noreferrer noopener');
@@ -111,7 +112,7 @@ describe('GuideView', () => {
     }
     const { container } = render(<Harness sections={[{ ...GUIDE[0], sources: [] }, GUIDE[1]]} />);
     expect(article(container, GUIDE[0].id)).toBeNull();
-  });
+  }, 30_000); // Dựng lần lượt mọi mục: máy đang bận thì quá 5 giây.
 
   it('renders culture markdown bullets and bold, and photos with their credit', () => {
     const { container } = render(<Harness start="nha-dai" />);
@@ -125,9 +126,51 @@ describe('GuideView', () => {
 
   it('has a button for each mentioned place that opens it', () => {
     const { container } = render(<Harness start="ngu-o-dau" />);
-    const name = PLACES.find((p) => p.id === 'ako-dhong')!.name;
-    fireEvent.click(within(article(container, 'ngu-o-dau')).getByRole('button', { name: new RegExp(name) }));
-    expect(openPlace).toHaveBeenCalledWith('ako-dhong');
+    const ids = GUIDE.find((s) => s.id === 'ngu-o-dau')!.blocks.flatMap((b) =>
+      'items' in b ? b.items.flatMap((i) => i.placeIds ?? []) : [],
+    );
+    expect(ids.length).toBeGreaterThan(5);
+    const buttons = [...article(container, 'ngu-o-dau').querySelectorAll<HTMLButtonElement>('.cn-diem button')];
+    expect(buttons.map((b) => b.textContent)).toEqual(
+      ids.map((id) => `Xem trên bản đồ: ${PLACES.find((p) => p.id === id)!.name}`),
+    );
+    buttons.forEach((b) => fireEvent.click(b));
+    expect(openPlace.mock.calls).toEqual(ids.map((id) => [id]));
+  });
+
+  it('keeps focus in the search field when the open section comes back into the results', () => {
+    render(<Harness start="an-gi" />);
+    const box = screen.getByRole('searchbox');
+    box.focus();
+    scroll.mockClear();
+    search('xyzq');
+    search('');
+    expect(toggle('an-gi')).toHaveAttribute('aria-expanded', 'true');
+    expect(box).toHaveFocus();
+    search('xyzq');
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá chữ đang tìm' }));
+    expect(box).toHaveFocus();
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it('keeps the sources behind a button with their count, the check date outside', () => {
+    const { container } = render(<Harness start="di-lai" />);
+    const count = GUIDE.find((s) => s.id === 'di-lai')!.sources.length;
+    const open = within(article(container, 'di-lai'));
+    const button = open.getByRole('button', { name: `Nguồn (${count})` });
+    const list = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(list).not.toBeVisible();
+    expect(open.getByText('Kiểm tra ngày 24/12/2026')).toBeVisible();
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(list).toBeVisible();
+    expect(within(list).getAllByRole('link')).toHaveLength(count);
+  });
+
+  it('makes phone numbers in the text callable', () => {
+    render(<Harness start="di-lai" />);
+    expect(screen.getByRole('link', { name: '0866 526 439' })).toHaveAttribute('href', 'tel:0866526439');
   });
 
   it('shows estimated driving times from BMT as a list in the getting-around section', () => {

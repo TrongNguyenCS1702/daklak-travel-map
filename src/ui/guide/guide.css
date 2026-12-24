@@ -80,11 +80,19 @@
 .cn-anh img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--bo-anh); background: var(--suong); }
 .cn-anh a { display: flex; align-items: center; min-height: 44px; color: var(--muc-2); font: 400 12px/17px var(--chu); }
 
+.cn-nguon h5 { margin: 0; }
+.cn-nguon h5 button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
+  font: inherit; cursor: pointer;
+}
 .cn-nguon a {
   display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 0;
   font-size: 14px; line-height: 20px; text-decoration: none; overflow-wrap: anywhere;
 }
 .cn-nguon b { font-weight: 600; text-decoration: underline; }
 .cn-nguon a span { color: var(--muc-2); }
+
+/* Đệm dọc của chữ trong dòng nới vùng chạm lên 44px mà không đẩy các dòng ra. */
+.cn-goi-so { position: relative; padding: 13px 0; font-weight: 600; white-space: nowrap; }
 
 .cn-trong { display: grid; justify-items: start; gap: 12px; margin-top: 24px; }

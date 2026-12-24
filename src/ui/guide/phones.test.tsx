@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { linkPhones } from './phones';
+
+const links = (text: string) => {
+  const { container, unmount } = render(<p>{linkPhones(text)}</p>);
+  expect(container.textContent).toBe(text);
+  const found = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
+  unmount();
+  return found;
+};
+
+describe('linkPhones', () => {
+  it.each([
+    ['Gọi 0866 526 439.', '0866 526 439', 'tel:0866526439'],
+    ['ĐT 0262 3851 135, cấp cứu 24/24', '0262 3851 135', 'tel:02623851135'],
+    ['Số 0262.385.1135.', '0262.385.1135', 'tel:02623851135'],
+    ['Zalo 0905-123-456 đến 22h', '0905-123-456', 'tel:0905123456'],
+    ['Gọi +84 866 526 439 đặt xe', '+84 866 526 439', 'tel:+84866526439'],
+    ['+84262 3851 135', '+84262 3851 135', 'tel:+842623851135'],
+    ['(0866526439) 2 xe', '0866526439', 'tel:0866526439'],
+  ])('links the number in %j', (text, shown, href) => {
+    expect(links(text)).toEqual([[shown, href]]);
+  });
+
+  it('links two numbers in one line', () => {
+    expect(links('ĐT 0262 3851 135, hotline 0262 3841 649.')).toHaveLength(2);
+  });
+
+  it.each([
+    'Khoảng 600.000-900.000đ/ngày, 7 chỗ khoảng 800.000-1.100.000đ.',
+    '18.040đ/lít (vùng 1), 18.400đ/lít (vùng 2).',
+    'Giá 0.900.000.000đ',
+    '0900 000 000đ',
+    'Kỳ giá từ 15h ngày 17/12/2026',
+    'Từ 2016 đến 2026, tức 2016-2026',
+    'Ngày 08.09.2026-10.09.2026',
+    'Ngày 08-09-2026',
+    '7:00-17:00, 0-14 tuổi',
+    'B04-L13 Lê Vụ',
+    'Mã 10866526439',
+    'Gọi 113, 114 hoặc 115',
+  ])('leaves %j alone', (text) => {
+    expect(links(text)).toEqual([]);
+  });
+
+  it('gives the link no extra accessible text', () => {
+    render(<p>{linkPhones('Gọi 0866 526 439')}</p>);
+    expect(screen.getByRole('link')).toHaveAccessibleName('0866 526 439');
+  });
+});

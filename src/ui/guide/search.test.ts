@@ -46,6 +46,13 @@ describe('searchGuide', () => {
     expect(ids('diesel nhan')).toEqual([]);
   });
 
+  it('counts the section title together with each line', () => {
+    const [hit] = searchGuide(data, 'đi lại diesel');
+    expect(hit.section.id).toBe('di-lai');
+    expect(hit.line).toBe('Dầu diesel: Giá đổi theo kỳ.');
+    expect(ids('mục mua nhãn')).toEqual(['mua']);
+  });
+
   it('shows no extra line when only the title or summary matches', () => {
     expect(searchGuide(data, 'vung')[0].line).toBeNull();
   });
