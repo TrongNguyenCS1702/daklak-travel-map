@@ -23,7 +23,7 @@ export default function App() {
   const { plan } = session;
   const nav = useRoute();
   const { route } = nav;
-  const selected = (route.area === 'kham-pha' && PLACES.find((p) => p.id === route.placeId)) || null;
+  const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);

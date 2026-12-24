@@ -68,6 +68,19 @@
   position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   border: 0; border-radius: var(--bo-nut); background: var(--giay); color: var(--xanh); box-shadow: var(--noi); cursor: pointer;
 }
+.the__gc {
+  position: absolute; top: 0; left: 0; right: 0; height: 174px; display: flex; align-items: flex-end;
+  overflow: hidden; border-radius: var(--bo-anh); pointer-events: none;
+}
+.kp__luoi .the__gc { height: auto; aspect-ratio: 290 / 174; }
+.kp__dai .the__gc { height: 156px; }
+/* Nền tối đủ đậm để chữ trắng đọc được cả trên ảnh trắng. */
+.the__gc > span {
+  /* Thẻ hẹp thì xuống hai dòng để còn thấy tên giấy phép. Đệm bằng viền để dòng thứ ba không ló ra. */
+  flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere; border: solid transparent; border-width: 2px 10px 3px;
+  background: rgba(42, 29, 24, 0.78); color: var(--giay); font-size: 12px; line-height: 17px;
+}
 .the__mo:focus-visible { outline: 0; }
 .the__mo:focus-visible .the__o, .the--chon .the__o { outline: 3px solid var(--xanh); outline-offset: 3px; }
 /* Dải ngang cắt phần tràn: viền chọn phải nằm trong. */

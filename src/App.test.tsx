@@ -99,6 +99,17 @@ describe('map fallback', () => {
   });
 });
 
+describe('hidden places', () => {
+  it.each(['cho-dem-bmt', 'banh-uot-ba-tui', 'khong-co'])('a link to %s falls back to the list', (id) => {
+    openLink(`#/kham-pha/${id}`);
+    render(<App />);
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Thêm vào lịch' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'bản đồ giả' })).toHaveAttribute('data-selected', '');
+    expect(window.location.hash).toBe('#/kham-pha');
+  });
+});
+
 describe('shell', () => {
   const tab = (name: string) => screen.getByRole('link', { name });
   const fakeMap = () => screen.getByRole('button', { name: 'bản đồ giả' });
