@@ -124,7 +124,13 @@ export default function App() {
       {route.area === 'lich-trinh' && (
         <ItineraryArea plan={plan} places={PLACES} onChange={session.change} onOpenPlace={openPlace} day={route.day} />
       )}
-      {route.area === 'cam-nang' && <GuideArea sectionId={route.sectionId ?? null} />}
+      {route.area === 'cam-nang' && (
+        <GuideArea
+          sectionId={route.sectionId ?? null}
+          onSectionChange={(id) => nav.replace({ area: 'cam-nang', sectionId: id ?? undefined })}
+          onOpenPlace={openPlace}
+        />
+      )}
       {route.area === 'chuan-bi' && <PrepareArea />}
     </Sheet>
   );
