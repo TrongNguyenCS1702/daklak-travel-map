@@ -25,3 +25,4 @@ Ghi ngày 25/12/2026, sau đợt nâng cấp trên nhánh `nang-cap-trai-nghiem`
 13. **Thay ảnh thì phải đổi tên file.** Máy đã lưu ảnh cũ sẽ còn hiện ảnh cũ nếu tên giữ nguyên.
 14. **Tắt phần chạy khi mất sóng nếu gặp trục trặc:** đổi `src/offline/switch.json` thành `{"off": true}`, commit rồi đưa lên web. Máy đã cài sẽ tự gỡ.
 15. **Bản đồ nền cần mạng.** Khi mất sóng vẫn xem được lịch, cẩm nang và chi tiết điểm, còn bản đồ thì chỉ hiện phần trình duyệt còn giữ.
+16. **Ba lỗi hiếm còn lại từ lần soát cuối.** (a) Máy đầy bộ nhớ, đang sửa lịch rồi mở một link lịch khác trong cùng tab và bấm "Giữ lịch của mình" thì mất phần chưa lưu được (`usePlanSession.ts`). (b) Sửa cùng một ô giá ở hai tab thì ô ở tab cũ còn hiện số cũ, tổng tiền vẫn đúng (`BudgetRowItem.tsx`). (c) Bấm "Hoàn tác" rồi chạm ngay vào ô nhập trong tích tắc thì có thể bị mất con trỏ (`focusSoon.ts`).
