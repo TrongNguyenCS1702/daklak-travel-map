@@ -458,3 +458,39 @@ describe('fixed start time on the board', () => {
     expect(screen.getByText('Tour này chạy buổi sáng, 8:00')).toBeInTheDocument();
   });
 });
+
+describe('lunch break', () => {
+  const lunch = () => document.querySelector('.nghitrua');
+
+  it('shows the real gap between morning and afternoon, with a link to what to eat', () => {
+    const onOpenGuide = vi.fn();
+    show(planOf({ '1-sang': ['a', 'b'] }), { onOpenGuide });
+    expect(lunch()).toHaveTextContent('Nghỉ trưa10:25–13:30');
+    const link = screen.getByRole('link', { name: 'Ăn gì gần đây' });
+    expect(link).toHaveAttribute('href', '#/cam-nang/an-gi');
+    fireEvent.click(link);
+    expect(onOpenGuide).toHaveBeenCalledWith('an-gi');
+    expect(lunch()!.closest('[data-item], [data-drop]')).toBeNull();
+  });
+  it('is hidden when the gap is under half an hour, or there is no morning', () => {
+    show(planOf({ '1-sang': ['c', 'a'] }));
+    expect(lunch()).toBeNull();
+    cleanup();
+    show(planOf({ '1-chieu': ['a'] }));
+    expect(lunch()).toBeNull();
+  });
+});
+
+describe('dropping outside a slot', () => {
+  it('says nothing changed', () => {
+    const onNotice = vi.fn();
+    show(planOf({ '1-sang': ['a'] }), { onNotice });
+    // Dưới ngón tay không phải buổi nào.
+    Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => [document.body] });
+    fireEvent.pointerDown(handle('Điểm A'), { clientX: 0, clientY: 0, pointerId: 1, button: 0 });
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 40, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 40, clientY: 40, pointerId: 1 });
+    expect(onNotice).toHaveBeenCalledWith('Chưa đổi gì. Thả vào một buổi.');
+    expect(labels).toEqual([]);
+  });
+});

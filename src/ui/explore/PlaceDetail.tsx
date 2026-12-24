@@ -21,6 +21,7 @@ export interface PlaceDetailProps {
   compact?: boolean;
   onClose: () => void;
   backLabel?: string;
+  trial?: boolean;
   onPickSlot: () => void;
   onRemove: () => void;
   onOpenCulture: (id: CultureSectionId) => void;
@@ -105,7 +106,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               <span>Chơi {playTime(place.durationMin)}</span>
             </li>
           </ul>
-          <PlanStatus place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
+          <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
           <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
         </div>
       </div>

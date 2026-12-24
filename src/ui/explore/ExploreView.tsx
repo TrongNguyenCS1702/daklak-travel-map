@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Category, Place } from '../../data/types';
 import { focusSoon } from '../../lib/focusSoon';
 import { placeAt, type Plan } from '../../lib/itinerary';
+import Icon from '../Icon';
 import PlaceCard from './PlaceCard';
 import { FilterChips, SearchBox } from './SearchFilter';
 
@@ -28,6 +29,10 @@ export interface ExploreViewProps {
   /** Chữ trên chip cụm, null là không lọc theo cụm. */
   cluster?: string | null;
   onClearCluster?: () => void;
+  /** Lịch đang xem mới là gợi ý: thẻ không gắn nhãn ngày. */
+  trial?: boolean;
+  /** Lần đầu mở: một câu nói site này làm gì; có hàm này là còn hiện. */
+  onDismissIntro?: () => void;
 }
 
 /** Thẻ sát mép trái dải nhất. */
@@ -63,6 +68,21 @@ export default function ExploreView(props: ExploreViewProps) {
   return (
     <div className={`kp${strip ? ' kp--dai' : ''}`}>
       <SearchBox query={query} onQuery={props.onQuery} floating={props.floating} />
+      {props.onDismissIntro && (
+        <div className="kp__gioi">
+          <p>Chọn chỗ đi, xếp lịch 2–3 ngày quanh Buôn Ma Thuột, xem cẩm nang và chuẩn bị đồ.</p>
+          <button
+            type="button"
+            aria-label="Đóng lời giới thiệu"
+            onClick={() => {
+              props.onDismissIntro?.();
+              focusSoon('.loc .chip', { preventScroll: true });
+            }}
+          >
+            <Icon name="dong" size={20} />
+          </button>
+        </div>
+      )}
       <FilterChips value={categories} onChange={props.onCategories} cluster={cluster} onClearCluster={props.onClearCluster} />
       {/* Chỗ đứng của focus khi điểm vừa xem không còn trong danh sách; chỉ hiện khi đang được focus. */}
       <h2 className="kp__dau" tabIndex={-1}>
@@ -115,7 +135,7 @@ export default function ExploreView(props: ExploreViewProps) {
                 // Dải ngang thấy được hai thẻ, lưới thấy được bốn.
                 eager={i < (strip ? 2 : 4)}
                 place={p}
-                at={placeAt(props.plan, p.id)}
+                at={props.trial ? null : placeAt(props.plan, p.id)}
                 marked={props.hoveredId === p.id}
                 drive={props.drive}
                 onOpen={props.onOpen}

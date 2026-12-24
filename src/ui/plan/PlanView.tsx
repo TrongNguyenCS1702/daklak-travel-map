@@ -55,6 +55,10 @@ export interface PlanViewProps {
   onWide?: (wide: boolean) => void;
   /** Sang Chuẩn bị để chọn ngày đi. */
   onPickDate?: () => void;
+  /** Mở một mục Cẩm nang. */
+  onOpenGuide?: (id: 'an-gi') => void;
+  /** Câu báo cho việc không đổi gì. */
+  onNotice?: (text: string) => void;
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
@@ -111,7 +115,7 @@ export default function PlanView(props: PlanViewProps) {
     const same = placeAt(now, id) === to.slot;
     edit(next, same ? `Đã đổi thứ tự ${name}.` : movedText(name, to.slot));
   };
-  const { drag, startDrag, wasDragged } = useDragItem(latest, root, drop);
+  const { drag, startDrag, wasDragged } = useDragItem(latest, root, drop, () => props.onNotice?.('Chưa đổi gì. Thả vào một buổi.'));
 
   useEffect(() => {
     if (!focusNext.current) return;
@@ -145,6 +149,7 @@ export default function PlanView(props: PlanViewProps) {
     move,
     remove,
     openPlace: props.onOpenPlace,
+    openGuide: props.onOpenGuide,
     focusPlace: (id) => {
       const place = byId.get(id);
       if (place && !place.hidden) props.onFocusPlace?.(id);

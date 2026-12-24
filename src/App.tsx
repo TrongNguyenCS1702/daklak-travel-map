@@ -5,6 +5,7 @@ import { usePlanSession } from './lib/usePlanSession';
 import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
 import { focusSoon } from './lib/focusSoon';
+import { closeIntro, introClosed } from './lib/intro';
 import { isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import { planStops } from './lib/planStops';
@@ -74,11 +75,28 @@ export default function App() {
   }, [session.linkResolved, nav.replace]);
 
   const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
-  const stops = planStops(plan).filter((s) => !ROUGH.has(s.id));
+  // Ở Khám phá, lịch gợi ý chưa nhận thì cột mốc không đeo số ngày.
+  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(plan).filter((s) => !ROUGH.has(s.id));
   /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
   const [allDays, setAllDays] = useState(false);
   /** Dòng lịch đã mở trang chi tiết: đóng lại thì focus về đúng dòng đó. */
   const openedFromBoard = useRef<string | null>(null);
+  const [intro, setIntro] = useState(() => !introClosed());
+  const dismissIntro = () => {
+    closeIntro();
+    setIntro(false);
+  };
+  useEffect(() => {
+    document.title = `${selected?.name ?? AREA_LABEL[route.area]} · Đắk Lắk`;
+  }, [route.area, selected]);
+  // Báo "không có địa điểm" chỉ cho tới khi đi chỗ khác.
+  const arrived = useRef<string | null>(null);
+  useEffect(() => {
+    if (!nav.missingPlace) return void (arrived.current = null);
+    const at = `${route.area}/${selected?.id ?? ''}`;
+    if (arrived.current === null) arrived.current = at;
+    else if (arrived.current !== at) nav.dismissMissing();
+  }, [nav.missingPlace, route.area, selected?.id, nav.dismissMissing]);
   const openPlace = (id: string) => {
     openedFromBoard.current = route.area === 'lich-trinh' ? id : null;
     sheet.resetDetail();
@@ -119,7 +137,9 @@ export default function App() {
             ? 'Link lịch trình bị thiếu hoặc hỏng'
             : session.damaged
               ? 'Lịch đã lưu trên máy bị hỏng nên chưa đọc được. Bản gốc vẫn được giữ lại.'
-              : ''
+              : nav.missingPlace
+                ? 'Không có địa điểm này nữa.'
+                : ''
       }
     >
       {session.viewingShared ? (
@@ -136,7 +156,7 @@ export default function App() {
           type="button"
           className="btn btn--ghost"
           onClick={() => {
-            (session.linkError ? session.dismissLinkError : session.dismissDamaged)();
+            (session.linkError ? session.dismissLinkError : session.damaged ? session.dismissDamaged : nav.dismissMissing)();
             focusSoon('#noi-dung', { preventScroll: true });
           }}
           aria-label="Đóng thông báo"
@@ -181,6 +201,8 @@ export default function App() {
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
           backLabel={backLabel}
+          trial={session.trial}
+          onDismissIntro={intro && session.trial ? dismissIntro : undefined}
           onChangePlan={changeFromExplore}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
           onShowOnMap={() => sheet.setLevel('thap')}
@@ -208,6 +230,8 @@ export default function App() {
           onStartEmpty={session.startEmpty}
           onPreviewDays={session.previewDays}
           onOpenPlace={openPlace}
+          onOpenGuide={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
+          onNotice={session.notify}
           undoLabel={session.undoLabel}
           onUndo={session.undo}
         />

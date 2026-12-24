@@ -9,10 +9,11 @@ export interface PlanStatusProps {
   known: Place[];
   drive: (a: string, b: string) => number;
   onRemove: () => void;
+  trial?: boolean;
 }
 
 /** Điểm đang nằm ở đâu trong lịch, kèm nút bỏ. */
-export default function PlanStatus({ place, plan, known, drive, onRemove }: PlanStatusProps) {
+export default function PlanStatus({ place, plan, known, drive, onRemove, trial }: PlanStatusProps) {
   const at = placeAt(plan, place.id);
   if (!at) return null;
   const day = at === 'unscheduled' ? 0 : dayOf(at);
@@ -27,6 +28,7 @@ export default function PlanStatus({ place, plan, known, drive, onRemove }: Plan
         </span>
       )}
       <p>
+        {trial && <span>Trong lịch gợi ý, chưa lưu:</span>}
         <b>{at === 'unscheduled' ? 'Chưa xếp vào buổi nào' : slotText(at)}</b>
         {time && <span>{`${fmtClock(time.startMin)}–${fmtClock(time.leaveMin)}`}</span>}
         {tour && <span className={tour.warn ? 'tt__tre' : undefined}>{tour.text}</span>}

@@ -578,3 +578,68 @@ describe('focus never falls to the page body', () => {
     await focused(() => screen.getByRole('button', { name: /^Hồ Lắk/ }));
   });
 });
+
+describe('first visit', () => {
+  const LINE = 'Chọn chỗ đi, xếp lịch 2–3 ngày quanh Buôn Ma Thuột, xem cẩm nang và chuẩn bị đồ.';
+
+  it('says what the site is, once, until it is dismissed', () => {
+    render(<App />);
+    expect(screen.getByText(LINE)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng lời giới thiệu' }));
+    expect(screen.queryByText(LINE)).toBeNull();
+    cleanup();
+    render(<App />);
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+  it('is not shown to someone with a plan', () => {
+    storePlan(mine);
+    render(<App />);
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+  it('puts no day badge on cards or pins while the plan is only a trial', () => {
+    render(<App />);
+    expect(document.querySelector('.the__nhan .nhan:not(.nhan--luu-y)')).toBeNull();
+    expect(map.props.stops).toEqual([]);
+    fireEvent.click(screen.getByRole('link', { name: 'Lịch trình' }));
+    expect(map.props.stops.length).toBeGreaterThan(0);
+  });
+});
+
+describe('shell details', () => {
+  it('says so when the address names a place that does not exist', () => {
+    openLink('#/kham-pha/khong-co');
+    render(<App />);
+    expect(screen.getByText('Không có địa điểm này nữa.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo' }));
+    expect(screen.queryByText('Không có địa điểm này nữa.')).toBeNull();
+  });
+  it('names the document after the area and the open place', () => {
+    render(<App />);
+    expect(document.title).toBe('Khám phá · Đắk Lắk');
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
+    expect(document.title).toMatch(/^Hồ Lắk.* · Đắk Lắk$/);
+    fireEvent.click(screen.getByRole('link', { name: 'Cẩm nang' }));
+    expect(document.title).toBe('Cẩm nang · Đắk Lắk');
+  });
+  it('has a skip link to the content, before the tabs', () => {
+    render(<App />);
+    const skip = screen.getByRole('link', { name: 'Tới nội dung' });
+    expect(document.querySelector('.khung a')).toBe(skip);
+    fireEvent.click(skip);
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+  it('puts the floating search box before the panel, so Tab reaches it first', () => {
+    render(<App />);
+    const box = screen.getByRole('searchbox');
+    const card = screen.getByRole('button', { name: /^Hồ Lắk/ });
+    expect(box.closest('.khung__chinh')).not.toBeNull();
+    expect(box.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it('raises the sheet when the keyboard reaches the text of a place', () => {
+    openLink('#/kham-pha/ho-lak');
+    render(<App />);
+    expect(document.querySelector('.tam--vua')).not.toBeNull();
+    act(() => screen.getAllByRole('link').find((a) => a.closest('.ct__nguon'))!.focus());
+    expect(document.querySelector('.tam--cao')).not.toBeNull();
+  });
+});

@@ -24,7 +24,8 @@ export function SearchBox({ query, onQuery, floating }: SearchBoxProps) {
   const input = useRef<HTMLInputElement>(null);
   const [host, setHost] = useState<Element | null>(null);
   useLayoutEffect(() => {
-    setHost(floating ? (anchor.current?.closest('.khung__chinh') ?? null) : null);
+    const main = floating ? anchor.current?.closest('.khung__chinh') : null;
+    setHost(main?.querySelector(':scope > .khung__tim') ?? main ?? null);
   }, [floating]);
 
   const box = (

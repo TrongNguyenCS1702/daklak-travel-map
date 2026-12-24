@@ -25,8 +25,8 @@
 /* Chưa ở mức cao: vuốt dọc là kéo tấm, nội dung đứng yên. */
 .tam--thap .tam__than, .tam--vua .tam__than { touch-action: pan-x; overflow: hidden; }
 .tam--thap .tam__than *, .tam--vua .tam__than * { overscroll-behavior: none; touch-action: pan-x; }
-.tam--thap .tam__than :where(.khu__cuon, .panel__scroll, .sheet__scroll, .placelist),
-.tam--vua .tam__than :where(.khu__cuon, .panel__scroll, .sheet__scroll, .placelist) { overflow-y: hidden; }
+.tam--thap .tam__than :where(.khu__cuon),
+.tam--vua .tam__than :where(.khu__cuon) { overflow-y: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .tam--sheet { transition: none; }

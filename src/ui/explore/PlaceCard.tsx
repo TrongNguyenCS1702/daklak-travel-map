@@ -73,7 +73,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
       {/* Nằm ngoài nút, phủ đúng khung ảnh; bấm xuyên qua được. Bản đầy đủ kèm liên kết ở trang chi tiết. */}
       {credit && (
         <span className="the__gc">
-          <span title={credit}>{credit}</span>
+          <span>{credit}</span>
         </span>
       )}
       {!at && (

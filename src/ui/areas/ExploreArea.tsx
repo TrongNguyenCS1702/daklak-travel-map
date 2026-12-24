@@ -41,6 +41,8 @@ export interface ExploreAreaProps {
   drive?: (a: string, b: string) => number;
   /** Chữ của nút quay lại, khi điểm được mở từ khu khác. */
   backLabel?: string;
+  trial?: boolean;
+  onDismissIntro?: () => void;
 }
 
 /** Khu Khám phá: danh sách thẻ, trang chi tiết nằm đè lên để giữ vị trí cuộn, lớp chọn buổi. */
@@ -83,6 +85,8 @@ export default function ExploreArea(props: ExploreAreaProps) {
           onFocusPlace={props.onFocusPlace}
           cluster={props.cluster}
           onClearCluster={props.onClearCluster}
+          trial={props.trial}
+          onDismissIntro={props.onDismissIntro}
         />
       </div>
       {selected && (
@@ -96,6 +100,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
             compact={floating && props.level === 'thap'}
             onShowOnMap={floating ? props.onShowOnMap : undefined}
             backLabel={props.backLabel}
+            trial={props.trial}
             onClose={props.onClosePlace}
             onPickSlot={() => setPicking(selected)}
             onRemove={() => remove(selected)}

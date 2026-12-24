@@ -21,8 +21,8 @@
 /* Cột mốc đang chọn có z-index riêng: nhốt trong khung bản đồ để không đè lên tấm kéo. */
 .khung__bando { isolation: isolate; }
 /* Ô tìm nổi chiếm mép trên của bản đồ: cột nút và ô báo lỗi lùi xuống. Ghi công nằm trên mép tấm kéo. */
-.khung__chinh:has(> .tim--noi) :is(.home-btn, .maploi) { top: 72px; }
-.khung__chinh:has(> .tim--noi) .ba-d { top: 124px; }
+.khung__chinh:has(.tim--noi) :is(.home-btn, .maploi) { top: 72px; }
+.khung__chinh:has(.tim--noi) .ba-d { top: 124px; }
 
 .kp { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .loc { flex: none; display: flex; gap: 8px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
@@ -40,6 +40,9 @@
 .loc .chip:focus-visible { outline-offset: -3px; }
 .loc .chip[aria-pressed='true']:focus-visible { outline-color: var(--giay); }
 
+.kp__gioi { flex: none; display: flex; align-items: center; gap: 4px; margin: 0 16px 6px; padding: 2px 0 2px 12px; border-radius: var(--bo-nut); background: var(--suong); }
+.kp__gioi p { flex: 1; min-width: 0; margin: 0; padding: 4px 0; font-size: 14px; line-height: 1.4; }
+.kp__gioi button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--bo-nut); background: none; cursor: pointer; }
 .kp__dau { flex: none; margin: 4px 16px 0; font: 700 17px/1.3 var(--chu); }
 .kp__dau:not(:focus) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .kp__so { flex: none; margin: 4px 16px 0; color: var(--muc-2); font-size: 15px; line-height: 20px; }

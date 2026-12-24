@@ -1,9 +1,11 @@
+import { Fragment } from 'react';
 import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber } from '../../lib/itinerary';
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
-import { fmtClock } from '../../lib/timeline';
+import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
 import Icon from '../Icon';
+import LunchBreak from './LunchBreak';
 import { useBoard } from './board';
 import SlotBlock from './SlotBlock';
 
@@ -11,7 +13,7 @@ import SlotBlock from './SlotBlock';
 const STARTS = Array.from({ length: 11 }, (_, i) => 300 + i * 30);
 
 export default function DayColumn({ day }: { day: DayNumber }) {
-  const { plan, places: all, byId, edit } = useBoard();
+  const { plan, places: all, byId, drive, edit } = useBoard();
   const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
   const stops = planStops(plan, all).filter((s) => s.day === day);
   const orders = new Map(stops.map((s) => [s.id, s.order]));
@@ -24,6 +26,10 @@ export default function DayColumn({ day }: { day: DayNumber }) {
   const starts = STARTS.includes(start) ? STARTS : [...STARTS, start].sort((a, b) => a - b);
   // Đường về chỉ được tính khi buổi cuối ngày có điểm.
   const noWayBack = places.length > 0 && !plan.slots[keys[keys.length - 1]]?.length;
+
+  // Khoảng thật giữa lúc xong buổi sáng và lúc buổi chiều bắt đầu; dưới nửa tiếng thì thôi.
+  const lunchFrom = keys.includes(`${day}-chieu`) ? slotTimeline(plan, `${day}-sang`, all, drive).at(-1)?.leaveMin : undefined;
+  const lunchTo = lunchFrom === undefined ? 0 : slotStart(plan, `${day}-chieu`, all, drive);
 
   return (
     <section className={`ngay ngay--${day}`}>
@@ -51,7 +57,10 @@ export default function DayColumn({ day }: { day: DayNumber }) {
         </select>
       </div>
       {keys.map((k) => (
-        <SlotBlock key={k} slotKey={k} orders={orders} />
+        <Fragment key={k}>
+          {k === `${day}-chieu` && lunchFrom !== undefined && lunchTo - lunchFrom >= 30 && <LunchBreak from={lunchFrom} to={lunchTo} />}
+          <SlotBlock slotKey={k} orders={orders} />
+        </Fragment>
       ))}
       {noWayBack && <p className="ngay__ghi">Chưa tính đường về.</p>}
       {route && (

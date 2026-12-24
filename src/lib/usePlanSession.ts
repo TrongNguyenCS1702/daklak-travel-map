@@ -134,6 +134,8 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     },
     undoLabel,
     message,
+    /** Câu báo cho việc không đổi gì. */
+    notify: useCallback((text: string) => say(text, false), [say]),
     clearMessage: useCallback(() => setMessage(null), []),
     trial,
     accept: () => {

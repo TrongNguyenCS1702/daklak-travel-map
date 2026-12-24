@@ -9,6 +9,14 @@
 .khung__chinh { grid-area: chinh; position: relative; min-height: 0; min-width: 0; overflow: hidden; }
 .khung__bando { position: absolute; inset: 0; background: var(--nen-ban-do); }
 
+.khung__tim { display: contents; }
+/* Chỉ hiện khi đang được focus bằng bàn phím. */
+.bo-qua {
+  position: fixed; z-index: 30; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: var(--bo-nut); background: var(--giay); box-shadow: var(--noi); font-weight: 600;
+}
+.bo-qua:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* Thanh 4 tab */
 .nav {
   grid-area: nav; position: relative; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -52,13 +60,12 @@
 :where([data-cot]) .khung__bando { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; }
 :where([data-cot]) .khung[data-area='cam-nang'] .khung__bando, :where([data-cot]) .khung[data-area='chuan-bi'] .khung__bando { visibility: visible; }
 :where([data-cot]) .khung__chinh > .tam { border-right: 1px solid var(--ke); }
-/* Đủ chỗ thì chip lọc xuống dòng, không giấu bớt. */
-:where([data-cot]) .khung__chinh .filterbar { flex-wrap: wrap; overflow: visible; padding: 18px 22px 10px; }
-:where([data-cot]) .khung__chinh .placelist { padding-left: 22px; padding-right: 22px; }
-:where([data-cot]) .khung__chinh .panel { padding-top: 12px; }
 @media (min-width: 1200px) {
   .khung__chinh { grid-template-columns: 464px minmax(0, 1fr); }
 }
+
+#noi-dung:focus { outline: none; }
+#noi-dung:focus-visible { outline: 3px solid var(--xanh); outline-offset: -3px; }
 
 /* Bản đồ lỗi */
 .maploi {
