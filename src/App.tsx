@@ -190,7 +190,15 @@ export default function App() {
           onOpenPlace={openPlace}
         />
       )}
-      {route.area === 'chuan-bi' && <PrepareArea />}
+      {route.area === 'chuan-bi' && (
+        <PrepareArea
+          plan={plan}
+          onChangePlan={session.change}
+          onOpenPlace={openPlace}
+          onOpenGuide={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
+          onOpenDay={(day) => nav.navigate({ area: 'lich-trinh', day })}
+        />
+      )}
     </Sheet>
   );
 
