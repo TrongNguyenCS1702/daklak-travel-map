@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatMoney, formatRange, MAX_TIMES, parseMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
 import type { DayLength } from '../../lib/itinerary';
 import { MAX_NAME } from '../../lib/prep';
@@ -20,6 +20,13 @@ const shown = (amount: number | null) => (amount === null ? '' : formatMoney(amo
 export default function BudgetRowItem({ row, index, people, days, onEdit, onRemove }: Props) {
   const [text, setText] = useState(shown(row.amount));
   const [wrong, setWrong] = useState(false);
+  const money = useRef<HTMLInputElement>(null);
+  // Số đổi từ nơi khác (tab khác): hiện số mới, trừ khi đang gõ trong ô.
+  useEffect(() => {
+    if (document.activeElement === money.current) return;
+    setText(shown(row.amount));
+    setWrong(false);
+  }, [row.amount]);
   const label = row.name.trim() || `khoản ${index + 1}`;
   const def = SUGGESTIONS.find((s) => s.id === row.goiY);
   const hint = def && resolveSuggestion(def, people);
@@ -53,6 +60,7 @@ export default function BudgetRowItem({ row, index, people, days, onEdit, onRemo
         <option value="moi">mỗi người</option>
       </select>
       <input
+        ref={money}
         type="text"
         className="cbi-khoan__tien"
         aria-label={`Số tiền: ${label}`}

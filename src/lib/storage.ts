@@ -21,6 +21,10 @@ function parse(raw: string | null, knownIds: Set<string>): Plan | null {
   }
 }
 
+/** Bản cũ lưu lịch trống ngay lần mở đầu: trống trơn thì coi như chưa có lịch. */
+const isBlank = (plan: Plan): boolean =>
+  !plan.unscheduled.length && !Object.values(plan.slots).some((ids) => ids.length) && !Object.keys(plan.notes).length;
+
 /** Cất bản hỏng vào chỗ trống đầu tiên; trả về false nếu không cất được. */
 function keepCopy(raw: string): boolean {
   try {
@@ -46,7 +50,7 @@ export function readStorage(knownIds: Set<string>): StoredPlan {
     if (raw !== null) keepCopy(raw);
     const legacy = window.localStorage.getItem(LEGACY_KEY);
     const old = parse(legacy, knownIds);
-    return { plan: old, damaged: raw !== null || (legacy !== null && !old) };
+    return { plan: old && !isBlank(old) ? old : null, damaged: raw !== null || (legacy !== null && !old) };
   } catch {
     return { plan: null, damaged: false };
   }

@@ -464,3 +464,43 @@ describe('a room or car amount saved by the earlier version', () => {
     expect(total()).toHaveTextContent('1.000.000đ');
   });
 });
+
+describe('two tabs', () => {
+  const other = (text: string) => {
+    const now = JSON.parse(localStorage.getItem(PREP_KEY) ?? '{"v":1,"done":[],"items":[],"rows":[]}');
+    now.items.push({ id: `m${text.length}x`, list: 'mang', text });
+    localStorage.setItem(PREP_KEY, JSON.stringify(now));
+  };
+  const add = (text: string) => {
+    type('Thêm đồ mang theo', text);
+    fireEvent.submit(screen.getByLabelText('Thêm đồ mang theo').closest('form')!);
+  };
+
+  it('keeps what the other tab saved when this one saves', () => {
+    show();
+    other('Máy ảnh');
+    add('Áo mưa');
+    const items = JSON.parse(localStorage.getItem(PREP_KEY)!).items.map((x: { text: string }) => x.text);
+    expect(items).toEqual(['Máy ảnh', 'Áo mưa']);
+    expect(screen.getByText('Máy ảnh')).toBeInTheDocument();
+  });
+  it('shows what the other tab saved, without taking text being typed', () => {
+    show();
+    type('Thêm đồ mang theo', 'đang gõ dở');
+    other('Máy ảnh');
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREP_KEY })));
+    expect(screen.getByText('Máy ảnh')).toBeInTheDocument();
+    expect(screen.getByLabelText('Thêm đồ mang theo')).toHaveValue('đang gõ dở');
+  });
+  it('shows a budget price changed in the other tab', () => {
+    localStorage.setItem(PREP_KEY, JSON.stringify({ v: 1, done: [], items: [], rows: [{ id: 'r1', name: 'Xăng', amount: 100000, per: 'chia' }] }));
+    show();
+    const price = () => screen.getByLabelText('Số tiền: Xăng');
+    expect(price()).toHaveValue('100.000đ');
+    const now = JSON.parse(localStorage.getItem(PREP_KEY)!);
+    now.rows[0].amount = 200000;
+    localStorage.setItem(PREP_KEY, JSON.stringify(now));
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREP_KEY })));
+    expect(price()).toHaveValue('200.000đ');
+  });
+});

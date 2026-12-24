@@ -119,3 +119,27 @@ describe('forgetPlan', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
+
+describe('empty v1 plan left by the old site', () => {
+  const empty = (extra: object = {}) =>
+    JSON.stringify({ v: 1, days: 2, slots: { '1-sang': [], '2-chieu': [] }, unscheduled: [], ...extra });
+
+  it('counts as no plan at all, and nothing is written', () => {
+    localStorage.setItem(LEGACY_KEY, empty());
+    const set = vi.spyOn(Storage.prototype, 'setItem');
+    expect(readStorage(known)).toEqual({ plan: null, damaged: false });
+    expect(set).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['a slot', { slots: { '1-sang': ['a'] } }],
+    ['the unscheduled list', { unscheduled: ['a'] }],
+  ])('still upgrades a v1 plan with something in %s', (_, extra) => {
+    localStorage.setItem(LEGACY_KEY, empty(extra));
+    expect(readStorage(known).plan?.v).toBe(2);
+  });
+  it('keeps an empty v2 plan as the user’s own', () => {
+    localStorage.setItem(LEGACY_KEY, v1);
+    storePlan(emptyPlan(2));
+    expect(readStorage(known).plan).toEqual(emptyPlan(2));
+  });
+});

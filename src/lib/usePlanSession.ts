@@ -7,6 +7,7 @@ import { DEFAULT_PLANS } from './defaultPlans';
 import { emptyPlan, upgradePlan, type DayLength, type Plan } from './itinerary';
 import { openPlan, samePlan } from './planLink';
 import { usePlanHistory } from './planHistory';
+import { finishLink, holdLink, linkInAddress, pendingLink } from './receivedLink';
 import { forgetPlan, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from './storage';
 
 export const READ_ONLY_TEXT = 'Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.';
@@ -27,11 +28,24 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
   );
   const [opened] = useState(() => {
     const stored = readStorage(knownIds);
-    const link = openPlan(window.location.hash, stored.plan, knownIds);
+    const address = linkInAddress();
+    // Không có link mới ở địa chỉ thì mở lại link còn chờ chọn (tải lại sau khi đã đổi ngày, khu).
+    const hash = address && !address.stale ? address.hash : (pendingLink() ?? '');
+    const link = openPlan(hash, stored.plan, knownIds);
     // Máy chưa có lịch và cũng không mở link đọc được: cho xem thử lịch gợi ý.
     const trial = !stored.plan && !link.incoming && !(link.dropHash && !link.linkError);
     const first = link.incoming ?? (trial ? suggestionFor(TRIAL_DAYS) : link.own);
-    return { ...link, trial, first, damaged: stored.damaged, hasOwn: stored.plan !== null };
+    return {
+      ...link,
+      // Link còn chờ mà không còn gì để hỏi thì để yên địa chỉ đang đứng.
+      dropHash: address !== null && (address.stale || link.dropHash),
+      linkError: address !== null && !address.stale && link.linkError,
+      hash,
+      trial,
+      first,
+      damaged: stored.damaged,
+      hasOwn: stored.plan !== null,
+    };
   });
   const { plan, commit, undo, undoLabel, undoesTrial, reset } = usePlanHistory(opened.first);
   // Đang xem lịch được gửi tới hoặc xem thử: chưa lưu gì cho đến khi người dùng chọn.
@@ -39,6 +53,16 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
   const [trial, setTrial] = useState(opened.trial);
   const [linkError, setLinkError] = useState(opened.linkError);
   const [damaged, setDamaged] = useState(opened.damaged);
+  const [hasOwn, setHasOwn] = useState(opened.hasOwn);
+  /** Link đang được xem. */
+  const shownLink = useRef(opened.incoming ? opened.hash : null);
+  /** Lịch của mình trong bộ nhớ, phòng khi máy không cho lưu. */
+  const ownPlan = useRef<Plan | null>(null);
+  if (!viewingShared) ownPlan.current = trial ? null : plan;
+  useEffect(() => {
+    if (opened.incoming) holdLink(opened.hash);
+    else if (opened.hash) finishLink(opened.hash);
+  }, [opened]);
   const [message, setMessage] = useState<SessionMessage | null>(null);
   const count = useRef(0);
   const say = useCallback((text: string, canUndo: boolean) => {
@@ -72,6 +96,55 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     return () => window.removeEventListener('storage', onStorage);
   }, [knownIds, adopt]);
 
+  // Link đến giữa chừng (dán, bấm trong cùng tab) hay do Back đưa lại.
+  const receive = () => {
+    const address = linkInAddress();
+    if (!address) return;
+    const toBoard = () =>
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/lich-trinh`);
+    if (address.stale) return toBoard();
+    const { hash } = address;
+    if (hash === shownLink.current) return;
+    const own = loadStoredPlan(knownIds) ?? ownPlan.current;
+    const link = openPlan(hash, own, knownIds);
+    if (link.linkError) {
+      finishLink(hash);
+      setLinkError(true);
+      return toBoard();
+    }
+    if (shownLink.current) finishLink(shownLink.current);
+    if (!link.incoming) {
+      finishLink(hash);
+      // Đúng là lịch của mình: thôi xem link trước đó.
+      if (shownLink.current) {
+        shownLink.current = null;
+        reset(own!);
+        setViewingShared(false);
+      }
+      return toBoard();
+    }
+    holdLink(hash);
+    shownLink.current = hash;
+    ownPlan.current = own;
+    reset(link.incoming);
+    setViewingShared(true);
+    setTrial(false);
+    setHasOwn(own !== null);
+    setLinkError(false);
+    setMessage(null);
+  };
+  const onLink = useRef(receive);
+  onLink.current = receive;
+  useEffect(() => {
+    const listen = () => onLink.current();
+    window.addEventListener('popstate', listen);
+    window.addEventListener('hashchange', listen);
+    return () => {
+      window.removeEventListener('popstate', listen);
+      window.removeEventListener('hashchange', listen);
+    };
+  }, []);
+
   /** Trước khi rời xem thử: có lịch mới được lưu thì mở nó, không ghi đè. */
   const savedMeanwhile = (): boolean => {
     const stored = loadStoredPlan(knownIds);
@@ -101,8 +174,10 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
   };
 
   const chooseShared = (use: boolean) => {
+    if (shownLink.current) finishLink(shownLink.current);
+    shownLink.current = null;
     // Đọc lại: lịch của mình có thể đã đổi ở tab khác kể từ lúc mở link.
-    const saved = loadStoredPlan(knownIds);
+    const saved = loadStoredPlan(knownIds) ?? ownPlan.current;
     setViewingShared(false);
     // Máy chưa có lịch nào: nhận thì lưu lịch được gửi, không thì xem thử lịch gợi ý.
     if (!saved) {
@@ -154,8 +229,8 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
       if (trial) reset(suggestionFor(days));
     },
     viewingShared,
-    /** Máy có sẵn lịch của mình lúc mở link. */
-    hasOwnPlan: opened.hasOwn,
+    /** Máy có sẵn lịch của mình lúc nhận link. */
+    hasOwnPlan: hasOwn,
     chooseShared,
     linkError,
     dismissLinkError: () => setLinkError(false),

@@ -40,6 +40,7 @@ beforeAll(() => preloadAreas());
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
   openLink('');
   map.mounts = 0;
 });
@@ -641,5 +642,132 @@ describe('shell details', () => {
     expect(document.querySelector('.tam--vua')).not.toBeNull();
     act(() => screen.getAllByRole('link').find((a) => a.closest('.ct__nguon'))!.focus());
     expect(document.querySelector('.tam--cao')).not.toBeNull();
+  });
+});
+
+describe('old visitor with an empty v1 plan', () => {
+  it('gets the suggested plan, with nothing stored', () => {
+    localStorage.setItem('dl-plan-v1', JSON.stringify({ v: 1, days: 2, slots: {}, unscheduled: [] }));
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(screen.getByText('Đây là lịch gợi ý, chưa lưu.')).toBeInTheDocument();
+    expect(stored()).toBeNull();
+  });
+});
+
+describe('a received link and the history', () => {
+  const other: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['ho-lak'] } };
+  const hash = () => window.location.hash;
+  const link = `#p=${encodePlan(shared)}`;
+  const banner = () => screen.queryByText(BANNER);
+  const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+  /** Tải lại trang: dựng lại App, giữ địa chỉ, trạng thái lịch sử và sessionStorage. */
+  const reload = () => {
+    cleanup();
+    render(<App />);
+  };
+  const back = async () => {
+    const popped = new Promise((r) => window.addEventListener('popstate', r, { once: true }));
+    await act(async () => {
+      window.history.back();
+      await popped;
+    });
+  };
+  const receive = () => {
+    storePlan(mine);
+    openLink(link);
+    render(<App />);
+  };
+
+  it('open, raise the sheet, accept, edit, Back, reload: the edited plan stays', async () => {
+    receive();
+    press('Mở rộng danh sách');
+    press('Dùng lịch này');
+    press(/^Sắp xếp Thác Dray Nur/);
+    fireEvent.change(screen.getByRole('textbox', { name: /^Ghi chú cho/ }), { target: { value: 'đi sớm' } });
+    expect(stored()?.notes['dray-nur']).toBe('đi sớm');
+    await back();
+    await waitFor(() => expect(hash()).toBe('#/lich-trinh'));
+    expect(banner()).toBeNull();
+    reload();
+    expect(banner()).toBeNull();
+    expect(stored()?.notes['dray-nur']).toBe('đi sớm');
+  });
+
+  it('declined, then Back: my own plan', async () => {
+    receive();
+    press('Mở rộng danh sách');
+    press('Giữ lịch của mình');
+    await back();
+    await waitFor(() => expect(hash()).toBe('#/lich-trinh'));
+    expect(banner()).toBeNull();
+    expect(stored()).toEqual(mine);
+  });
+
+  it('a second link in the same tab is shown as a new received plan', async () => {
+    receive();
+    press('Giữ lịch của mình');
+    await act(async () => {
+      window.location.hash = `#p=${encodePlan(other)}`;
+    });
+    await waitFor(() => expect(banner()).not.toBeNull());
+    expect(screen.getByRole('button', { name: /^Hồ Lắk/ })).toBeInTheDocument();
+    expect(stored()).toEqual(mine);
+    press('Dùng lịch này');
+    expect(stored()?.slots['1-sang']).toEqual(['ho-lak']);
+  });
+
+  it('the same link opened again on purpose is shown again', async () => {
+    receive();
+    press('Giữ lịch của mình');
+    await act(async () => {
+      window.location.hash = link;
+    });
+    await waitFor(() => expect(banner()).not.toBeNull());
+    expect(stored()).toEqual(mine);
+  });
+
+  it.each([
+    ['the day', () => press(/^Ngày 2,/)],
+    ['the area', () => fireEvent.click(screen.getByRole('link', { name: 'Cẩm nang' }))],
+    ['the sheet level', () => press('Mở rộng danh sách')],
+  ])('shows the received plan again on reload after changing %s', (_, change) => {
+    receive();
+    change();
+    reload();
+    expect(banner()).not.toBeNull();
+    expect(stored()).toEqual(mine);
+    press('Dùng lịch này');
+    reload();
+    expect(banner()).toBeNull();
+    expect(stored()?.slots['1-sang']).toEqual(['dray-nur']);
+  });
+
+  it('a link that is the same as my plan opened mid-session asks nothing', async () => {
+    storePlan(shared);
+    openLink('#/kham-pha');
+    render(<App />);
+    await act(async () => {
+      window.location.hash = link;
+    });
+    await waitFor(() => expect(hash()).toBe('#/lich-trinh'));
+    expect(banner()).toBeNull();
+  });
+
+  it('still works when sessionStorage is blocked', async () => {
+    for (const fn of ['getItem', 'setItem', 'removeItem'] as const) {
+      const real = Storage.prototype[fn] as (...a: string[]) => unknown;
+      vi.spyOn(Storage.prototype, fn).mockImplementation(function (this: Storage, ...a: string[]) {
+        if (this === window.sessionStorage) throw new Error('blocked');
+        return real.apply(this, a) as never;
+      });
+    }
+    receive();
+    press('Mở rộng danh sách');
+    press('Dùng lịch này');
+    await back();
+    await waitFor(() => expect(hash()).toBe('#/lich-trinh'));
+    expect(banner()).toBeNull();
+    vi.restoreAllMocks();
   });
 });
