@@ -9,6 +9,7 @@ const cases: [string, Route][] = [
   ['#/lich-trinh/ngay-3', { area: 'lich-trinh', day: 3 }],
   ['#/cam-nang', { area: 'cam-nang' }],
   ['#/cam-nang/nha-dai', { area: 'cam-nang', sectionId: 'nha-dai' }],
+  ['#/cam-nang/di-lai', { area: 'cam-nang', sectionId: 'di-lai' }],
   ['#/chuan-bi', { area: 'chuan-bi' }],
 ];
 
@@ -26,12 +27,15 @@ describe('route', () => {
     '#/kham-pha/khong-co',
     '#/lich-trinh/ngay-4',
     '#/lich-trinh/ho-lak',
-    '#/cam-nang/khong-co',
     '#/chuan-bi/x',
     '#/kham-pha/ho-lak/x',
     '#culture-voi',
   ])('sends unknown %j to explore', (hash) => {
     expect(parseRoute(hash)).toEqual({ area: 'kham-pha' });
+  });
+
+  it('keeps an unknown guide section in the guide, on the list', () => {
+    expect(parseRoute('#/cam-nang/khong-co')).toEqual({ area: 'cam-nang' });
   });
 
   it('treats a shared plan link as the itinerary', () => {
