@@ -1,0 +1,37 @@
+import type { Place } from '../../data/types';
+import { placeAt, type Plan } from '../../lib/itinerary';
+import { dayStops, fmtClock, slotTimeline } from '../../lib/timeline';
+import { dayOf, slotText } from './planText';
+
+export interface PlanStatusProps {
+  place: Place;
+  plan: Plan;
+  known: Place[];
+  drive: (a: string, b: string) => number;
+  onRemove: () => void;
+}
+
+/** Điểm đang nằm ở đâu trong lịch, kèm nút bỏ. */
+export default function PlanStatus({ place, plan, known, drive, onRemove }: PlanStatusProps) {
+  const at = placeAt(plan, place.id);
+  if (!at) return null;
+  const day = at === 'unscheduled' ? 0 : dayOf(at);
+  const time = at === 'unscheduled' ? null : slotTimeline(plan, at, known, drive).find((e) => e.id === place.id);
+  const order = dayStops(plan, day).find((s) => s.id === place.id)?.order;
+  return (
+    <div className={`tt tt--${day}`}>
+      {order && (
+        <span className={`moc moc--${day}`} aria-hidden="true">
+          {order}
+        </span>
+      )}
+      <p>
+        <b>{at === 'unscheduled' ? 'Chưa xếp vào buổi nào' : slotText(at)}</b>
+        {time && <span>{`${fmtClock(time.arriveMin)}–${fmtClock(time.leaveMin)}`}</span>}
+      </p>
+      <button type="button" className="tt__bo" onClick={onRemove}>
+        Bỏ khỏi lịch
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,74 @@
+import { BMT_ORIGIN, type Place } from '../../data/types';
+import { durationLabel, fmtMinutes } from '../../lib/format';
+import Icon from '../Icon';
+import PlacePhoto from './PlacePhoto';
+import { badgeText, dayOf, type Where } from './planText';
+import { CATEGORY_LABEL } from './SearchFilter';
+
+export const playTime = (min: number) => durationLabel(min).replace('~', '');
+
+export interface PlaceCardProps {
+  place: Place;
+  /** Chỗ của điểm trong lịch, null là chưa có. */
+  at: Where | null;
+  marked: boolean;
+  drive: (a: string, b: string) => number;
+  onOpen: (id: string) => void;
+  onAdd: (place: Place) => void;
+  onHover: (id: string | null) => void;
+}
+
+export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onHover }: PlaceCardProps) {
+  const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
+  return (
+    <li
+      className={`the${marked ? ' the--chon' : ''}`}
+      data-id={place.id}
+      onMouseEnter={() => onHover(place.id)}
+      onMouseLeave={() => onHover(null)}
+    >
+      <button
+        type="button"
+        className="the__mo"
+        onClick={() => onOpen(place.id)}
+        onFocus={() => onHover(place.id)}
+        onBlur={() => onHover(null)}
+      >
+        {/* Tên đứng đầu để tên nút bắt đầu bằng tên điểm; CSS đưa ảnh lên trên. */}
+        <span className="the__ten">{place.name}</span>
+        <span className="the__y">
+          <span className="the__loai" data-loai={place.category}>
+            <Icon name={place.category} size={16} />
+            <span>{CATEGORY_LABEL[place.category]}</span>
+          </span>
+          <span>
+            <Icon name="o-to" size={16} />
+            <span className="sr-only">Lái từ Buôn Ma Thuột </span>
+            {fmtMinutes(drive(BMT_ORIGIN.id, place.id))}
+          </span>
+          <span>
+            <Icon name="dong-ho" size={16} />
+            chơi {playTime(place.durationMin)}
+          </span>
+        </span>
+        <span className="the__o">
+          <PlacePhoto place={place} variant="card" />
+          <span className="the__nhan">
+            {at && (
+              <span className={`nhan nhan--${day}`}>
+                <span className="sr-only">Đã có trong lịch: </span>
+                {badgeText(at)}
+              </span>
+            )}
+            {place.unverified && <span className="nhan nhan--luu-y">Chưa xác minh</span>}
+          </span>
+        </span>
+      </button>
+      {!at && (
+        <button type="button" className="the__them" aria-label={`Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
+          <Icon name="cong" size={22} />
+        </button>
+      )}
+    </li>
+  );
+}

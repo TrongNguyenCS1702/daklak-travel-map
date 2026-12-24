@@ -122,21 +122,31 @@ describe('shell', () => {
 
   it('opens a place from the list, and its close button returns to the list', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
     expect(window.location.hash).toBe('#/kham-pha/ho-lak');
     expect(fakeMap()).toHaveAttribute('data-selected', 'ho-lak');
-    fireEvent.click(screen.getByRole('button', { name: 'Đóng thẻ địa điểm' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại danh sách' }));
+    await waitFor(() => expect(screen.queryByRole('article')).not.toBeInTheDocument());
     expect(window.location.hash).toBe('#/kham-pha');
   });
 
   it('adding a place says where it went, in a region that was already there', () => {
     render(<App />);
     const regions = screen.getAllByRole('status');
-    fireEvent.click(screen.getByRole('button', { name: /Hồ Lắk/ }));
-    fireEvent.click(screen.getByRole('button', { name: '+ Thêm vào lịch' }));
-    const msg = screen.getByText(/^Đã thêm /);
+    fireEvent.click(screen.getByRole('button', { name: /^Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào lịch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào Ngày 1, buổi sáng' }));
+    const msg = screen.getByText('Đã thêm vào Ngày 1, buổi sáng.');
     expect(regions).toContain(msg.closest('[role="status"]'));
+    expect(stored()?.slots['1-sang']).toEqual(['ho-lak']);
+  });
+
+  it('keeps the search text when moving between areas', () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ho lak' } });
+    fireEvent.click(tab('Lịch trình'));
+    fireEvent.click(tab('Khám phá'));
+    expect(screen.getByRole('searchbox')).toHaveValue('ho lak');
   });
 
   it('opens the guide as a page, at the section in the address', () => {
