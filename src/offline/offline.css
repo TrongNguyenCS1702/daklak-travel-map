@@ -1,0 +1,7 @@
+/* Dòng báo đẩy app xuống thay vì đè lên ô tìm hay thanh tab. */
+#root:has(> .mang) { display: flex; flex-direction: column; }
+#root > .mang ~ .khung { flex: 1; height: auto; min-height: 0; }
+.mang { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 8px; background: var(--luu-y); }
+.mang p { margin: 0; padding: calc(6px + env(safe-area-inset-top)) 12px 6px; font-size: 14px; line-height: 20px; }
+.mang p:empty { padding: 0; }
+.mang .btn { min-height: 44px; }

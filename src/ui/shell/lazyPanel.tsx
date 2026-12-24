@@ -3,14 +3,18 @@
  * và cho thử lại chứ không làm trắng trang.
  */
 import { useEffect, useState, type ComponentType } from 'react';
+import { useOnline } from '../../offline/useOnline';
 
 export default function lazyPanel<P extends object>(load: () => Promise<{ default: ComponentType<P> }>, label: string) {
   let Loaded: ComponentType<P> | null = null;
   let pending: Promise<void> | null = null;
+  /** Các khung đang chờ: tải được (kể cả do nạp trước) thì vẽ lại, không cần bấm. */
+  const waiting = new Set<() => void>();
   const fetchPanel = () =>
     (pending ??= load().then(
       (m) => {
         Loaded = m.default;
+        waiting.forEach((show) => show());
       },
       (error) => {
         pending = null;
@@ -22,15 +26,19 @@ export default function lazyPanel<P extends object>(load: () => Promise<{ defaul
     const [, redraw] = useState(0);
     const [tries, setTries] = useState(0);
     const [failed, setFailed] = useState(false);
+    const online = useOnline();
+    const empty = !Loaded;
     useEffect(() => {
-      if (Loaded) return;
+      if (!empty) return;
       let live = true;
-      fetchPanel().then(
-        () => live && redraw((n) => n + 1),
-        () => live && setFailed(true),
-      );
+      const show = () => redraw((n) => n + 1);
+      // Nạp xong ngay giữa lúc vẽ và lúc này.
+      if (Loaded) return show();
+      waiting.add(show);
+      fetchPanel().catch(() => live && setFailed(true));
       return () => {
         live = false;
+        waiting.delete(show);
       };
     }, [tries]);
     if (Loaded) return <Loaded {...props} />;
@@ -40,7 +48,9 @@ export default function lazyPanel<P extends object>(load: () => Promise<{ defaul
           <h2 className="khu__ten">{label}</h2>
           {failed ? (
             <>
-              <p role="alert">Chưa tải được phần này. Kiểm tra mạng rồi thử lại.</p>
+              <p role="alert">
+                {online ? 'Chưa tải được phần này. Kiểm tra mạng rồi thử lại.' : 'Đang mất mạng. Có mạng lại thì bấm Thử lại.'}
+              </p>
               <button
                 type="button"
                 className="btn btn--ghost"
@@ -52,7 +62,8 @@ export default function lazyPanel<P extends object>(load: () => Promise<{ defaul
                 Thử lại
               </button>
               {/* Có trình duyệt nhớ luôn lần tải hỏng: chỉ tải lại trang mới lấy được file. */}
-              {tries > 0 && (
+              {/* Đang mất mạng mà tải lại là ra trang lỗi của trình duyệt. */}
+              {tries > 0 && online && (
                 <button type="button" className="btn btn--ghost" onClick={() => window.location.reload()}>
                   Tải lại trang
                 </button>

@@ -38,9 +38,9 @@ describe('link preview', () => {
     expect(readFileSync('public/og.credit.txt', 'utf8')).toContain(credit.credit);
   });
 
-  it('preloads two fonts the first screen uses', () => {
+  it('preloads the body font the first screen uses, latin and Vietnamese', () => {
     const fonts = [...html.matchAll(/<link rel="preload" as="font" type="font\/woff2" crossorigin href="([^"]+)"/g)];
-    expect(fonts).toHaveLength(4);
+    expect(fonts.map(([, href]) => href.replace(/.*-pro-/, ''))).toEqual(['latin-400-normal.woff2', 'vietnamese-400-normal.woff2']);
     for (const [, href] of fonts) expect(statSync(`.${href}`).size).toBeGreaterThan(0);
   });
 });

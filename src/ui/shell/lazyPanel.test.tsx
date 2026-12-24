@@ -44,4 +44,30 @@ describe('lazyPanel', () => {
     await flush();
     expect(screen.getByText('Bảng ba')).toBeInTheDocument();
   });
+
+  it('does not offer to reload into an error page while offline', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const Panel = lazyPanel<object>(() => Promise.reject(new Error('mạng')), 'Cẩm nang');
+    render(<Panel />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    await flush();
+    expect(screen.getByRole('alert')).toHaveTextContent('Đang mất mạng. Có mạng lại thì bấm Thử lại.');
+    expect(screen.queryByRole('button', { name: 'Tải lại trang' })).toBeNull();
+    online.mockReturnValue(true);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(screen.getByRole('button', { name: 'Tải lại trang' })).toBeInTheDocument();
+    online.mockRestore();
+  });
+
+  it('recovers by itself when a later preload gets the file', async () => {
+    let fail = true;
+    const Panel = lazyPanel<{ word: string }>(() => (fail ? Promise.reject(new Error('mạng')) : Promise.resolve({ default: Board })), 'Chuẩn bị');
+    render(<Panel word="bốn" />);
+    await flush();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    fail = false;
+    await act(() => Panel.preload());
+    expect(screen.getByText('Bảng bốn')).toBeInTheDocument();
+  });
 });

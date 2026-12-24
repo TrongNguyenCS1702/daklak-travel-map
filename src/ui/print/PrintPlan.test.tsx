@@ -24,10 +24,42 @@ describe('PrintPlan', () => {
     expect(view()).toHaveTextContent(name('ho-lak'));
     expect(within(view()!).getByRole('heading', { name: 'Chưa xếp' })).toBeInTheDocument();
     expect(view()).toHaveTextContent(name('dray-nur'));
-    expect(view()!.querySelector('a')!.getAttribute('href')).toContain('#p=');
+    // Chữ thấy được chỉ là địa chỉ trang; link đầy đủ nằm trong href.
+    const link = view()!.querySelector('a')!;
+    expect(link.getAttribute('href')).toContain('#p=');
+    expect(link.textContent).toBe(`${window.location.host}/`);
+    const foot = [...view()!.querySelectorAll('footer p')].map((p) => p.textContent);
+    expect(foot[0]).toMatch(/^Giờ lái xe là ước tính\./);
+    expect(foot[1]).toContain('Mở lịch này:');
     expect(view()!.querySelector('img, .mapview, nav')).toBeNull();
-    fire('afterprint');
-    expect(view()).toBeNull();
+  });
+
+  // iOS Safari bắn afterprint ngay, khi bản xem trước còn đang dựng.
+  it('stays for a few seconds after afterprint, and while the page is hidden', () => {
+    vi.useFakeTimers();
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      render(<PrintPlan plan={plan} places={PLACES} />);
+      fire('beforeprint');
+      fire('afterprint');
+      act(() => void vi.advanceTimersByTime(4000));
+      expect(view()).not.toBeNull();
+      // In lại trong lúc chờ: không bị hẹn cũ gỡ mất.
+      fire('beforeprint');
+      act(() => void vi.advanceTimersByTime(10_000));
+      expect(view()).not.toBeNull();
+      state.mockReturnValue('hidden');
+      fire('afterprint');
+      act(() => void vi.advanceTimersByTime(10_000));
+      expect(view()).not.toBeNull();
+      state.mockReturnValue('visible');
+      act(() => void document.dispatchEvent(new Event('visibilitychange')));
+      act(() => void vi.advanceTimersByTime(5000));
+      expect(view()).toBeNull();
+    } finally {
+      state.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it('prints the plan currently on screen and says when it is not saved', () => {

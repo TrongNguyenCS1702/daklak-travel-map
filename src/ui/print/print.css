@@ -17,8 +17,8 @@
   .in__lai { font-size: 11pt; font-style: italic; }
   .in__ghi { white-space: pre-wrap; }
   .in__canh { font-weight: 700; }
-  .in__chan { margin-top: 6mm; font-size: 11pt; break-inside: avoid; }
+  /* Chân trang đi cùng mục cuối, không nằm một mình một trang. */
+  .in__chan { margin-top: 3mm; font-size: 11pt; break-before: avoid; break-inside: avoid; }
   /* Địa chỉ dài chỉ để bấm trong PDF hay quét bằng máy: cỡ nhỏ cho khỏi chiếm cả trang. */
   .in__chan a { color: #000; word-break: break-all; }
-  .in__chan p:first-child { font-size: 8pt; line-height: 1.25; }
 }

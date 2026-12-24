@@ -1,7 +1,8 @@
 // Tải ảnh Wikimedia Commons (giấy phép mở), đổi sang WebP <= 1200px, ghi credit ra photos-credits.json.
 // Dùng: node scripts/photos/fetch-photos.mjs
 import sharp from 'sharp';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { keepDerived } from './credits.mjs';
 
 const UA = { 'User-Agent': 'daklak-travel-map/1.0 (static travel map)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -52,4 +53,6 @@ for (const [id, file] of Object.entries(PHOTOS)) {
   console.log(id, out[id].credit, '|', out[id].license);
   await sleep(4000);
 }
-writeFileSync('scripts/photos/photos-credits.json', JSON.stringify(out, null, 2));
+const LIST = 'scripts/photos/photos-credits.json';
+const old = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {};
+writeFileSync(LIST, JSON.stringify(keepDerived(old, out), null, 2));

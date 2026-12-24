@@ -10,6 +10,8 @@ import type { Plan } from '../../lib/itinerary';
 import { printData, type PrintItem } from '../../lib/printPlan';
 import './print.css';
 
+const LINGER_MS = 5000;
+
 export interface PrintPlanProps {
   plan: Plan;
   places: Place[];
@@ -40,14 +42,37 @@ function Item({ item }: { item: PrintItem }) {
 export default function PrintPlan({ plan, places, status, drive = driveMinutes }: PrintPlanProps) {
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let ended = false;
+    // iOS Safari bắn afterprint khi bản xem trước còn đang dựng: giữ thêm vài giây, trang bị che thì
+    // đợi nó hiện lại. Ở trang thường bản in bị giấu bằng display:none nên giữ lại không ai thấy.
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (document.visibilityState === 'visible') setPrinting(false);
+      }, LINGER_MS);
+    };
     // Trình duyệt chụp trang ngay sau sự kiện này nên phải vẽ xong tại chỗ.
-    const before = () => flushSync(() => setPrinting(true));
-    const after = () => setPrinting(false);
+    const before = () => {
+      ended = false;
+      clearTimeout(timer);
+      flushSync(() => setPrinting(true));
+    };
+    const after = () => {
+      ended = true;
+      later();
+    };
+    const back = () => {
+      if (ended && document.visibilityState === 'visible') later();
+    };
     window.addEventListener('beforeprint', before);
     window.addEventListener('afterprint', after);
+    document.addEventListener('visibilitychange', back);
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('beforeprint', before);
       window.removeEventListener('afterprint', after);
+      document.removeEventListener('visibilitychange', back);
     };
   }, []);
   if (!printing) return null;
@@ -89,11 +114,12 @@ export default function PrintPlan({ plan, places, status, drive = driveMinutes }
       )}
       <footer className="in__chan">
         <p>
-          Mở lịch này: <a href={data.link}>{data.link}</a>
-        </p>
-        <p>
           Giờ lái xe là ước tính.
           {data.checked && ` Thông tin địa điểm kiểm tra ngày ${data.checked}, nên hỏi lại trước khi đi.`}
+        </p>
+        <p>
+          {/* Link đầy đủ dài hàng chục dòng: chỉ in địa chỉ trang, bấm trong PDF vẫn mở đúng lịch. */}
+          Mở lịch này: <a href={data.link}>{data.link.replace(/^https?:\/\//, '').replace(/#.*/, '')}</a>
         </p>
       </footer>
     </div>,

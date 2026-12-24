@@ -53,8 +53,10 @@ describe('print data', () => {
     const lake = byId.get('ho-lak')!;
     expect(first.name).toBe(lake.name);
     expect(first.time).toMatch(/^7:50–/);
-    expect(first.address).toBe(lake.address);
-    expect(first.phone).toBe(lake.phone);
+    expect(first.address).toBe('Bến buôn Jun, xã Liên Sơn Lắk');
+    expect(first.phone).toBeUndefined();
+    expect(first.duration).toBe('1 giờ 15');
+    expect(first.flags).toEqual([]);
     expect(first.drive).toBe('Lái khoảng 20 phút từ Ngã Sáu Buôn Ma Thuột (ước tính)');
     expect(first.note).toBe('Mang áo khoác');
     expect(own).toMatchObject({ name: 'Ăn trưa nhà cô', note: 'Nhắc cô trước' });
@@ -62,6 +64,23 @@ describe('print data', () => {
     expect(second.drive).toBe(`Lái khoảng 20 phút từ ${lake.name} (ước tính)`);
     expect(data().days[0].back).toBe('Về Buôn Ma Thuột: khoảng 20 phút (ước tính)');
     expect(data().days[1].back).toBeUndefined();
+  });
+
+  it('gives the phone when there is one, and flags what to check before going', () => {
+    const p: Plan = { ...emptyPlan(2), startDate: '2027-01-18' }; // thứ Hai
+    p.slots['1-sang'] = ['ca-te-quan', 'bao-tang-dak-lak'];
+    p.slots['1-chieu'] = ['gia-long', 'banh-uot-ba-tui'];
+    p.slots['2-sang'] = ['mo-vua-voi'];
+    const [day1, day2] = printData(p, PLACES, BASE, drive).days;
+    expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', undefined, undefined, undefined]);
+    expect(day1.items.map((i) => i.flags)).toEqual([
+      [],
+      ['Nghỉ thứ Hai, đổi ngày'],
+      ['Chưa xác minh còn mở'],
+      ['Chưa xác minh còn hoạt động, nên đổi điểm khác'],
+    ]);
+    // Thứ Ba bảo tàng mở lại.
+    expect(day2.items[0].flags).toEqual(['Vị trí ước chừng']);
   });
 
   it('warns about an overlong slot', () => {
