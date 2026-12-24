@@ -8,7 +8,12 @@ const DESKTOP = '(min-width: 900px)';
 type Low = Exclude<Level, 'cao'>;
 
 const media = () => (typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP) : null);
-const measure = () => ({ desktop: media()?.matches ?? false, room: window.innerHeight - TAB_BAR });
+const content = () => document.querySelector<HTMLElement>('.khung__chinh');
+/** `room` đo từ chính vùng nội dung: đã trừ thanh tab, vùng an toàn và dải thông báo. */
+const measure = () => ({
+  desktop: media()?.matches ?? false,
+  room: content()?.clientHeight || window.innerHeight - TAB_BAR,
+});
 
 function useScreen() {
   const [screen, setScreen] = useState(measure);
@@ -21,7 +26,13 @@ function useScreen() {
     window.addEventListener('resize', update);
     const m = media();
     m?.addEventListener('change', update);
+    // Dải thông báo hiện hay ẩn cũng làm vùng nội dung đổi cao.
+    const main = content();
+    const observer = main && typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    if (main) observer?.observe(main);
+    update();
     return () => {
+      observer?.disconnect();
       window.removeEventListener('resize', update);
       m?.removeEventListener('change', update);
     };
@@ -44,6 +55,10 @@ export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): 
   else if (level !== 'cao') bottom.current = heights[level];
 
   const { expand, collapse } = nav;
+  // Xoay máy hay nới cửa sổ qua 900px khi đang ở mức cao: không còn tấm kéo, bỏ luôn lớp đó.
+  useEffect(() => {
+    if (desktop && nav.expanded) collapse();
+  }, [desktop, nav.expanded, collapse]);
   const setLevel = useCallback(
     (next: Level) => {
       if (next === 'cao') return expand();

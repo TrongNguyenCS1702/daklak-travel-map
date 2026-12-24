@@ -31,6 +31,9 @@ export function usePlanHistory(initial: Plan) {
   /** Đổi lịch mà không thêm bước hoàn tác. */
   const replace = useCallback((next: Plan) => setState((s) => ({ ...s, plan: next })), []);
 
+  /** Bắt đầu lại từ một lịch khác: các bước cũ không còn hoàn tác được. */
+  const reset = useCallback((next: Plan) => setState({ plan: next, past: [] }), []);
+
   const undoLabel: string | null = past[past.length - 1]?.label ?? null;
-  return { plan, commit, undo, undoLabel, replace };
+  return { plan, commit, undo, undoLabel, replace, reset };
 }

@@ -8,7 +8,7 @@ import { formatRoute, isDetail, isShareHash, parseRoute, type Route } from './ro
 interface Entry {
   /** Số mục trong trang đứng trước mục này: 0 là Back sẽ rời trang. */
   i: number;
-  /** Địa chỉ của mục ngay trước. */
+  /** Địa chỉ đã mở ra trang này. Mục mức cao chép lại của mục nằm ngay dưới nó. */
   from?: string;
   /** Mục này là tấm kéo mức cao. */
   cao?: boolean;
@@ -57,12 +57,20 @@ export function useRoute() {
   /** Thay mục hiện tại bằng `route`, không thêm lịch sử. */
   const replace = useCallback(
     (route: Route) => {
-      const { i, from, cao } = entry();
-      const stays = parseRoute(window.location.hash).area === route.area && !isDetail(route);
-      replaceEntry({ i, from, cao: cao && stays }, formatRoute(route));
-      sync();
+      const current = parseRoute(window.location.hash);
+      // Đổi ngày, đổi mục trong cùng danh sách thì vẫn là tấm đó; rời hoặc đổi trang chi tiết thì không.
+      const stays = current.area === route.area && !isDetail(current) && !isDetail(route);
+      const write = () => {
+        const { i, from, cao } = entry();
+        replaceEntry({ i, from, cao: cao && stays }, formatRoute(route));
+        sync();
+      };
+      const { i, cao } = entry();
+      // Rời lớp mức cao: bỏ mục đó trước rồi mới thay mục bên dưới, kẻo mục cũ còn nằm lại.
+      if (!cao || stays || i === 0) write();
+      else if (!leaving.current) go(1, write);
     },
-    [sync],
+    [go, sync],
   );
 
   const navigate = useCallback(
@@ -77,8 +85,8 @@ export function useRoute() {
       if (current.area !== target.area || opensDetail) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
-      } else if (isDetail(current) && !isDetail(target) && from === there && i > 0) {
-        go(cao && i > 1 ? 2 : 1);
+      } else if (isDetail(current) && !isDetail(target) && from === there && i >= (cao ? 2 : 1)) {
+        go(cao ? 2 : 1);
       } else {
         replace(target);
       }
@@ -99,9 +107,9 @@ export function useRoute() {
   }, [go, replace]);
 
   const expand = useCallback(() => {
-    const { i, cao } = entry();
+    const { i, from, cao } = entry();
     if (leaving.current || cao) return;
-    pushEntry({ i: i + 1, from: formatRoute(parseRoute(window.location.hash)), cao: true }, window.location.hash);
+    pushEntry({ i: i + 1, from, cao: true }, window.location.hash);
     sync();
   }, [sync]);
 

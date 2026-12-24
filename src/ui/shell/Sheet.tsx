@@ -36,7 +36,7 @@ export default function Sheet({ mode, label, level, heights, onLevelChange, chil
             className="tam__nut"
             aria-expanded={level === 'cao'}
             aria-label={level === 'cao' ? 'Thu gọn danh sách' : 'Mở rộng danh sách'}
-            onClick={() => onLevelChange(nextLevel(level))}
+            onClick={() => onLevelChange(nextLevel(level, heights))}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
               e.preventDefault();

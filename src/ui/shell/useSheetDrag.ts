@@ -125,11 +125,15 @@ export function useSheetDrag(
     enabled
       ? {
           onPointerDown: (e: PointerEvent) => {
+            // Kéo bằng tay không sinh click: cờ của lần kéo trước không được nuốt lần bấm này.
+            dragged.current = false;
             if (e.button > 0) return;
             if (fromBody && (live.current.level === 'cao' || (e.target as Element).closest(OWN_GESTURE))) return;
             api.start(e.clientX, e.clientY, e.timeStamp);
           },
           onPointerMove: (e: PointerEvent) => {
+            // Chuột đã nhả ở ngoài (trước khi kịp giữ con trỏ) thì bỏ cử chỉ.
+            if (gesture.current && !(e.buttons & 1)) return api.cancel();
             if (api.move(e.clientX, e.clientY, e.timeStamp)) e.currentTarget.setPointerCapture?.(e.pointerId);
           },
           onPointerUp: (e: PointerEvent) => api.end(e.timeStamp),

@@ -7,7 +7,7 @@ import { loadStoredPlan, storePlan } from './storage';
 
 export function usePlanSession(knownIds: Set<string>) {
   const [opened] = useState(() => openPlan(window.location.hash, loadStoredPlan(knownIds), knownIds));
-  const { plan, commit, replace } = usePlanHistory(opened.incoming ?? opened.own);
+  const { plan, commit, undo, undoLabel, reset } = usePlanHistory(opened.incoming ?? opened.own);
   // Đang xem lịch được gửi tới: chưa lưu gì cho đến khi người dùng chọn.
   const [viewingShared, setViewingShared] = useState(opened.incoming !== null);
   const [linkError, setLinkError] = useState(opened.linkError);
@@ -18,12 +18,14 @@ export function usePlanSession(knownIds: Set<string>) {
 
   const change = useCallback((next: Plan) => commit(next, 'Đổi lịch'), [commit]);
   const chooseShared = (use: boolean) => {
-    if (!use) replace(opened.own);
+    if (!use) reset(opened.own);
     setViewingShared(false);
   };
   return {
     plan,
     change,
+    undo,
+    undoLabel,
     viewingShared,
     chooseShared,
     linkError,

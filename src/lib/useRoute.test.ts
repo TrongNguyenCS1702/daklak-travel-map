@@ -134,3 +134,88 @@ describe('useRoute', () => {
     await settled('#/kham-pha');
   });
 });
+
+describe('a place raised to the high level', () => {
+  const list = { area: 'kham-pha' } as const;
+  const place = { area: 'kham-pha', placeId: 'ho-lak' } as const;
+  const other = { area: 'kham-pha', placeId: 'dray-nur' } as const;
+  type R = ReturnType<typeof mount>;
+  const at = (r: R, h: string, expanded = false) =>
+    waitFor(() => {
+      expect(hash()).toBe(h);
+      expect(r.current.expanded).toBe(expanded);
+    });
+  const back = () => act(() => window.history.back());
+  /** Vào từ Cẩm nang để còn một mục đứng dưới danh sách mà lùi tới. */
+  const raised = () => {
+    open('#/cam-nang');
+    const r = mount();
+    act(() => r.current.navigate(list));
+    act(() => r.current.navigate(place));
+    act(() => r.current.expand());
+    return r;
+  };
+
+  it('the explore tab removes both layers: lowering the list and Back do not reopen it', async () => {
+    const r = raised();
+    act(() => r.current.navigate(list));
+    await at(r, '#/kham-pha');
+    act(() => r.current.expand());
+    act(() => r.current.collapse());
+    await at(r, '#/kham-pha');
+    back();
+    await at(r, '#/cam-nang');
+  });
+
+  it.each(['lich-trinh', 'cam-nang', 'chuan-bi'] as const)('tab %s, then Back unwinds one layer at a time', async (area) => {
+    const r = raised();
+    act(() => r.current.navigate({ area }));
+    await at(r, `#/${area}`);
+    back();
+    await at(r, '#/kham-pha/ho-lak', true);
+    back();
+    await at(r, '#/kham-pha/ho-lak');
+    back();
+    await at(r, '#/kham-pha');
+  });
+
+  it('another place, then close, shows the list and not the previous place', async () => {
+    const r = raised();
+    act(() => r.current.navigate(other));
+    await at(r, '#/kham-pha/dray-nur');
+    act(() => r.current.close());
+    await at(r, '#/kham-pha');
+    back();
+    await at(r, '#/cam-nang');
+  });
+
+  it('another place, then Back, shows the list', async () => {
+    const r = raised();
+    act(() => r.current.navigate(other));
+    await at(r, '#/kham-pha/dray-nur');
+    back();
+    await at(r, '#/kham-pha');
+  });
+
+  it('opened from the itinerary, the explore tab leaves no detail behind', async () => {
+    const r = mount();
+    act(() => r.current.navigate({ area: 'lich-trinh' }));
+    act(() => r.current.navigate(place));
+    act(() => r.current.expand());
+    act(() => r.current.navigate(list));
+    await at(r, '#/kham-pha');
+    back();
+    await at(r, '#/lich-trinh');
+  });
+
+  it('deep link: the explore tab, then Back, does not return to the place', async () => {
+    open('#/cam-nang');
+    window.history.pushState(null, '', '/#/kham-pha/ho-lak');
+    const r = mount();
+    act(() => r.current.expand());
+    act(() => r.current.navigate(list));
+    await at(r, '#/kham-pha');
+    back();
+    await at(r, '#/cam-nang');
+  });
+});
