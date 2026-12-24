@@ -162,3 +162,24 @@ describe('storage', () => {
     get.mockRestore();
   });
 });
+
+describe('stored range rows', () => {
+  const read = (rows: unknown[]) => readPrep(JSON.stringify({ v: 1, done: [], items: [], rows }));
+
+  it('loads rows of the earlier version untouched', () => {
+    const rows = [{ id: 'r1', name: 'Thuê ô tô tự lái (1 ngày)', amount: null, per: 'chia', goiY: 'thue-o-to' }];
+    expect(read(rows)).toEqual({ state: { v: 1, done: [], items: [], rows }, damaged: false });
+  });
+
+  it('keeps the number of days, in whatever order it was written', () => {
+    const out = read([{ id: 'r1', name: 'Xe', amount: 1, per: 'chia', goiY: 'thue-o-to', times: 2, donVi: true }]);
+    expect(out.state.rows[0]).toMatchObject({ times: 2, donVi: true });
+    expect(out.damaged).toBe(false);
+  });
+
+  it('drops a number of days it cannot use', () => {
+    for (const times of [0, 15, 1.5, '2']) {
+      expect(read([{ id: 'r1', name: 'Xe', amount: null, per: 'chia', goiY: 'thue-o-to', times }]).state.rows[0]).not.toHaveProperty('times');
+    }
+  });
+});

@@ -17,15 +17,20 @@ describe('openPlan', () => {
     expect(o.linkError).toBe(false);
   });
 
-  it.each([
-    ['nothing stored', null],
-    ['stored plan has no place', emptyPlan(3)],
-    ['stored plan is the same', { ...emptyPlan(2), slots: { '1-sang': ['a'] } }],
-  ])('uses the link directly when %s', (_, stored) => {
-    const o = openPlan(link(shared), stored, known);
+  it('uses the link directly only when it is the plan already stored here', () => {
+    const o = openPlan(link(shared), { ...emptyPlan(2), slots: { '1-sang': ['a'] } }, known);
     expect(o.own.slots['1-sang']).toEqual(['a']);
     expect(o.incoming).toBeNull();
     expect(o.dropHash).toBe(true);
+  });
+
+  it.each([
+    ['nothing stored', null],
+    ['stored plan has no place', emptyPlan(3)],
+  ])('still shows the link as a received plan when %s', (_, stored) => {
+    const o = openPlan(link(shared), stored, known);
+    expect(o.incoming?.slots['1-sang']).toEqual(['a']);
+    expect(o.dropHash).toBe(false);
   });
 
   it.each([
@@ -41,7 +46,7 @@ describe('openPlan', () => {
 
   it('drops unknown ids from the link', () => {
     const o = openPlan(link({ ...emptyPlan(2), slots: { '1-sang': ['a', 'gone'] } }), null, known);
-    expect(o.own.slots['1-sang']).toEqual(['a']);
+    expect(o.incoming!.slots['1-sang']).toEqual(['a']);
   });
 
   it.each(['#p=@@@', '#p=', '#p=eyJ2IjoxLCJk'])('reports the broken link %s and keeps my plan', (hash) => {

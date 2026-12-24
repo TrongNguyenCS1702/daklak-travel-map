@@ -37,14 +37,20 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
           <p>{place.januaryNote}</p>
         </>
       )}
-      <h3>Vé và giờ mở cửa</h3>
       {place.ticket || place.hours ? (
         <>
+          <h3>Vé và giờ mở cửa</h3>
           <p>Vé: {place.ticket ?? ASK}</p>
           <p>Giờ mở cửa: {place.hours ?? ASK}</p>
         </>
       ) : (
-        <p>{ASK}</p>
+        // Mẹo đã nói giá tham khảo và dặn hỏi tại chỗ thì không dặn lần nữa.
+        !place.tips.some((t) => t.includes('hỏi tại chỗ')) && (
+          <>
+            <h3>Vé và giờ mở cửa</h3>
+            <p>{ASK}</p>
+          </>
+        )
       )}
       {place.tips.length > 0 && (
         <>

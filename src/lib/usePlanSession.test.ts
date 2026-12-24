@@ -50,6 +50,33 @@ describe('usePlanSession: shared plan', () => {
   });
 });
 
+describe('usePlanSession: shared plan on a clean device', () => {
+  it('is only viewed, and nothing is stored', () => {
+    openShared();
+    const { result } = start();
+    expect(result.current.viewingShared).toBe(true);
+    expect(result.current.hasOwnPlan).toBe(false);
+    expect(result.current.trial).toBe(false);
+    expect(result.current.plan).toEqual(shared);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+  it('"Dùng lịch này" stores it', () => {
+    openShared();
+    const { result } = start();
+    act(() => result.current.chooseShared(true));
+    expect(result.current.viewingShared).toBe(false);
+    expect(loadStoredPlan(known)).toEqual(shared);
+  });
+  it('"Xem lịch gợi ý" shows the suggestion as a trial, still unsaved', () => {
+    openShared();
+    const { result } = start();
+    act(() => result.current.chooseShared(false));
+    expect(result.current.trial).toBe(true);
+    expect(result.current.plan).toEqual(suggested[2.5]);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});
+
 describe('usePlanSession: first visit', () => {
   it('shows the 2,5 day suggestion without storing anything', () => {
     const { result } = start();

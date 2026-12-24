@@ -389,3 +389,27 @@ describe('card credit', () => {
     expect(within(item('Hồ Mẫu')).queryByText(/^Ảnh:/)).toBeNull();
   });
 });
+
+describe('swipe flag', () => {
+  it('forgets a swipe once the strip has rested', () => {
+    vi.useFakeTimers();
+    const onFocus = vi.fn();
+    render(<Harness level="vua" floating onFocusPlace={onFocus} />);
+    const strip = screen.getByRole('list');
+    fireEvent.touchMove(strip);
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    fireEvent.scroll(strip);
+    act(() => void vi.advanceTimersByTime(200));
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+});
+
+describe('price and hours', () => {
+  it('does not ask again when a tip already says to ask on the spot', () => {
+    render(<Harness selected={{ ...lake, tips: ['Giá khoảng 150.000đ. Giờ chạy chưa xác minh, hỏi tại chỗ.'] }} />);
+    expect(screen.queryByRole('heading', { name: 'Vé và giờ mở cửa' })).toBeNull();
+    expect(screen.queryByText('Hỏi lại trước khi đi.')).toBeNull();
+  });
+});

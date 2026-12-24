@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
 import type { Category } from './data/types';
 import { usePlanSession } from './lib/usePlanSession';
 import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
+import { focusSoon } from './lib/focusSoon';
+import { closeIntro, introClosed } from './lib/intro';
+import { isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
@@ -14,7 +17,7 @@ import { filterPlaces } from './ui/explore/filterPlaces';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
-import { dayCount, daysText, planSize } from './ui/plan/board';
+import { dayCount } from './ui/plan/board';
 import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
@@ -72,13 +75,48 @@ export default function App() {
   }, [session.linkResolved, nav.replace]);
 
   const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
-  const stops = planStops(plan).filter((s) => !ROUGH.has(s.id));
+  // Ở Khám phá, lịch gợi ý chưa nhận thì cột mốc không đeo số ngày.
+  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(plan).filter((s) => !ROUGH.has(s.id));
   /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
   const [allDays, setAllDays] = useState(false);
+  /** Dòng lịch đã mở trang chi tiết: đóng lại thì focus về đúng dòng đó. */
+  const openedFromBoard = useRef<string | null>(null);
+  const [intro, setIntro] = useState(() => !introClosed());
+  const dismissIntro = () => {
+    closeIntro();
+    setIntro(false);
+  };
+  useEffect(() => {
+    document.title = `${selected?.name ?? AREA_LABEL[route.area]} · Đắk Lắk`;
+  }, [route.area, selected]);
+  // Báo "không có địa điểm" chỉ cho tới khi đi chỗ khác.
+  const arrived = useRef<string | null>(null);
+  useEffect(() => {
+    if (!nav.missingPlace) return void (arrived.current = null);
+    const at = `${route.area}/${selected?.id ?? ''}`;
+    if (arrived.current === null) arrived.current = at;
+    else if (arrived.current !== at) nav.dismissMissing();
+  }, [nav.missingPlace, route.area, selected?.id, nav.dismissMissing]);
   const openPlace = (id: string) => {
+    openedFromBoard.current = route.area === 'lich-trinh' ? id : null;
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
   };
+  useEffect(() => {
+    const id = openedFromBoard.current;
+    if (!id || isDetail(route)) return;
+    openedFromBoard.current = null;
+    // Tấm chưa kéo hết thì người dùng không tự cuộn lại được: đừng để focus làm trôi bảng.
+    const still = sheet.mode === 'sheet' && sheet.level !== 'cao';
+    if (route.area === 'lich-trinh') focusSoon(`[data-item="${id}"] button.dong__ten`, { preventScroll: still });
+  }, [route.area, selected?.id]);
+  const backLabel = nav.from?.startsWith('#/lich-trinh')
+    ? 'Quay lại lịch trình'
+    : nav.from?.startsWith('#/cam-nang')
+      ? 'Quay lại cẩm nang'
+      : nav.from?.startsWith('#/chuan-bi')
+        ? 'Quay lại Chuẩn bị'
+        : undefined;
   /** Người mới thêm một điểm từ Khám phá thì cũng nhận luôn lịch gợi ý chưa chắc đã xem: nói rõ. */
   const changeFromExplore = (next: Plan, message: string) => {
     const added = PLACES.find((p) => placeAt(plan, p.id) === null && placeAt(next, p.id) !== null);
@@ -87,18 +125,21 @@ export default function App() {
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
     nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
   };
 
   const notice = (
     <PlanNotice
       message={
         session.viewingShared
-          ? `Lịch được gửi cho bạn: ${daysText(plan.days)}, ${planSize(plan)} điểm. Lịch của bạn vẫn còn nguyên.`
+          ? `Lịch này được gửi cho bạn. Sửa ở đây không đổi lịch của người gửi.${session.hasOwnPlan ? ' Lịch của bạn vẫn còn nguyên.' : ''}`
           : session.linkError
             ? 'Link lịch trình bị thiếu hoặc hỏng'
             : session.damaged
               ? 'Lịch đã lưu trên máy bị hỏng nên chưa đọc được. Bản gốc vẫn được giữ lại.'
-              : ''
+              : nav.missingPlace
+                ? 'Không có địa điểm này nữa.'
+                : ''
       }
     >
       {session.viewingShared ? (
@@ -107,14 +148,17 @@ export default function App() {
             Dùng lịch này
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => chooseShared(false)}>
-            Giữ lịch của mình
+            {session.hasOwnPlan ? 'Giữ lịch của mình' : 'Xem lịch gợi ý'}
           </button>
         </>
       ) : (
         <button
           type="button"
           className="btn btn--ghost"
-          onClick={session.linkError ? session.dismissLinkError : session.dismissDamaged}
+          onClick={() => {
+            (session.linkError ? session.dismissLinkError : session.damaged ? session.dismissDamaged : nav.dismissMissing)();
+            focusSoon('#noi-dung', { preventScroll: true });
+          }}
           aria-label="Đóng thông báo"
         >
           Đóng
@@ -156,6 +200,9 @@ export default function App() {
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
           onClosePlace={nav.close}
+          backLabel={backLabel}
+          trial={session.trial}
+          onDismissIntro={intro && session.trial ? dismissIntro : undefined}
           onChangePlan={changeFromExplore}
           onOpenCulture={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
           onShowOnMap={() => sheet.setLevel('thap')}
@@ -166,7 +213,7 @@ export default function App() {
           plan={plan}
           places={PLACES}
           trial={session.trial}
-          desktop={sheet.mode === 'page'}
+          desktop={sheet.layout === 'cot'}
           day={activeDay}
           onDay={(day) => {
             setFocusedId(null);
@@ -174,12 +221,17 @@ export default function App() {
           }}
           onWide={setAllDays}
           onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
-          onPickDate={() => nav.navigate({ area: 'chuan-bi' })}
+          onPickDate={() => {
+            nav.navigate({ area: 'chuan-bi' });
+            focusSoon('.cbi input[type="date"]');
+          }}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}
           onPreviewDays={session.previewDays}
           onOpenPlace={openPlace}
+          onOpenGuide={(id) => nav.navigate({ area: 'cam-nang', sectionId: id })}
+          onNotice={session.notify}
           undoLabel={session.undoLabel}
           onUndo={session.undo}
         />

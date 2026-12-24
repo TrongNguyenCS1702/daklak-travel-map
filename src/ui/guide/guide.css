@@ -46,6 +46,13 @@
 .cn-muc__than[hidden] { display: none; }
 .cn h5 { margin-bottom: 6px; font: 700 16px/22px var(--chu); }
 .cn-khoi li + li { margin-top: 12px; }
+/* Danh sách nơi có tên: kẻ giữa các nơi để lướt mắt được. */
+.cn-khoi li:has(.cn-lien-he) + li, .cn-khoi li + li:has(.cn-lien-he) { padding-top: 12px; border-top: 1px solid var(--ke); }
+.cn-khoi li > p > .cn-gia { font-weight: 600; }
+.cn-lien-he { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.cn-lien-he a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; overflow-wrap: anywhere; }
+.cn .cn-khoi > h5 + p { margin-bottom: 12px; }
+.cn li > .cn-phu { margin-top: 4px; }
 .cn-khoi li > p > strong { display: block; font-weight: 600; }
 .cn-khoi--list li > p > strong, .cn-khoi--facts li > p > strong, .cn-khoi li > p > span { max-width: 56ch; }
 .cn-khoi li > p > span, .cn-khoi > p, .cn-bai { display: block; max-width: 56ch; overflow-wrap: anywhere; }
@@ -92,7 +99,7 @@
 .cn-nguon b { font-weight: 600; text-decoration: underline; }
 .cn-nguon a span { color: var(--muc-2); }
 
-/* Đệm dọc của chữ trong dòng nới vùng chạm lên 44px mà không đẩy các dòng ra. */
-.cn-goi-so { position: relative; padding: 13px 0; font-weight: 600; white-space: nowrap; }
+/* Cao đủ 44px và đẩy dòng giãn ra, để vùng chạm không đè lên chữ hay nút ở dòng kề. */
+.cn-goi-so { display: inline-block; line-height: 44px; font-weight: 600; white-space: nowrap; }
 
 .cn-trong { display: grid; justify-items: start; gap: 12px; margin-top: 24px; }

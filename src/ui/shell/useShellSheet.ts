@@ -1,17 +1,17 @@
 /** Trạng thái tấm kéo của cả khung: mức đang đứng, chiều cao mỗi mức, phần bản đồ bị che. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isDetail, type Route } from '../../lib/route';
+import { LAYOUT_QUERIES, markLayout, readLayout } from './layout';
 import { sheetHeights, type Level, type SheetView } from './sheetLevels';
 
 const TAB_BAR = 62;
-const DESKTOP = '(min-width: 900px)';
 type Low = Exclude<Level, 'cao'>;
 
-const media = () => (typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP) : null);
+const media = () => (typeof window.matchMedia === 'function' ? LAYOUT_QUERIES.map((q) => window.matchMedia(q)) : []);
 const content = () => document.querySelector<HTMLElement>('.khung__chinh');
 /** `room` đo từ chính vùng nội dung: đã trừ thanh tab, vùng an toàn và dải thông báo. */
 const measure = () => ({
-  desktop: media()?.matches ?? false,
+  layout: readLayout(),
   room: content()?.clientHeight || window.innerHeight - TAB_BAR,
 });
 
@@ -21,11 +21,11 @@ function useScreen() {
     const update = () =>
       setScreen((s) => {
         const n = measure();
-        return n.desktop === s.desktop && n.room === s.room ? s : n;
+        return n.layout === s.layout && n.room === s.room ? s : n;
       });
     window.addEventListener('resize', update);
     const m = media();
-    m?.addEventListener('change', update);
+    m.forEach((q) => q.addEventListener('change', update));
     // Dải thông báo hiện hay ẩn cũng làm vùng nội dung đổi cao.
     const main = content();
     const observer = main && typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
@@ -34,14 +34,17 @@ function useScreen() {
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', update);
-      m?.removeEventListener('change', update);
+      m.forEach((q) => q.removeEventListener('change', update));
     };
   }, []);
+  // Ghi ra trước khi vẽ: CSS đổi cùng lúc với JS, và lần đo sau đã theo bố cục mới.
+  useLayoutEffect(() => markLayout(screen.layout), [screen.layout]);
   return screen;
 }
 
 export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): void; collapse(): void }) {
-  const { desktop, room } = useScreen();
+  const { layout, room } = useScreen();
+  const desktop = layout !== 'tam';
   const [low, setLow] = useState<Record<SheetView, Low>>({ 'kham-pha': 'vua', 'chi-tiet': 'vua', 'lich-trinh': 'vua' });
   const paged = route.area === 'cam-nang' || route.area === 'chuan-bi';
   const view: SheetView = route.area === 'lich-trinh' ? 'lich-trinh' : isDetail(route) ? 'chi-tiet' : 'kham-pha';
@@ -55,10 +58,13 @@ export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): 
   else if (level !== 'cao') bottom.current = heights[level];
 
   const { expand, collapse } = nav;
-  // Xoay máy hay nới cửa sổ qua 900px khi đang ở mức cao: không còn tấm kéo, bỏ luôn lớp đó.
+  // Xoay máy hay nới cửa sổ khi đang ở mức cao: không còn tấm kéo, bỏ luôn lớp đó. Chỉ lúc đổi bố
+  // cục: bấm Tiến tới một mục mức cao cũ thì để yên, lùi lại là chặn mất nút Tiến.
+  const expanded = useRef(nav.expanded);
+  expanded.current = nav.expanded;
   useEffect(() => {
-    if (desktop && nav.expanded) collapse();
-  }, [desktop, nav.expanded, collapse]);
+    if (desktop && expanded.current) collapse();
+  }, [desktop, collapse]);
   const setLevel = useCallback(
     (next: Level) => {
       if (next === 'cao') return expand();
@@ -69,6 +75,7 @@ export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): 
   );
 
   return {
+    layout,
     mode,
     level,
     heights,

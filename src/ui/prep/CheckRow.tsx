@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MAX_TEXT } from '../../lib/prep';
 import Icon from '../Icon';
 
@@ -8,13 +8,25 @@ interface Props {
   onToggle: () => void;
   children?: ReactNode;
   /** Chỉ việc tự thêm mới đổi tên và xoá được. */
-  own?: { onRename: (text: string) => void; onRemove: () => void };
+  own?: { onRename: (text: string) => void; onRemove: (button: HTMLButtonElement) => void };
+  id?: string;
 }
 
-export default function CheckRow({ title, done, onToggle, children, own }: Props) {
+export default function CheckRow({ title, done, onToggle, children, own, id }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
+  const edit = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  // Ô sửa tên biến mất khi lưu hoặc bỏ: trả focus về nút "Sửa".
+  useEffect(() => {
+    if (draft === null && closing.current) edit.current?.focus();
+    closing.current = false;
+  }, [draft]);
+  const close = () => {
+    closing.current = true;
+    setDraft(null);
+  };
   return (
-    <li className={`cbi-viec${done ? ' cbi-viec--xong' : ''}`}>
+    <li className={`cbi-viec${done ? ' cbi-viec--xong' : ''}`} data-id={id}>
       {draft === null ? (
         <div className="cbi-viec__dau">
           <label>
@@ -23,10 +35,10 @@ export default function CheckRow({ title, done, onToggle, children, own }: Props
           </label>
           {own && (
             <>
-              <button type="button" className="cbi-chu" aria-label={`Sửa ${title}`} onClick={() => setDraft(title)}>
+              <button ref={edit} type="button" className="cbi-chu" aria-label={`Sửa ${title}`} onClick={() => setDraft(title)}>
                 Sửa
               </button>
-              <button type="button" className="cbi-xoa" aria-label={`Xoá ${title}`} onClick={own.onRemove}>
+              <button type="button" className="cbi-xoa" aria-label={`Xoá ${title}`} onClick={(e) => own.onRemove(e.currentTarget)}>
                 <Icon name="dong" size={20} />
               </button>
             </>
@@ -38,7 +50,7 @@ export default function CheckRow({ title, done, onToggle, children, own }: Props
           onSubmit={(e) => {
             e.preventDefault();
             own!.onRename(draft);
-            setDraft(null);
+            close();
           }}
         >
           <input
@@ -48,7 +60,7 @@ export default function CheckRow({ title, done, onToggle, children, own }: Props
             maxLength={MAX_TEXT}
             autoFocus
             onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => e.key === 'Escape' && setDraft(null)}
+            onKeyDown={(e) => e.key === 'Escape' && close()}
           />
           <button type="submit" className="cbi-nut">
             Lưu

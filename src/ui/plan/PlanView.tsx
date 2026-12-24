@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
 import { DEFAULT_PLANS } from '../../lib/defaultPlans';
 import { driveMinutes } from '../../lib/driveTime';
+import { focusSoon } from '../../lib/focusSoon';
 import {
   activeSlotKeys,
   addToSlot,
@@ -54,6 +55,10 @@ export interface PlanViewProps {
   onWide?: (wide: boolean) => void;
   /** Sang Chuẩn bị để chọn ngày đi. */
   onPickDate?: () => void;
+  /** Mở một mục Cẩm nang. */
+  onOpenGuide?: (id: 'an-gi') => void;
+  /** Câu báo cho việc không đổi gì. */
+  onNotice?: (text: string) => void;
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
@@ -110,11 +115,11 @@ export default function PlanView(props: PlanViewProps) {
     const same = placeAt(now, id) === to.slot;
     edit(next, same ? `Đã đổi thứ tự ${name}.` : movedText(name, to.slot));
   };
-  const { drag, startDrag, wasDragged } = useDragItem(latest, root, drop);
+  const { drag, startDrag, wasDragged } = useDragItem(latest, root, drop, () => props.onNotice?.('Chưa đổi gì. Thả vào một buổi.'));
 
   useEffect(() => {
     if (!focusNext.current) return;
-    root.current?.querySelector<HTMLElement>(focusNext.current)?.focus();
+    (root.current?.querySelector<HTMLElement>(focusNext.current) ?? root.current?.querySelector<HTMLElement>('.plan__dau h2'))?.focus();
     focusNext.current = null;
   });
 
@@ -125,6 +130,11 @@ export default function PlanView(props: PlanViewProps) {
     edit(changed, `Đã đổi sang ${daysText(next)}.${pushed > 0 ? ` ${pushed} mục chuyển vào Chưa xếp.` : ''}`);
   };
   const useSuggestion = () => edit(applySuggested(plan, suggested[plan.days], places, drive), 'Đã thay bằng lịch gợi ý.');
+  /** Dải xem thử và nút gợi ý của lịch trống biến mất khi bấm. */
+  const leaveTo = (act: () => void) => () => {
+    act();
+    focusSoon('.plan__dau h2', { preventScroll: true });
+  };
   const pickDay = (d: DayNumber) => {
     onDay(d);
     if (wide) root.current?.querySelector(`.ngay--${d}`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
@@ -139,6 +149,7 @@ export default function PlanView(props: PlanViewProps) {
     move,
     remove,
     openPlace: props.onOpenPlace,
+    openGuide: props.onOpenGuide,
     focusPlace: (id) => {
       const place = byId.get(id);
       if (place && !place.hidden) props.onFocusPlace?.(id);
@@ -171,14 +182,14 @@ export default function PlanView(props: PlanViewProps) {
           onPickDate={() => props.onPickDate?.()}
           shareBase={props.shareBase ?? here}
         />
-        {trial && <TrialBanner onAccept={props.onAccept} onStartEmpty={props.onStartEmpty} />}
+        {trial && <TrialBanner onAccept={leaveTo(props.onAccept)} onStartEmpty={leaveTo(props.onStartEmpty)} />}
         {total === 0 && (
           <p className="plan__trong">
             <b>Lịch trống. Bạn muốn bắt đầu từ đâu?</b> Dùng lịch gợi ý rồi sửa tiếp, hoặc chọn một điểm ở Khám phá rồi
             bấm “Thêm vào lịch”.
           </p>
         )}
-        {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={useSuggestion} />}
+        {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={leaveTo(useSuggestion)} />}
         <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
         <div className="plan__cot" data-so={wide ? count : 1}>
           {(wide ? days : [day]).map((d) => (

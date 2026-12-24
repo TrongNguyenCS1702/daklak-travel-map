@@ -14,6 +14,12 @@ export type Route =
 const PLACE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
 const HOME: Route = { area: 'kham-pha' };
 
+/** Địa chỉ gọi tên một điểm không có hay đã ẩn: đưa về danh sách nhưng phải nói ra. */
+export const isMissingPlace = (hash: string) => {
+  const id = /^#\/kham-pha\/([^/]+)$/.exec(hash)?.[1];
+  return id !== undefined && !PLACE_IDS.has(id);
+};
+
 export const isShareHash = (hash: string) => hash.startsWith('#p=');
 
 export function parseRoute(hash: string): Route {

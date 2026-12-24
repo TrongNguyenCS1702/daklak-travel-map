@@ -399,3 +399,98 @@ describe('real dates on the board', () => {
     expect(screen.getAllByText('Nghỉ thứ Hai, đổi ngày')).toHaveLength(1);
   });
 });
+
+describe('focus and keyboard on the board', () => {
+  const focused = (el: () => Element) => waitFor(() => expect(el()).toHaveFocus());
+  const full = () => planOf({ '1-sang': ['a'] });
+
+  it('asks before replacing: cancel is focused, Escape closes and focus goes back', async () => {
+    show(full());
+    const open = () => screen.getByRole('button', { name: 'Dùng lịch gợi ý' });
+    fireEvent.click(open());
+    await focused(() => screen.getByRole('button', { name: 'Giữ lịch của mình' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await focused(open);
+    fireEvent.click(open());
+    click('Giữ lịch của mình');
+    await focused(open);
+  });
+  it('keeps focus on the board after filling an empty plan with the suggestion', async () => {
+    show(emptyPlan(2));
+    click('Dùng lịch gợi ý');
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+  });
+  it('keeps focus after renaming an own item', async () => {
+    show(planOf({ '1-sang': ['c_1'] }, { custom: { c_1: { title: 'Ăn', durationMin: 30 } } }));
+    fireEvent.click(handle('Ăn'));
+    click('Sửa tên, thời gian');
+    click('Lưu');
+    await focused(() => screen.getByRole('button', { name: 'Sửa tên, thời gian' }));
+  });
+  it('Escape closes the row menu and focuses its handle; inside a form it closes only the form', async () => {
+    show(planOf({ '1-sang': ['c_1'] }, { custom: { c_1: { title: 'Ăn', durationMin: 30 } } }));
+    fireEvent.click(handle('Ăn'));
+    click('Sửa tên, thời gian');
+    fireEvent.keyDown(screen.getByLabelText('Tên việc'), { key: 'Escape' });
+    expect(screen.queryByLabelText('Tên việc')).toBeNull();
+    expect(handle('Ăn')).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Bỏ khỏi lịch' }), { key: 'Escape' });
+    expect(handle('Ăn')).toHaveAttribute('aria-expanded', 'false');
+    await focused(() => handle('Ăn'));
+  });
+});
+
+describe('fixed start time on the board', () => {
+  const tour = mk('t', 'Tour Sáng', 180, { startsAt: '08:00' });
+  const rows = (plan: Plan) => show(plan, { places: [...places, tour], drive: () => 50 });
+
+  it('shows the tour hours and the wait', () => {
+    rows(planOf({ '1-sang': ['t'] }, { dayStart: { 1: 420 } }));
+    expect(screen.getByText('8:00–11:00')).toBeInTheDocument();
+    expect(screen.getByText('đến 7:50, chờ 10 phút')).toBeInTheDocument();
+  });
+  it('warns when late, and when the tour sits outside the morning', () => {
+    rows(planOf({ '1-sang': ['t'] }));
+    expect(screen.getByText('Tour bắt đầu 8:00, đến 8:20 là trễ')).toBeInTheDocument();
+    cleanup();
+    rows(planOf({ '1-chieu': ['t'] }));
+    expect(screen.getByText('Tour này chạy buổi sáng, 8:00')).toBeInTheDocument();
+  });
+});
+
+describe('lunch break', () => {
+  const lunch = () => document.querySelector('.nghitrua');
+
+  it('shows the real gap between morning and afternoon, with a link to what to eat', () => {
+    const onOpenGuide = vi.fn();
+    show(planOf({ '1-sang': ['a', 'b'] }), { onOpenGuide });
+    expect(lunch()).toHaveTextContent('Nghỉ trưa10:25–13:30');
+    const link = screen.getByRole('link', { name: 'Ăn gì gần đây' });
+    expect(link).toHaveAttribute('href', '#/cam-nang/an-gi');
+    fireEvent.click(link);
+    expect(onOpenGuide).toHaveBeenCalledWith('an-gi');
+    expect(lunch()!.closest('[data-item], [data-drop]')).toBeNull();
+  });
+  it('is hidden when the gap is under half an hour, or there is no morning', () => {
+    show(planOf({ '1-sang': ['c', 'a'] }));
+    expect(lunch()).toBeNull();
+    cleanup();
+    show(planOf({ '1-chieu': ['a'] }));
+    expect(lunch()).toBeNull();
+  });
+});
+
+describe('dropping outside a slot', () => {
+  it('says nothing changed', () => {
+    const onNotice = vi.fn();
+    show(planOf({ '1-sang': ['a'] }), { onNotice });
+    // Dưới ngón tay không phải buổi nào.
+    Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => [document.body] });
+    fireEvent.pointerDown(handle('Điểm A'), { clientX: 0, clientY: 0, pointerId: 1, button: 0 });
+    fireEvent.pointerMove(window, { clientX: 40, clientY: 40, pointerId: 1 });
+    fireEvent.pointerUp(window, { clientX: 40, clientY: 40, pointerId: 1 });
+    expect(onNotice).toHaveBeenCalledWith('Chưa đổi gì. Thả vào một buổi.');
+    expect(labels).toEqual([]);
+  });
+});

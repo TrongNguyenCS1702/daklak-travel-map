@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { durationLabel } from '../../lib/format';
 import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
 import { closedVisits } from '../../lib/prep';
-import { fmtClock, type TimelineEntry } from '../../lib/timeline';
+import { fmtClock, startNote, type TimelineEntry } from '../../lib/timeline';
 import PlacePhoto from '../explore/PlacePhoto';
 import Icon from '../Icon';
 import { itemName, movedText, useBoard } from './board';
@@ -29,6 +29,8 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   const name = itemName(plan, byId, id);
   const open = openId === id;
   const closed = closedVisits(plan).find((v) => v.placeId === id);
+  const at = placeAt(plan, id);
+  const tour = time && at && at !== 'unscheduled' ? startNote(place, at, time) : null;
   const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
 
   /** Mũi tên: lên, xuống trong ngày; trái, phải sang cùng buổi của ngày bên. */
@@ -50,7 +52,13 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   };
 
   return (
-    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}>
+    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
+        board.setOpenId(null);
+        e.currentTarget.querySelector<HTMLElement>('[data-handle]')?.focus();
+      }}
+    >
       {drive && <p className="dong__lai">{drive}</p>}
       {/* Chạm vào dòng (ngoài các nút) là xem điểm đó trên bản đồ; bàn phím thì focus vào dòng là đủ. */}
       <div className="dong__hang" onClick={(e) => !(e.target as Element).closest('button') && board.focusPlace(id)}>
@@ -63,7 +71,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
         )}
         <div className="dong__chu">
           <p className="dong__luc">
-            {time && <span className="dong__gio">{`${fmtClock(time.arriveMin)}–${fmtClock(time.leaveMin)}`}</span>}
+            {time && <span className="dong__gio">{`${fmtClock(time.startMin)}–${fmtClock(time.leaveMin)}`}</span>}
             <span className="dong__lau">
               {own ? 'việc riêng, ' : 'chơi '}
               {durationLabel(minutes).replace('~', '')}
@@ -79,6 +87,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
           {place?.hidden && <span className="dong__nhan">Chưa xác minh còn hoạt động, nên đổi điểm khác</span>}
           {place?.unverified && !place.hidden && <span className="dong__nhan">Chưa xác minh còn mở</span>}
           {place?.coordPrecision === 'xa' && <span className="dong__nhan">Vị trí ước chừng</span>}
+          {tour && <p className={tour.warn ? 'dong__nghi' : 'dong__cho'}>{tour.text}</p>}
           {closed && <p className="dong__nghi">Nghỉ {closed.weekday}, đổi ngày</p>}
           {plan.notes[id] && <p className="dong__ghi">{plan.notes[id]}</p>}
         </div>

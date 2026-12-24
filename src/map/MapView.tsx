@@ -42,6 +42,16 @@ export interface MapViewProps {
   onUserPan?: () => void;
 }
 
+/** Tên các nút của MapLibre. */
+const LOCALE = {
+  'AttributionControl.ToggleAttribution': 'Ẩn hiện ghi công bản đồ',
+  'AttributionControl.MapFeedback': 'Góp ý về bản đồ',
+  'Map.Title': 'Bản đồ',
+  'Marker.Title': 'Điểm trên bản đồ',
+  'NavigationControl.ZoomIn': 'Phóng to',
+  'NavigationControl.ZoomOut': 'Thu nhỏ',
+};
+
 const NOTHING_COVERED: Covered = { top: 0, bottom: 0 };
 const NO_STOPS: Stop[] = [];
 const GRADIENT = `linear-gradient(90deg, ${ELEVATION_STOPS.map(
@@ -107,6 +117,7 @@ export default function MapView(props: MapViewProps) {
         const opts = {
           container: host,
           style: applyTheme(style),
+          locale: LOCALE,
           ...first,
           maxPitch: 65,
           minZoom: 7.5,

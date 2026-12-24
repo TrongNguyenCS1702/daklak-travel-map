@@ -33,6 +33,17 @@ export default function AppShell({ area, onArea, onIntent, notice, panel, stage 
   };
   return (
     <div className="khung" data-area={area}>
+      <a
+        className="bo-qua"
+        href="#noi-dung"
+        // Địa chỉ trang là hash của app: chỉ dời focus, không đổi địa chỉ.
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('noi-dung')?.focus();
+        }}
+      >
+        Tới nội dung
+      </a>
       <nav className="nav" aria-label="Khu">
         <div className="nav__hieu" aria-hidden="true">
           ĐẮK
@@ -56,8 +67,10 @@ export default function AppShell({ area, onArea, onIntent, notice, panel, stage 
         ))}
       </nav>
       <div className="khung__bao">{notice}</div>
-      <main className="khung__chinh">
+      <main className="khung__chinh" id="noi-dung" tabIndex={-1}>
         <h1 className="sr-only">Đắk Lắk, chuyến của mình</h1>
+        {/* Ô tìm nổi của điện thoại vào đây: đứng trước tấm kéo nên Tab tới nó trước. */}
+        <div className="khung__tim" />
         {panel}
         <div className="khung__bando">{stage}</div>
       </main>

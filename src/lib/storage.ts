@@ -1,4 +1,5 @@
 import { upgradePlan, type Plan } from './itinerary';
+import { samePlan } from './planLink';
 
 export const STORAGE_KEY = 'dl-plan-v2';
 /** Khoá cũ: chỉ đọc, không bao giờ xoá hay ghi đè. */
@@ -56,7 +57,9 @@ export const loadStoredPlan = (knownIds: Set<string>): Plan | null => readStorag
 /** Gỡ lịch đã lưu, chỉ khi nó đúng là `plan` (không đụng lịch của tab khác). */
 export function forgetPlan(plan: Plan): void {
   try {
-    if (window.localStorage.getItem(STORAGE_KEY) === JSON.stringify(plan)) window.localStorage.removeItem(STORAGE_KEY);
+    // Đọc lại nhận mọi id: đây là so nội dung, không phải lọc.
+    const stored = parse(window.localStorage.getItem(STORAGE_KEY), { has: () => true } as unknown as Set<string>);
+    if (stored && samePlan(stored, plan)) window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     /* storage bị chặn: không có gì để gỡ */
   }

@@ -4,7 +4,7 @@ body {
   font: 400 16px/1.5 var(--chu); color: var(--muc); background: var(--giay); font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%; overscroll-behavior: none;
 }
-button, select, input { font: inherit; color: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--xanh); outline-offset: 3px; }
 a { color: var(--xanh); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

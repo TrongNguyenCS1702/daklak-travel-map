@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Slot } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { addCustom, MAX_CUSTOM, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
@@ -15,6 +15,13 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
   const { plan, places, byId, drive, edit, drag } = useBoard();
   const [adding, setAdding] = useState(false);
   const [full, setFull] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const wasAdding = useRef(false);
+  // Đóng ô thêm việc thì focus về nút đã mở nó.
+  useEffect(() => {
+    if (!adding && wasAdding.current) addButton.current?.focus();
+    wasAdding.current = adding;
+  }, [adding]);
   const day = Number(slotKey[0]) as DayNumber;
   const slot = slotKey.slice(2) as Slot;
   const times = slotTimeline(plan, slotKey, places, drive);
@@ -69,7 +76,7 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
       {adding ? (
         <CustomItemForm
           submitLabel="Thêm"
-          error={full ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
+          error={full && Object.keys(plan.custom).length >= MAX_CUSTOM ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
           onCancel={() => {
             setAdding(false);
             setFull(false);
@@ -82,7 +89,7 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
           }}
         />
       ) : (
-        <button type="button" className={times.length ? 'nut-chu buoi__them' : 'buoi__trong'} onClick={() => setAdding(true)}>
+        <button type="button" ref={addButton} className={times.length ? 'nut-chu buoi__them' : 'buoi__trong'} onClick={() => setAdding(true)}>
           <Icon name="cong" size={20} />
           {times.length ? 'Thêm việc riêng' : 'Thêm quán ăn hoặc việc riêng'}
         </button>

@@ -2,23 +2,14 @@ import { activeSlotKeys, DEFAULT_DAY_START, emptyPlan, isCustom, type Plan } fro
 import { decodePlan, encodePlan } from './shareCodec';
 
 export interface OpenedPlan {
-  /** Lịch của người dùng (hoặc lịch từ link khi máy chưa có gì để mất). */
+  /** Lịch đang lưu, chưa có thì lịch trống (hoặc chính lịch trong link nếu trùng). */
   own: Plan;
-  /** Lịch trong link, khác lịch đang lưu: chỉ xem, chờ người dùng chọn. */
+  /** Lịch trong link, khác lịch đang lưu hay máy chưa lưu gì: chỉ xem, chờ người dùng chọn. */
   incoming: Plan | null;
   linkError: boolean;
   /** Link đã xử lý xong, bỏ `#p=` khỏi địa chỉ. */
   dropHash: boolean;
 }
-
-/** Có gì người dùng tự làm ra mà thay lịch sẽ mất. */
-const hasContent = (plan: Plan) =>
-  plan.unscheduled.length > 0 ||
-  Object.values(plan.slots).some((l) => l?.length) ||
-  Object.keys(plan.notes).length > 0 ||
-  plan.startDate !== undefined ||
-  plan.people !== undefined ||
-  plan.dayStart !== undefined;
 
 /** Những gì người dùng nhìn thấy; mã nội bộ của mục riêng không tính. */
 function fingerprint(plan: Plan): string {
@@ -49,8 +40,9 @@ export function openPlan(hash: string, stored: Plan | null, known: Set<string>):
   if (!hash.startsWith('#p=')) return current;
   const shared = decodePlan(hash.slice(3), known);
   if (!shared) return { ...current, linkError: true, dropHash: true };
-  if (stored && hasContent(stored) && !samePlan(stored, shared)) return { ...current, incoming: shared };
-  return { ...current, own: shared, dropHash: true };
+  // Đúng là lịch đang lưu thì không có gì để hỏi.
+  if (stored && samePlan(stored, shared)) return { ...current, own: shared, dropHash: true };
+  return { ...current, incoming: shared };
 }
 
 /** Link gửi cho người khác; `base` là địa chỉ trang, không kèm hash. */

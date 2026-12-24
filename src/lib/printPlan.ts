@@ -4,7 +4,7 @@ import { durationLabel, fmtMinutes } from './format';
 import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './prep';
-import { fmtClock, slotTimeline, type TimelineEntry } from './timeline';
+import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timeline';
 import { dayDate, dayLabel, tripDays } from './tripDate';
 
 const SLOT_WORD = { sang: 'sáng', chieu: 'chiều', toi: 'tối' } as const;
@@ -89,9 +89,12 @@ export function printData(
       }
       slotTimeline(plan, key, places, drive).forEach((t: TimelineEntry) => {
         const own = isCustom(plan, t.id);
+        const base = item(t.id);
+        const tour = startNote(byId.get(t.id), key, t);
         items.push({
-          ...item(t.id),
-          time: `${fmtClock(t.arriveMin)}–${fmtClock(t.leaveMin)}`,
+          ...base,
+          flags: tour ? [...base.flags, tour.text] : base.flags,
+          time: `${fmtClock(t.startMin)}–${fmtClock(t.leaveMin)}`,
           drive: !own && t.driveMin > 0 ? `Lái khoảng ${fmtMinutes(t.driveMin)} từ ${nameOf(last)} (ước tính)` : undefined,
         });
         if (!own) last = t.id;

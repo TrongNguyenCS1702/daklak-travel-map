@@ -9,6 +9,14 @@
 .khung__chinh { grid-area: chinh; position: relative; min-height: 0; min-width: 0; overflow: hidden; }
 .khung__bando { position: absolute; inset: 0; background: var(--nen-ban-do); }
 
+.khung__tim { display: contents; }
+/* Chỉ hiện khi đang được focus bằng bàn phím. */
+.bo-qua {
+  position: fixed; z-index: 30; top: 8px; left: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: var(--bo-nut); background: var(--giay); box-shadow: var(--noi); font-weight: 600;
+}
+.bo-qua:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* Thanh 4 tab */
 .nav {
   grid-area: nav; position: relative; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -33,34 +41,31 @@
 .khu { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .khu__cuon { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
-@media (min-width: 900px) {
-  .khung {
-    grid-template-columns: 96px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'nav bao' 'nav chinh';
-  }
-  .nav { display: flex; flex-direction: column; gap: 4px; height: auto; min-height: 0; padding: 18px 0 0; overflow-y: auto; }
-  .nav__muc { flex: none; height: 76px; }
-  .nav__hieu {
-    flex: none; display: block; width: 60px; margin: 0 auto 18px; padding-bottom: 9px; overflow: hidden;
-    border-radius: 30px 30px 7px 7px; background: var(--giay); color: var(--muc);
-    font: 700 17px/1.15 var(--bien); text-align: center;
-  }
-  .nav__hieu::before { content: ''; display: block; height: 24px; margin-bottom: 6px; background: var(--n1); }
-
-  .khung__chinh { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .khung__chinh > .tam--page, .khung__chinh > .tam--sheet { position: static; z-index: auto; grid-column: 1; grid-row: 1; }
-  .khung__bando { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; }
-  .khung[data-area='cam-nang'] .khung__bando, .khung[data-area='chuan-bi'] .khung__bando { visibility: visible; }
-  .khung__chinh > .tam { border-right: 1px solid var(--ke); }
-  /* Đủ chỗ thì chip lọc xuống dòng, không giấu bớt. */
-  .khung__chinh .filterbar { flex-wrap: wrap; overflow: visible; padding: 18px 22px 10px; }
-  .khung__chinh .placelist { padding-left: 22px; padding-right: 22px; }
-  .khung__chinh .panel { padding-top: 12px; }
+:where([data-cot]) .khung {
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'nav bao' 'nav chinh';
 }
+:where([data-cot]) .nav { display: flex; flex-direction: column; gap: 4px; height: auto; min-height: 0; padding: 18px 0 0; overflow-y: auto; }
+:where([data-cot]) .nav__muc { flex: none; height: 76px; }
+:where([data-cot]) .nav__hieu {
+  flex: none; display: block; width: 60px; margin: 0 auto 18px; padding-bottom: 9px; overflow: hidden;
+  border-radius: 30px 30px 7px 7px; background: var(--giay); color: var(--muc);
+  font: 700 17px/1.15 var(--bien); text-align: center;
+}
+:where([data-cot]) .nav__hieu::before { content: ''; display: block; height: 24px; margin-bottom: 6px; background: var(--n1); }
+
+:where([data-cot]) .khung__chinh { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+:where([data-cot]) .khung__chinh > .tam--page, :where([data-cot]) .khung__chinh > .tam--sheet { position: static; z-index: auto; grid-column: 1; grid-row: 1; }
+:where([data-cot]) .khung__bando { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; }
+:where([data-cot]) .khung[data-area='cam-nang'] .khung__bando, :where([data-cot]) .khung[data-area='chuan-bi'] .khung__bando { visibility: visible; }
+:where([data-cot]) .khung__chinh > .tam { border-right: 1px solid var(--ke); }
 @media (min-width: 1200px) {
   .khung__chinh { grid-template-columns: 464px minmax(0, 1fr); }
 }
+
+#noi-dung:focus { outline: none; }
+#noi-dung:focus-visible { outline: 3px solid var(--xanh); outline-offset: -3px; }
 
 /* Bản đồ lỗi */
 .maploi {
@@ -75,3 +80,36 @@
 .khu__trang { padding: 16px 16px 32px; }
 .khu__trang p { max-width: 65ch; }
 .khu__ten { margin: 0 0 12px; font: 700 32px/1.12 var(--bien); }
+
+/* Tai thỏ khi xoay ngang: thanh bên và nút bản đồ né ra, bản đồ vẫn tràn tới mép. */
+:where([data-cot]) .khung { padding-top: env(safe-area-inset-top); grid-template-columns: calc(96px + env(safe-area-inset-left)) minmax(0, 1fr); }
+:where([data-cot]) .nav { padding-left: env(safe-area-inset-left); }
+:where([data-cot]) .khung__bao { padding-right: env(safe-area-inset-right); }
+:where([data-cot]) .mapview :is(.home-btn, .ba-d) { right: calc(12px + env(safe-area-inset-right)); }
+:where([data-cot]) .mapview :is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right) { margin-right: env(safe-area-inset-right); }
+:where([data-cot]) .khung__chinh > .tam--page .ct__nut { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+
+/*
+ * Điện thoại nằm ngang: thanh bên gọn, cột nội dung bằng nửa màn, khoảng đệm sát lại để còn thấy
+ * tên, giờ và nút.
+ */
+[data-ngang] .khung { grid-template-columns: calc(76px + env(safe-area-inset-left)) minmax(0, 1fr); }
+[data-ngang] .nav { gap: 2px; padding-top: 4px; padding-bottom: env(safe-area-inset-bottom); }
+[data-ngang] .nav__hieu { display: none; }
+[data-ngang] .nav__muc { flex: 1; height: auto; min-height: 44px; }
+[data-ngang] .khung__chinh { grid-template-columns: clamp(300px, 50%, 420px) minmax(0, 1fr); }
+[data-ngang] .thang { display: none; }
+/* Ô tìm và chip cuộn đi cùng danh sách: đứng yên thì chỉ còn một khe cho thẻ. */
+[data-ngang] .kp { overflow-y: auto; overscroll-behavior: contain; }
+[data-ngang] .kp__cuon { flex: none; overflow: visible; }
+[data-ngang] .tim--vien { flex: none; margin: 8px 14px 6px; }
+[data-ngang] .loc { flex-wrap: nowrap; overflow-x: auto; padding: 3px 14px; }
+[data-ngang] .kp__so { margin: 6px 14px 0; }
+[data-ngang] .kp__luoi { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 14px 24px; }
+[data-ngang] .kp__luoi :is(.anh--card, .the__gc) { height: 128px; aspect-ratio: auto; }
+[data-ngang] .anh--hero { height: 30dvh; }
+[data-ngang] .ct__than .ct__ten { font-size: 24px; }
+[data-ngang] .plan { padding: 8px 14px 72px; }
+[data-ngang] .plan__dau h2 { font-size: 24px; }
+[data-ngang] .hoantac { left: calc(88px + env(safe-area-inset-left)); bottom: 10px; }
+[data-ngang] .chon__tam { max-height: 96dvh; }

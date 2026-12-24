@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { flushSync } from 'react-dom';
 import type { DayNumber, Plan } from '../../lib/itinerary';
 import { bookingTasks, packingItems, type ListKey } from '../../lib/prep';
 import Budget from '../prep/Budget';
@@ -7,6 +9,7 @@ import UndoBar from '../prep/UndoBar';
 import { usePrep } from '../prep/usePrep';
 import Weather from '../prep/Weather';
 import '../prep/prep.css';
+import './wide.css';
 
 export interface PrepareAreaProps {
   plan: Plan;
@@ -20,6 +23,13 @@ export interface PrepareAreaProps {
 export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGuide, onOpenDay }: PrepareAreaProps) {
   const prep = usePrep();
   const { done, items, rows } = prep.state;
+  const root = useRef<HTMLDivElement>(null);
+  // Nút "Hoàn tác" biến mất khi bấm: đưa focus tới thứ vừa quay lại.
+  const undo = () => {
+    const target = prep.undo?.focus;
+    flushSync(prep.applyUndo);
+    if (target) root.current?.querySelector<HTMLElement>(target)?.focus();
+  };
   const list = (key: ListKey) => ({
     own: items.filter((x) => x.list === key),
     done,
@@ -34,15 +44,21 @@ export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGui
   return (
     <div className="khu">
       <div className="khu__cuon khu__trang">
-        <div className="cbi">
+        <div className="cbi" ref={root}>
           <h2 className="khu__ten">Chuẩn bị</h2>
           <TripForm plan={plan} onChangePlan={onChangePlan} onOpenPlace={onOpenPlace} onOpenDay={onOpenDay} />
           <Weather plan={plan} onOpenGuide={onOpenGuide} />
           <p className="cbi-rieng">Phần này chỉ lưu trên máy bạn, không đi kèm link chia sẻ.</p>
-          <Checklist title="Cần đặt trước" unit="việc" addLabel="Thêm việc cần đặt" sectionId="dat-truoc" tasks={bookingTasks(plan)} {...list('dat')} />
-          <Checklist title="Đồ mang theo" unit="món" addLabel="Thêm đồ mang theo" sectionId="do-mang-theo" tasks={packingItems(plan)} {...list('mang')} />
-          <Budget plan={plan} people={plan.people ?? DEFAULT_PEOPLE} rows={rows} onAdd={prep.addRow} onEdit={prep.editRow} onRemove={prep.removeRow} />
-          <UndoBar undo={prep.undo} onUndo={prep.applyUndo} onDismiss={prep.dismissUndo} />
+          <div className="cbi-cot">
+            <div>
+              <Checklist title="Cần đặt trước" unit="việc" addLabel="Thêm việc cần đặt" sectionId="dat-truoc" tasks={bookingTasks(plan)} {...list('dat')} />
+              <Checklist title="Đồ mang theo" unit="món" addLabel="Thêm đồ mang theo" sectionId="do-mang-theo" tasks={packingItems(plan)} {...list('mang')} />
+            </div>
+            <div>
+              <Budget plan={plan} people={plan.people ?? DEFAULT_PEOPLE} rows={rows} onAdd={prep.addRow} onAddPlan={prep.addPlanRows} onEdit={prep.editRow} onRemove={prep.removeRow} />
+            </div>
+          </div>
+          <UndoBar undo={prep.undo} onUndo={undo} onDismiss={prep.dismissUndo} />
         </div>
       </div>
     </div>

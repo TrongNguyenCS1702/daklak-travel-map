@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyPlan } from './itinerary';
-import { DAMAGED_KEY, LEGACY_KEY, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from './storage';
+import { DAMAGED_KEY, forgetPlan, LEGACY_KEY, loadStoredPlan, readStorage, storePlan, STORAGE_KEY } from './storage';
 
 const known = new Set(['a']);
 const v1 = JSON.stringify({ v: 1, days: 2, slots: { '1-sang': ['a'] }, unscheduled: [] });
@@ -107,5 +107,15 @@ describe('damaged storage', () => {
     expect(plan.unscheduled).toEqual([]);
     expect(plan.notes).toEqual({ c_1: 'ghi' });
     expect(Object.getPrototypeOf(plan.notes)).toBe(Object.prototype);
+  });
+});
+
+describe('forgetPlan', () => {
+  it('removes the stored plan even when it was written with another key order', () => {
+    const plan = { ...emptyPlan(2), unscheduled: ['a'] };
+    const { days, ...rest } = plan;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, days }));
+    forgetPlan(plan);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });

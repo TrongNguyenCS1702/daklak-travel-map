@@ -3,7 +3,7 @@
  * Có hai loại lớp: trang chi tiết điểm và tấm kéo ở mức cao.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatRoute, isDetail, isShareHash, parseRoute, type Route } from './route';
+import { formatRoute, isDetail, isMissingPlace, isShareHash, parseRoute, type Route } from './route';
 
 interface Entry {
   /** Số mục trong trang đứng trước mục này: 0 là Back sẽ rời trang. */
@@ -24,12 +24,18 @@ function read() {
   const { hash } = window.location;
   const route = parseRoute(hash);
   if (!isShareHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
-  return { route, expanded: !!entry().cao };
+  return { route, expanded: !!entry().cao, from: entry().from };
 }
 
 export function useRoute() {
-  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao }));
-  const sync = useCallback(() => setView(read()), []);
+  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from }));
+  const [missingPlace, setMissing] = useState(false);
+  const sync = useCallback(() => {
+    // Hỏi trước khi `read` sửa địa chỉ.
+    if (isMissingPlace(window.location.hash)) setMissing(true);
+    setView(read());
+  }, []);
+  const dismissMissing = useCallback(() => setMissing(false), []);
   /** Đang chờ `history.go` chạy xong: bấm đúp không được lùi hai lần. */
   const leaving = useRef<{ then?: () => void } | null>(null);
 
@@ -123,5 +129,5 @@ export function useRoute() {
     }
   }, [go, sync]);
 
-  return { ...view, navigate, replace, close, expand, collapse };
+  return { ...view, missingPlace, dismissMissing, navigate, replace, close, expand, collapse };
 }

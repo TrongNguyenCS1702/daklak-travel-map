@@ -16,9 +16,13 @@ function blockLines(block: GuideBlock): string[] {
   const body =
     block.type === 'text' || block.type === 'markdown'
       ? block.text.split('\n').map(plain)
-      : block.items.map((i) => (i.detail ? `${i.label}: ${i.detail}` : i.label));
+      : block.items.map((i) => {
+          const rest = [i.address, i.price, i.detail].filter(Boolean).join(' ');
+          return rest ? `${i.label}: ${rest}` : i.label;
+        });
   // Tên khối đứng cuối: một dòng trong bài trả lời rõ hơn cái tiêu đề.
-  return [...body, block.title].filter(Boolean);
+  const intro = 'intro' in block ? block.intro : undefined;
+  return [...body, intro ?? '', block.title].filter(Boolean);
 }
 
 /** Các đoạn [đầu, cuối) của `text` cần tô đậm. Bỏ dấu không đổi độ dài chuỗi dạng NFC. */

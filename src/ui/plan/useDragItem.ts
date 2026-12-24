@@ -37,6 +37,8 @@ export function useDragItem(
   plan: RefObject<Plan>,
   scroller: RefObject<HTMLElement | null>,
   onDrop: (id: string, target: DropTarget) => void,
+  /** Thả ra ngoài mọi buổi. */
+  onMiss?: () => void,
 ) {
   const [press, setPress] = useState<{ id: string; x: number; y: number; pointer: number } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -45,6 +47,8 @@ export function useDragItem(
   const busy = useRef(false);
   const drop = useRef(onDrop);
   drop.current = onDrop;
+  const miss = useRef(onMiss);
+  miss.current = onMiss;
 
   const startDrag = useCallback((e: ReactPointerEvent, id: string) => {
     if (busy.current) return;
@@ -90,9 +94,11 @@ export function useDragItem(
     };
     const up = (e: PointerEvent) => {
       if (e.pointerId !== press.pointer) return;
-      const target = at && findTarget(plan.current!, e.clientX, e.clientY, id);
+      const moved = !!at;
+      const target = moved ? findTarget(plan.current!, e.clientX, e.clientY, id) : null;
       stop();
       if (target) drop.current(id, target);
+      else if (moved) miss.current?.();
     };
     const cancel = (e: PointerEvent) => e.pointerId === press.pointer && stop();
     const key = (e: KeyboardEvent) => e.key === 'Escape' && stop();

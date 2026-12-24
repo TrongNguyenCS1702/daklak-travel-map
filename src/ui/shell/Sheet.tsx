@@ -45,7 +45,16 @@ export default function Sheet({ mode, label, level, heights, onLevelChange, chil
           />
         </div>
       )}
-      <div className="tam__than" ref={body} {...bodyProps}>
+      <div
+        className="tam__than"
+        ref={body}
+        {...bodyProps}
+        // Bàn phím vào phần chữ của trang chi tiết: kéo tấm lên, kẻo cuộn mất tên mà không cuộn lại được.
+        onFocus={(e) => {
+          const el = e.target as Element;
+          if (isSheet && level !== 'cao' && el.closest('.ct__than') && !el.closest('.tt')) onLevelChange('cao');
+        }}
+      >
         {children}
       </div>
     </section>

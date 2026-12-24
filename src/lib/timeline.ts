@@ -1,4 +1,5 @@
 import type { Place, Slot } from '../data/types';
+import { fmtMinutes } from './format';
 import {
   activeSlotKeys,
   DEFAULT_DAY_START,
@@ -12,7 +13,15 @@ import {
 /** Giờ bắt đầu buổi chiều và tối, phút từ 0h: 13:30, 18:00. Buổi sáng theo giờ xuất phát của ngày. */
 const SLOT_START = { chieu: 810, toi: 1080 };
 
-export interface TimelineEntry { id: string; arriveMin: number; leaveMin: number; driveMin: number }
+export interface TimelineEntry {
+  id: string;
+  arriveMin: number;
+  /** Bắt đầu chơi: bằng giờ đến, trừ khi phải chờ tour. */
+  startMin: number;
+  leaveMin: number;
+  driveMin: number;
+  fixedMin?: number;
+}
 
 /** Giờ một buổi bắt đầu: buổi trước kéo quá giờ thì buổi sau đợi nó xong, không chồng lên nhau. */
 export function slotStart(
@@ -37,11 +46,27 @@ export function slotTimeline(
   drive: (a: string, b: string) => number,
 ): TimelineEntry[] {
   let clock = slotStart(plan, key, places, drive);
-  return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin }) => {
+  return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin, waitMin, fixedMin }) => {
     const arriveMin = clock + driveMin;
-    clock = arriveMin + durationMin;
-    return { id, arriveMin, leaveMin: clock, driveMin };
+    const startMin = arriveMin + waitMin;
+    clock = startMin + durationMin;
+    return { id, arriveMin, startMin, leaveMin: clock, driveMin, ...(fixedMin !== undefined && { fixedMin }) };
   });
+}
+
+/** Câu về giờ tour của một mục: đang chờ, đã trễ, hay xếp nhầm buổi. */
+export function startNote(
+  place: Place | undefined,
+  key: SlotKey,
+  t: TimelineEntry,
+): { text: string; warn: boolean } | null {
+  if (!place?.startsAt) return null;
+  if (t.fixedMin === undefined) {
+    return key.endsWith('-sang') ? null : { text: `Tour này chạy buổi sáng, ${place.startsAt.replace(/^0/, '')}`, warn: true };
+  }
+  if (t.arriveMin > t.fixedMin) return { text: `Tour bắt đầu ${fmtClock(t.fixedMin)}, đến ${fmtClock(t.arriveMin)} là trễ`, warn: true };
+  if (t.arriveMin === t.fixedMin) return null;
+  return { text: `đến ${fmtClock(t.arriveMin)}, chờ ${fmtMinutes(t.fixedMin - t.arriveMin)}`, warn: false };
 }
 
 export function fmtClock(min: number): string {

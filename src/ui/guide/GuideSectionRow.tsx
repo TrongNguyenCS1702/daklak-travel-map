@@ -46,7 +46,7 @@ export default function GuideSectionRow({ section, open, query, line, onToggle, 
             {section.photos && <GuidePhotos photos={section.photos} />}
             {section.id === 'di-lai' && <DriveChart />}
             <GuideBlocks blocks={section.blocks} onOpenPlace={onOpenPlace} />
-            <GuideSources sources={section.sources} />
+            <GuideSources sources={section.sources} dated={section.blocks.some((b) => 'items' in b && b.items.some((i) => i.checkedAt))} />
           </>
         )}
       </div>

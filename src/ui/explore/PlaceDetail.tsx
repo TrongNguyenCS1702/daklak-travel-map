@@ -20,6 +20,8 @@ export interface PlaceDetailProps {
   /** Tấm ở mức thấp: chỉ còn tên và giờ lái. */
   compact?: boolean;
   onClose: () => void;
+  backLabel?: string;
+  trial?: boolean;
   onPickSlot: () => void;
   onRemove: () => void;
   onOpenCulture: (id: CultureSectionId) => void;
@@ -80,7 +82,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
       onKeyDown={(e) => e.key === 'Escape' && props.onClose()}
     >
       <div className="ct__tren">
-        <button type="button" className="ct__noi ct__lui" aria-label="Quay lại danh sách" ref={back} onClick={props.onClose}>
+        <button type="button" className="ct__noi ct__lui" aria-label={props.backLabel ?? 'Quay lại danh sách'} ref={back} onClick={props.onClose}>
           <Icon name="quay-lai" size={22} />
         </button>
         {props.onShowOnMap && !props.compact && (
@@ -104,7 +106,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               <span>Chơi {playTime(place.durationMin)}</span>
             </li>
           </ul>
-          <PlanStatus place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
+          <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
           <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
         </div>
       </div>

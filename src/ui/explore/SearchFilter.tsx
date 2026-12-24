@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CATEGORIES, type Category } from '../../data/types';
+import { focusSoon } from '../../lib/focusSoon';
 import Icon from '../Icon';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -23,7 +24,8 @@ export function SearchBox({ query, onQuery, floating }: SearchBoxProps) {
   const input = useRef<HTMLInputElement>(null);
   const [host, setHost] = useState<Element | null>(null);
   useLayoutEffect(() => {
-    setHost(floating ? (anchor.current?.closest('.khung__chinh') ?? null) : null);
+    const main = floating ? anchor.current?.closest('.khung__chinh') : null;
+    setHost(main?.querySelector(':scope > .khung__tim') ?? main ?? null);
   }, [floating]);
 
   const box = (
@@ -78,7 +80,12 @@ export function FilterChips({ value, onChange, cluster, onClearCluster }: Filter
   return (
     <div className="loc" role="group" aria-label="Lọc địa điểm theo loại">
       {cluster && (
-        <button type="button" className="chip chip--cum" aria-label={`Bỏ lọc: ${cluster}`} onClick={onClearCluster}>
+        <button type="button" className="chip chip--cum" aria-label={`Bỏ lọc: ${cluster}`}
+          onClick={() => {
+            onClearCluster?.();
+            focusSoon('.loc .chip:not(.chip--cum)', { preventScroll: true });
+          }}
+        >
           {cluster}
           <Icon name="dong" size={18} />
         </button>

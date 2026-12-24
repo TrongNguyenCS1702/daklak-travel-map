@@ -54,7 +54,7 @@
 }
 .cbi-viec--xong label span { color: var(--muc-2); }
 .cbi-viec__them { padding-left: 38px; color: var(--muc-2); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
-.cbi .cn-goi-so { position: relative; padding: 13px 0; font-weight: 600; white-space: nowrap; }
+.cbi .cn-goi-so { display: inline-block; line-height: 44px; font-weight: 600; white-space: nowrap; }
 
 .cbi-nut-hang { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .cbi-nut {
@@ -85,6 +85,11 @@
 .cbi-khoan select { grid-column: 1; grid-row: 2; }
 .cbi-khoan__tien { grid-column: 2; grid-row: 2; width: 100%; }
 .cbi .cbi-sai { grid-column: 1 / -1; color: var(--canh-bao); font-size: 14px; line-height: 20px; text-align: right; }
+.cbi-khoan__tinh {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.cbi .cbi-khoan__tinh select { height: 44px; padding: 0 8px; }
 .cbi-khoan__goi-y { grid-column: 1 / -1; }
 .cbi-khoan__goi-y a { display: flex; width: fit-content; }
 
@@ -97,6 +102,11 @@
 .cbi-goi-y li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ke); }
 .cbi-goi-y li > div { flex: 1; min-width: 0; }
 .cbi-goi-y strong { font-weight: 600; }
+
+/* Focus chuyển tới đâu cũng không nằm dưới dải "Hoàn tác". */
+.cbi :is(button, input, select) { scroll-margin-bottom: 76px; }
+
+.cbi-cot > div + div { margin-top: 28px; }
 
 .cbi-hoan-tac { position: sticky; bottom: 0; z-index: 2; }
 .cbi-hoan-tac > div {

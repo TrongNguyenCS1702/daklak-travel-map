@@ -184,3 +184,11 @@ describe('real data: places', () => {
     for (const p of PLACES) for (const ph of p.photos) expect(existsSync(`public/${ph.src}`), ph.src).toBe(true);
   });
 });
+
+describe('fixed start times', () => {
+  it('only the Yok Đôn tour has one, taken from its opening hours', () => {
+    const fixed = PLACES.filter((p) => p.startsAt !== undefined);
+    expect(fixed.map((p) => [p.id, p.startsAt])).toEqual([['yok-don-voi', '08:00']]);
+    expect(fixed[0].hours).toContain('08:00–11:00');
+  });
+});

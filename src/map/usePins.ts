@@ -8,7 +8,7 @@ import { buildPins, type PinInput } from './clusters';
 import { createPin, updatePin, type PinHandlers } from './markers';
 
 type Entry = { marker: Marker; el: HTMLButtonElement; ids: string[]; focused: boolean };
-type Scene = Pick<PinInput, 'places' | 'stops' | 'mode' | 'activeDay' | 'selectedId' | 'focusedId'>;
+type Scene = Pick<PinInput, 'places' | 'stops' | 'mode' | 'activeDay' | 'selectedId' | 'focusedId'> & { covered: { bottom: number } };
 
 interface Props extends Scene {
   mapRef: RefObject<MLMap | null>;
@@ -34,7 +34,7 @@ export function usePins(props: Props) {
   };
 
   const regroup = () => {
-    const { mapRef, hostRef, mlRef, places, stops, mode, activeDay, selectedId, focusedId } = latest.current;
+    const { mapRef, hostRef, mlRef, covered, places, stops, mode, activeDay, selectedId, focusedId } = latest.current;
     const map = mapRef.current;
     const host = hostRef.current;
     const ml = mlRef.current;
@@ -69,6 +69,10 @@ export function usePins(props: Props) {
       entry.ids = pin.ids;
       entry.focused = pin.focused;
       entry.marker.setLngLat(pin.lngLat).setOffset([pin.offsetX, 0]);
+      // Cột ngoài khung hay nằm sau tấm kéo thì Tab bỏ qua: focus vào chỗ không thấy được.
+      const at = map.project(pin.lngLat);
+      const { width, height } = sizeOf(host);
+      entry.el.tabIndex = at.x < 0 || at.y < 0 || at.x > width || at.y > height - covered.bottom ? -1 : 0;
     }
     highlight();
     const next = refocus && pins.find((p) => p.ids.some((id) => refocus.includes(id)));

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DayLength, Plan } from '../../lib/itinerary';
 import { shareLink } from '../../lib/planLink';
 import Icon from '../Icon';
@@ -22,6 +22,13 @@ export interface PlanHeaderProps {
 export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, undoLabel, onUndo, onPickDate, shareBase }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const undid = useRef(false);
+  // Hoàn tác bước cuối thì nút bị tắt: đưa focus về tên màn.
+  useEffect(() => {
+    if (undid.current && undoLabel === null) title.current?.focus({ preventScroll: true });
+    undid.current = false;
+  }, [undoLabel]);
 
   const share = async () => {
     const link = shareLink(shareBase(), plan);
@@ -47,7 +54,9 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
   return (
     <>
       <div className="plan__dau">
-        <h2>Lịch trình</h2>
+        <h2 ref={title} tabIndex={-1}>
+          Lịch trình
+        </h2>
         {desktop ? (
           <div className="doan" role="group" aria-label="Độ dài chuyến đi">
             {LENGTHS.map((n) => (
@@ -78,7 +87,10 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           aria-label={`Hoàn tác: ${undoLabel ?? 'chưa có gì để hoàn tác'}`}
           title={undoLabel ? `Hoàn tác: ${undoLabel}` : undefined}
           disabled={undoLabel === null}
-          onClick={onUndo}
+          onClick={() => {
+            undid.current = true;
+            onUndo();
+          }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" />
