@@ -1,5 +1,7 @@
 # Danh sách cần chủ dự án xem (2026-12-08)
 
+> **Cập nhật 25/12/2026:** chủ dự án đã nhờ tự tra cứu và tự quyết, nên bảng dưới chỉ còn để tham khảo. Đã xử lý: ẩn Ba Tui và chợ đêm, chỉnh lại các điểm ghim nghi sai, thêm giá và giờ có nguồn kèm ngày kiểm tra, điểm chưa chắc thì ghi "Chưa xác minh". Việc còn lại nằm ở [cai-tien-tiep.md](../cai-tien-tiep.md).
+
 Anh/chị là người địa phương, vui lòng gạch bỏ hoặc sửa các điểm sau. Dự án vẫn chạy bình thường khi chờ.
 
 | Tên | Hạng | Cần xác nhận |
