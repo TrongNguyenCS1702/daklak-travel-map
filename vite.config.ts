@@ -7,7 +7,10 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   test: {
-    environment: 'jsdom',
+    // Mặc định node cho nhanh; file cần DOM ghi `// @vitest-environment jsdom` ở dòng đầu.
+    environment: 'node',
+    // Nhiều worker hơn thì máy 8 luồng khởi động không kịp và vitest báo lỗi quá giờ.
+    maxWorkers: 4,
     globals: true,
     setupFiles: ['./src/test-setup.ts'],
   },

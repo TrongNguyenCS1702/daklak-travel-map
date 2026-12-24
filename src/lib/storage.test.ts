@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyPlan } from './itinerary';
 import { loadStoredPlan, storePlan, STORAGE_KEY } from './storage';

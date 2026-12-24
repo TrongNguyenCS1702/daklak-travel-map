@@ -48,6 +48,15 @@ a { color: var(--bazan); }
 .app__body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
 .app__stage { position: relative; min-height: 0; background: var(--kem); overflow: hidden; }
 
+/* Thông báo về lịch từ link */
+.plan-notice {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 8px 14px 10px; background: #f3e2b8; border-bottom: 2px solid var(--nghe);
+}
+.plan-notice p { margin: 0; font-weight: 600; }
+.plan-notice__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-notice .btn--primary { flex: none; }
+
 /* Bộ lọc nổi trên bản đồ, cuộn ngang. */
 .filterbar {
   position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; gap: 8px;

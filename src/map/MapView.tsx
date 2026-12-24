@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Map as MLMap, Marker, StyleSpecification } from 'maplibre-gl';
 import type { Category, Place } from '../data/types';
 import { BMT_ORIGIN } from '../data/types';
+import { homeCamera, homePoints } from './homeCamera';
 import { applyTheme, PALETTE } from './mapTheme';
 import { applyMarkerState, createMarkerElement, markerState } from './markers';
 import './map.css';
@@ -9,13 +10,8 @@ import { hasWebGL, prefersReducedMotion } from './webgl';
 
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 export const TERRARIUM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-/** Khung ôm các cụm quanh BMT: trung tâm, Serepôk, Buôn Đôn, hồ Lắk. */
-const HOME_BOUNDS: [[number, number], [number, number]] = [
-  [107.72, 12.36],
-  [108.4, 12.98],
-];
-const HOME_PITCH = 55;
-const ERROR_LIMIT = 4;
+const LOAD_TIMEOUT_MS = 20_000;
+const ORBIT_MS = 8_000;
 
 export interface MapViewProps {
   places: Place[];
@@ -26,12 +22,40 @@ export interface MapViewProps {
   onFallback: () => void;
 }
 
-function homeOptions() {
-  const narrow = window.innerWidth < 900;
-  return {
-    pitch: HOME_PITCH,
-    bearing: 0,
-    padding: narrow ? { top: 120, bottom: 90, left: 10, right: 10 } : 60,
+/** Camera mặc định theo kích thước khung bản đồ và các thanh đang đè lên nó. */
+function homeView(host: HTMLElement, places: Place[]) {
+  const stage = host.closest('.app__stage');
+  const heightOf = (selector: string) => stage?.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
+  const size = { width: host.clientWidth || window.innerWidth, height: host.clientHeight || window.innerHeight };
+  // Toạ độ điểm là chân pin: chừa thêm chiều cao pin phía trên và nửa bề ngang hai bên.
+  const insets = {
+    top: (heightOf('.filterbar') || 68) + 44,
+    bottom: Math.max(heightOf('.planbar'), 24) + 16,
+    left: 28,
+    right: 28,
+  };
+  // padding 0: xoá phần đệm còn lại từ lần bay tới một điểm.
+  return { ...homeCamera(homePoints(places), size, insets), bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } };
+}
+
+/** Sau khi bay tới nơi thì xoay chậm quanh điểm, dừng hẳn sau ORBIT_MS. Trả về hàm huỷ. */
+function orbitAfterFlight(map: MLMap): () => void {
+  let frame: number | null = null;
+  const begin = () => {
+    const start = performance.now();
+    let last = start;
+    const tick = (now: number) => {
+      if (now - start >= ORBIT_MS) return;
+      map.setBearing(map.getBearing() + (now - last) * 0.004); // ~4°/giây
+      last = now;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  };
+  map.once('moveend', begin);
+  return () => {
+    map.off('moveend', begin);
+    if (frame !== null) cancelAnimationFrame(frame);
   };
 }
 
@@ -46,15 +70,12 @@ export default function MapView({
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Map<string, { marker: Marker; el: HTMLButtonElement }>>(new Map());
-  const orbitRef = useRef<number | null>(null);
+  const cancelOrbitRef = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
-  const cb = useRef({ onSelect, onFallback });
-  cb.current = { onSelect, onFallback };
+  const cb = useRef({ onSelect, onFallback, places });
+  cb.current = { onSelect, onFallback, places };
 
-  const stopOrbit = () => {
-    if (orbitRef.current !== null) cancelAnimationFrame(orbitRef.current);
-    orbitRef.current = null;
-  };
+  const stopOrbit = () => cancelOrbitRef.current();
 
   // Tạo bản đồ một lần; maplibre nạp bằng import() động để lần vẽ đầu nhanh.
   useEffect(() => {
@@ -65,11 +86,15 @@ export default function MapView({
     let cancelled = false;
     let map: MLMap | null = null;
     let failed = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const fail = () => {
       if (failed || cancelled) return;
       failed = true;
+      clearTimeout(timeout);
       cb.current.onFallback();
     };
+    // Chỉ bỏ cuộc khi không dựng nổi bản đồ; lỗi tile lẻ không tính.
+    timeout = setTimeout(fail, LOAD_TIMEOUT_MS);
 
     (async () => {
       try {
@@ -92,15 +117,19 @@ export default function MapView({
         } catch {
           style = await fetchStyle(); // thử lại một lần
         }
-        if (cancelled || !hostRef.current) return;
+        if (cancelled || failed || !hostRef.current) return;
 
         const reduced = prefersReducedMotion();
+        const host = hostRef.current;
+        const home = () => homeView(host, cb.current.places);
+        const first = home();
         const opts = {
-          container: hostRef.current,
+          container: host,
           style: applyTheme(style),
-          center: [108.05, 12.66] as [number, number],
-          zoom: reduced ? 8.6 : 6.6,
-          pitch: reduced ? HOME_PITCH : 0,
+          center: first.center,
+          // Không giảm chuyển động: bắt đầu xa rồi bay vào.
+          zoom: reduced ? first.zoom : first.zoom - 2,
+          pitch: first.pitch,
           maxPitch: 75,
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           fadeDuration: 0,
@@ -112,13 +141,8 @@ export default function MapView({
         mapRef.current = m;
         m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
 
-        let errors = 0;
-        m.on('error', (e: { sourceId?: string; error?: unknown }) => {
-          if (!e.sourceId || e.sourceId === 'dem' || e.sourceId === 'dem-hs' || e.sourceId === 'openmaptiles') {
-            errors += 1;
-            if (errors >= ERROR_LIMIT) fail();
-          }
-        });
+        // Mạng chập chờn làm vài tile lỗi là bình thường: ghi lại, không bỏ bản đồ.
+        m.on('error', (e: { error?: unknown }) => console.warn('Lỗi bản đồ:', e.error));
 
         m.on('load', () => {
           if (cancelled) return;
@@ -165,18 +189,19 @@ export default function MapView({
             if (!wantTerrain && has) m.setTerrain(null);
           });
 
+          clearTimeout(timeout);
           if (reduced) {
-            m.fitBounds(HOME_BOUNDS, { ...homeOptions(), duration: 0 });
+            m.jumpTo(home());
           } else {
             // Bay vào lúc mở lần đầu; chạm là bỏ qua.
             const skip = () => {
               m.stop();
-              m.fitBounds(HOME_BOUNDS, { ...homeOptions(), duration: 0 });
+              m.jumpTo(home());
             };
             const el = m.getCanvasContainer();
             el.addEventListener('touchstart', skip, { once: true, passive: true });
             el.addEventListener('mousedown', skip, { once: true });
-            m.fitBounds(HOME_BOUNDS, { ...homeOptions(), duration: 2800, essential: false });
+            m.flyTo({ ...home(), duration: 2800, essential: false });
             m.once('moveend', () => {
               el.removeEventListener('touchstart', skip);
               el.removeEventListener('mousedown', skip);
@@ -195,6 +220,7 @@ export default function MapView({
 
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
       stopOrbit();
       for (const { marker } of markersRef.current.values()) marker.remove();
       markersRef.current.clear();
@@ -258,30 +284,23 @@ export default function MapView({
       essential: false,
     });
     if (reduced) return;
-    map.once('moveend', () => {
-      let last = performance.now();
-      const tick = (now: number) => {
-        const dt = now - last;
-        last = now;
-        map.setBearing(map.getBearing() + dt * 0.004); // ~4°/giây
-        orbitRef.current = requestAnimationFrame(tick);
-      };
-      orbitRef.current = requestAnimationFrame(tick);
-    });
+    cancelOrbitRef.current = orbitAfterFlight(map);
     return () => stopOrbit();
   }, [ready, selectedId, places]);
 
   const goHome = () => {
     const map = mapRef.current;
-    if (!map) return;
+    const host = hostRef.current;
+    if (!map || !host) return;
     stopOrbit();
     onSelect(null);
-    map.fitBounds(HOME_BOUNDS, { ...homeOptions(), duration: prefersReducedMotion() ? 0 : 1400 });
+    map.flyTo({ ...homeView(host, places), duration: prefersReducedMotion() ? 0 : 1400 });
   };
 
   return (
     <div className="mapview">
       <div ref={hostRef} className="mapview__canvas" aria-label="Bản đồ 3D vùng Buôn Ma Thuột" />
+      <div aria-live="polite">{!ready && <div className="mapview__loading">Đang tải bản đồ…</div>}</div>
       <button type="button" className="home-btn" onClick={goHome} aria-label={`Về ${BMT_ORIGIN.name}`}>
         <span aria-hidden="true">◎</span> Về BMT
       </button>

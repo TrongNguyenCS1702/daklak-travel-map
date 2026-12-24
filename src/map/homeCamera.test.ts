@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { PLACES } from '../data/places';
+import { homeCamera, homePoints, type Camera, type Insets, type Size } from './homeCamera';
+
+const points = homePoints(PLACES);
+const MOBILE = { width: 390, height: 782 };
+const DESKTOP = { width: 1040, height: 838 };
+const insets: Insets = { top: 112, bottom: 76, left: 28, right: 28 };
+
+/** Web Mercator nhìn thẳng xuống, viết độc lập với module để kiểm chéo. */
+function onScreen([lng, lat]: [number, number], cam: Camera, size: Size) {
+  const world = 512 * 2 ** cam.zoom;
+  const x = (l: number) => ((l + 180) / 360) * world;
+  const y = (l: number) => (0.5 - Math.log(Math.tan(Math.PI / 4 + (l * Math.PI) / 360)) / (2 * Math.PI)) * world;
+  return { x: size.width / 2 + x(lng) - x(cam.center[0]), y: size.height / 2 + y(lat) - y(cam.center[1]) };
+}
+
+describe('home camera', () => {
+  it('takes the goi-y places around BMT, including hồ Lắk and Buôn Đôn', () => {
+    const ids = PLACES.filter((p) => p.tier === 'goi-y' && p.cluster !== 'xa').map((p) => p.lngLat);
+    expect(points).toEqual(ids);
+    expect(points.length).toBeGreaterThan(10);
+  });
+
+  it.each([
+    ['390x844', MOBILE],
+    ['1440x900', DESKTOP],
+  ])('looks straight down and fits every point between the bars at %s', (_, size) => {
+    const cam = homeCamera(points, size, insets);
+    expect(cam.pitch).toBe(0);
+    const xy = points.map((p) => onScreen(p, cam, size));
+    const xs = xy.map((p) => p.x);
+    const ys = xy.map((p) => p.y);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(insets.left - 0.5);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(size.width - insets.right + 0.5);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(insets.top - 0.5);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(size.height - insets.bottom + 0.5);
+    // ôm sát: ít nhất một chiều kín khung
+    const fillX = (Math.max(...xs) - Math.min(...xs)) / (size.width - insets.left - insets.right);
+    const fillY = (Math.max(...ys) - Math.min(...ys)) / (size.height - insets.top - insets.bottom);
+    expect(Math.max(fillX, fillY)).toBeCloseTo(1, 3);
+  });
+
+  it('stays usable with one point or none', () => {
+    expect(homeCamera([[108, 12.6]], MOBILE, insets).zoom).toBe(14);
+    expect(homeCamera([], MOBILE, insets).zoom).toBe(9);
+  });
+});

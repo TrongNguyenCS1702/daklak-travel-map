@@ -30,6 +30,9 @@ export function createMarkerElement(place: Place, onClick: (id: string) => void)
   el.className = `pin pin--${place.category}`;
   el.dataset.placeId = place.id;
   el.setAttribute('aria-label', place.name);
+  // MapLibre ghi transform lên `el`, nên hình giọt nước xoay nằm ở phần tử con riêng.
+  const drop = document.createElement('span');
+  drop.className = 'pin__drop';
   const icon = document.createElement('span');
   icon.className = 'pin__icon';
   icon.textContent = CATEGORY_ICON[place.category];
@@ -39,7 +42,7 @@ export function createMarkerElement(place: Place, onClick: (id: string) => void)
   const later = document.createElement('span');
   later.className = 'pin__later';
   later.textContent = LATER_LABEL;
-  el.append(icon, label, later);
+  el.append(drop, icon, label, later);
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     onClick(place.id);

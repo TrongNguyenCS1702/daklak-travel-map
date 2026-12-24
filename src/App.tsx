@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PLACES } from './data/places';
 import { CATEGORIES, type Category, type CultureSectionId, type Place } from './data/types';
 import { driveMinutes } from './lib/driveTime';
-import { addToPlan, emptyPlan, type Plan } from './lib/itinerary';
-import { decodePlan } from './lib/shareCodec';
+import { addToPlan, type Plan } from './lib/itinerary';
+import { openPlan } from './lib/planLink';
 import { loadStoredPlan, storePlan } from './lib/storage';
 import MapView from './map/MapView';
 import CultureGuide from './ui/CultureGuide';
@@ -11,19 +11,12 @@ import FilterBar, { type FilterValue } from './ui/FilterBar';
 import ItineraryPanel, { planSize } from './ui/ItineraryPanel';
 import PlaceList from './ui/PlaceList';
 import PlaceSheet from './ui/PlaceSheet';
+import PlanNotice from './ui/PlanNotice';
 import './ui/panel.css';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
 
-/** Thứ tự nạp: hash #p= hợp lệ → localStorage → lịch trống. */
-export function initialPlan(hash: string = window.location.hash, known: Set<string> = KNOWN_IDS): Plan {
-  const m = /^#p=([A-Za-z0-9_-]+)$/.exec(hash);
-  if (m) {
-    const fromLink = decodePlan(m[1], known);
-    if (fromLink) return fromLink;
-  }
-  return loadStoredPlan(known) ?? emptyPlan(2);
-}
+const dropHash = () => window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
 const SLOT_NAME = { sang: 'sáng', chieu: 'chiều', toi: 'tối' } as const;
 function whereIs(plan: Plan, id: string): string {
@@ -41,12 +34,22 @@ export default function App() {
   const [filter, setFilter] = useState<FilterValue>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [fallback, setFallback] = useState(false);
-  const [plan, setPlan] = useState<Plan>(() => initialPlan());
+  const [opened] = useState(() => openPlan(window.location.hash, loadStoredPlan(KNOWN_IDS), KNOWN_IDS));
+  const [plan, setPlan] = useState<Plan>(opened.incoming ?? opened.own);
+  // Đang xem lịch được gửi tới: chưa lưu gì cho đến khi người dùng chọn.
+  const [viewingShared, setViewingShared] = useState(opened.incoming !== null);
+  const [linkError, setLinkError] = useState(opened.linkError);
+  const [mapAttempt, setMapAttempt] = useState(0);
   const [panelOpen, setPanelOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [culture, setCulture] = useState<{ id: CultureSectionId | null } | null>(null);
 
-  useEffect(() => storePlan(plan), [plan]);
+  useEffect(() => {
+    if (!viewingShared) storePlan(plan);
+  }, [plan, viewingShared]);
+  useEffect(() => {
+    if (opened.dropHash) dropHash();
+  }, [opened]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(''), 2800);
@@ -71,6 +74,15 @@ export default function App() {
     },
     [plan],
   );
+  const chooseShared = (use: boolean) => {
+    if (!use) setPlan(opened.own);
+    setViewingShared(false);
+    dropHash();
+  };
+  const retryMap = () => {
+    setFallback(false);
+    setMapAttempt((n) => n + 1);
+  };
   const pick = (id: string) => {
     setSelectedId(id);
     setPanelOpen(false);
@@ -82,6 +94,23 @@ export default function App() {
         <h1>Đắk Lắk · chuyến của mình</h1>
       </header>
       <div className="weave" aria-hidden="true" />
+      {viewingShared && (
+        <PlanNotice message="Bạn đang xem lịch được gửi tới">
+          <button type="button" className="btn btn--primary" onClick={() => chooseShared(true)}>
+            Dùng lịch này
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => chooseShared(false)}>
+            Giữ lịch của mình
+          </button>
+        </PlanNotice>
+      )}
+      {linkError && (
+        <PlanNotice message="Link lịch trình bị thiếu hoặc hỏng">
+          <button type="button" className="btn btn--ghost" onClick={() => setLinkError(false)} aria-label="Đóng thông báo">
+            Đóng
+          </button>
+        </PlanNotice>
+      )}
       <div className="app__body">
         <main className="app__stage">
           <FilterBar value={filter} onChange={setFilter} onOpenCulture={() => setCulture({ id: null })} />
@@ -89,10 +118,12 @@ export default function App() {
             <PlaceList
               places={listPlaces}
               onSelect={pick}
+              onRetry={retryMap}
               notice="Không tải được bản đồ 3D (thiết bị hoặc mạng không hỗ trợ). Bạn vẫn xem danh sách và xếp lịch như bình thường."
             />
           ) : (
             <MapView
+              key={mapAttempt}
               places={PLACES}
               visibleCategories={visibleCategories}
               showLocked={plan.days === 3}

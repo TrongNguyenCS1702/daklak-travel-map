@@ -12,9 +12,10 @@ export interface PlaceListProps {
   places: Place[];
   onSelect: (id: string) => void;
   notice?: string;
+  onRetry?: () => void;
 }
 
-export default function PlaceList({ places, onSelect, notice }: PlaceListProps) {
+export default function PlaceList({ places, onSelect, notice, onRetry }: PlaceListProps) {
   const groups = (['goi-y', 'them', 'lan-sau'] as const).map((t) => ({
     tier: t,
     items: places.filter((p) => p.tier === t),
@@ -22,6 +23,11 @@ export default function PlaceList({ places, onSelect, notice }: PlaceListProps) 
   return (
     <div className="placelist">
       {notice && <p className="placelist__notice" role="status">{notice}</p>}
+      {onRetry && (
+        <button type="button" className="btn btn--ghost" onClick={onRetry}>
+          Thử tải lại bản đồ
+        </button>
+      )}
       {groups.map(
         (g) =>
           g.items.length > 0 && (
