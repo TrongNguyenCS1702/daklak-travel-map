@@ -43,8 +43,9 @@ const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> 
     url: 'https://yokdonnationalpark.vn/',
   },
   'ho-lak': {
-    title: 'Thuyền độc mộc hồ Lắk: hỏi giá',
-    detail: 'Đi ở bến buôn Jun. Tham khảo khoảng 150.000đ một thuyền 2 khách, chừng 30 phút; giờ chạy và nơi bán vé hỏi tại chỗ.',
+    title: 'Đi thuyền độc mộc hồ Lắk',
+    detail: 'Đi ở bến buôn Jun. Tham khảo khoảng 150.000đ một thuyền 2 khách, chừng 30 phút; giờ chạy và nơi bán vé hỏi tại chỗ (xem 25/12/2026).',
+    url: 'https://www.greensm.com/vn-vi/news/ho-lak-dak-lak',
   },
   'chu-yang-lak': {
     title: 'Xin phép leo Chư Yang Lak',

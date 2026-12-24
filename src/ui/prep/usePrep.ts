@@ -1,6 +1,6 @@
 /** Phần lưu trên máy của khu Chuẩn bị, kèm một lần hoàn tác sau khi xoá. */
 import { useCallback, useRef, useState } from 'react';
-import { SUGGESTIONS, type BudgetRow } from '../../lib/budget';
+import type { BudgetRow } from '../../lib/budget';
 import { cut, loadPrep, MAX_ITEMS, MAX_NAME, MAX_ROWS, MAX_TEXT, savePrep, type ListKey, type PrepState } from '../../lib/prep';
 
 /** `focus`: bộ chọn của phần tử nhận focus sau khi hoàn tác. */
@@ -67,17 +67,13 @@ export function usePrep() {
       const ids = new Set(added.map((r) => r.id));
       offerUndo(`Đã thêm ${added.length} khoản theo lịch.`, '[data-them-lich]', (s) => ({ ...s, rows: s.rows.filter((r) => !ids.has(r.id)) }));
     },
-    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times'>>) =>
+    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times' | 'donVi'>>) =>
       update((s) => ({
         ...s,
         rows: s.rows.map((r) => {
           if (r.id !== id) return r;
           const next = { ...r, ...patch, ...(patch.name !== undefined && { name: cut(patch.name, MAX_NAME) }) };
-          if (patch.amount !== undefined) {
-            delete next.auto; // đã gõ tay
-            // Gõ vào ô đang trống: từ giờ là giá một ngày, một đêm.
-            if (r.amount === null && SUGGESTIONS.find((d) => d.id === r.goiY)?.unit) next.donVi = true;
-          }
+          if (patch.amount !== undefined) delete next.auto; // đã gõ tay
           return next;
         }),
       })),

@@ -4,7 +4,7 @@ import type { DayLength } from '../../lib/itinerary';
 import { MAX_NAME } from '../../lib/prep';
 import Icon from '../Icon';
 
-export type RowPatch = Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times'>>;
+export type RowPatch = Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times' | 'donVi'>>;
 
 interface Props {
   row: BudgetRow;
@@ -63,6 +63,10 @@ export default function BudgetRowItem({ row, index, people, days, onEdit, onRemo
         placeholder={unit ? `Giá 1 ${unit}` : 'Nhập số tiền'}
         value={row.auto ? shown(rowAmount(row, people)) : text}
         maxLength={20}
+        // Vào ô đang trống thì số sắp gõ là giá một ngày, một đêm; chốt một lần, không đổi giữa lúc gõ.
+        onFocus={() => {
+          if (unit && !row.donVi && row.amount === null && !text) onEdit({ donVi: true });
+        }}
         onChange={(e) => {
           setText(e.target.value);
           setWrong(false);

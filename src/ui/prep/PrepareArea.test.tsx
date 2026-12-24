@@ -312,7 +312,7 @@ describe('price ranges', () => {
     expect(screen.getByText('600.000–1.100.000đ')).toBeInTheDocument();
     expect(screen.getByLabelText(`Số ngày: ${car}`)).toHaveValue('3');
     expect(total()).toHaveTextContent('Khoảng 1,8–3,3 triệu cho 2 người');
-    expect(screen.getByTestId('moi-nguoi')).toHaveTextContent('Khoảng 900.000–1.650.000đ'.replace('900.000–1.650.000đ', '0,9–1,7 triệu'));
+    expect(screen.getByTestId('moi-nguoi')).toHaveTextContent('Khoảng 0,9–1,7 triệu');
     fireEvent.change(screen.getByLabelText(`Số ngày: ${car}`), { target: { value: '2' } });
     expect(total()).toHaveTextContent('Khoảng 1,2–2,2 triệu cho 2 người');
     type(`Số tiền: ${car}`, '700k');
@@ -439,5 +439,28 @@ describe('focus stays in the page', () => {
     press('Thử lại');
     await flush();
     expect(screen.getByRole('region', { name: 'Thời tiết' })).toHaveFocus();
+  });
+});
+
+describe('a room or car amount saved by the earlier version', () => {
+  const label = 'Số tiền: Phòng khách sạn (1 đêm)';
+  const seed = (amount: number | null) =>
+    localStorage.setItem(PREP_KEY, JSON.stringify({ v: 1, done: [], items: [], rows: [{ id: 'r1', name: 'Phòng khách sạn (1 đêm)', amount, per: 'chia', goiY: 'phong' }] }));
+  const total = () => screen.getByTestId('tong');
+
+  it('stays the whole price while the text passes through empty or unreadable', () => {
+    seed(1_500_000);
+    show();
+    fireEvent.focus(screen.getByLabelText(label));
+    for (const text of ['1.500.00', '1.500.000', '', '2tr']) type(label, text);
+    expect(total()).toHaveTextContent('2.000.000đ');
+  });
+
+  it('counts per night when the field was empty on entering it', () => {
+    seed(null);
+    show();
+    fireEvent.focus(screen.getByLabelText(label));
+    for (const text of ['5', '500k']) type(label, text);
+    expect(total()).toHaveTextContent('1.000.000đ');
   });
 });
