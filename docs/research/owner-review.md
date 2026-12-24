@@ -17,3 +17,4 @@ Anh/chị là người địa phương, vui lòng gạch bỏ hoặc sửa các 
 | Cầu treo Buôn Đôn (ảnh) | goi-y | Ảnh hiện tại là cầu tre ở Bản Đôn trên Commons; nếu có ảnh cầu treo chính thì thay. |
 | Giá vé, giờ mở cửa các điểm | tất cả | Hiện đã bỏ vì nguồn mâu thuẫn; gửi giá thật nếu muốn hiện lên web. |
 | Muốn thêm/bớt | | Các quán ăn và cà phê khác chủ dự án gợi ý (bún đỏ, mì Quảng, gà nướng cơm lam...). |
+| Hoa văn dải ngày trong Lịch trình | giao diện | Hình thoi và răng cưa đơn giản tự vẽ, không chép mẫu cụ thể. Nhờ xem có gì không hợp với vải Ê Đê, M'Nông không. |

@@ -104,6 +104,7 @@ Test tối thiểu: nâng cấp v1, link v1 cũ đọc được, dữ liệu h�
 - Pin gần nhau gom thành cụm có số, bấm vào thì phóng tới khi tách ra. Điểm trong lịch hiện số thứ tự và màu ngày. Điểm đang chọn không bao giờ bị gom.
 - Khu Lịch trình: vẽ đường của ngày đang xem theo màu ngày, các ngày khác mờ; camera ôm vừa ngày đó.
 - Đường thật lấy từ OSRM lúc build, một yêu cầu mỗi giây, lưu polyline rút gọn, nạp lười. Cặp thiếu thì vẽ nét đứt thẳng.
+- Góc nhìn mặc định pitch 0 theo thiết kế. Thêm nút "3D" bật tắt góc nghiêng (pitch 55) ở mọi khu có bản đồ; mở một điểm thì nghiêng theo thiết kế.
 - Không tăng thời gian thấy nội dung đầu tiên. Tắt địa hình 3D và đường xoay khi `prefers-reduced-motion`.
 
 ## Task 7: Cẩm nang và dữ liệu địa điểm
