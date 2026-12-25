@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
 import { PLACES, VISIBLE_PLACES } from '../data/places';
+import { CLUSTERS } from '../data/types';
+import { DEFAULT_PLANS } from './defaultPlans';
+import { driveMinutes } from './driveTime';
+import { activeSlotKeys } from './itinerary';
+import { openDuring } from './openHours';
+import { slotTimeline } from './timeline';
 
 /** Id đã có trước đợt nhập 26/12/2026: lịch và link cũ còn trỏ tới. */
 const OLD_IDS = [
@@ -45,5 +51,31 @@ describe('data rules', () => {
     const p = PLACES.find((x) => x.id === 'chu-yang-lak')!;
     expect(p).toMatchObject({ tier: 'lan-sau', coordPrecision: 'xa', unverified: true });
     expect(p.tips.join(' ')).toMatch(/Ban quản lý rừng hồ Lắk/);
+  });
+});
+
+describe('eating on the way', () => {
+  const lunch = VISIBLE_PLACES.filter((p) => p.meals?.includes('trua') && p.category !== 'ca-phe');
+
+  // Cụm 'xa' là các điểm đi riêng, nghiên cứu chưa có quán gần đó.
+  it.each(CLUSTERS.filter((c) => c !== 'xa'))('has somewhere to eat lunch around %s', (cluster) => {
+    expect(lunch.filter((p) => p.cluster === cluster).length).toBeGreaterThan(0);
+  });
+
+  it('puts a noon stop at an eating place on every full day of the suggested plans', () => {
+    for (const plan of Object.values(DEFAULT_PLANS)) {
+      for (const key of activeSlotKeys(plan.days).filter((k) => k.endsWith('-trua'))) {
+        const entries = slotTimeline(plan, key, PLACES, driveMinutes);
+        expect(entries.length, `${plan.days} ${key}`).toBe(1);
+        const [e] = entries;
+        const place = PLACES.find((p) => p.id === e.id)!;
+        expect(lunch, e.id).toContain(place);
+        expect(place.category, e.id).toBe('an-uong');
+        expect(place.unverified, e.id).toBeUndefined();
+        expect(place.coordPrecision, e.id).not.toBe('xa');
+        // Có giờ và đang mở suốt lúc ăn, ngày nào trong tuần cũng vậy.
+        expect(openDuring(place, null, e.arriveMin, e.leaveMin), `${plan.days} ${e.id} ${e.arriveMin}`).toBe(true);
+      }
+    }
   });
 });

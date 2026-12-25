@@ -109,9 +109,12 @@ describe('places to stay, getting there, lunch and January', () => {
     expect(named('di-lai', 'Không còn buýt đi hồ Lắk').detail).toMatch(/đã ngừng/);
   });
 
-  it('lists four lunch stops and the boat price', () => {
+  it('lists lunch stops on the way and the boat price', () => {
     const lunch = section('an-gi').blocks.find((b) => b.title === 'Ăn trưa trên đường')!;
-    expect('items' in lunch && lunch.items).toHaveLength(4);
+    expect('items' in lunch && lunch.items).toHaveLength(9);
+    expect('intro' in lunch && lunch.intro).toMatch(/gọi trước/);
+    // Số của quán Pai R'Lăm chỉ thấy trên trang tổng hợp nên đã bỏ.
+    expect(named('an-gi', "Pai R'Lăm").phones).toBeUndefined();
     expect(named('di-lai', 'Thuyền độc mộc').detail).toMatch(/150\.000đ một thuyền cho 2 khách.*30 phút.*chưa xác minh/);
   });
 
@@ -119,6 +122,6 @@ describe('places to stay, getting there, lunch and January', () => {
     const jan = JSON.stringify(section('thoi-tiet'));
     for (const kept of [/6\/2\/2027/, /Ea Knuếc/, /6\/3\/2027/]) expect(jan).toMatch(kept);
     expect(jan.match(/Ea Knuếc/g)).toHaveLength(1);
-    for (const gone of [/3\.050\.000/, /378 3344/, /Sơn Phượng/, /700\.000đ một đêm/]) expect(text).not.toMatch(gone);
+    for (const gone of [/3\.050\.000/, /700\.000đ một đêm/]) expect(text).not.toMatch(gone);
   });
 });

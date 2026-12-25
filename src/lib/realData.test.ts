@@ -35,8 +35,7 @@ describe('real data: suggested plans', () => {
   it('fill every active slot without overloading any', () => {
     for (const plan of plans) {
       for (const key of activeSlotKeys(plan.days)) {
-        // Buổi trưa được để trống: lịch gợi ý chưa xếp quán trưa.
-        if (!key.endsWith('-trua')) expect(plan.slots[key]?.length, `${plan.days} ${key}`).toBeGreaterThan(0);
+        expect(plan.slots[key]?.length, `${plan.days} ${key}`).toBeGreaterThan(0);
         const load = slotLoad(plan, key, PLACES, driveMinutes);
         expect(load.overloaded, `${plan.days} ${key} ${load.usedMin}/${load.capacityMin}`).toBe(false);
       }
@@ -145,8 +144,26 @@ describe('real data: places', () => {
       'nha-san-co-vua-voi', 'vuon-troh-bu',
     ]);
     expect(where((p) => p.coordPrecision === 'duong')).toEqual([
-      'don-ganh-homestay', 'kbin-camp', 'ks-buon-ma-thuot', 'lak-resort', 'ma-thien', 'nha-day-buon-ma-thuot',
-      'suoi-ong', 'zan-homestay',
+      'banh-canh-co-lien',
+      'bun-chia-ba-mo',
+      'bun-do-co-thuy',
+      'bun-do-hong',
+      'di-oi-2',
+      'don-ganh-homestay',
+      'kbin-camp',
+      'ks-buon-ma-thuot',
+      'lak-leo',
+      'lak-resort',
+      'ma-thien',
+      'mnga-tang-bi',
+      'nha-day-buon-ma-thuot',
+      'nha-hang-san-si',
+      'pho-kho-99',
+      'quan-le-na',
+      'quan-son-phuong',
+      'suoi-ong',
+      'thai-tri-ho-lak',
+      'zan-homestay',
     ]);
   });
 
@@ -160,7 +177,7 @@ describe('real data: places', () => {
     for (const id of added) expect(byId.has(id), id).toBe(true);
     expect(byId.get('arul-coffee')!.name).toBe('Arul House');
     expect(byId.get('aeroco-farm')!.name).toContain('Aeroco');
-    expect(byId.get('soul-roastery')!.hours).toBeUndefined();
+    expect(byId.get('soul-roastery')!.hours).toBe('07:00–18:00');
   });
 
   it('promises no bridge at Dray Nur and leaves out prices nobody confirmed', () => {
@@ -183,7 +200,8 @@ describe('real data: places', () => {
 
   it('keeps the full Arul address and drops the unconfirmed grill phone', () => {
     expect(byId.get('arul-coffee')!.address).toContain('(nối dài)');
-    expect(byId.get('ga-nuong-linh')!.phone).toBeUndefined();
+    // Số đã được kiểm lại ngày 25/12/2026.
+    expect(byId.get('ga-nuong-linh')!.phone).toBe('0932 514 226');
     expect(byId.get('ga-nuong-linh')!.tips.join(' ')).not.toMatch(/\d{4} \d{3}/);
     expect(byId.get('antenna-glamping')!.tips.join(' ')).not.toMatch(/gọi/i);
   });
