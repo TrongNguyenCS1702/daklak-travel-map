@@ -6,8 +6,13 @@ import { openAt, type OpenState } from './openHours';
 import { arrivalAt, slotTimeline } from './timeline';
 import { addDays, daysBetween, parseDate, toISO, tripDays } from './tripDate';
 
-/** Khoá bộ nhớ `dl-hom-nay-v1`. `leftAt`: phút đánh dấu xong điểm vừa rồi, hoặc lúc bấm Chỉ đường. */
-export interface TodayLog { date: string; done: string[]; leftAt?: number }
+/**
+ * Khoá bộ nhớ `dl-hom-nay-v1`. Nơi đang ở chỉ đến từ thao tác của người dùng, không bao giờ từ đồng hồ một mình.
+ * `leftAt`: phút rời đi (bấm Chỉ đường, hoặc đánh dấu xong). `to`: điểm đang đi tới. `at`: điểm đã bấm "Đã tới".
+ * `from`: điểm được đánh dấu xong bởi lần bấm Chỉ đường đó, để "Chưa đi" trả lại.
+ */
+export interface TodayLog { date: string; done: string[]; leftAt?: number; to?: string; at?: string; from?: string }
+type Progress = Omit<TodayLog, 'date'>;
 
 function parseLog(raw: unknown): Partial<Record<keyof TodayLog, unknown>> {
   if (typeof raw !== 'string') return raw ?? {};
@@ -23,33 +28,55 @@ export function readTodayLog(raw: unknown, today: string): TodayLog {
   const o = parseLog(raw);
   if (o.date !== today || !Array.isArray(o.done)) return { date: today, done: [] };
   const done = [...new Set(o.done.filter((id): id is string => typeof id === 'string'))];
-  return { date: today, done, ...(typeof o.leftAt === 'number' && Number.isFinite(o.leftAt) && { leftAt: o.leftAt }) };
+  const log: TodayLog = { date: today, done };
+  if (typeof o.leftAt === 'number' && Number.isFinite(o.leftAt)) log.leftAt = o.leftAt;
+  for (const key of ['to', 'at', 'from'] as const) {
+    const id = o[key];
+    if (typeof id === 'string') log[key] = id;
+  }
+  return log;
 }
 
-export function markDone(log: TodayLog, id: string, now: number): TodayLog {
-  return { date: log.date, done: log.done.includes(id) ? log.done : [...log.done, id], leftAt: now };
-}
+const plus = (done: string[], id: string) => (done.includes(id) ? done : [...done, id]);
+const minus = (done: string[], id?: string) => done.filter((x) => x !== id);
 
-/** Bỏ đánh dấu; giờ rời đi không còn đúng nên bỏ theo. */
-export function unmarkDone(log: TodayLog, id: string): TodayLog {
-  return log.done.includes(id) ? { date: log.date, done: log.done.filter((x) => x !== id) } : log;
-}
-/** Giờ rảnh chân đã tính từ lúc bấm: xa giờ đi hơn chừng này thì coi là chỉ xem đường. */
+export const markDone = (log: TodayLog, id: string, now: number): TodayLog => ({ date: log.date, done: plus(log.done, id), leftAt: now });
+
+/** "Chưa đi": bỏ chuyến đang chạy và trả lại điểm mà lần bấm đó đánh dấu xong. */
+export const cancelTrip = ({ date, done, from }: TodayLog): TodayLog => ({ date, done: minus(done, from), ...(from && { at: from }) });
+
+/** Hoàn tác "Đã xong": lại đang ở đúng điểm đó. */
+export const undoDone = (log: TodayLog, id: string): TodayLog =>
+  id === log.from && log.to ? cancelTrip(log) : { date: log.date, done: minus(log.done, id), at: id };
+
+/** "Đã tới": đang ở điểm này, coi như tới đúng lúc bấm. */
+export const arrived = ({ date, done }: TodayLog, id: string, now: number, driveMin: number): TodayLog =>
+  ({ date, done, at: id, leftAt: now - driveMin });
+
+/** Bấm sớm hơn giờ nên đi quá chừng này thì chỉ là xem đường. */
 const EARLY_DEPART = 30;
+/** Quá giờ dự kiến tới chừng này mà không bấm gì thì coi như đã tới. */
+const ASSUME_AFTER = 20;
+/** "Chưa tới": còn chừng này phút nữa. */
+const NOT_YET = 10;
+
+export const notYet = (log: TodayLog, now: number, driveMin: number): TodayLog => ({ ...log, leftAt: now + NOT_YET - driveMin });
 
 /**
- * Bấm Chỉ đường: đang ở điểm nào thì xong điểm đó. Chưa đánh dấu điểm nào thì chỉ ghi giờ rời, để biết đang
- * trên đường. Đang trên đường mà bấm lại thì giữ giờ rời cũ.
+ * Bấm Chỉ đường: đang ở điểm nào thì xong điểm đó, rồi ghi đang đi tới điểm kế. Đang trên đường mà bấm lại
+ * là mở lại bản đồ; riêng chặng đầu thì tính giờ rời lại từ đây.
  */
 export function departFor(log: TodayLog, state: Extract<TodayState, { phase: 'dang-di' }>, now: number): TodayLog {
-  const { stops, currentIndex, nextIndex, nowMin, leaveByMin } = state;
-  if (currentIndex !== null) return markDone(log, stops[currentIndex].id, now);
-  if (log.leftAt !== undefined || nextIndex === null) return log;
-  return stops.some((s) => s.done) || nowMin >= leaveByMin! - EARLY_DEPART ? { ...log, leftAt: now } : log;
+  const { stops, currentIndex, nextIndex, nowMin, leaveByMin, onRoadEta } = state;
+  if (onRoadEta !== null) return stops.some((s) => s.done) ? log : { ...log, leftAt: now };
+  const here = currentIndex === null ? null : stops[currentIndex];
+  const next = nextIndex === null ? null : stops[nextIndex];
+  // Hết điểm thì "giờ nên đi" là lúc chơi xong điểm đang ở.
+  const leave = next ? leaveByMin! : here ? here.projectedStartMin + here.leaveMin - here.startMin : null;
+  if (leave === null || nowMin < leave - EARLY_DEPART) return log;
+  const done = here ? plus(log.done, here.id) : log.done;
+  return { date: log.date, done, ...(here && { from: here.id }), ...(next && { to: next.id }), leftAt: now };
 }
-
-/** "Đã tới" khi đang trên đường: coi như đã rời đủ lâu để tới nơi ngay lúc này. */
-export const arrived = (log: TodayLog, now: number, driveMin: number): TodayLog => ({ ...log, leftAt: now - driveMin });
 
 export interface TodayStop {
   id: string;
@@ -59,7 +86,7 @@ export interface TodayStop {
   leaveMin: number;
   driveMin: number;
   done: boolean;
-  /** Giờ bắt đầu tính lại từ giờ hiện tại; điểm đã xong hoặc đang ở giữ giờ theo lịch (đang ở mà biết giờ rời điểm trước thì theo giờ đó). */
+  /** Giờ bắt đầu tính lại từ giờ hiện tại; điểm đã xong hoặc đang ở giữ giờ theo lịch (đang ở mà biết lúc tới thì theo giờ đó). */
   projectedStartMin: number;
 }
 export type TodayState =
@@ -72,8 +99,12 @@ export type TodayState =
       stops: TodayStop[];
       /** Giờ hiện tại theo ngày đang đi: sau nửa đêm thì quá 1440. */
       nowMin: number;
-      /** Đang trên đường: giờ tới nơi tính từ lúc rời. Không thì null. */
+      /** Đang trên đường: giờ tới nơi tính từ lúc rời, có thể đã qua mà chưa bấm gì. Không thì null. */
       onRoadEta: number | null;
+      /** Chưa bấm "Đã tới" mà coi như đã tới vì quá giờ đã lâu. */
+      inferred: boolean;
+      /** Điểm chưa xong nằm trước nơi đang ở. */
+      missed: number[];
       /** Điểm đã tới mà chưa đánh dấu xong. */
       currentIndex: number | null;
       /** Điểm cần đi tới tiếp theo; null là hết điểm trong ngày. */
@@ -114,73 +145,91 @@ function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
   });
 }
 
-interface Where { current: number | null; next: number | null; arrive: number | null; projected: number[] }
+interface Where {
+  current: number | null;
+  next: number | null;
+  arrive: number | null;
+  eta: number | null;
+  inferred: boolean;
+  missed: number[];
+  projected: number[];
+}
 
 /** Đi tiếp theo đúng phép tính của lịch (`arrivalAt`), tour chờ đúng giờ. */
-function project(list: Entry[], done: ReadonlySet<string>, now: number, leftAt: number | undefined): Where {
+function project(list: Entry[], log: Progress, now: number): Where {
+  const done = new Set(log.done);
   const projected = list.map((e) => e.startMin);
   const open = list.map((_, i) => i).filter((i) => !done.has(list[i].id));
-  if (!open.length) return { current: null, next: null, arrive: null, projected };
+  // Id không còn trong ngày, hoặc đã xong, thì coi như không biết.
+  const find = (id: string | undefined) => open.find((i) => list[i].id === id) ?? null;
+  const { leftAt } = log;
 
-  const head = list[open[0]];
-  const started = list.some((e) => done.has(e.id));
-  // Đã đi rồi mà không biết rời lúc nào thì không đoán là đã tới: đoán sai sẽ che mất chuyện đang trễ.
-  const reached = leftAt !== undefined ? now >= leftAt + head.driveMin : !started && now >= head.startMin;
-  const todo = reached ? open.slice(1) : open;
+  let current = find(log.at);
+  const target = current === null ? find(log.to) : null;
+  const eta = target !== null && leftAt !== undefined ? leftAt + list[target].driveMin : null;
+  const inferred = eta !== null && now >= eta + ASSUME_AFTER;
+  if (inferred) current = target;
+  const road = inferred || eta === null ? null : target;
 
-  if (reached && leftAt !== undefined) projected[open[0]] = Math.max(head.startMin, leftAt + head.driveMin);
+  // Chỗ đã đi tới: nơi đang ở, không thì điểm vừa đánh dấu xong.
+  const passed = [...log.done].reverse().map((id) => list.findIndex((e) => e.id === id)).find((i) => i >= 0) ?? -1;
+  const anchor = current ?? road ?? passed;
+  const todo = road !== null ? [road, ...open.filter((i) => i > road)] : open.filter((i) => i > anchor);
+  const missed = open.filter((i) => i < anchor);
 
   // Giờ rảnh chân để đi tiếp.
-  const stay = projected[open[0]] + (head.leaveMin - head.startMin);
-  let free = reached ? Math.max(now, stay) : (leftAt ?? now);
+  let free = now;
+  if (current !== null) {
+    const e = list[current];
+    if (leftAt !== undefined) projected[current] = Math.max(e.startMin, leftAt + e.driveMin);
+    free = Math.max(now, projected[current] + (e.leaveMin - e.startMin));
+  }
+  const untouched = current === null && road === null && !log.done.length;
   let arrive: number | null = null;
   for (const i of todo) {
     const e = list[i];
     const slot = e.slot.split('-')[1] as Slot;
-    // Chưa đi đâu thì không đi sớm hơn lịch.
-    if (!started && leftAt === undefined && !reached && i === todo[0]) free = Math.max(free, e.arriveMin - e.driveMin);
+    // Đang trên đường thì tính từ lúc rời, nhưng không tới trước bây giờ. Chưa đi đâu thì không đi sớm hơn lịch.
+    if (i === road) free = Math.max(leftAt!, now - e.driveMin);
+    else if (untouched && i === todo[0]) free = Math.max(now, e.arriveMin - e.driveMin);
     const at = arrivalAt(slot, e.first, free, e.driveMin);
     arrive ??= at;
     projected[i] = Math.max(at, e.fixedMin ?? 0);
     free = projected[i] + (e.leaveMin - e.startMin);
   }
-  return { current: reached ? open[0] : null, next: todo[0] ?? null, arrive, projected };
+  return { current, next: todo[0] ?? null, arrive, eta: road === null ? null : eta, inferred, missed, projected };
 }
 
 /** Ngày thứ mấy của chuyến (0 là ngày đầu) và giờ tính theo ngày đó, sau khi xét chuyện qua nửa đêm. */
-function dayAt(plan: Plan, start: Date, date: Date, min: number, done: ReadonlySet<string>, ctx: PlanContext) {
+function dayAt(plan: Plan, start: Date, date: Date, min: number, log: Progress, ctx: PlanContext) {
+  const done = new Set(log.done);
+  const touched = (id: string) => done.has(id) || id === log.to || id === log.at;
   const offset = daysBetween(start, date);
   const yesterday = tripDays(plan)[offset - 1];
   if (min < NIGHT_END && yesterday) {
     const list = entries(plan, yesterday, ctx);
     const last = list.at(-1);
     const late = (daySummary(plan, yesterday, ctx).endMin ?? 0) >= LATE_END;
-    if (last && !done.has(last.id) && (late || list.some((e) => done.has(e.id)))) return { offset: offset - 1, min: min + 1440 };
+    if (last && !done.has(last.id) && (late || list.some((e) => touched(e.id)))) return { offset: offset - 1, min: min + 1440 };
   }
   return { offset, min };
 }
 
-export function todayState(
-  plan: Plan,
-  now: { date: string; min: number },
-  done: string[],
-  ctx: PlanContext,
-  /** `TodayLog.leftAt`. Không có thì sau khi đã xong một điểm, điểm kế chỉ được coi là "đang tới". */
-  leftAt?: number,
-): TodayState {
+export function todayState(plan: Plan, now: { date: string; min: number }, log: Progress, ctx: PlanContext): TodayState {
   const start = parseDate(plan.startDate);
   const date = parseDate(now.date);
   if (!start || !date) return { phase: 'chua-chon-ngay' };
-  return stateAt(plan, dayAt(plan, start, date, now.min, new Set(done), ctx), done, ctx, leftAt);
+  return stateAt(plan, dayAt(plan, start, date, now.min, log, ctx), log, ctx);
 }
 
-function stateAt(plan: Plan, { offset, min }: { offset: number; min: number }, done: string[], ctx: PlanContext, leftAt?: number): TodayState {
+function stateAt(plan: Plan, { offset, min }: { offset: number; min: number }, log: Progress, ctx: PlanContext): TodayState {
   if (offset < 0) return { phase: 'chua-toi', daysLeft: -offset };
   const day = tripDays(plan)[offset];
   if (!day) return { phase: 'da-xong' };
   // Giờ rời đi ghi sau nửa đêm theo đồng hồ: đưa về cùng thang với `min`.
-  const left = min >= 1440 && leftAt !== undefined && leftAt < NIGHT_END ? leftAt + 1440 : leftAt;
-  return dayState(plan, day, min, done, ctx, left);
+  const { leftAt } = log;
+  const left = min >= 1440 && leftAt !== undefined && leftAt < NIGHT_END ? { ...log, leftAt: leftAt + 1440 } : log;
+  return dayState(plan, day, min, left, ctx);
 }
 
 /** Trạng thái của lúc này kèm đúng nhật ký của ngày đang đi (sau nửa đêm có thể là nhật ký hôm trước). */
@@ -199,30 +248,29 @@ export function todayNow(
   // Đã ghi nhật ký của hôm nay thì người dùng đã sang ngày mới.
   if (parseLog(raw).date !== now.date) {
     const prev = readTodayLog(raw, toISO(addDays(date, -1)));
-    const night = dayAt(plan, start, date, now.min, new Set(prev.done), ctx);
+    const night = dayAt(plan, start, date, now.min, prev, ctx);
     if (night.min >= 1440) [at, log] = [night, prev];
   }
-  return { log, state: stateAt(plan, at, log.done, ctx, log.leftAt) };
+  return { log, state: stateAt(plan, at, log, ctx) };
 }
 
 /** Xem thử một ngày, giờ giả định là lúc xuất phát. */
 export function previewState(plan: Plan, day: DayNumber, ctx: PlanContext) {
   const first = entries(plan, day, ctx)[0];
-  return dayState(plan, day, first ? first.arriveMin - first.driveMin : 0, [], ctx);
+  return dayState(plan, day, first ? first.arriveMin - first.driveMin : 0, { done: [] }, ctx);
 }
 
 function dayState(
   plan: Plan,
   day: DayNumber,
   min: number,
-  done: string[],
+  log: Progress,
   ctx: PlanContext,
-  leftAt?: number,
 ): Extract<TodayState, { phase: 'dang-di' }> {
   const days = tripDays(plan);
-  const doneSet = new Set(done);
+  const doneSet = new Set(log.done);
   const list = entries(plan, day, ctx);
-  const at = project(list, doneSet, min, leftAt);
+  const at = project(list, log, min);
   const stops: TodayStop[] = list.map((e, i) => ({
     id: e.id,
     slot: e.slot,
@@ -238,14 +286,15 @@ function dayState(
   const place = next && !isCustom(plan, next.id) ? ctx.places.find((p) => p.id === next.id) : undefined;
   const tomorrowDay = days[days.indexOf(day) + 1];
   const first = tomorrowDay ? entries(plan, tomorrowDay, ctx)[0] : undefined;
-  const eta = at.current === null && next && leftAt !== undefined ? leftAt + next.driveMin : null;
 
   return {
     phase: 'dang-di',
     day,
     stops,
     nowMin: min,
-    onRoadEta: eta !== null && min < eta ? eta : null,
+    onRoadEta: at.eta,
+    inferred: at.inferred,
+    missed: at.missed,
     currentIndex: at.current,
     nextIndex: at.next,
     leaveByMin: next ? next.startMin - next.driveMin : null,
@@ -254,7 +303,7 @@ function dayState(
     nextOpen: place ? openAt(place, weekdayOf(plan, day), at.arrive!) : null,
     homeMin: daySummary(plan, day, ctx).endMin,
     ...(first && { tomorrow: { day: tomorrowDay, leaveMin: first.arriveMin - first.driveMin, firstId: first.id } }),
-    ...(lateMin >= DROP_FROM && catchUp(plan, day, ctx, list, at, doneSet, min, leftAt, lateMin)),
+    ...(lateMin >= DROP_FROM && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
   };
 }
 
@@ -265,11 +314,11 @@ function catchUp(
   ctx: PlanContext,
   list: Entry[],
   at: Where,
-  done: ReadonlySet<string>,
+  log: Progress,
   now: number,
-  leftAt: number | undefined,
   lateMin: number,
 ): { dropToCatchUp: string; rescues: string; dropGainMin: number } | undefined {
+  const done = new Set(log.done);
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const options = list.flatMap((e, i) => {
@@ -282,7 +331,7 @@ function catchUp(
     const before = at.projected[following] - target.startMin;
     const shorter = entries(removeFromPlan(plan, e.id), day, ctx);
     const k = shorter.findIndex((x) => x.id === target.id);
-    const late = project(shorter, done, now, leftAt).projected[k] - target.startMin;
+    const late = project(shorter, log, now).projected[k] - target.startMin;
     if (late > ON_TIME || (i !== at.next && before <= ON_TIME)) return [];
     const gain = (i === at.next ? lateMin : before) - Math.max(0, late);
     // Bỏ chính điểm kế thì cứu được điểm kế mới.
