@@ -67,9 +67,9 @@ async function words(text, key, size, color, width = LEFT - PAD * 2) {
 }
 
 const layers = [
-  { input: { create: { width: LEFT, height: H, channels: 3, background: '#14372A' } }, left: 0, top: 0 },
+  { input: { create: { width: LEFT, height: H, channels: 3, background: '#4A1A10' } }, left: 0, top: 0 },
   // Sợi chỉ ba ngày.
-  ...['#EE8A63', '#93A3F5', '#E9AE1C'].map((color, i) => ({
+  ...['#F27F57', '#9AA9FA', '#F0B31E'].map((color, i) => ({
     input: { create: { width: 72, height: 8, channels: 3, background: color } },
     left: PAD + i * 80,
     top: PAD,
@@ -78,7 +78,7 @@ const layers = [
 let top = PAD + 44;
 for (const [text, key, size, color, gap] of [
   ['Đi chơi\nĐắk Lắk', 'title', 108, '#FFFFFF', 36],
-  ['Chọn chỗ đi, xếp lịch 2 tới 3 ngày,\nđọc cẩm nang, chuẩn bị đồ.', 'text', 30, '#DCEBE2', 0],
+  ['Chọn chỗ đi, xếp lịch 2 tới 3 ngày,\nđọc cẩm nang, chuẩn bị đồ.', 'text', 30, '#EBCFC4', 0],
 ]) {
   const input = await words(text, key, size, color);
   layers.push({ input, left: PAD, top });
@@ -95,7 +95,7 @@ layers.push({ input: credit, left: PAD, top: H - 36 - (await sharp(credit).metad
 const photo = await sharp(PHOTO.file).resize({ width: W - LEFT, height: H, fit: 'cover', position: 'bottom' }).toBuffer();
 layers.push({ input: photo, left: LEFT, top: 0 });
 
-const out = await sharp({ create: { width: W, height: H, channels: 3, background: '#14372A' } })
+const out = await sharp({ create: { width: W, height: H, channels: 3, background: '#4A1A10' } })
   .composite(layers)
   .jpeg({ quality: 82, mozjpeg: true })
   .toBuffer();
