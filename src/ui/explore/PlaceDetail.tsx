@@ -3,7 +3,7 @@ import { BMT_ORIGIN, type CultureSectionId, type Place } from '../../data/types'
 import { fmtMinutes } from '../../lib/format';
 import { stayText } from '../../lib/placeText';
 import { placeAt, type Plan } from '../../lib/itinerary';
-import { placeUrl } from '../../lib/mapsLink';
+import { photosUrl, placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
 import PlaceFacts from './PlaceFacts';
@@ -116,8 +116,19 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               </li>
             )}
           </ul>
+          <a className="ct__gmaps" href={photosUrl(place)} target="_blank" rel="noreferrer noopener">
+            <Icon name="kham-pha" size={20} />
+            Xem ảnh trên Google Maps
+          </a>
           <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
-          <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
+          <PlaceFacts
+            place={place}
+            plan={plan}
+            known={props.known}
+            drive={drive}
+            onOpenCulture={props.onOpenCulture}
+            onOpenPlace={props.onOpenPlace ?? (() => {})}
+          />
           {place.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
         </div>
       </div>

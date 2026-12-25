@@ -167,6 +167,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
             onPickSlot={() => setPicking(selected)}
             onRemove={() => remove(selected)}
             onOpenCulture={props.onOpenCulture}
+            onOpenPlace={props.onOpenPlace}
           />
         </div>
       )}

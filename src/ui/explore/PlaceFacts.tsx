@@ -1,4 +1,13 @@
 import type { CultureSectionId, Place } from '../../data/types';
+import { dayWarnings, walkDay } from '../../lib/daySummary';
+import { placeAt, type DayNumber, type Plan } from '../../lib/itinerary';
+import { openDuring } from '../../lib/openHours';
+import { priceText } from '../../lib/placeText';
+import { dayDate, dayLabel } from '../../lib/tripDate';
+import { linkPhones } from '../guide/phones';
+import { warningText } from '../plan/dayText';
+import NearbyFood from './NearbyFood';
+import VideoBox from './VideoBox';
 
 export const CULTURE_LABEL: Record<CultureSectionId, string> = {
   'nha-dai': 'Nhà dài Ê Đê và chế độ mẫu hệ',
@@ -19,8 +28,39 @@ const host = (url: string) => {
 };
 const viDate = (iso: string) => iso.split('-').reverse().join('/');
 
+export interface PlaceFactsProps {
+  place: Place;
+  plan: Plan;
+  known: Place[];
+  drive: (a: string, b: string) => number;
+  onOpenCulture: (id: CultureSectionId) => void;
+  onOpenPlace: (id: string) => void;
+}
+
+/** Mở hay đóng đúng vào ngày và giờ điểm nằm trong lịch; chưa chọn ngày thì chỉ có giờ thường. */
+function plannedOpening(place: Place, plan: Plan, known: Place[], drive: (a: string, b: string) => number) {
+  const at = placeAt(plan, place.id);
+  if (!place.open || !at || at === 'unscheduled') return null;
+  const day = Number(at[0]) as DayNumber;
+  const date = dayDate(plan, day);
+  if (!date) return null;
+  const ctx = { places: known, drive };
+  const time = walkDay(plan, day, ctx).flatMap((w) => w.line).find((t) => t.id === place.id);
+  if (!time) return null;
+  const label = dayLabel(plan, day);
+  const warning = dayWarnings(plan, day, ctx).find((w) => w.kind === 'dong-cua' && w.placeId === place.id);
+  if (warning) {
+    const { title, detail } = warningText(warning, plan, day, time);
+    return { closed: true, text: [`${label}:`, title, detail].filter(Boolean).join(' ') };
+  }
+  return openDuring(place, date.getDay(), time.startMin, time.leaveMin) ? { closed: false, text: `${label}: Mở cửa vào giờ bạn tới.` } : null;
+}
+
 /** Phần chữ của trang chi tiết, theo đúng thứ tự trong bản thiết kế. */
-export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onOpenCulture: (id: CultureSectionId) => void }) {
+export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, onOpenPlace }: PlaceFactsProps) {
+  const opening = plannedOpening(place, plan, known, drive);
+  const price = priceText(place);
+  const doing = place.category === 'an-uong' || place.category === 'luu-tru' ? 'Đáng chú ý' : 'Nên làm';
   return (
     <>
       {(place.unverified || place.coordPrecision) && (
@@ -30,21 +70,56 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
         </p>
       )}
       {place.tier === 'lan-sau' && <p className="ct__phu">Để dành lần sau</p>}
-      <p>{place.why}</p>
+      <p>{linkPhones(place.why)}</p>
+      {place.singleSource && <p className="ct__phu">Mới có một nguồn: nên hỏi lại trước khi đi.</p>}
+      {place.highlights && (
+        <>
+          <h3>{doing}</h3>
+          <ul className="ct__meo">
+            {place.highlights.map((h) => (
+              <li key={h}>{linkPhones(h)}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {place.dishes && (
+        <>
+          <h3>Món nên gọi</h3>
+          <ul className="ct__mon">
+            {place.dishes.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <VideoBox placeId={place.id} />
       {place.januaryNote && (
         <>
           <h3>Tháng 1</h3>
-          <p>{place.januaryNote}</p>
+          <p>{linkPhones(place.januaryNote)}</p>
+        </>
+      )}
+      {(price || place.priceNote) && (
+        <>
+          <h3>Giá tham khảo</h3>
+          {price && (
+            <p>
+              <b>{price}</b>
+            </p>
+          )}
+          {place.priceNote && <p className="ct__phu">{linkPhones(place.priceNote)}</p>}
         </>
       )}
       {place.ticket || place.hours ? (
         <>
           <h3>Vé và giờ mở cửa</h3>
-          <p>Vé: {place.ticket ?? ASK}</p>
-          <p>Giờ mở cửa: {place.hours ?? ASK}</p>
+          {opening && <p className={opening.closed ? 'ct__dong' : 'ct__mo'}>{opening.text}</p>}
+          <p>Vé: {place.ticket ? linkPhones(place.ticket) : ASK}</p>
+          <p>Giờ mở cửa: {place.hours ? linkPhones(place.hours) : ASK}</p>
         </>
       ) : (
-        // Mẹo đã nói giá tham khảo và dặn hỏi tại chỗ thì không dặn lần nữa.
+        // Mẹo đã nói giá tham khảo và dặn hỏi tại chỗ thì không dặn lần nữa; chỗ ngủ đã có khối giá.
+        !(place.category === 'luu-tru' && (price || place.priceNote)) &&
         !place.tips.some((t) => t.includes('hỏi tại chỗ')) && (
           <>
             <h3>Vé và giờ mở cửa</h3>
@@ -57,7 +132,7 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
           <h3>Mẹo</h3>
           <ul className="ct__meo">
             {place.tips.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>{linkPhones(t)}</li>
             ))}
           </ul>
         </>
@@ -73,6 +148,7 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
           )}
         </>
       )}
+      <NearbyFood place={place} plan={plan} known={known} drive={drive} onOpenPlace={onOpenPlace} />
       {place.cultureSection && (
         <button type="button" className="ct__vanhoa" onClick={() => onOpenCulture(place.cultureSection!)}>
           Đọc về {CULTURE_LABEL[place.cultureSection]}
