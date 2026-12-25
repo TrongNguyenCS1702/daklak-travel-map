@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatRoute, isDetail, missingText, isShareHash, parseRoute, type Route } from './route';
+import { isLikesHash } from './likesLink';
 
 interface Entry {
   /** Số mục trong trang đứng trước mục này: 0 là Back sẽ rời trang. */
@@ -19,11 +20,11 @@ const url = (hash: string) => window.location.pathname + window.location.search 
 const replaceEntry = (dl: Entry, hash = window.location.hash) => window.history.replaceState({ dl }, '', url(hash));
 const pushEntry = (dl: Entry, hash: string) => window.history.pushState({ dl }, '', url(hash));
 
-/** Sửa địa chỉ lạ, rồi đọc ra khu đang xem. Link `#p=` giữ nguyên cho tới khi xử lý xong. */
+/** Sửa địa chỉ lạ, rồi đọc ra khu đang xem. Link `#p=` giữ nguyên cho tới khi xử lý xong, link tim `#t=` cũng giữ. */
 function read() {
   const { hash } = window.location;
   const route = parseRoute(hash);
-  if (!isShareHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
+  if (!isShareHash(hash) && !isLikesHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
   return { route, expanded: !!entry().cao, from: entry().from };
 }
 
