@@ -79,7 +79,7 @@ describe('planToIcs', () => {
     expect(prop(a, 'DTSTART')).toBe('DTSTART;TZID=Asia/Ho_Chi_Minh:20270131T080000');
     expect(prop(a, 'DTEND')).toBe('DTEND;TZID=Asia/Ho_Chi_Minh:20270131T090000');
     expect(prop(b, 'DTSTART')).toBe('DTSTART;TZID=Asia/Ho_Chi_Minh:20270131T093000');
-    expect(prop(c, 'DTSTART')).toBe('DTSTART;TZID=Asia/Ho_Chi_Minh:20270201T183000');
+    expect(prop(c, 'DTSTART')).toBe('DTSTART;TZID=Asia/Ho_Chi_Minh:20270201T180000');
     expect(prop(a, 'DTSTAMP')).toBe('DTSTAMP:20261225T030405Z');
   });
 

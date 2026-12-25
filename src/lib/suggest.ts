@@ -101,7 +101,8 @@ export function ideasForSlot(
     if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || p.category === 'luu-tru') return false;
     if (category !== undefined && p.category !== category) return false;
     if (name === 'trua' && !servesMeal(p, 'trua')) return false;
-    if (name === 'toi' && p.category === 'an-uong' && !servesMeal(p, 'toi')) return false;
+    // Quán ghi rõ bán bữa nào thì chỉ gợi ý đúng buổi đó.
+    if (p.category === 'an-uong' && !servesMeal(p, name)) return false;
     if (p.startsAt && name !== 'sang') return false;
     return p.durationMin <= room;
   };

@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { SLOTS, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { placeAt, type Plan, type SlotKey } from '../../lib/itinerary';
+import { stayText } from '../../lib/placeText';
 import { tourNote } from '../../lib/timeline';
-import { playTime } from './PlaceCard';
 import { dayOf, slotText, SLOT_NAME } from './planText';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 import { useBackLayer } from './useBackLayer';
@@ -76,7 +76,7 @@ export default function SlotPicker({ place, plan, known, drive, onPick, onClose,
           </button>
         </div>
         <p className="chon__mo">
-          {place.name}, chơi {playTime(place.durationMin)}.{' '}
+          {[place.name, stayText(place)].filter(Boolean).join(', ')}.{' '}
           {place.bestSlot === 'bat-ky' ? 'Đi buổi nào cũng được.' : `Hợp nhất là buổi ${SLOT_NAME[place.bestSlot]}.`}
         </p>
         {trial && moving && <p className="chon__mo">Đã có trong lịch gợi ý, chọn buổi để chuyển.</p>}

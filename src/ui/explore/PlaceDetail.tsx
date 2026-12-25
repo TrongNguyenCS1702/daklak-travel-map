@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { BMT_ORIGIN, type CultureSectionId, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
+import { stayText } from '../../lib/placeText';
 import { placeAt, type Plan } from '../../lib/itinerary';
 import { placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
-import { playTime } from './PlaceCard';
 import PlaceFacts from './PlaceFacts';
 import PlacePhoto from './PlacePhoto';
 import PlanStatus from './PlanStatus';
@@ -77,6 +77,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
     if (lost) back.current?.focus({ preventScroll: true });
   }, [planned, showsMap, props.compact]);
 
+  const stay = stayText(place);
   return (
     <article
       className={`ct${props.compact ? ' ct--gon' : ''}`}
@@ -106,10 +107,12 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               <Icon name="o-to" size={18} />
               <span>{fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột</span>
             </li>
-            <li>
-              <Icon name="dong-ho" size={18} />
-              <span>Chơi {playTime(place.durationMin)}</span>
-            </li>
+            {stay && (
+              <li>
+                <Icon name="dong-ho" size={18} />
+                <span>{stay[0].toUpperCase() + stay.slice(1)}</span>
+              </li>
+            )}
           </ul>
           <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
           <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />

@@ -294,6 +294,7 @@ export default function App() {
           onWide={setAllDays}
           onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
           readOnly={session.viewingShared}
+          liked={liked}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}
