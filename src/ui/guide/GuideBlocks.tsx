@@ -1,5 +1,6 @@
 import type { GuideBlock, GuideItem } from '../../content/guide';
 import { PLACES } from '../../data/places';
+import { normalizeVi } from '../../lib/search';
 import Icon from '../Icon';
 import { renderMarkdown } from '../miniMarkdown';
 import { day } from './day';
@@ -7,11 +8,11 @@ import { linkPhones } from './phones';
 
 const PLACE_NAME = new Map(PLACES.map((p) => [p.id, p.name]));
 
-function Item({ item, onOpenPlace }: { item: GuideItem; onOpenPlace: (id: string) => void }) {
-  return (
-    <li>
+function Item({ item, onOpenPlace, fold }: { item: GuideItem; onOpenPlace: (id: string) => void; fold?: { open: boolean } }) {
+  const body = (
+    <>
       <p>
-        <strong>{linkPhones(item.label)}</strong>
+        {!fold && <strong>{linkPhones(item.label)}</strong>}
         {item.address && <span>{item.address}</span>}
         {item.price && <span className="cn-gia">{item.price}</span>}
         {item.detail && <span>{linkPhones(item.detail)}</span>}
@@ -42,11 +43,34 @@ function Item({ item, onOpenPlace }: { item: GuideItem; onOpenPlace: (id: string
           ))}
         </div>
       )}
+    </>
+  );
+  if (!fold) return <li>{body}</li>;
+  // Câu hỏi: chỉ hiện câu hỏi, bấm mới mở câu trả lời; đang tìm thì câu khớp tự mở.
+  return (
+    <li>
+      <details className="cn-hoi" open={fold.open || undefined}>
+        <summary>{item.label}</summary>
+        {body}
+      </details>
     </li>
   );
 }
 
-export default function GuideBlocks({ blocks, onOpenPlace }: { blocks: GuideBlock[]; onOpenPlace: (id: string) => void }) {
+export interface GuideBlocksProps {
+  blocks: GuideBlock[];
+  onOpenPlace: (id: string) => void;
+  /** Mỗi mục là một câu hỏi gấp lại được. */
+  questions?: boolean;
+  query?: string;
+}
+
+export default function GuideBlocks({ blocks, onOpenPlace, questions, query = '' }: GuideBlocksProps) {
+  const words = normalizeVi(query).split(/\s+/).filter(Boolean);
+  const hit = (item: GuideItem) => {
+    const text = normalizeVi(`${item.label} ${item.detail ?? ''}`);
+    return words.length > 0 && words.every((w) => text.includes(w));
+  };
   return (
     <>
       {blocks.map((b, i) => (
@@ -60,7 +84,7 @@ export default function GuideBlocks({ blocks, onOpenPlace }: { blocks: GuideBloc
           ) : (
             <ul>
               {b.items.map((item) => (
-                <Item key={item.label} item={item} onOpenPlace={onOpenPlace} />
+                <Item key={item.label} item={item} onOpenPlace={onOpenPlace} fold={questions ? { open: hit(item) } : undefined} />
               ))}
             </ul>
           )}
