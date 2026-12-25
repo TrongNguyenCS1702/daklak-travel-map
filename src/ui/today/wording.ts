@@ -69,8 +69,8 @@ export function arrivalOf(view: Going): number {
 export function needsWarning(view: Going): boolean {
   const open = view.nextOpen;
   const shut = open?.state === 'dong' && open.opensAt === undefined;
-  if (view.lateMin < LATE_FROM && !shut && !view.savesFromClosing) return false;
-  if (view.dropToCatchUp) return true;
+  if (view.lateMin < LATE_FROM && !shut && !view.savesFromClosing && !view.tourMissed) return false;
+  if (view.dropToCatchUp || view.tourMissed) return true;
   // Đang lái thì chỉ xen vào khi có chuyện về giờ mở cửa.
   return view.onRoadEta === null || tightAt(view, arrivalOf(view));
 }
@@ -104,8 +104,10 @@ export function consequence(view: Going, nameOf: (id: string) => string): { lead
   const open = view.nextOpen;
   const arrive = arrivalOf(view);
   const at = `${nameOf(view.stops[view.nextIndex!].id)} lúc ${fmtClock(arrive)}`;
-  // Nơi phía sau sắp đóng thì nói về nơi đó, trừ khi chính điểm kế đã đóng.
-  if (view.savesFromClosing && open?.state !== 'dong') {
+  // Tour hay nơi phía sau sắp đóng thì nói về nó, trừ khi chính điểm kế đã đóng hẳn.
+  const nextShut = open?.state === 'dong' && open.opensAt === undefined;
+  if (view.tourMissed && !nextShut) return { lead: `Cứ đi tiếp thì trễ tour lúc ${fmtClock(view.tourMissed.at)}.`, rest: '', bad: false };
+  if (view.savesFromClosing && !nextShut) {
     const saved = view.stops.find((s) => s.id === view.rescues)!;
     const why = view.closesAt === undefined ? 'đã đóng cửa' : `đã đóng cửa ${fmtClock(view.closesAt)}`;
     return { lead: `Cứ đi tiếp thì tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}, ${why}.`, rest: '', bad: false };

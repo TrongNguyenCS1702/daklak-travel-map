@@ -6,7 +6,7 @@ import DropButton from './DropButton';
 export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameOf: (id: string) => string; onDrop?: (id: string) => void }) {
   const next = view.stops[view.nextIndex!];
   const { lead, rest, bad } = consequence(view, nameOf);
-  const { dropToCatchUp: drop, rescues, dropGainMin, savesFromClosing } = view;
+  const { dropToCatchUp: drop, rescues, dropGainMin, savesFromClosing, closesAt, tour } = view;
   // Chưa mở cửa thì đợi được, không phải lý do để bỏ.
   const skip = bad && view.nextOpen?.state === 'dong' && view.nextOpen.opensAt === undefined;
   return (
@@ -16,7 +16,7 @@ export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameO
         {rest && ` ${rest}`}
       </p>
       {!onDrop ? null : drop ? (
-        <DropButton drop={{ dropToCatchUp: drop, rescues: rescues!, dropGainMin: dropGainMin!, savesFromClosing }} nameOf={nameOf} onDrop={onDrop} />
+        <DropButton drop={{ dropToCatchUp: drop, rescues: rescues!, dropGainMin: dropGainMin!, savesFromClosing, closesAt, tour }} nameOf={nameOf} onDrop={onDrop} />
       ) : (
         // Tới nơi đã đóng cửa thì không đi nữa là cách sửa duy nhất.
         skip && (
