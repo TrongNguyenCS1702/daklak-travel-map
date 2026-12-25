@@ -200,19 +200,20 @@ describe('Xếp lịch giúp mình', () => {
     expect(screen.queryByText(/Loại này/)).not.toBeInTheDocument();
   });
 
-  it('keeps my own items, unscheduled places and start times, and undo brings everything back', async () => {
+  it('keeps my own items and unscheduled places, builds start times from scratch, and undo brings everything back', async () => {
     const full: Plan = {
       ...mine,
       startDate: '2027-01-15',
       custom: { c_1: { title: 'Trả phòng', durationMin: 30 }, c_2: { title: 'Mua quà', durationMin: 30 } },
       unscheduled: ['c_2', 'quan-son-phuong'],
       notes: { 'ho-lak': 'mang áo mưa' },
-      dayStart: { 1: 420 },
+      // Giờ cũ đi muộn: xếp mới mà còn mang theo thì Yok Đôn rơi khỏi lịch.
+      dayStart: { 1: 600, 2: 600, 3: 600 },
     };
     full.slots = { ...full.slots, '1-trua': ['c_1'] };
     const spy = vi.spyOn(build, 'buildPlan');
     open(full);
-    expect(lastInput(spy).dayStart).toEqual({ 1: 420 });
+    expect(lastInput(spy)).not.toHaveProperty('dayStart');
     expect(screen.getByText('Giữ lại 2 việc riêng và 1 mục Chưa xếp của bạn.')).toBeInTheDocument();
     const before = stored();
     fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
@@ -220,16 +221,11 @@ describe('Xếp lịch giúp mình', () => {
     expect(stored()!.custom).toEqual(full.custom);
     expect(stored()!.notes['ho-lak']).toBe('mang áo mưa');
     expect(stored()!.startDate).toBe('2027-01-15');
-    expect(stored()!.dayStart![1]).toBe(420);
+    expect(Object.values(stored()!.slots).flat()).toContain('yok-don-voi');
+    expect(Object.values(stored()!.dayStart ?? {})).not.toContain(600);
     expect(stored()!.unscheduled).toContain('quan-son-phuong');
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
     await waitFor(() => expect(stored()).toEqual(before));
-  });
-
-  it('does not pass the start times of a suggestion nobody has taken', () => {
-    const spy = vi.spyOn(build, 'buildPlan');
-    open(null);
-    expect(lastInput(spy).dayStart).toBeUndefined();
   });
 
   const heart = (ids: string[]) => localStorage.setItem(LIKES_KEY, JSON.stringify({ v: 1, ids }));

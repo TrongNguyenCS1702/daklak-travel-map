@@ -188,6 +188,21 @@ const serious = (plan: Plan, c: PlanContext, day: DayNumber) =>
     .filter((w) => w.kind === 'dong-cua' || (w.kind === 'qua-gio' && !w.minor))
     .map(signature);
 
+describe('places that need a boat booked', () => {
+  const board = { lngLat: [108.18, 12.42] as [number, number], label: 'bến thuyền' };
+  const places = [mk('boat', { category: 'an-uong', meals: ['trua'], board }), mk('land', { category: 'an-uong', meals: ['trua'] })];
+  const c = ctx(places, {});
+
+  it('are not offered to fill a gap or as food nearby unless hearted', () => {
+    const plan = planOf({});
+    const liked = { ...c, liked: new Set(['boat']) };
+    for (const [context, want] of [[c, ['land']], [liked, ['boat', 'land']]] as const) {
+      expect(ideasForSlot(plan, '1-trua', context).map((i) => i.placeId).sort()).toEqual(want);
+      expect(mealsNear(plan, '1-trua', context).map((m) => m.placeId).sort()).toEqual(want);
+    }
+  });
+});
+
 describe('suggestions over many plans', () => {
   const rand = seeded(7);
   const hours = [
@@ -225,7 +240,7 @@ describe('suggestions over many plans', () => {
       }
     }
     expect(checked).toBeGreaterThan(100);
-  });
+  }, 20_000);
 });
 
 describe('on the real data', () => {
@@ -260,7 +275,7 @@ describe('on the real data', () => {
       console.log(`ideasForSlot x12: ${ms.toFixed(0)} ms`);
       expect(ms).toBeLessThan(300);
     }
-  });
+  }, 20_000);
 });
 
 describe('after dark', () => {

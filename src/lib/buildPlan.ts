@@ -19,7 +19,7 @@ import { parseDate } from './tripDate';
 
 export type Taste = 'thien-nhien' | 'buon-lang' | 'an-uong' | 'ca-phe';
 export type Pace = 'thong-tha' | 'vua' | 'day';
-export interface BuildInput { days: DayLength; tastes: Taste[]; pace: Pace; must: string[]; startDate?: string; dayStart?: Plan['dayStart'] }
+export interface BuildInput { days: DayLength; tastes: Taste[]; pace: Pace; must: string[]; startDate?: string }
 export type LeftWhy = 'het-gio' | 'dong-cua' | 'qua-xa' | 'chua-chac';
 export interface BuildResult {
   plan: Plan;
@@ -54,8 +54,12 @@ const GENERIC = /^(quan|nha|tiem|pai)\b/;
 /** Món chính và hai chữ đầu của tên ("bun do"). */
 const dishOf = (p: Place) => {
   const name = plain(p.name).split(' ').slice(0, 2).join(' ');
-  return [p.dishes?.[0] && plain(p.dishes[0]), !GENERIC.test(name) && name].filter((x): x is string => !!x);
+  const main = p.dishes?.[0] && plain(p.dishes[0]);
+  // Lẩu nào cũng là lẩu: hai nồi khác tên vẫn là một kiểu bữa.
+  return [main, main && /^lau\b/.test(main) && 'lau', !GENERIC.test(name) && name].filter((x): x is string => !!x);
 };
+/** Bữa ngồi nấu tại bàn, không phải quà chiều. */
+const tableMeal = (p: Place) => /^(lau|bo nhung)\b/.test(plain(p.dishes?.[0] ?? ''));
 const sameDish = (a: Place, b: Place) => {
   const has = (x: string, y: string) => x === y || (y.includes(' ') && ` ${x} `.includes(` ${y} `));
   return dishOf(a).some((x) => dishOf(b).some((y) => has(x, y) || has(y, x)));
@@ -94,12 +98,13 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
   const cafeCap = chosen.has('ca-phe') && chosen.size < 4 ? 2 : 1;
   const wanted = (p: Place) => isSightKind(p) && (foodOnly ? p.category === 'ca-phe' : wants(p.category as Taste));
   const usable = ctx.places.filter(
-    (p) => !p.hidden && !p.unverified && p.tier !== 'lan-sau' && p.coordPrecision !== 'xa' && p.category !== 'luu-tru',
+    (p) => !p.hidden && !p.unverified && p.tier !== 'lan-sau' && p.coordPrecision !== 'xa' && p.category !== 'luu-tru' &&
+      // Phải hẹn thuyền: chỉ xếp khi được yêu cầu (bắt buộc) hay đã thả tim.
+      (!p.board || liked(p)),
   );
 
   let plan: Plan = emptyPlan(input.days);
   if (parseDate(input.startDate)) plan.startDate = input.startDate;
-  if (input.dayStart && Object.keys(input.dayStart).length) plan.dayStart = { ...input.dayStart };
 
   const placed = (id: string) => placeAt(plan, id) !== null;
   const plannedPlaces = () => ctx.places.filter((p) => placed(p.id));
@@ -148,10 +153,10 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
     return { plan: best?.plan ?? null, closed };
   };
 
-  /** Điểm có giờ tour: lùi giờ xuất phát vừa đủ để kịp, trừ khi người dùng đã tự đặt giờ. */
+  /** Điểm có giờ tour: lùi giờ xuất phát vừa đủ để kịp. Xếp mới là xếp từ đầu, không theo giờ của lịch cũ. */
   const place = (day: DayNumber, slot: Slot, p: Place): { done: boolean; closed: boolean } => {
     const before = plan;
-    if (p.startsAt && slot === 'sang' && input.dayStart?.[day] === undefined && !plan.slots[slotKey(day, 'sang')]?.length) {
+    if (p.startsAt && slot === 'sang' && !plan.slots[slotKey(day, 'sang')]?.length) {
       const [h, m] = p.startsAt.split(':').map(Number);
       const leave = h * 60 + m - ctx.drive(BMT_ORIGIN.id, p.id);
       if (leave >= 300 && leave < (plan.dayStart?.[day] ?? 450)) plan = { ...plan, dayStart: { ...plan.dayStart, [day]: leave } };
@@ -195,6 +200,9 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
 
   /** Quán không trùng món với bữa nào đã xếp. */
   const fresh = (p: Place) => p.category !== 'an-uong' || !plannedPlaces().some((q) => q.category === 'an-uong' && sameDish(p, q));
+  /** Bữa đành lặp món thì được, nhưng không thêm bữa lẩu thứ hai: thà để trống. */
+  const hotpot = (p: Place) => dishOf(p).includes('lau');
+  const bearable = (p: Place) => !hotpot(p) || !plannedPlaces().some(hotpot);
 
   // ---- Điểm bắt buộc và bữa tối ----
   const placeMust = (p: Place) => {
@@ -227,14 +235,14 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
   for (const d of days) {
     if (d.half || plan.slots[slotKey(d.day, 'toi')]?.some((id) => byId.get(id)!.category === 'an-uong')) continue;
     // Chỉ lặp món khi không còn quán nào khác hợp đường và giờ.
-    if (!addBest(d.day, 'toi', dinners.filter(fresh))) addBest(d.day, 'toi', dinners);
+    if (!addBest(d.day, 'toi', dinners.filter(fresh))) addBest(d.day, 'toi', dinners.filter(bearable));
   }
   const order = (p: Place) => (p.startsAt ? 0 : isTown(p) ? 2 : 1);
   for (const p of mustPlaces.filter(todo).sort((a, b) => order(a) - order(b))) placeMust(p);
 
   // ---- Lấp từng ngày ----
   const target = (d: DayPlan) => (d.half ? Math.ceil(PACE[input.pace] / 2) : PACE[input.pace]);
-  const snack = (p: Place, slot: Slot) => foodOnly && slot === 'chieu' && p.category === 'an-uong' && !!p.meals && servesMeal(p, slot);
+  const snack = (p: Place, slot: Slot) => foodOnly && slot === 'chieu' && p.category === 'an-uong' && !!p.meals && servesMeal(p, slot) && !tableMeal(p);
   type Kind = (p: Place, slot: Slot) => boolean;
   const liking: Kind = (p) => wanted(p);
   const sightPool = (d: DayPlan, slot: Slot, extra: (p: Place) => boolean, kind: Kind = liking) =>
@@ -274,7 +282,7 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
     const around = eats.filter((p) => !!last && !isTown(last) && p.cluster === last.cluster);
     const restaurants = (list: Place[]) => list.filter((p) => p.category === 'an-uong');
     const pools = [restaurants(around), restaurants(eats), eats];
-    return [...pools.map((pool) => pool.filter(fresh)), ...pools].some((pool) => addBest(d.day, 'trua', pool, nearby));
+    return [...pools.map((pool) => pool.filter(fresh)), ...pools.map((pool) => pool.filter(bearable))].some((pool) => addBest(d.day, 'trua', pool, nearby));
   };
   /** Buổi đang ít điểm chơi đứng trước, để không dồn hết vào sáng rồi bỏ trống chiều. */
   const emptiestFirst = (day: DayNumber, slots: Slot[]) => {

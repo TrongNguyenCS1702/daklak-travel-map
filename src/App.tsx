@@ -357,7 +357,6 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
       {building && (
         <BuildArea
           plan={plan}
-          dayStart={session.trial ? undefined : plan.dayStart}
           answers={answers}
           onAnswers={setAnswers}
           must={must}

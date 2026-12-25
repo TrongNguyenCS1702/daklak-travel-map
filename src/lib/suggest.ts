@@ -28,6 +28,8 @@ const slotName = (key: SlotKey): Slot => key.split('-')[1] as Slot;
 const mealSlot = (slot: Slot) => slot === 'trua' || slot === 'toi';
 /** Không đưa người lạ đường tới chỗ ẩn, chưa xác minh, vị trí mơ hồ hay để lần sau. */
 const reliable = (p: Place) => !p.hidden && !p.unverified && p.coordPrecision !== 'xa' && p.tier !== 'lan-sau';
+/** Phải hẹn thuyền thì không tự đề xuất, trừ khi đã thả tim. */
+const needsBoat = (p: Place, liked?: ReadonlySet<string>) => !!p.board && !liked?.has(p.id);
 
 export interface ScoreInput {
   place: Place;
@@ -101,7 +103,7 @@ export function ideasForSlot(
   });
 
   const fits = (p: Place): boolean => {
-    if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || p.category === 'luu-tru') return false;
+    if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || needsBoat(p, ctx.liked) || p.category === 'luu-tru') return false;
     if (category !== undefined && p.category !== category) return false;
     if (name === 'trua' && !servesMeal(p, 'trua')) return false;
     // Quán ghi rõ bán bữa nào thì chỉ gợi ý đúng buổi đó.
@@ -240,7 +242,7 @@ export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = D
   const weekday = weekdayOf(plan, day);
 
   return ctx.places
-    .filter((p) => p.id !== from && reliable(p))
+    .filter((p) => p.id !== from && reliable(p) && !needsBoat(p, ctx.liked))
     .filter((p) => servesMeal(p, name))
     .flatMap((p) => {
       const driveMin = ctx.drive(from, p.id);
