@@ -278,7 +278,7 @@ describe('on the real data', () => {
     for (const plan of [full, sparse]) {
       lookups = 0;
       for (const slot of activeSlotKeys(3)) ideasForSlot(plan, slot, { places: many, drive });
-      expect(lookups).toBeLessThan(10_000);
+      expect(lookups).toBeLessThan(8_000);
     }
   }, 20_000);
 });
