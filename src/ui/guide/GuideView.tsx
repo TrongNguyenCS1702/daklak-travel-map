@@ -66,8 +66,10 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
   };
   const jump = ({ id, block }: (typeof JUMPS)[number]) => {
     target.current = block ?? null;
-    if (id === sectionId) toBlock();
-    else onSectionChange(id);
+    if (id !== sectionId) return onSectionChange(id);
+    // Mục đã mở sẵn thì địa chỉ không đổi: tự cuộn.
+    if (block) toBlock();
+    else root.current?.querySelector(`[data-section="${id}"]`)?.scrollIntoView?.({ block: 'start' });
   };
   const matches = searchGuide(sections.filter((s) => s.sources.length > 0), query);
   // Chỉ khi địa chỉ đổi (kể cả lần đầu), không phải khi dòng hiện lại sau lúc tìm: đưa đầu mục lên trên,

@@ -153,9 +153,13 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'dray-nur', name: 'Vé thác Dray Nur', per: 'moi', placeId: 'dray-nur', sourceId: 'vexere-2026', numbers: [30_000, 40_000] },
   { id: 'cau-treo', name: 'Vé cổng cầu treo Buôn Đôn', per: 'moi', placeId: 'cau-treo-buon-don', sourceId: 'ticketgo-bandon', numbers: [40_000, 50_000], note: 'lễ Tết có thể cao hơn' },
   { id: 'ea-kao', name: 'Vé khu du lịch hồ Ea Kao', per: 'moi', placeId: 'ho-ea-kao', sourceId: 'vexere-eakao', numbers: [30_000], amount: () => 30_000 },
+  { id: 'dray-sap', name: 'Vé thác Dray Sáp', per: 'moi', placeId: 'thac-dray-sap', sourceId: 'chi-phi-n19', numbers: [40_000, 60_000], note: 'giá ghi chung cho cụm Dray Nur - Dray Sáp', checkedAt: '2026-12-26' },
+  { id: 'kotam', name: 'Vé khu du lịch KoTam', per: 'moi', placeId: 'kotam', sourceId: 'chi-phi-n20', numbers: [20_000, 40_000], note: 'người lớn, hai nguồn ghi khác nhau', checkedAt: '2026-12-26' },
+  { id: 'troh-bu', name: 'Vé vườn Troh Bư', per: 'moi', placeId: 'vuon-troh-bu', sourceId: 'chi-phi-n20', numbers: [30_000, 35_000], note: 'người lớn', checkedAt: '2026-12-26' },
+  { id: 'suoi-ong', name: 'Vé khu du lịch Suối Ong', per: 'moi', placeId: 'suoi-ong', sourceId: 'chi-phi-n20', numbers: [30_000], amount: () => 30_000, checkedAt: '2026-12-26' },
   { id: 'aeroco', name: 'Tour nông trại Aeroco', per: 'moi', placeId: 'aeroco-farm', sourceId: 'aeroco', numbers: [250_000], amount: () => 250_000 },
   { id: 'thue-o-to', name: 'Thuê ô tô tự lái', per: 'chia', unit: 'ngày', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
-  { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
+  { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'chi-phi-n18', numbers: [100_000, 180_000], note: 'tuỳ tiệm và loại xe', checkedAt: '2026-12-26' },
   { id: 'taxi', name: 'Taxi sân bay, một lượt', per: 'chia', sourceId: 'vna-san-bay', numbers: [150_000, 200_000], note: 'trang không ghi ngày' },
   { id: 'phong-pho-thong', name: 'Khách sạn phổ thông, trung tâm', per: 'chia', unit: 'đêm', sourceId: 'bmth-site', numbers: [470_000, 1_080_000], note: 'theo Khách sạn Buôn Ma Thuột', checkedAt: '2026-12-25' },
   { id: 'phong-kha', name: 'Khách sạn tầm trung khá', per: 'chia', unit: 'đêm', sourceId: 'sgbm-home', numbers: [1_050_000], note: 'phòng Superior, khách sạn Sài Gòn - Ban Mê', checkedAt: '2026-12-26' },
@@ -235,6 +239,10 @@ export function defOf(id: string | undefined, places: Place[] = PLACES): Suggest
 /** Bữa ăn tại chỗ là tuỳ chọn: tự điền thì dễ tính hai lần với quán đã xếp. */
 const OPTIONAL = ['com-yok-don'];
 
+/** Chỉ coi là miễn phí khi dữ liệu nói vậy: nhãn, hoặc chữ vé ghi miễn phí mà không kèm số tiền. */
+const isFree = (p: Place) =>
+  p.priceTo === undefined && (!!p.goodFor?.includes('mien-phi') || (/miễn phí/i.test(p.ticket ?? '') && !/\d\.\d{3}/.test(p.ticket ?? '')));
+
 /** Vé và ăn của các điểm đã xếp buổi: khoản tự điền, và tên những nơi chưa có giá. */
 export function planCosts(plan: Plan, people: number, places: Place[] = PLACES): { rows: BudgetRow[]; missing: string[] } {
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -246,7 +254,7 @@ export function planCosts(plan: Plan, people: number, places: Place[] = PLACES):
     let defs = SUGGESTIONS.filter((s) => s.placeId === id && !s.retired && !OPTIONAL.includes(s.id));
     const own = placeDef(place);
     if (!defs.length && own) defs = [own];
-    if (!defs.length && !(place.priceTo === undefined && place.goodFor?.includes('mien-phi'))) missing.push(place.name.split(':')[0]);
+    if (!defs.length && !isFree(place)) missing.push(place.name.split(':')[0]);
     for (const def of defs) {
       const s = resolveSuggestion(def, people);
       rows.push({ id: `lich:${s.id}`, name: s.name, amount: s.amount, per: s.per, goiY: s.id, ...(s.auto && { auto: s.auto }) });
@@ -261,3 +269,8 @@ export const RIDES: { id: Ride; label: string; goiY?: string }[] = [
   { id: 'o-to', label: 'Thuê ô tô', goiY: 'thue-o-to' },
   { id: 'rieng', label: 'Có xe riêng' },
 ];
+
+const MAX_NAMED = 4;
+/** "A, B, C, D và 3 nơi nữa". */
+export const shortList = (names: string[]): string =>
+  names.length <= MAX_NAMED ? names.join(', ') : `${names.slice(0, MAX_NAMED).join(', ')} và ${names.length - MAX_NAMED} nơi nữa`;

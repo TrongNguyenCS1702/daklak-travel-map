@@ -2628,6 +2628,17 @@
               "checkedAt": "2026-12-26"
             },
             {
+              "label": "Khu du lịch Suối Ong",
+              "detail": "Khoảng 30.000đ.",
+              "placeIds": [
+                "suoi-ong"
+              ],
+              "sourceIds": [
+                "chi-phi-n20"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
               "label": "Hồ Lắk",
               "detail": "Ngắm hồ miễn phí. Thuyền độc mộc khoảng 150.000đ một thuyền 2 người, 30 phút.",
               "placeIds": [

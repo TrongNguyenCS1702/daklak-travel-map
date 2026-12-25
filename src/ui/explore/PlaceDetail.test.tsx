@@ -7,6 +7,7 @@ import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
 import videos from '../../data/videos.json';
 import PlaceCard from './PlaceCard';
 import PlaceDetail from './PlaceDetail';
+import PlaceRow from './PlaceRow';
 
 const place = (id: string) => PLACES.find((p) => p.id === id)!;
 const openPlace = vi.fn();
@@ -121,8 +122,9 @@ describe('facts', () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items.length).toBeLessThanOrEqual(3);
     const ids = items.map((b) => b.getAttribute('data-id')!);
-    const times = ids.map((id) => driveMinutes('dray-nur', id));
-    expect(times).toEqual([...times].sort((a, b) => a - b));
+    // Quán rõ giờ mở trước, trong mỗi nhóm thì gần trước.
+    const rank = ids.map((id) => (place(id).open ? 0 : 1000) + driveMinutes('dray-nur', id));
+    expect(rank).toEqual([...rank].sort((a, b) => a - b));
     fireEvent.click(items[0]);
     expect(openPlace).toHaveBeenCalledWith(ids[0]);
     cleanup();
@@ -171,5 +173,53 @@ describe('video', () => {
       expect(PLACES.some((p) => p.id === id), id).toBe(true);
       expect(v.id).toMatch(/^[\w-]{11}$/);
     }
+  });
+});
+
+describe('food nearby that may be shut', () => {
+  it('lists the ones known to be open first and says so on the others, without claiming all are open', () => {
+    show('ho-lak', planned('ho-lak', '1-sang', '2027-01-16'));
+    const rows = within(screen.getByRole('list', { name: 'Ăn gì gần đây' })).getAllByRole('button');
+    const unsure = rows.map((b) => !place(b.getAttribute('data-id')!).open);
+    expect(unsure).toContain(true);
+    expect(unsure).toEqual([...unsure].sort());
+    rows.forEach((row, i) => {
+      const shop = place(row.getAttribute('data-id')!);
+      const note = /Chưa rõ giờ mở/.test(row.textContent!);
+      expect(note, shop.id).toBe(unsure[i]);
+      if (note) expect(row.textContent!.includes('gọi hỏi trước'), shop.id).toBe(!!shop.phone);
+    });
+    expect(screen.queryByText(/Đang mở giờ ăn/)).toBeNull();
+  });
+});
+
+describe('phone numbers to call', () => {
+  it('has a full-size call button under address and contact', () => {
+    show('bao-tang-the-gioi-ca-phe');
+    expect(screen.getByRole('link', { name: 'Gọi 0899 355 368' })).toHaveAttribute('href', 'tel:0899355368');
+  });
+});
+
+describe('the top buttons on a scrolled page', () => {
+  it('get a solid bar with the name once the photo has gone by', () => {
+    show('ho-lak');
+    const scroller = document.querySelector<HTMLElement>('.ct__cuon')!;
+    Object.defineProperty(document.querySelector('.anh--hero'), 'offsetHeight', { value: 286 });
+    const bar = document.querySelector('.ct__tren')!;
+    fireEvent.scroll(scroller, { target: { scrollTop: 100 } });
+    expect(bar).not.toHaveClass('ct__tren--dac');
+    fireEvent.scroll(scroller, { target: { scrollTop: 260 } });
+    expect(bar).toHaveClass('ct__tren--dac');
+    expect(bar).toHaveTextContent('Hồ Lắk: thuyền độc mộc');
+  });
+});
+
+describe('compact list', () => {
+  it('says a small dish photo is a dish photo', () => {
+    render(<PlaceRow place={place('bun-do-hong')} drive={driveMinutes} onOpen={() => {}} />);
+    expect(screen.getByText('Ảnh món')).toBeInTheDocument();
+    cleanup();
+    render(<PlaceRow place={place('ho-lak')} drive={driveMinutes} onOpen={() => {}} />);
+    expect(screen.queryByText('Ảnh món')).toBeNull();
   });
 });

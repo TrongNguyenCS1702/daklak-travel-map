@@ -173,9 +173,10 @@ describe('mealsNear', () => {
 
   it('sorts open places by driving from the stop before', () => {
     const plan = planOf({ '1-sang': ['falls'] });
+    // Không ghi giờ mở thì đánh dấu là chưa rõ.
     expect(mealsNear(plan, '1-trua', ctx(places, table))).toEqual([
-      { placeId: 'near', driveMin: 5 },
-      { placeId: 'far', driveMin: 30 },
+      { placeId: 'near', driveMin: 5, unsure: true },
+      { placeId: 'far', driveMin: 30, unsure: true },
     ]);
     expect(ids(mealsNear(planOf({}), '1-trua', ctx(places, table)))).toEqual(['far', 'near']);
     expect(mealsNear(plan, '1-trua', ctx(places, table), 1)).toHaveLength(1);

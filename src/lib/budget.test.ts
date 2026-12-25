@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
-import { defaultTimes, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow } from './budget';
+import { defaultTimes, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow, planCosts } from './budget';
+import { PLACES } from '../data/places';
 import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan } from './itinerary';
 
 describe('parseMoney', () => {
@@ -165,5 +166,39 @@ describe('suggestions from the places-to-stay research', () => {
   it('still prices a stored row of a range that is no longer offered', () => {
     const old: BudgetRow = { id: 'r1', name: 'Phòng khách sạn (1 đêm)', amount: null, per: 'chia', goiY: 'phong' };
     expect(priceRow(old, 2, 2).total).toEqual([300_000, 900_000]);
+  });
+});
+
+describe('tickets written on a place page', () => {
+  const priced = PLACES.filter((p) => p.category !== 'luu-tru' && /\d\.\d{3}/.test(p.ticket ?? ''));
+
+  it.each(priced.map((p) => p.id))('counts %s in the trip cost', (id) => {
+    const { rows, missing } = planCosts(addToSlot(emptyPlan(2), id, '1-sang'), 2);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  });
+
+  it('leaves out only what the data says is free', () => {
+    const { missing } = planCosts(addToSlot(addToSlot(addToSlot(emptyPlan(2), 'da-voi-me', '1-sang'), 'buon-jun', '1-sang'), 'bun-do-thu', '1-toi'), 2);
+    expect(missing).toEqual(['Buôn Jun (nhà dài M\'Nông bên hồ Lắk)', 'Bún đỏ Thu']);
+  });
+});
+
+describe('rental prices', () => {
+  const costs = GUIDE.find((s) => s.id === 'chi-phi')!.blocks.flatMap((b) => ('items' in b ? b.items : []));
+
+  it.each([
+    ['thue-xe-may', 'Thuê xe máy'],
+    ['thue-o-to', 'Thuê ô tô tự lái'],
+    ['dray-sap', 'Thác Dray Sáp'],
+    ['kotam', 'Khu du lịch KoTam'],
+    ['troh-bu', 'Vườn Troh Bư'],
+    ['suoi-ong', 'Khu du lịch Suối Ong'],
+  ])('%s is the range the guide gives under "%s"', (id, label) => {
+    const fact = costs.find((f) => f.label === label)!;
+    const def = SUGGESTIONS.find((s) => s.id === id)!;
+    const stated = /(\d[\d.]*\d)(?:-(\d[\d.]*\d))?đ/.exec(fact.detail!)!;
+    expect(def.numbers).toEqual([stated[1], stated[2]].filter(Boolean).map((n) => Number(n!.replace(/\./g, ''))));
+    expect(fact.sourceIds).toContain(def.sourceId);
   });
 });

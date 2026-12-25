@@ -1,6 +1,6 @@
 /** Phần lưu trên máy của khu Chuẩn bị, kèm một lần hoàn tác sau khi xoá. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RIDES, type BudgetRow, type Ride } from '../../lib/budget';
+import { defOf, RIDES, type BudgetRow, type Ride } from '../../lib/budget';
 import { cut, loadPrep, MAX_ITEMS, MAX_NAME, MAX_ROWS, MAX_TEXT, PREP_KEY, savePrep, type ListKey, type PrepState } from '../../lib/prep';
 
 /** `focus`: bộ chọn của phần tử nhận focus sau khi hoàn tác. */
@@ -76,8 +76,12 @@ export function usePrep() {
     setRide: (ride: Ride, newRow?: Omit<BudgetRow, 'id'>) =>
       update((s) => {
         const rideIds = RIDES.flatMap((r) => r.goiY ?? []);
-        const untouched = (r: BudgetRow) =>
-          !!r.goiY && rideIds.includes(r.goiY) && r.goiY !== newRow?.goiY && r.amount === null && r.times === undefined;
+        // Khác bất kỳ giá trị mặc định nào thì là khoản của người dùng, giữ lại.
+        const untouched = (r: BudgetRow) => {
+          if (!r.goiY || !rideIds.includes(r.goiY) || r.goiY === newRow?.goiY) return false;
+          const def = defOf(r.goiY)!;
+          return r.name === def.name && r.per === def.per && r.amount === null && r.times === undefined;
+        };
         const rows = s.rows.filter((r) => !untouched(r));
         const add = newRow && !rows.some((r) => r.goiY === newRow.goiY) && rows.length < MAX_ROWS;
         return { ...s, xe: ride, rows: add ? [...rows, { id: newId('r'), ...newRow }] : rows };

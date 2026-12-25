@@ -57,10 +57,20 @@ const hoursNote = (place: Place) =>
 /** "ăn 45 phút"; chỗ ngủ không bao giờ được gợi ý nên luôn có chữ. */
 const stay = (place: Place) => stayText(place) ?? '';
 
-export function ideaText(idea: FillIdea, place: Place): string {
+export function ideaText(idea: FillIdea, place: Place, from?: Place): string {
+  const boat = byBoat(from, place);
   const way = place.board ? 'Đi' : 'Lái';
-  const detour = idea.addedDriveMin > 0 ? `${way} thêm ${fmtMinutes(idea.addedDriveMin)}` : 'Không phải vòng';
+  const detour = idea.addedDriveMin > 0 ? `${way} thêm ${fmtMinutes(idea.addedDriveMin)}${boat ? ', gồm thuyền' : ''}` : 'Không phải vòng';
   return `${detour}, tới ${fmtClock(idea.startMin)}, ${stay(place)}.${hoursNote(place)}`;
+}
+
+/** Điểm đứng ngay trước chỗ chèn trong ngày, để biết chặng tới đó có đi thuyền không. */
+export function placeBefore(plan: Plan, slot: SlotKey, index: number, byId: Map<string, Place>): Place | undefined {
+  return activeSlotKeys(plan.days)
+    .filter((k) => k[0] === slot[0])
+    .flatMap((k, i, keys) => (i < keys.indexOf(slot) ? (plan.slots[k] ?? []) : k === slot ? (plan.slots[k] ?? []).slice(0, index) : []))
+    .flatMap((id) => byId.get(id) ?? [])
+    .pop();
 }
 
 export const nearText = (driveMin: number, place: Place, from?: Place) => {

@@ -142,8 +142,8 @@ export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, o
           <h3>Địa chỉ và liên hệ</h3>
           {place.address && <p>{place.address}</p>}
           {place.phone && (
-            <a className="ct__lien" href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>
-              {place.phone}
+            <a className="ct__goi" href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>
+              Gọi {place.phone}
             </a>
           )}
         </>

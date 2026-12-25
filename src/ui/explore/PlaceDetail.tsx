@@ -80,16 +80,29 @@ export default function PlaceDetail(props: PlaceDetailProps) {
   }, [planned, showsMap, props.compact]);
 
   const stay = stayText(place);
+  // Ảnh đã cuộn qua hàng nút thì hàng nút cần nền riêng.
+  const [past, setPast] = useState(false);
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const photo = e.currentTarget.querySelector<HTMLElement>('.anh--hero');
+    setPast(!!photo && e.currentTarget.scrollTop > photo.offsetHeight - 56);
+  };
+  const solid = past && !props.compact;
   return (
     <article
       className={`ct${props.compact ? ' ct--gon' : ''}`}
       aria-label={place.name}
       onKeyDown={(e) => e.key === 'Escape' && props.onClose()}
     >
-      <div className="ct__tren">
+      <div className={`ct__tren${solid ? ' ct__tren--dac' : ''}`}>
         <button type="button" className="ct__noi ct__lui" aria-label={props.backLabel ?? 'Quay lại danh sách'} ref={back} onClick={props.onClose}>
           <Icon name="quay-lai" size={22} />
         </button>
+        {/* Tên đã có ở tiêu đề bên dưới: đây chỉ để nhìn. */}
+        {solid && (
+          <span className="ct__tren-ten" aria-hidden="true">
+            {place.name}
+          </span>
+        )}
         <span className="ct__phai">
           {props.onShowOnMap && !props.compact && (
             <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
@@ -100,7 +113,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
           <HeartButton id={place.id} name={place.name} className="ct__noi" />
         </span>
       </div>
-      <div className="ct__cuon khu__cuon">
+      <div className="ct__cuon khu__cuon" onScroll={onScroll}>
         {!props.compact && <Gallery place={place} />}
         <div className="ct__than">
           <h2 className="ct__ten">{place.name}</h2>

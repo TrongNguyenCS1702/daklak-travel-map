@@ -35,6 +35,14 @@ describe('Cẩm nang, the new parts', () => {
     expect(scroll.mock.contexts).toContain(events.parentElement);
   });
 
+  it('scrolls to the section again when it is already open', () => {
+    render(<Harness />);
+    jump('Câu hay hỏi');
+    scroll.mockClear();
+    jump('Câu hay hỏi');
+    expect(scroll.mock.contexts).toContain(document.querySelector('[data-section="hoi-nhanh"]'));
+  });
+
   it('keeps each answer closed until asked for, and opens the one a search finds', () => {
     render(<Harness />);
     jump('Câu hay hỏi');

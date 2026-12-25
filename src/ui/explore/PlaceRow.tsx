@@ -45,6 +45,7 @@ export default function PlaceRow({ place, drive, onOpen, at, marked, eager, onHo
               <span className="sr-only">Từ Buôn Ma Thuột </span>
               {[travelText(fmtMinutes(drive(BMT_ORIGIN.id, place.id)), undefined, place), stayText(place)].filter(Boolean).join(', ')}
             </span>
+            {place.photos[0]?.illustrative && <span>Ảnh món</span>}
             {place.unverified && <span>Chưa xác minh còn mở</span>}
           </span>
         </span>

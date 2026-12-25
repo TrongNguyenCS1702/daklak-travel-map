@@ -6,6 +6,7 @@ import {
   planCosts,
   resolveSuggestion,
   RIDES,
+  shortList,
   suggestionsFor,
   totals,
   type BudgetRow,
@@ -125,7 +126,7 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
           </dd>
         </div>
       </dl>
-      {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing)}</p>}
 
       {offers.length > 0 && (
         <details className="cbi-goi-y" open={open}>

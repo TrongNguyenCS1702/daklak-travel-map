@@ -54,7 +54,7 @@
 }
 .cbi-viec--xong label span { color: var(--muc-2); }
 .cbi-viec__them { padding-left: 38px; color: var(--muc-2); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
-.cbi .cn-goi-so { display: inline-block; line-height: 44px; font-weight: 600; white-space: nowrap; }
+.cbi .cn-goi-so { font-weight: 600; white-space: nowrap; }
 
 .cbi-nut-hang { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .cbi-nut {
@@ -121,3 +121,5 @@
 .cbi-xe b { width: 100%; font-weight: 600; }
 .cbi .cbi-xe button[aria-pressed='true'] { background: var(--xanh); color: var(--giay); }
 .cbi-lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--xanh); font: 600 15px var(--chu); text-decoration: underline; }
+.cbi-goi { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.cbi-goi a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }

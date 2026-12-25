@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { MAX_TEXT, type OwnItem, type Task } from '../../lib/prep';
-import { linkPhones } from '../guide/phones';
+import { linkPhones, phonesIn } from '../guide/phones';
 import CheckRow from './CheckRow';
 import { focusNear } from './focus';
 
@@ -37,6 +37,15 @@ export default function Checklist(p: Props) {
         {p.tasks.map((t) => (
           <CheckRow key={t.id} title={t.title} done={p.done.includes(t.id)} onToggle={() => p.onToggle(t.id)}>
             {t.detail && <p>{linkPhones(t.detail)}</p>}
+            {t.detail && phonesIn(t.detail).length > 0 && (
+              <div className="cbi-goi">
+                {phonesIn(t.detail).map((ph) => (
+                  <a key={ph.number} className="cbi-nut" href={ph.href}>
+                    Gọi {ph.number}
+                  </a>
+                ))}
+              </div>
+            )}
             {(t.placeId || t.url) && (
               <div className="cbi-nut-hang">
                 {t.placeId && (

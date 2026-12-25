@@ -23,19 +23,22 @@ export default function NearbyFood({ place, plan, known, drive, onOpenPlace }: N
   const alone = addToSlot({ ...emptyPlan(plan.days), startDate: plan.startDate }, place.id, `${day}-${dinner ? 'chieu' : 'sang'}` as SlotKey);
   const found = mealsNear(alone, `${day}-${dinner ? 'toi' : 'trua'}` as SlotKey, { places: known, drive }, 3);
   if (!found.length) return null;
+  // Quán biết chắc đang mở đứng trước; trong mỗi nhóm vẫn gần trước.
+  found.sort((a, b) => Number(!!a.unsure) - Number(!!b.unsure));
   const byId = new Map(known.map((p) => [p.id, p]));
   return (
     <>
       <h3>Ăn gì gần đây</h3>
-      <p className="ct__phu">Đang mở giờ ăn {dinner ? 'tối' : 'trưa'}, tính từ đây.</p>
+      <p className="ct__phu">Cho bữa {dinner ? 'tối' : 'trưa'}, tính từ đây.</p>
       <ul className="ct__quan" aria-label="Ăn gì gần đây">
-        {found.map(({ placeId, driveMin }) => {
+        {found.map(({ placeId, driveMin, unsure }) => {
           const food = byId.get(placeId)!;
           return (
             <li key={placeId}>
               <button type="button" data-id={placeId} onClick={() => onOpenPlace(placeId)}>
                 <b>{food.name}</b>
                 <span>{[travelText(fmtMinutes(driveMin), place, food), food.dishes?.slice(0, 2).join(', ')].filter(Boolean).join(' · ')}</span>
+                {unsure && <span>{food.phone ? 'Chưa rõ giờ mở, gọi hỏi trước' : 'Chưa rõ giờ mở'}</span>}
               </button>
             </li>
           );

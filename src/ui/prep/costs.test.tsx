@@ -86,8 +86,8 @@ describe('costs filled from the plan', () => {
     expect(button('Thuê xe máy')).toHaveAttribute('aria-pressed', 'true');
     expect(names()).toEqual(['Thuê 1 xe máy']);
     expect(screen.getByLabelText('Số ngày: Thuê 1 xe máy')).toHaveValue('3');
-    expect(total()).toHaveTextContent('Khoảng 360.000–540.000đ');
-    expect(screen.getByRole('link', { name: 'vexere.com' })).toBeInTheDocument();
+    expect(total()).toHaveTextContent('Khoảng 300.000–540.000đ');
+    expect(screen.getByRole('link', { name: 'daklak360.vn' })).toBeInTheDocument();
     click('Thuê ô tô');
     expect(names()).toEqual(['Thuê ô tô tự lái']);
     click('Có xe riêng');
@@ -121,5 +121,25 @@ describe('costs filled from the plan', () => {
     const { rows, missing } = planCosts(plan, 2, priced);
     expect(rows.map((r) => [r.name, r.per, r.goiY])).toEqual([['Ăn ở Bún đỏ Thu', 'moi', 'diem:bun-do-thu']]);
     expect(missing).toEqual([]);
+  });
+
+  it.each([
+    ['name', 'Tên khoản 1', 'Xe của Nam'],
+    ['way of counting', 'Cách tính: Thuê 1 xe máy', 'moi'],
+    ['amount', 'Số tiền: Thuê 1 xe máy', '150k'],
+    ['number of days', 'Số ngày: Thuê 1 xe máy', '2'],
+  ])('keeps a rental whose %s the traveller changed', (_what, label, value) => {
+    show();
+    click('Thuê xe máy');
+    type(label, value);
+    click('Có xe riêng');
+    expect(names()).toHaveLength(1);
+  });
+
+  it('shortens a long list of places without a price', () => {
+    show(planWith(undefined, 'bun-do-thu', 'bun-do-hong', 'pho-kho-99', 'bun-chia-ba-mo', 'banh-canh-co-lien', 'ga-nuong-linh', 'lak-leo'));
+    expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent(
+      'Chưa có giá: Bún đỏ Thu, Bún đỏ Hồng, Phở khô 99, Bún chìa Bà Mô và 3 nơi nữa',
+    );
   });
 });

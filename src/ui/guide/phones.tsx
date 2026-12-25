@@ -31,13 +31,19 @@ function phones(text: string): RegExpExecArray[] {
   return found;
 }
 
+const telHref = (shown: string) => `tel:${shown.replace(/[ .()-]/g, '')}`;
+
+/** Các số có trong câu, mỗi số một lần, để làm nút gọi riêng. */
+export const phonesIn = (text: string): { number: string; href: string }[] =>
+  [...new Set(phones(text).map((m) => m[0]))].map((number) => ({ number, href: telHref(number) }));
+
 export function linkPhones(text: string): ReactNode {
   const parts: ReactNode[] = [];
   let done = 0;
   for (const match of phones(text)) {
     parts.push(
       text.slice(done, match.index),
-      <a key={match.index} className="cn-goi-so" href={`tel:${match[0].replace(/[ .()-]/g, '')}`}>
+      <a key={match.index} className="cn-goi-so" href={telHref(match[0])}>
         {match[0]}
       </a>,
     );
