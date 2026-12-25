@@ -247,18 +247,22 @@ describe('on the real data', () => {
     console.log(ideas);
   });
 
-  it('answers every slot of a full three day plan quickly, with 80 places', () => {
+  // Đo số lần tra giờ lái chứ không đo giờ đồng hồ: giờ đồng hồ trượt ngưỡng mỗi khi máy bận. Đo ngày viết
+  // test: 6.490 lần (lịch đầy) và 2.761 lần (lịch thưa). Bỏ điểm trần, thử mọi chỗ vào lịch, thì gấp nhiều lần.
+  it('does little work to answer every slot of a three day plan, with 80 places', () => {
     const many = Array.from({ length: 80 }, (_, i) => ({ ...PLACES[i % PLACES.length], id: `${PLACES[i % PLACES.length].id}-${i}` }));
     const rand = seeded(3);
-    const drive = (a: string, b: string) => (a === b ? 0 : 5 + ((a.length * 7 + b.length * 13) % 25));
+    let lookups = 0;
+    const drive = (a: string, b: string) => {
+      lookups++;
+      return a === b ? 0 : 5 + ((a.length * 7 + b.length * 13) % 25);
+    };
     const full = randomPlan(rand, many.map((p) => p.id), 3, 3);
     const sparse = randomPlan(rand, many.map((p) => p.id), 3, 1);
     for (const plan of [full, sparse]) {
-      const from = performance.now();
+      lookups = 0;
       for (const slot of activeSlotKeys(3)) ideasForSlot(plan, slot, { places: many, drive });
-      const ms = performance.now() - from;
-      console.log(`ideasForSlot x12: ${ms.toFixed(0)} ms`);
-      expect(ms).toBeLessThan(300);
+      expect(lookups).toBeLessThan(10_000);
     }
   });
 });

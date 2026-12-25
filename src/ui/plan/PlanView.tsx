@@ -26,6 +26,7 @@ import PlanHeader from './PlanHeader';
 import SuggestButton from './SuggestButton';
 import TrialBanner from './TrialBanner';
 import { useDragItem, type DropTarget } from './useDragItem';
+import WarmDays from './WarmDays';
 import Unscheduled from './Unscheduled';
 import { useWarningNews } from './useWarningNews';
 import './plan.css';
@@ -219,6 +220,7 @@ export default function PlanView(props: PlanViewProps) {
         )}
         {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={leaveTo(useSuggestion)} />}
         <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
+        {!wide && !drag && <WarmDays days={days} />}
         <div className="plan__cot" data-so={wide ? count : 1}>
           {(wide ? days : [day]).map((d) => (
             <DayColumn key={d} day={d} />

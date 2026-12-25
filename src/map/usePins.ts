@@ -54,6 +54,8 @@ export function usePins(props: Props) {
       entry.marker.remove();
       entries.current.delete(key);
     }
+    // Đọc cỡ khung một lần trước khi ghi: đọc lại sau mỗi cột là trình duyệt dựng lại bố cục từng lần.
+    const { width, height } = sizeOf(host);
     for (const pin of pins) {
       let entry = entries.current.get(pin.key);
       if (!entry) {
@@ -72,7 +74,6 @@ export function usePins(props: Props) {
       entry.marker.setLngLat(pin.lngLat).setOffset([pin.offsetX, pin.dot ? 7 : 0]);
       // Cột ngoài khung hay nằm sau tấm kéo thì Tab bỏ qua: focus vào chỗ không thấy được.
       const at = map.project(pin.lngLat);
-      const { width, height } = sizeOf(host);
       entry.el.tabIndex = at.x < 0 || at.y < 0 || at.x > width || at.y > height - covered.bottom ? -1 : 0;
     }
     highlight();
