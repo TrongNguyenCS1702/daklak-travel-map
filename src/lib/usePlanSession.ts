@@ -202,9 +202,27 @@ export function usePlanSession(knownIds: Set<string>, suggested: Record<DayLengt
     } else setMessage(null);
   };
 
+  const ownPlanNow = () => loadStoredPlan(knownIds) ?? ownPlan.current;
+
+  /** Đang xem lịch được gửi: về lịch của mình rồi áp dụng phần gộp, thành một bước hoàn tác. */
+  const mergeShared = (merge: (mine: Plan) => { plan: Plan; text: string }) => {
+    const saved = ownPlanNow();
+    if (!saved) return;
+    if (shownLink.current) finishLink(shownLink.current);
+    shownLink.current = null;
+    setViewingShared(false);
+    reset(saved);
+    const merged = merge(saved);
+    commit(merged.plan, merged.text);
+    say(merged.text, !samePlan(saved, merged.plan));
+  };
+
   return {
     plan,
     change,
+    /** Lịch của mình, kể cả khi đang xem lịch được gửi. */
+    ownPlanNow,
+    mergeShared,
     undo: () => {
       if (undoLabel === null) return;
       if (undoesTrial) {

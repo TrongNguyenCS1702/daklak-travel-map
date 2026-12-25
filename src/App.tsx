@@ -18,6 +18,9 @@ import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
 import { BuildArea, GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
 import { FIRST_ANSWERS } from './ui/build/answers';
+import { mergePlan, planDiff } from './lib/mergePlans';
+import MergePanel from './ui/merge/MergePanel';
+import { mergedText } from './ui/merge/mergeText';
 import PrintPlan from './ui/print/PrintPlan';
 import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
@@ -209,6 +212,26 @@ export default function App() {
     focusSoon('.plan__dau h2', { preventScroll: true });
   };
 
+  /** Lớp "Gộp hai lịch" đang mở; các dòng đã tích chờ lớp đóng xong mới áp dụng. */
+  const [merging, setMerging] = useState<{ mine: Plan; theirs: Plan } | null>(null);
+  const toMerge = useRef<ReadonlySet<string> | null>(null);
+  const closeMerge = () => {
+    setMerging(null);
+    const accept = toMerge.current;
+    toMerge.current = null;
+    if (!accept || !merging) return;
+    session.mergeShared((mine) => {
+      const next = mergePlan(mine, merging.theirs, accept, { places: PLACES, drive: driveMinutes });
+      return { plan: next, text: mergedText(planDiff(mine, merging.theirs).filter((c) => accept.has(c.id)), next) };
+    });
+    nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
+  };
+  const openMerge = () => {
+    const mine = session.ownPlanNow();
+    if (mine) setMerging({ mine, theirs: plan });
+  };
+
   const notice = (
     <PlanNotice
       message={
@@ -229,6 +252,11 @@ export default function App() {
           <button type="button" className="btn btn--ghost" onClick={() => chooseShared(false)}>
             {session.hasOwnPlan ? 'Giữ lịch của mình' : 'Xem lịch gợi ý'}
           </button>
+          {session.hasOwnPlan && (
+            <button type="button" className="btn btn--ghost" onClick={openMerge}>
+              Gộp hai lịch
+            </button>
+          )}
         </>
       ) : (
         <button
@@ -393,6 +421,7 @@ export default function App() {
           />
         }
       />
+      {merging && <MergePanel {...merging} onMerge={(accept) => (toMerge.current = accept)} onClose={closeMerge} />}
       <UndoToast message={session.message} onUndo={session.undo} onClose={session.clearMessage} />
       <PrintPlan
         plan={plan}
