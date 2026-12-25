@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BMT_ORIGIN, type Place } from '../../data/types';
 import { durationLabel, fmtMinutes } from '../../lib/format';
 import Icon from '../Icon';
+import HeartButton from './HeartButton';
 import PlacePhoto from './PlacePhoto';
 import { badgeText, dayOf, type Where } from './planText';
 import { CATEGORY_LABEL } from './SearchFilter';
@@ -76,6 +77,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
       <div className="the__phu">
         {/* Bản ghi công đầy đủ kèm liên kết ở trang chi tiết. */}
         <span className="the__gc">{credit && <span>{credit}</span>}</span>
+        <HeartButton id={place.id} name={place.name} />
         {!at && (
           <button type="button" className="the__them" aria-label={suggested ? `Đổi buổi cho ${place.name}, đã có trong lịch gợi ý` : `Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
             <Icon name="cong" size={22} />

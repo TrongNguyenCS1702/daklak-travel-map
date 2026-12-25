@@ -62,14 +62,24 @@ describe('useLikes', () => {
   });
 
   it('still works when storage cannot be touched at all', () => {
-    for (const method of ['getItem', 'setItem'] as const) {
+    const r = mount();
+    otherTab(null); // bỏ bản chưa lưu của test trước, để lần đọc sau thật sự đụng bộ nhớ
+    const spies = (['getItem', 'setItem'] as const).map((method) =>
       vi.spyOn(Storage.prototype, method).mockImplementation(() => {
         throw new Error('SecurityError');
-      });
-    }
-    const r = mount();
-    const before = r.current.likes.ids.length;
+      }),
+    );
     act(() => r.current.toggle(a));
-    expect(r.current.likes.ids.length).not.toBe(before);
+    for (const spy of spies) expect(spy).toHaveBeenCalled();
+    expect(r.current.likes.ids).toEqual([a]);
+    act(() => r.current.toggle(a));
+    expect(r.current.likes.ids).toEqual([]);
+  });
+
+  it('never writes an unknown id', () => {
+    const r = mount();
+    const spy = vi.spyOn(Storage.prototype, 'setItem');
+    act(() => r.current.toggle('khong-co'));
+    expect(spy).not.toHaveBeenCalled();
   });
 });

@@ -8,7 +8,7 @@ import { buildPins, type PinInput } from './clusters';
 import { createPin, updatePin, type PinHandlers } from './markers';
 
 type Entry = { marker: Marker; el: HTMLButtonElement; ids: string[]; focused: boolean };
-type Scene = Pick<PinInput, 'places' | 'stops' | 'mode' | 'activeDay' | 'selectedId' | 'focusedId'> & { covered: { bottom: number } };
+type Scene = Pick<PinInput, 'places' | 'stops' | 'mode' | 'activeDay' | 'selectedId' | 'focusedId' | 'liked' | 'dots'> & { covered: { bottom: number } };
 
 interface Props extends Scene {
   mapRef: RefObject<MLMap | null>;
@@ -34,13 +34,13 @@ export function usePins(props: Props) {
   };
 
   const regroup = () => {
-    const { mapRef, hostRef, mlRef, covered, places, stops, mode, activeDay, selectedId, focusedId } = latest.current;
+    const { mapRef, hostRef, mlRef, covered, places, stops, mode, activeDay, selectedId, focusedId, liked, dots } = latest.current;
     const map = mapRef.current;
     const host = hostRef.current;
     const ml = mlRef.current;
     if (!map || !host || !ml) return;
     const pins = buildPins({
-      places, stops, mode, activeDay, selectedId, focusedId, drive,
+      places, stops, mode, activeDay, selectedId, focusedId, liked, dots, drive,
       zoom: map.getZoom(),
       project: (lngLat) => map.project(lngLat),
       size: sizeOf(host),
@@ -94,9 +94,10 @@ export function usePins(props: Props) {
   // So theo nội dung: nơi gọi có thể tạo mảng mới ở mỗi lần vẽ.
   const placesKey = props.places.map((p) => p.id).join();
   const stopsKey = props.stops.map((s) => `${s.day}.${s.id}.${s.order}`).join();
+  const heartsKey = `${props.liked?.join()}|${props.dots?.join()}`;
   useEffect(() => {
     if (props.ready) regroup();
-  }, [props.ready, placesKey, stopsKey, props.mode, props.activeDay, props.selectedId, props.focusedId]);
+  }, [props.ready, heartsKey, placesKey, stopsKey, props.mode, props.activeDay, props.selectedId, props.focusedId]);
 
   useEffect(highlight, [props.hoveredId]);
 }

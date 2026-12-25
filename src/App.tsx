@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PLACES, VISIBLE_PLACES } from './data/places';
-import type { Category } from './data/types';
+import { decodeLikes, isLikesHash } from './lib/likesLink';
+import { keepFriend, readFriend } from './lib/friendLikes';
+import { filterBy, NO_FILTERS, sortPlaces, type Filters, type SortKey } from './lib/filters';
+import { useLikes } from './lib/useLikes';
+import { driveMinutes } from './lib/driveTime';
 import { usePlanSession } from './lib/usePlanSession';
 import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
@@ -13,7 +17,6 @@ import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
 import { GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
 import PrintPlan from './ui/print/PrintPlan';
-import { filterPlaces } from './ui/explore/filterPlaces';
 import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
@@ -24,6 +27,9 @@ import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
+const VISIBLE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
+/** Mở "Xếp lịch giúp mình" từ một danh sách điểm: màn đó chưa có ở đây, nối vào thì nút tự hiện. */
+const onBuildFrom: ((ids: string[]) => void) | undefined = undefined;
 /** Vị trí chỉ đoán được tới xã: bản đồ không có cột, không vẽ đường tới đó. */
 const ROUGH = new Set(PLACES.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
 
@@ -35,19 +41,44 @@ export default function App() {
   const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
   const [query, setQuery] = useState('');
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sortKey, setSort] = useState<SortKey>('nen');
+  const [compact, setCompact] = useState(false);
+  const { likes } = useLikes();
+  const [friend, setFriend] = useState(() => readFriend(VISIBLE_IDS));
+  const [brokenLink, setBrokenLink] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   /** Thẻ đang đứng yên trong dải vuốt, hay dòng lịch vừa chạm: bản đồ dời tới điểm đó. */
   const [focusedId, setFocusedId] = useState<string | null>(null);
   /** Cụm vừa bấm trên bản đồ: danh sách chỉ còn các điểm đó, bản đồ vẫn đủ. */
   const [cluster, setCluster] = useState<string[] | null>(null);
   const exploring = route.area === 'kham-pha';
-  const shown = useMemo(() => filterPlaces(VISIBLE_PLACES, query, categories), [query, categories]);
+  const planned = useMemo(() => new Set(VISIBLE_PLACES.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)), [plan]);
+  const liked = useMemo(() => new Set(likes.ids), [likes]);
+  // Lịch trống thì không còn gì để xếp theo.
+  const sort = sortKey === 'lich' && !planned.size ? 'nen' : sortKey;
+  // Thứ tự chỉ tính theo tim lúc đổi cách lọc, xếp: thả tim không làm thẻ nhảy khỏi ngón tay.
+  const likedAtSort = useMemo(() => liked, [query, filters, sort]);
+  const shown = useMemo(() => {
+    const ctx = { liked, planned, drive: driveMinutes };
+    return sortPlaces(filterBy(VISIBLE_PLACES, query, filters, ctx), sort, { ...ctx, liked: likedAtSort });
+  }, [query, filters, sort, liked, likedAtSort, planned]);
+  const matching = route.area === 'kham-pha' && !!route.hopY;
+  /** Điểm của cả hai danh sách tim; điểm chung đứng cột, còn lại là chấm. */
+  const matchPins = useMemo(() => {
+    if (!matching || !friend) return null;
+    const ids = new Set([...likes.ids, ...friend.ids]);
+    return {
+      places: VISIBLE_PLACES.filter((p) => ids.has(p.id)),
+      liked: likes.ids.filter((id) => friend.ids.includes(id)),
+      dots: [...ids].filter((id) => !(likes.ids.includes(id) && friend.ids.includes(id))),
+    };
+  }, [matching, friend, likes]);
   // Bản đồ hiện đúng những điểm đang lọc; điểm đang mở thì luôn có.
   const mapPlaces = useMemo(() => {
-    const list = exploring ? shown : VISIBLE_PLACES;
+    const list = matchPins ? matchPins.places : exploring ? shown : VISIBLE_PLACES;
     return selected && !list.includes(selected) ? [...list, selected] : list;
-  }, [exploring, shown, selected]);
+  }, [exploring, shown, selected, matchPins]);
   const listed = useMemo(() => (cluster ? shown.filter((p) => cluster.includes(p.id)) : shown), [shown, cluster]);
   const desktop = sheet.mode === 'page';
   useEffect(() => {
@@ -69,6 +100,20 @@ export default function App() {
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   /** Ngày đang xem ở Lịch trình; địa chỉ không ghi thì là ngày 1. */
   const activeDay: DayNumber = (route.area === 'lich-trinh' && route.day && route.day <= dayCount(plan) && route.day) || 1;
+
+  // Link `#t=`: cất danh sách người kia gửi rồi sang Hợp ý. Tim của mình giữ nguyên.
+  useEffect(() => {
+    const { hash } = window.location;
+    if (!isLikesHash(hash)) return;
+    const got = decodeLikes(hash.slice(3), VISIBLE_IDS);
+    const usable = got?.ids.length ? got : null;
+    if (usable) {
+      keepFriend(usable);
+      setFriend(usable);
+    }
+    setBrokenLink(!usable);
+    nav.replace({ area: 'kham-pha', hopY: true });
+  }, [route, nav.replace]);
 
   useEffect(preloadWhenIdle, []);
   useStaleLayerGuard();
@@ -114,7 +159,9 @@ export default function App() {
   }, [route.area, selected?.id]);
   const backLabel = nav.from?.startsWith('#/lich-trinh')
     ? 'Quay lại lịch trình'
-    : nav.from?.startsWith('#/cam-nang')
+    : nav.from?.startsWith('#/hop-y')
+      ? 'Quay lại Hợp ý'
+      : nav.from?.startsWith('#/cam-nang')
       ? 'Quay lại cẩm nang'
       : nav.from?.startsWith('#/chuan-bi')
         ? 'Quay lại Chuẩn bị'
@@ -187,11 +234,29 @@ export default function App() {
             refilter();
             setQuery(q);
           }}
-          categories={categories}
-          onCategories={(v) => {
+          filters={filters}
+          onFilters={(v) => {
             refilter();
-            setCategories(v);
+            setFilters(v);
           }}
+          sort={sort}
+          onSort={setSort}
+          wide={sheet.layout === 'cot'}
+          compact={compact}
+          onCompact={setCompact}
+          match={matching}
+          friend={friend}
+          brokenLink={brokenLink}
+          onOpenMatch={() => {
+            setBrokenLink(false);
+            nav.navigate({ area: 'kham-pha', hopY: true });
+          }}
+          onCloseMatch={() => {
+            setBrokenLink(false);
+            nav.replace({ area: 'kham-pha' });
+          }}
+          onBuildFrom={onBuildFrom}
+          onNotice={session.notify}
           selected={selected}
           level={sheet.level}
           floating={sheet.mode === 'sheet'}
@@ -266,6 +331,8 @@ export default function App() {
         stage={
           <MapStage
             places={mapPlaces}
+            liked={matchPins ? matchPins.liked : likes.ids}
+            dots={matchPins?.dots}
             mode={mapMode}
             stops={stops}
             activeDay={route.area === 'lich-trinh' && !allDays ? activeDay : null}

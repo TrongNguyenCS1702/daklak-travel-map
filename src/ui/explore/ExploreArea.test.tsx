@@ -2,10 +2,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Category, Place } from '../../data/types';
+import type { Place } from '../../data/types';
 import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
 import ExploreArea, { type ExploreAreaProps } from '../areas/ExploreArea';
-import { filterPlaces } from './filterPlaces';
+import { filterBy, NO_FILTERS, type Filters, type SortKey } from '../../lib/filters';
 import SlotPicker from './SlotPicker';
 import { useStaleLayerGuard } from './useBackLayer';
 
@@ -35,18 +35,21 @@ interface HarnessProps extends Partial<ExploreAreaProps> {
 function Harness({ initial = emptyPlan(3), open, onPlan, ...over }: HarnessProps) {
   const [plan, setPlan] = useState(initial);
   const [query, setQuery] = useState('');
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [sort, setSort] = useState<SortKey>('nen');
   const [id, setId] = useState(open ?? '');
   useStaleLayerGuard(); // ở trang thật do App gắn
   return (
     <ExploreArea
-      places={filterPlaces(all, query, categories)}
+      places={filterBy(all, query, filters, { liked: new Set(), planned: new Set(), drive })}
       allPlaces={all}
       plan={plan}
       query={query}
       onQuery={setQuery}
-      categories={categories}
-      onCategories={setCategories}
+      filters={filters}
+      onFilters={setFilters}
+      sort={sort}
+      onSort={setSort}
       selected={all.find((p) => p.id === id) ?? null}
       level="cao"
       floating={false}

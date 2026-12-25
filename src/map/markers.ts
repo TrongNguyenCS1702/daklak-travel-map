@@ -64,6 +64,7 @@ export function updatePin(el: HTMLElement, pin: Pin): void {
   el.classList.toggle('pin--xem', pin.focused);
   el.classList.toggle('pin--chua', pin.unverified);
   el.classList.toggle('pin--cham', pin.dot);
+  el.classList.toggle('pin--lat', !!pin.flip);
 
   const [coc, label] = el.children as unknown as HTMLElement[];
   if (pin.text) coc.textContent = pin.text;

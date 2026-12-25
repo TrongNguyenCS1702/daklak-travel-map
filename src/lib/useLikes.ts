@@ -54,7 +54,10 @@ function subscribe(tell: () => void) {
   };
 }
 
-const toggle = (id: string) => save(toggleLike(current(), id));
+/** Id lạ hay điểm ẩn thì bỏ qua, không lưu. */
+const toggle = (id: string) => {
+  if (KNOWN.has(id)) save(toggleLike(current(), id));
+};
 
 function setName(text: string): void {
   const { ids } = current();

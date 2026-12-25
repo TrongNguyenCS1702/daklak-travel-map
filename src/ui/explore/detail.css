@@ -6,8 +6,10 @@
   border: 0; border-radius: var(--bo-nut); background: var(--giay); color: var(--muc); box-shadow: var(--noi);
   font: 600 15px var(--chu); cursor: pointer; pointer-events: auto;
 }
+.ct__phai { display: flex; gap: 8px; }
+.ct__noi.nut-tim { padding: 0; color: var(--xanh); }
 .ct--gon .ct__tren { top: 0; left: auto; right: 8px; }
-.ct--gon .ct__ten { padding-right: 48px; }
+.ct--gon .ct__ten { padding-right: 100px; }
 
 .ct__anh { position: relative; }
 .ct__dai { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }

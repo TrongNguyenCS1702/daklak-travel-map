@@ -560,7 +560,7 @@ describe('focus never falls to the page body', () => {
     render(<App />);
     act(() => map.props.onOpenCluster(['ako-dhong', 'bao-tang-dak-lak']));
     click(/^Bỏ lọc:/);
-    await focused(() => screen.getByRole('button', { name: 'Thiên nhiên' }));
+    await focused(() => screen.getByRole('button', { name: 'Lọc' }));
   });
   it('goes to the cluster chip when a cluster is opened over an open place', async () => {
     render(<App />);

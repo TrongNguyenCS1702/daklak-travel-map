@@ -33,7 +33,7 @@ export default function PlacePhoto({ place, variant, photo = place.photos[0], on
     return (
       <>
         <span className={`anh anh--thay anh--${variant}`}>
-          <svg viewBox="0 0 464 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <svg viewBox="0 0 464 280" preserveAspectRatio={hero ? 'xMidYMax slice' : 'xMidYMid slice'} aria-hidden="true">
             <use href={`#hinh-${sceneOf(place)}`} />
           </svg>
         </span>

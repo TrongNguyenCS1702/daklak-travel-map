@@ -1,152 +1,196 @@
-import { useEffect, useRef } from 'react';
-import type { Category, Place } from '../../data/types';
+import { useMemo } from 'react';
+import type { Place } from '../../data/types';
+import {
+  countIf, NEED_LABEL, NO_FILTERS, relax, searchHints, SORT_LABEL, toggleNeed, type Ctx, type Filters, type SortKey,
+} from '../../lib/filters';
 import { focusSoon } from '../../lib/focusSoon';
 import { placeAt, type Plan } from '../../lib/itinerary';
+import { useLikes } from '../../lib/useLikes';
 import Icon from '../Icon';
-import PlaceCard from './PlaceCard';
-import { FilterChips, SearchBox } from './SearchFilter';
+import FilterBar from './FilterBar';
+import LikesActions from './LikesActions';
+import PlaceList, { type PlaceListProps } from './PlaceList';
+import { SearchBox } from './SearchFilter';
+import './filters.css';
 
-/** Thẻ đứng yên chừng này thì bản đồ mới dời tới. */
-const REST_MS = 150;
-
-export interface ExploreViewProps {
-  places: Place[];
-  plan: Plan;
+export interface ExploreViewProps extends Omit<PlaceListProps, 'resetOn'> {
+  /** Mọi điểm hiện được, chưa lọc. */
+  pool: Place[];
   query: string;
   onQuery: (q: string) => void;
-  categories: Category[];
-  onCategories: (v: Category[]) => void;
-  /** Điểm đang được pin hoặc thẻ rê vào. */
-  hoveredId: string | null;
+  filters: Filters;
+  onFilters: (v: Filters) => void;
+  sort: SortKey;
+  onSort: (v: SortKey) => void;
   floating: boolean;
-  /** Dải thẻ vuốt ngang (điện thoại, tấm chưa kéo hết). */
-  strip: boolean;
-  drive: (a: string, b: string) => number;
-  onOpen: (id: string) => void;
-  onAdd: (place: Place) => void;
-  onHover: (id: string | null) => void;
-  onFocusPlace: (id: string) => void;
+  /** Máy tính: bộ lọc bày sẵn. */
+  wide?: boolean;
+  onCompact?: (v: boolean) => void;
+  /** Có danh sách người khác gửi thì có lối mở lại Hợp ý. */
+  onOpenMatch?: () => void;
+  onBuildFrom?: (ids: string[]) => void;
   /** Chữ trên chip cụm, null là không lọc theo cụm. */
   cluster?: string | null;
   onClearCluster?: () => void;
-  /** Lịch đang xem mới là gợi ý: thẻ không gắn nhãn ngày. */
-  trial?: boolean;
   /** Lần đầu mở: một câu nói site này làm gì; có hàm này là còn hiện. */
   onDismissIntro?: () => void;
 }
 
-/** Thẻ sát mép trái dải nhất. */
-function restingCard(strip: HTMLElement): string | undefined {
-  const left = strip.getBoundingClientRect().left;
-  const cards = [...strip.children] as HTMLElement[];
-  const end = strip.scrollLeft > 0 && strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 2;
-  const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().left - left - 16);
-  const best = end ? cards.at(-1) : cards.sort((a, b) => distance(a) - distance(b))[0];
-  return best?.dataset.id;
-}
-
 export default function ExploreView(props: ExploreViewProps) {
-  const { places, query, categories, strip, cluster } = props;
-  const list = useRef<HTMLUListElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /** Chỉ vuốt thật mới dời bản đồ, không tính cuộn do đổi bộ lọc hay đưa focus. */
-  const swiped = useRef(false);
-  const filtered = !!query.trim() || categories.length > 0 || !!cluster;
-  const swipe = () => {
-    swiped.current = true;
+  const { places, plan, pool, query, filters, sort, strip, wide, cluster } = props;
+  const { likes } = useLikes();
+  const planned = useMemo(() => new Set(pool.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)), [pool, plan]);
+  const ctx: Ctx = { liked: new Set(likes.ids), planned, drive: props.drive };
+  const filtered = !!query.trim() || filters.categories.length + filters.needs.length > 0 || !!cluster;
+  const hearted = filters.needs.includes('tim') && likes.ids.length > 0;
+  const hints = searchHints(query)
+    .filter((n) => !filters.needs.includes(n))
+    .map((need) => ({ need, count: countIf(pool, '', filters, ctx, { need }) }))
+    .filter((h) => h.count > 0);
+  const quiet = strip && !filtered && !props.onOpenMatch;
+
+  const clear = () => {
+    props.onQuery('');
+    props.onFilters(NO_FILTERS);
+    focusSoon('input[type="search"][aria-label="Tìm điểm"]');
   };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-  // Đổi điều kiện lọc thì xem lại từ thẻ đầu.
-  useEffect(() => {
-    swiped.current = false;
-    clearTimeout(timer.current);
-    list.current?.scrollTo?.({ left: 0 });
-    list.current?.parentElement?.scrollTo?.({ top: 0 });
-  }, [query, categories, cluster]);
+  const empty = () => {
+    if (filters.needs.includes('tim') && !likes.ids.length) {
+      return { text: 'Chưa thả tim điểm nào. Bấm hình tim trên ảnh để giữ lại điểm muốn đi.', button: 'Xem mọi điểm', act: clear };
+    }
+    if (query.trim()) {
+      return { text: `Không có điểm nào tên "${query.trim()}". Thử tên ngắn hơn hoặc bỏ bộ lọc.`, button: 'Xoá tìm kiếm', act: clear };
+    }
+    if (!filters.needs.length) return { text: 'Không có điểm nào thuộc loại đã chọn.', button: 'Bỏ lọc', act: clear };
+    const labels = filters.needs.map((n) => NEED_LABEL[n]);
+    const text = labels.length > 1 ? `Không có điểm nào vừa ${labels.join(' vừa ')}.` : `Không có điểm nào hợp bộ lọc ${labels[0]}.`;
+    const less = relax(pool, query, filters, ctx);
+    if (!less) return { text, button: 'Bỏ lọc', act: clear };
+    return {
+      text,
+      button: `Bỏ ${less.label}, còn ${less.count} điểm`,
+      act: () => {
+        props.onFilters(less.next);
+        focusSoon('.kp__dau');
+      },
+    };
+  };
+  const none = places.length === 0 ? empty() : null;
 
   return (
     <div className={`kp${strip ? ' kp--dai' : ''}`}>
       <SearchBox query={query} onQuery={props.onQuery} floating={props.floating} />
-      {props.onDismissIntro && (
-        <div className="kp__gioi">
-          <p>Chọn chỗ đi, xếp lịch 2–3 ngày quanh Buôn Ma Thuột, xem cẩm nang và chuẩn bị đồ.</p>
-          <button
-            type="button"
-            aria-label="Đóng lời giới thiệu"
-            onClick={() => {
-              props.onDismissIntro?.();
-              focusSoon('.loc .chip', { preventScroll: true });
-            }}
-          >
-            <Icon name="dong" size={20} />
-          </button>
+      {hints.length > 0 && (
+        <div className="kp__goi" role="group" aria-label="Gợi ý bộ lọc">
+          {hints.map((h) => (
+            <button
+              key={h.need}
+              type="button"
+              className="chip"
+              onClick={() => {
+                props.onQuery('');
+                props.onFilters(toggleNeed(filters, h.need));
+                focusSoon('.kp__dau');
+              }}
+            >
+              <Icon name="loc" size={20} />
+              Lọc: {NEED_LABEL[h.need]} ({h.count})
+            </button>
+          ))}
         </div>
       )}
-      <FilterChips value={categories} onChange={props.onCategories} cluster={cluster} onClearCluster={props.onClearCluster} />
+      {props.onDismissIntro && !wide && <Intro onDismiss={props.onDismissIntro} />}
+      <FilterBar
+        value={filters}
+        onChange={props.onFilters}
+        sort={sort}
+        onSort={props.onSort}
+        pool={pool}
+        query={query}
+        ctx={ctx}
+        total={places.length}
+        wide={wide}
+        cluster={cluster}
+        onClearCluster={props.onClearCluster}
+      />
       {/* Chỗ đứng của focus khi điểm vừa xem không còn trong danh sách; chỉ hiện khi đang được focus. */}
       <h2 className="kp__dau" tabIndex={-1}>
         Danh sách điểm
       </h2>
-      <p className={`kp__so${strip && !filtered ? ' sr-only' : ''}`} role="status">
-        {places.length > 0 ? `${places.length} điểm` : ''}
-      </p>
+      <div className={`kp__dem${quiet && !wide ? ' kp__dem--an' : ''}`}>
+        <p className="kp__so" role="status">
+          {places.length > 0 ? `${places.length} điểm` : ''}
+        </p>
+        {strip && hearted && <LikesActions />}
+        {props.onOpenMatch && (
+          <button type="button" className="kp__nut" onClick={props.onOpenMatch}>
+            Hợp ý
+          </button>
+        )}
+        {!strip && !wide && !!places.length && props.onCompact && (
+          <button type="button" className="kp__nut" aria-pressed={!!props.compact} onClick={() => props.onCompact!(!props.compact)}>
+            {props.compact ? 'Ảnh lớn' : 'Xem gọn'}
+          </button>
+        )}
+        {filtered && !quiet && (
+          <button
+            type="button"
+            className="kp__nut"
+            onClick={() => {
+              props.onClearCluster?.();
+              clear();
+            }}
+          >
+            Bỏ lọc
+          </button>
+        )}
+        {wide && (
+          <select className="kp__xep" aria-label="Xếp theo" value={sort} onChange={(e) => props.onSort(e.target.value as SortKey)}>
+            {(Object.keys(SORT_LABEL) as SortKey[])
+              .filter((k) => k !== 'lich' || planned.size > 0)
+              .map((k) => (
+                <option key={k} value={k}>
+                  {SORT_LABEL[k]}
+                </option>
+              ))}
+          </select>
+        )}
+      </div>
+      {props.onDismissIntro && wide && <Intro onDismiss={props.onDismissIntro} />}
       <div className="kp__cuon khu__cuon">
-        {places.length === 0 ? (
+        {hearted && !strip && (
+          <LikesActions onBuildFrom={props.onBuildFrom} buildIds={likes.ids} buildLabel={`Xếp lịch từ ${likes.ids.length} điểm`} />
+        )}
+        {none ? (
           <div className="kp__trong">
-            <p role="status">
-              {query.trim()
-                ? `Không có điểm nào tên "${query.trim()}". Thử tên ngắn hơn hoặc bỏ bộ lọc.`
-                : 'Không có điểm nào thuộc loại đã chọn.'}
-            </p>
-            <button
-              type="button"
-              className="btn btn--phu"
-              onClick={() => {
-                props.onQuery('');
-                props.onCategories([]);
-                focusSoon('input[type="search"][aria-label="Tìm điểm"]');
-              }}
-            >
-              Xoá tìm kiếm
+            <p role="status">{none.text}</p>
+            <button type="button" className="btn btn--phu" onClick={none.act}>
+              {none.button}
             </button>
           </div>
         ) : (
-          <ul
-            ref={list}
-            className={strip ? 'kp__dai' : 'kp__luoi'}
-            onTouchMove={swipe}
-            onWheel={swipe}
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              clearTimeout(timer.current);
-              if (!strip || !swiped.current) return;
-              timer.current = setTimeout(() => {
-                // Đã đứng yên: cuộn do chương trình sau đó không dời bản đồ nữa.
-                swiped.current = false;
-                const id = restingCard(el);
-                if (id) props.onFocusPlace(id);
-              }, REST_MS);
-            }}
-          >
-            {places.map((p, i) => (
-              <PlaceCard
-                key={p.id}
-                // Dải ngang thấy được hai thẻ, lưới thấy được bốn.
-                eager={i < (strip ? 2 : 4)}
-                place={p}
-                at={props.trial ? null : placeAt(props.plan, p.id)}
-                suggested={props.trial && placeAt(props.plan, p.id) !== null}
-                marked={props.hoveredId === p.id}
-                drive={props.drive}
-                onOpen={props.onOpen}
-                onAdd={props.onAdd}
-                onHover={props.onHover}
-              />
-            ))}
-          </ul>
+          <PlaceList {...props} resetOn={[query, filters, sort, cluster]} />
         )}
       </div>
+    </div>
+  );
+}
+
+function Intro({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div className="kp__gioi">
+      <p>Chọn chỗ đi, xếp lịch 2–3 ngày quanh Buôn Ma Thuột, xem cẩm nang và chuẩn bị đồ.</p>
+      <button
+        type="button"
+        aria-label="Đóng lời giới thiệu"
+        onClick={() => {
+          onDismiss();
+          focusSoon('.loc .chip, .loc-pc button', { preventScroll: true });
+        }}
+      >
+        <Icon name="dong" size={20} />
+      </button>
     </div>
   );
 }

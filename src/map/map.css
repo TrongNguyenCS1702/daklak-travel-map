@@ -47,7 +47,9 @@
 .pin--cham.pin--ca-phe .pin__coc { background: var(--loai-ca-phe); }
 .pin--cham.pin--luu-tru .pin__coc { background: var(--loai-luu-tru); }
 .pin--cham.pin--xem .pin__coc { box-shadow: 0 0 0 2px var(--giay), 0 0 0 5px var(--xanh); }
-.pin--cham.pin--chua .pin__coc { outline: 0; }
+.pin--cham.pin--chua:not(:focus-visible) .pin__coc { outline: 0; }
+/* Chấm đang rê, focus hay đang xem thì nổi trên cột bên cạnh (z-index ghi inline nên phải !important). */
+.pin--cham:is(:hover, :focus-visible, .pin--xem) { z-index: 7 !important; }
 
 /* Tên là chữ trần có viền, không hộp. */
 .pin__ten {
@@ -62,6 +64,7 @@
 .pin--chon.pin--trai .pin__ten { right: calc(100% + 14px); }
 .pin--duoi .pin__ten { top: calc(100% + 6px); left: 50%; translate: -50% 0; text-align: center; }
 .pin--an .pin__ten { display: none; }
+.pin--an.pin--lat .pin__ten { left: auto; right: calc(100% + 8px); text-align: right; }
 .pin--an:hover .pin__ten, .pin--an:focus-visible .pin__ten, .pin--an.pin--xem .pin__ten, .pin--an.pin--chon .pin__ten { display: block; }
 
 /* Ngã Sáu, chấm xuất phát. */
