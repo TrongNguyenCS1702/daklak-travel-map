@@ -50,15 +50,16 @@ const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> 
   },
   'chu-yang-lak': {
     title: 'Xin phép leo Chư Yang Lak',
-    detail: 'Cần xin phép ban quản lý Vườn quốc gia Chư Yang Sin trước khi leo.',
+    detail: 'Hỏi Ban quản lý rừng hồ Lắk để xin phép trước khi leo.',
   },
 };
 
 function taskText(p: Place) {
   if (Object.hasOwn(OWN_TEXT, p.id)) return OWN_TEXT[p.id];
   const tip = p.tips.find((t) => (p.phone && t.includes(p.phone)) || BOOKING_TIP.test(t));
-  if (p.phone) return { title: `Gọi ${shortName(p)}`, detail: tip ?? `Điện thoại ${p.phone}.`, url: undefined };
-  return tip ? { title: `Đặt trước: ${shortName(p)}`, detail: tip, url: undefined } : null;
+  // Có số điện thoại thôi thì chưa phải việc cần làm: mẹo phải nhắc gọi hay đặt trước.
+  if (!tip) return null;
+  return { title: p.phone ? `Gọi ${shortName(p)}` : `Đặt trước: ${shortName(p)}`, detail: tip, url: undefined };
 }
 
 /** Điểm trong lịch theo thứ tự buổi, rồi tới phần chưa xếp. */

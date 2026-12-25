@@ -32,6 +32,284 @@
   "sections": [
     {
       "group": "thuc-te",
+      "id": "hoi-nhanh",
+      "title": "Hỏi nhanh",
+      "summary": "Đi đâu trong ngày được, ngủ khu nào, ốm thì gọi ai, có cần thuê xe.",
+      "blocks": [
+        {
+          "type": "facts",
+          "title": "Câu hay hỏi",
+          "items": [
+            {
+              "label": "Có cần thuê ô tô không?",
+              "detail": "Không bắt buộc. Trong phố gọi taxi hoặc Grab là đủ; đi thác, hồ Lắk, Buôn Đôn thì xe riêng đỡ mất giờ chờ.",
+              "sourceIds": [
+                "hoi-nhanh-n1",
+                "hoi-nhanh-n2"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Không biết lái thì đi các điểm xa bằng gì?",
+              "detail": "Thuê xe có tài hoặc taxi. Buôn Đôn còn có buýt số 15; hồ Lắk không còn buýt. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n3",
+                "hoi-nhanh-n4",
+                "hoi-nhanh-n5"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đi hồ Lắk trong ngày được không?",
+              "detail": "Được. Đi sáng về chiều là đủ cho thuyền độc mộc và buôn Jun; muốn ngắm bình minh thì ngủ lại một đêm. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n6",
+                "hoi-nhanh-n2"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đi Buôn Đôn trong ngày được không?",
+              "detail": "Được. Đi xe máy hoặc ô tô khoảng một giờ hơn mỗi chiều; xe buýt số 15 mất khoảng 1-1,5 giờ.",
+              "sourceIds": [
+                "hoi-nhanh-n4",
+                "hoi-nhanh-n2"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Nên ngủ khu nào?",
+              "detail": "Đêm đầu và đêm cuối ở trung tâm cho tiện ăn uống và ra sân bay. Thích yên tĩnh thì một đêm ở hồ Lắk. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n6",
+                "hoi-nhanh-n7"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Phòng ở trung tâm giá bao nhiêu?",
+              "detail": "Homestay, khách sạn nhỏ khoảng 400.000-500.000đ; tầm trung khoảng 1.000.000đ; hạng cao từ khoảng 2.000.000đ một đêm (xem cuối tháng 12/2026).",
+              "sourceIds": [
+                "hoi-nhanh-n7",
+                "hoi-nhanh-n8",
+                "hoi-nhanh-n9",
+                "hoi-nhanh-n10"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Ngủ ngay cạnh rừng Yok Đôn được không?",
+              "detail": "Được, vườn có nhà khách 13 phòng, khoảng 300.000đ một đêm, chưa gồm ăn sáng. Gọi trước 0961 382 323.",
+              "sourceIds": [
+                "hoi-nhanh-n11",
+                "hoi-nhanh-n12"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Từ sân bay vào phố bao nhiêu tiền?",
+              "detail": "Taxi khoảng 150.000-200.000đ, đi 15-20 phút. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n13"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Nha Trang lên bằng cao tốc được chưa?",
+              "detail": "Chưa đi hết tuyến được. Mục tiêu khai thác toàn tuyến là 30/4/2027.",
+              "sourceIds": [
+                "hoi-nhanh-n14",
+                "hoi-nhanh-n15"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đi tháng 1 có thấy hoa cà phê không?",
+              "detail": "Có thể, nhưng không chắc. Hoa thường rộ nhất tháng 2-3; lễ hội hoa tháng 1 chờ hoa nở mới định ngày.",
+              "sourceIds": [
+                "hoi-nhanh-n16",
+                "hoi-nhanh-n17"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đi tháng 1 có trúng Lễ hội Cà phê không?",
+              "detail": "Không trúng phần chính, phần đó từ 6/3 đến 4/4/2027.",
+              "sourceIds": [
+                "hoi-nhanh-n17",
+                "hoi-nhanh-n18"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Thác Dray Nur tháng 1 có nước không?",
+              "detail": "Có, nhưng ít hơn mùa mưa, tới gần dễ hơn. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n19"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Sát Tết vé có đắt không?",
+              "detail": "Cuối tháng 1 đầu tháng 2 thì đắt dần. Vé TP.HCM đi ngày 28 Tết đang khoảng 1,7-2,5 triệu đồng một chiều. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n20"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Có cần mang tiền mặt không?",
+              "detail": "Nên. Rút trong phố trước khi đi Buôn Đôn, hồ Lắk, thác. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n21",
+                "hoi-nhanh-n22"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đau ốm giữa đêm thì đi đâu?",
+              "detail": "Gọi 115, hoặc tới Bệnh viện Đại học Y Dược Buôn Ma Thuột (298 Hà Huy Tập), cấp cứu 24/7: 0262 399 3388.",
+              "sourceIds": [
+                "hoi-nhanh-n23"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Nhà thuốc đóng cửa lúc mấy giờ?",
+              "detail": "Chuỗi lớn thường mở tới khoảng 22 giờ. Mang theo thuốc cá nhân. (Một nguồn.)",
+              "sourceIds": [
+                "hoi-nhanh-n24"
+              ],
+              "checkedAt": "2026-12-26"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "hoi-nhanh-n1",
+          "title": "Green SM: taxi Buôn Ma Thuột",
+          "url": "https://www.greensm.com/vn-vi/news/taxi-buon-ma-thuot"
+        },
+        {
+          "id": "hoi-nhanh-n2",
+          "title": "Grab: GrabCar Đắk Lắk (thông báo 6/2023)",
+          "url": "https://www.grab.com/vn/blog/driver/grabcar-daklak/"
+        },
+        {
+          "id": "hoi-nhanh-n3",
+          "title": "Mia.vn: taxi Buôn Ma Thuột",
+          "url": "https://mia.vn/cam-nang-du-lich/taxi-buon-ma-thuot-17102"
+        },
+        {
+          "id": "hoi-nhanh-n4",
+          "title": "VQG Yok Đôn: cách di chuyển",
+          "url": "https://yokdonnationalpark.vn/cach-di-chuyen.html"
+        },
+        {
+          "id": "hoi-nhanh-n5",
+          "title": "Báo Đắk Lắk: chuyện xe buýt (4/1/2026)",
+          "url": "https://baodaklak.vn/xa-hoi/202601/doi-buyt-f8e04c7/"
+        },
+        {
+          "id": "hoi-nhanh-n6",
+          "title": "DakLak360: cẩm nang khu du lịch hồ Lắk 2026",
+          "url": "https://daklak360.vn/post/khu-du-lich-ho-lak"
+        },
+        {
+          "id": "hoi-nhanh-n7",
+          "title": "Khách sạn Buôn Ma Thuột: trang khách sạn",
+          "url": "https://buonmathuothotel.com.vn/"
+        },
+        {
+          "id": "hoi-nhanh-n8",
+          "title": "Đòn Gánh Homestay: phòng đôi",
+          "url": "https://homestay.donganh.vn/rooms/double/"
+        },
+        {
+          "id": "hoi-nhanh-n9",
+          "title": "Sài Gòn - Ban Mê: phòng Superior",
+          "url": "https://saigonbanmehotel.com.vn/accommodation/building-superior/"
+        },
+        {
+          "id": "hoi-nhanh-n10",
+          "title": "Mường Thanh Luxury Buôn Ma Thuột: trang khách sạn",
+          "url": "https://luxurybuonmathuot.muongthanh.com/"
+        },
+        {
+          "id": "hoi-nhanh-n11",
+          "title": "VQG Yok Đôn: nơi ở",
+          "url": "https://yokdonnationalpark.vn/noi-o.html"
+        },
+        {
+          "id": "hoi-nhanh-n12",
+          "title": "VQG Yok Đôn: tour có nghỉ đêm",
+          "url": "https://yokdonnationalpark.vn/EN/Tours/Detail/23"
+        },
+        {
+          "id": "hoi-nhanh-n13",
+          "title": "Vietnam Airlines: Sân bay Buôn Ma Thuột",
+          "url": "https://www.vietnamairlines.com/us/vi/plan-book/travel/travel-guide/san-bay-buon-ma-thuot"
+        },
+        {
+          "id": "hoi-nhanh-n14",
+          "title": "Nhân Dân: mục tiêu khai thác cao tốc",
+          "url": "https://nhandan.vn/cao-toc-khanh-hoa-buon-ma-thuot-dat-muc-tieu-khai-thac-vao-3042027-post1010793.html"
+        },
+        {
+          "id": "hoi-nhanh-n15",
+          "title": "Dân Trí: tiến độ cao tốc",
+          "url": "https://dantri.com.vn/thoi-su/phan-dau-dua-cao-toc-khanh-hoa-buon-ma-thuot-vao-khai-thac-dip-3042027-20261216184951989.htm"
+        },
+        {
+          "id": "hoi-nhanh-n16",
+          "title": "VnExpress: hoa cà phê nở",
+          "url": "https://vnexpress.net/hoa-ca-phe-no-trang-khap-dak-lak-4716643.html"
+        },
+        {
+          "id": "hoi-nhanh-n17",
+          "title": "Công Thương: 25 hoạt động Lễ hội Cà phê",
+          "url": "https://congthuong.vn/25-hoat-dong-o-le-hoi-ca-phe-buon-ma-thuot-tu-dai-ngan-den-bien-xanh-482126.html"
+        },
+        {
+          "id": "hoi-nhanh-n18",
+          "title": "VietnamPlus: kế hoạch Lễ hội Cà phê",
+          "url": "https://www.vietnamplus.vn/dak-lak-doi-moi-le-hoi-caphe-buon-ma-thuot-huong-den-tam-voc-quoc-te-post1149146.vnp"
+        },
+        {
+          "id": "hoi-nhanh-n19",
+          "title": "MyDaklak: thác đẹp Đắk Lắk",
+          "url": "https://mydaklak.vn/thac-dep-dak-lak/"
+        },
+        {
+          "id": "hoi-nhanh-n20",
+          "title": "Dân Trí: vé máy bay Tết",
+          "url": "https://dantri.com.vn/kinh-doanh/ve-may-bay-tet-tu-tphcm-ve-mien-trung-nhieu-chang-het-cho-co-noi-66-trieu-dongchieu-20261217144652935.htm"
+        },
+        {
+          "id": "hoi-nhanh-n21",
+          "title": "Ngân hàng: Agribank chi nhánh Lắk",
+          "url": "https://ngan-hang.com/agribank/chi-nhanh/dak-lak/chi-nhanh-lak/"
+        },
+        {
+          "id": "hoi-nhanh-n22",
+          "title": "Chợ Giá: Agribank ở Đắk Lắk",
+          "url": "https://chogia.vn/ngan-hang/agribank/dak-lak/"
+        },
+        {
+          "id": "hoi-nhanh-n23",
+          "title": "Bệnh viện Đại học Y Dược Buôn Ma Thuột",
+          "url": "https://benhvienbmt.com/"
+        },
+        {
+          "id": "hoi-nhanh-n24",
+          "title": "Long Châu: cửa hàng 55 Phan Bội Châu",
+          "url": "https://nhathuoclongchau.com.vn/he-thong-cua-hang/55-phan-boi-chau-p-thong-nhat-tp-buon-ma-thuot-tinh-dak-lak"
+        }
+      ]
+    },
+    {
+      "group": "thuc-te",
       "id": "toi-bmt",
       "title": "Tới Buôn Ma Thuột",
       "summary": "Bay là nhanh nhất; xe giường nằm rẻ hơn và đi qua đêm được.",
@@ -42,20 +320,25 @@
           "items": [
             {
               "label": "Bay thẳng từ đâu",
-              "detail": "Vietnam Airlines ghi có đường bay từ Hà Nội, TP.HCM và Đà Nẵng. Vietjet có Hà Nội, TP.HCM, Hải Phòng, Vinh (tính tới 4/2026). Vietravel Airlines bay Hà Nội - Buôn Ma Thuột từ 15/6/2026. Lịch bay đổi theo mùa, xem lại trên trang hãng.",
+              "detail": "Lịch cuối tháng 12/2026 có chuyến từ Hà Nội (Vietnam Airlines, Vietjet, VietPhoenixAir), TP.HCM (Vietnam Airlines, Vietjet), Vinh và Hải Phòng (Vietjet). VietPhoenixAir là tên mới của Vietravel Airlines. Đà Nẵng: các trang lịch bay nói khác nhau, kiểm tra trên trang hãng. Lịch tháng 1 xem lại trước khi đặt.",
               "sourceIds": [
                 "vna-san-bay",
                 "wiki-san-bay",
-                "voh-vu"
+                "voh-vu",
+                "toi-bmt-n15",
+                "toi-bmt-n16",
+                "toi-bmt-n17"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Thời gian bay",
-              "detail": "Từ TP.HCM khoảng 1 giờ, từ Hà Nội khoảng 1 giờ 45.",
+              "detail": "Từ TP.HCM khoảng 1 giờ đến 1 giờ 10, từ Hà Nội khoảng 1 giờ 45 đến 1 giờ 50.",
               "sourceIds": [
-                "vna-san-bay"
-              ]
+                "vna-san-bay",
+                "toi-bmt-n15"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Sân bay cách trung tâm",
@@ -67,12 +350,13 @@
             },
             {
               "label": "Giá vé",
-              "detail": "Chưa có khoảng giá điển hình đáng tin cho giữa tháng 1. Xem giá theo ngày trên trang hãng bay.",
+              "detail": "Đi giữa tháng 1 chưa vào đợt Tết. Sát Tết thì đắt: ngày 17/12/2026, vé TP.HCM đi ngày 4/2/2027 khoảng 1,7-2,5 triệu đồng một chiều (một nguồn). Giá ngày bạn đi xem trên trang hãng.",
               "sourceIds": [
                 "vexere-han",
-                "vexere-sgn"
+                "vexere-sgn",
+                "toi-bmt-n18"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -89,10 +373,12 @@
             },
             {
               "label": "Gọi xe qua ứng dụng",
-              "detail": "Grab có đón khách ở sân bay. Đón đúng điểm quy định.",
+              "detail": "Grab có đón khách ở sân bay, đón đúng điểm quy định. Xe công nghệ về trung tâm khoảng 130.000-180.000đ.",
               "sourceIds": [
-                "grab-bmt"
-              ]
+                "grab-bmt",
+                "vna-san-bay"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -109,6 +395,38 @@
                 "motogo-xe"
               ],
               "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Từ Nha Trang",
+              "detail": "Khoảng 3,5-5,5 tiếng, chủ yếu chạy ban ngày, 200.000-280.000đ. Ánh Nam, Rạng Đông (200.000-280.000đ), Hương Khuê (200.000-250.000đ). Vẫn đi quốc lộ 26 vì cao tốc chưa thông.",
+              "phones": [
+                "0903 574 747",
+                "0262 3996 996",
+                "1900 4747"
+              ],
+              "sourceIds": [
+                "toi-bmt-n19",
+                "toi-bmt-n20",
+                "toi-bmt-n21"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Từ Đà Lạt",
+              "detail": "Long Vân có một chuyến đêm 22:30, khoảng 300.000đ, từ 39 Nguyễn Văn Cừ (Đà Lạt) tới 49 Nguyễn Trãi (Buôn Ma Thuột). Phúc Hải đi 13:00 và 17:00, 200.000-240.000đ, tới bến phía Bắc. (Một nguồn.)",
+              "sourceIds": [
+                "toi-bmt-n22",
+                "lv-mia"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Từ Đà Nẵng",
+              "detail": "Xe đêm, khoảng 11-13 tiếng. Mai Linh 18:00 ở bến trung tâm, giường 350.000đ, phòng 400.000đ, tới bến phía Bắc khoảng 6:15. Quý Thảo 17:00 và 18:00, khoảng 400.000đ. (Một nguồn.)",
+              "sourceIds": [
+                "toi-bmt-n23"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bến xe phía Nam",
@@ -241,6 +559,51 @@
           "id": "to-site",
           "title": "Nhà xe Tiến Oanh: số đặt vé",
           "url": "https://xetienoanh.com/tin-tuc/so-dien-thoai-nha-xe-buon-ma-thuot-dak-lak-di-sai-gon.html"
+        },
+        {
+          "id": "toi-bmt-n15",
+          "title": "BestPrice: lịch bay Buôn Ma Thuột",
+          "url": "https://www.bestprice.vn/ve-may-bay/lich-bay-buon-ma-thuot"
+        },
+        {
+          "id": "toi-bmt-n16",
+          "title": "CafeF: Vietravel Airlines đổi tên",
+          "url": "https://cafef.vn/vua-doi-ten-hang-hang-khong-cua-bau-hien-cong-bo-logo-moi-lay-cam-hung-tu-bao-vat-thoi-ly-188261225143825527.chn"
+        },
+        {
+          "id": "toi-bmt-n17",
+          "title": "VnExpress: VietPhoenixAir",
+          "url": "https://vnexpress.net/vietphoenixair-mo-duong-bay-ha-noi-ca-mau-tiep-nhan-them-tau-bay-5159820.html"
+        },
+        {
+          "id": "toi-bmt-n18",
+          "title": "Dân Trí: vé máy bay Tết",
+          "url": "https://dantri.com.vn/kinh-doanh/ve-may-bay-tet-tu-tphcm-ve-mien-trung-nhieu-chang-het-cho-co-noi-66-trieu-dongchieu-20261217144652935.htm"
+        },
+        {
+          "id": "toi-bmt-n19",
+          "title": "Vietmap Travel: xe Buôn Ma Thuột - Nha Trang",
+          "url": "https://vietmaptravel.vn/xe-khach-buon-ma-thuot-di-nha-trang.html"
+        },
+        {
+          "id": "toi-bmt-n20",
+          "title": "Vietmap Travel: nhà xe Ánh Nam",
+          "url": "https://vietmaptravel.vn/nha-xe-anh-nam.html"
+        },
+        {
+          "id": "toi-bmt-n21",
+          "title": "Limody: nhà xe Rạng Đông",
+          "url": "https://limody.vn/xe-rang-dong-limousine/"
+        },
+        {
+          "id": "toi-bmt-n22",
+          "title": "Mia.vn: nhà xe đi Đà Lạt",
+          "url": "https://mia.vn/cam-nang-du-lich/top-nha-xe-buon-ma-thuot-di-da-lat-17454"
+        },
+        {
+          "id": "toi-bmt-n23",
+          "title": "Vietmap Travel: xe Đà Nẵng đi Buôn Ma Thuột",
+          "url": "https://vietmaptravel.vn/xe-khach-da-nang-di-buon-ma-thuot.html"
         }
       ]
     },
@@ -264,11 +627,63 @@
             },
             {
               "label": "Gọi xe qua ứng dụng",
-              "detail": "Grab và Green SM đều có ở Buôn Ma Thuột. Ở điểm xa có thể khó gọi xe lượt về, nên hẹn tài xế từ trước.",
+              "detail": "Grab và Xanh SM đều có ở Buôn Ma Thuột. Ở điểm xa có thể khó gọi xe lượt về, nên hẹn tài xế từ trước. Grab từng có tuyến đi hồ Lắk và Buôn Đôn (2023), mở app xem còn không.",
               "sourceIds": [
                 "grab-bmt",
-                "baodaklak-greensm"
-              ]
+                "baodaklak-greensm",
+                "di-lai-n13"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Taxi",
+              "detail": "Mai Linh 1055. Xanh Việt Đức (đối tác Xanh SM), khoảng 8.000-12.000đ/km theo bài 2/2025, tính theo đồng hồ.",
+              "phones": [
+                "1055",
+                "0262 3545 545"
+              ],
+              "sourceIds": [
+                "di-lai-n14",
+                "di-lai-n15"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Ô tô có tài",
+              "detail": "Hợp nếu không ai lái. Taxi Tour Buôn Ma Thuột, khoảng 1.000.000-1.800.000đ/ngày.",
+              "phones": [
+                "0917 466 679"
+              ],
+              "sourceIds": [
+                "di-lai-n14",
+                "di-lai-n16"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Buýt số 15 đi Buôn Đôn",
+              "detail": "Từ bến xe phía Bắc tới cầu treo Buôn Đôn, khoảng 40.000đ, 6:00-17:00, 30-60 phút một chuyến, đi 1-1,5 giờ (số liệu 4/2024, một nguồn). Hỏi bến xe trước khi đi.",
+              "placeIds": [
+                "cau-treo-buon-don"
+              ],
+              "sourceIds": [
+                "di-lai-n17",
+                "di-lai-n18",
+                "di-lai-n19"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Không còn buýt đi hồ Lắk",
+              "detail": "Tuyến Buôn Ma Thuột - Lắk đã ngừng hơn 2 năm. Đi xe máy, taxi hoặc thuê xe.",
+              "placeIds": [
+                "ho-lak"
+              ],
+              "sourceIds": [
+                "di-lai-n20",
+                "di-lai-n21"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -298,6 +713,51 @@
                 "vexere-anh-hung",
                 "motortrip"
               ]
+            },
+            {
+              "label": "Xe máy: Gia Minh",
+              "detail": "315 Y Jút. Từ 100.000đ/ngày. Cần CCCD kèm bằng lái hoặc hộ chiếu, không thu cọc.",
+              "phones": [
+                "0903 613 343"
+              ],
+              "sourceIds": [
+                "di-lai-n22",
+                "di-lai-n23"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Xe máy: Huy Hoàng",
+              "detail": "8 Dương Vân Nga. Xe số 100.000đ, xe ga 130.000đ/ngày. (Một nguồn.)",
+              "phones": [
+                "0388 058 722"
+              ],
+              "sourceIds": [
+                "di-lai-n23"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Xe máy: Trường Sơn",
+              "detail": "30 Lý Thường Kiệt. Xe số 100.000đ, xe ga 120.000đ/ngày. (Một nguồn.)",
+              "phones": [
+                "0986 440 707"
+              ],
+              "sourceIds": [
+                "di-lai-n22"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Xe máy: 593 Lê Duẩn",
+              "detail": "Xe số 100.000đ, xe ga 120.000đ/ngày. Cần giấy tờ tùy thân, không cọc. (Một nguồn.)",
+              "phones": [
+                "0944 070 044"
+              ],
+              "sourceIds": [
+                "di-lai-n22"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Trước khi đặt",
@@ -342,10 +802,29 @@
             },
             {
               "label": "Đi từ phía Nha Trang",
-              "detail": "Đèo Phượng Hoàng (quốc lộ 26) từng sạt lở cuối 2025 và 9/2026 khi mưa lớn. Xem tin đường trước khi chạy.",
+              "detail": "Cao tốc Khánh Hòa - Buôn Ma Thuột chưa thông toàn tuyến (mục tiêu 30/4/2027), nên vẫn đi quốc lộ 26. Đèo Phượng Hoàng từng sạt lở khi mưa lớn, xem tin đường trước khi chạy.",
               "sourceIds": [
-                "tt-ql26"
-              ]
+                "tt-ql26",
+                "di-lai-n24",
+                "di-lai-n25"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đường đi Buôn Đôn (tỉnh lộ 1)",
+              "detail": "Đang nâng cấp, đạt 97,3% ngày 22/9/2026. Chưa thấy tin làm xong hẳn, có thể còn đoạn đang thi công. (Một nguồn.)",
+              "sourceIds": [
+                "di-lai-n26"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Đường đi hồ Lắk (quốc lộ 27)",
+              "detail": "Cuối 11/2025 cầu Giang Sơn bị cấm khoảng 2 ngày do sạt lở rồi thông lại. Chưa thấy lệnh cấm mới. (Một nguồn.)",
+              "sourceIds": [
+                "di-lai-n27"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -440,6 +919,81 @@
           "id": "daklak360-lak",
           "title": "DakLak360: cẩm nang khu du lịch hồ Lắk 2026",
           "url": "https://daklak360.vn/post/khu-du-lich-ho-lak"
+        },
+        {
+          "id": "di-lai-n13",
+          "title": "Grab: GrabCar Đắk Lắk (thông báo 6/2023)",
+          "url": "https://www.grab.com/vn/blog/driver/grabcar-daklak/"
+        },
+        {
+          "id": "di-lai-n14",
+          "title": "Green SM: taxi Buôn Ma Thuột",
+          "url": "https://www.greensm.com/vn-vi/news/taxi-buon-ma-thuot"
+        },
+        {
+          "id": "di-lai-n15",
+          "title": "Green SM: taxi Việt Đức",
+          "url": "https://www.greensm.com/vn-vi/news/taxi-viet-duc-chuyen-doi-sang-xe-dien-tien-phong-bao-ve-moi-truong-tai-dak-lak"
+        },
+        {
+          "id": "di-lai-n16",
+          "title": "Mia.vn: taxi Buôn Ma Thuột",
+          "url": "https://mia.vn/cam-nang-du-lich/taxi-buon-ma-thuot-17102"
+        },
+        {
+          "id": "di-lai-n17",
+          "title": "VQG Yok Đôn: cách di chuyển",
+          "url": "https://yokdonnationalpark.vn/cach-di-chuyen.html"
+        },
+        {
+          "id": "di-lai-n18",
+          "title": "Vexere: xe buýt Đắk Lắk",
+          "url": "https://blog.vexere.com/xe-buyt-dak-lak/"
+        },
+        {
+          "id": "di-lai-n19",
+          "title": "Sở Giao thông: các tuyến buýt",
+          "url": "https://sogtvt.daklak.gov.vn/cac-tuyen-xe-buyt-tren-dia-ban-tinh-dak-lak-532.html"
+        },
+        {
+          "id": "di-lai-n20",
+          "title": "Báo Đắk Lắk: chuyện xe buýt (4/1/2026)",
+          "url": "https://baodaklak.vn/xa-hoi/202601/doi-buyt-f8e04c7/"
+        },
+        {
+          "id": "di-lai-n21",
+          "title": "Cổng tỉnh Đắk Lắk: ngừng tuyến buýt",
+          "url": "https://daklak.gov.vn/web/english/detail-news/-/asset_publisher/197YW4ZNXNGO/content/two-fixed-passenger-bus-routes-to-cease-operation-from-december-1-2023-/pop_up"
+        },
+        {
+          "id": "di-lai-n22",
+          "title": "Motogo: thuê xe máy Buôn Ma Thuột",
+          "url": "https://motogo.vn/thue-xe-may-buon-ma-thuot/"
+        },
+        {
+          "id": "di-lai-n23",
+          "title": "DakLak360: thuê xe máy",
+          "url": "https://daklak360.vn/post/thue-xe-may-buon-ma-thuot"
+        },
+        {
+          "id": "di-lai-n24",
+          "title": "Nhân Dân: mục tiêu khai thác cao tốc",
+          "url": "https://nhandan.vn/cao-toc-khanh-hoa-buon-ma-thuot-dat-muc-tieu-khai-thac-vao-3042027-post1010793.html"
+        },
+        {
+          "id": "di-lai-n25",
+          "title": "Dân Trí: tiến độ cao tốc",
+          "url": "https://dantri.com.vn/thoi-su/phan-dau-dua-cao-toc-khanh-hoa-buon-ma-thuot-vao-khai-thac-dip-3042027-20261216184951989.htm"
+        },
+        {
+          "id": "di-lai-n26",
+          "title": "Báo Xây dựng: nâng cấp tỉnh lộ 1",
+          "url": "https://baoxaydung.vn/dak-lak-go-diem-nghen-267m-mat-bang-cuoi-cung-tai-du-an-cai-tao-nang-cap-tinh-lo-1-19226092214072138.htm"
+        },
+        {
+          "id": "di-lai-n27",
+          "title": "Báo Đắk Lắk: cầu Giang Sơn thông xe lại",
+          "url": "https://baodaklak.vn/thoi-su/202511/cau-giang-son-quoc-lo-27-thong-xe-tro-lai-sau-su-co-sat-lo-622188b/"
         }
       ]
     },
@@ -447,18 +1001,34 @@
       "group": "thuc-te",
       "id": "ngu-o-dau",
       "title": "Ngủ ở đâu",
-      "summary": "Ở trung tâm là tiện nhất; thích yên tĩnh thì dành một đêm ở hồ Lắk.",
+      "summary": "Ở trung tâm là tiện nhất (khoảng 400.000đ tới 2 triệu một đêm); thích yên tĩnh thì một đêm ở hồ Lắk.",
       "blocks": [
         {
           "type": "list",
-          "title": "Trung tâm Buôn Ma Thuột",
-          "intro": "Gần quán ăn, cà phê, bảo tàng, dễ gọi xe. Hợp đêm đầu và đêm cuối trước khi ra sân bay. Xếp theo giá từ thấp, nơi chưa có giá ở cuối.",
+          "title": "Trong thành phố",
+          "intro": "Lõi phố gần quán ăn tối và cà phê, dễ gọi xe, ra sân bay khoảng 15-20 phút. Hợp đêm đầu và đêm cuối. Xếp theo giá từ thấp, nơi chưa có giá ở cuối.",
           "items": [
+            {
+              "label": "Đòn Gánh Homestay",
+              "address": "70/11 Lương Thế Vinh, Buôn Ma Thuột",
+              "phones": [
+                "0902 867 837"
+              ],
+              "placeIds": [
+                "don-ganh-homestay"
+              ],
+              "price": "400.000-500.000đ một đêm (lịch giá 14/12/2026 - 3/1/2027 trên trang homestay).",
+              "detail": "Homestay phòng riêng, phía tây trung tâm, gọi xe đi ăn. Địa chỉ trên hai trang khác nhau, gọi hỏi trước khi tới.",
+              "sourceIds": [
+                "ngu-o-dau-n18"
+              ],
+              "checkedAt": "2026-12-26"
+            },
             {
               "label": "Khách sạn Buôn Ma Thuột",
               "address": "03 Hùng Vương, Buôn Ma Thuột",
               "price": "470.000-1.080.000đ một đêm, theo bảng giá trên trang khách sạn (bảng không ghi ngày áp dụng).",
-              "detail": "Khách sạn bình thường, vị trí trung tâm, chi phí vừa phải.",
+              "detail": "Lõi phố, khách sạn bình thường, giá vừa phải.",
               "phones": [
                 "0262 3855 558"
               ],
@@ -471,13 +1041,16 @@
                 "bmth-trip",
                 "mia-ks"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-25",
+              "placeIds": [
+                "ks-buon-ma-thuot"
+              ]
             },
             {
               "label": "Khách sạn Sài Gòn - Ban Mê",
               "address": "01-03 Phan Chu Trinh, phường Buôn Ma Thuột, tỉnh Đắk Lắk",
-              "price": "Phòng Superior 1.050.000đ, Deluxe 1.350.000đ một đêm (giá trên trang khách sạn).",
-              "detail": "Khách sạn tầm trung khá, ngay trung tâm.",
+              "price": "Phòng Superior từ 1.050.000đ một đêm (trang khách sạn, không ghi ngày áp dụng).",
+              "detail": "Lõi phố, khách sạn tầm trung khá.",
               "phones": [
                 "0262 3685 666"
               ],
@@ -491,13 +1064,16 @@
                 "sgbm-deluxe",
                 "mia-ks"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26",
+              "placeIds": [
+                "ks-sai-gon-ban-me"
+              ]
             },
             {
               "label": "Mường Thanh Luxury Buôn Ma Thuột",
               "address": "81 Nguyễn Tất Thành, phường Tân An, tỉnh Đắk Lắk",
-              "price": "Phòng Deluxe đôi từ 1.600.000đ một đêm (trang khách sạn, ngày ở 25-27/12/2026).",
-              "detail": "Hạng cao, hợp một đêm muốn ở thoải mái. Giá tháng 1 cần xem lại.",
+              "price": "Từ 2.000.000đ một đêm, phòng Deluxe (trang khách sạn, ngày ở 25-27/12/2026).",
+              "detail": "Hạng cao, trên đường Nguyễn Tất Thành, đi xe vài phút vào lõi phố. Giá tháng 1 xem lại.",
               "phones": [
                 "0262 3961 555"
               ],
@@ -508,7 +1084,94 @@
               "sourceIds": [
                 "mt-site"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26",
+              "placeIds": [
+                "muong-thanh-luxury-bmt"
+              ]
+            },
+            {
+              "label": "Tru by Hilton Buon Ma Thuot City Centre",
+              "address": "15 Hùng Vương, Buôn Ma Thuột",
+              "phones": [
+                "0262 3616 555"
+              ],
+              "placeIds": [
+                "tru-by-hilton-bmt"
+              ],
+              "price": "Chưa có giá mới, gọi hỏi.",
+              "detail": "Lõi phố, khách sạn chuỗi quốc tế, phòng gọn và hiện đại. (Một nguồn.)",
+              "sourceIds": [
+                "ngu-o-dau-n19",
+                "ngu-o-dau-n20"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Khách sạn Hai Bà Trưng",
+              "address": "08 Hai Bà Trưng, Buôn Ma Thuột",
+              "phones": [
+                "0262 3899 999"
+              ],
+              "placeIds": [
+                "ks-hai-ba-trung"
+              ],
+              "price": "Chưa có giá mới, gọi hỏi.",
+              "detail": "Lõi phố, khách sạn lớn, có hồ bơi. (Một nguồn.)",
+              "sourceIds": [
+                "ngu-o-dau-n20",
+                "ngu-o-dau-n21",
+                "ngu-o-dau-n22"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Khách sạn Đam San",
+              "address": "212 Nguyễn Công Trứ, Buôn Ma Thuột",
+              "phones": [
+                "0262 3851 234"
+              ],
+              "placeIds": [
+                "ks-dam-san"
+              ],
+              "price": "Chưa có giá mới, gọi hỏi.",
+              "detail": "Cách ngã sáu khoảng 1 km về phía đông.",
+              "sourceIds": [
+                "ngu-o-dau-n20",
+                "ngu-o-dau-n23"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Khách sạn Bạch Mã",
+              "address": "07-09-11 Nguyễn Đức Cảnh, Buôn Ma Thuột",
+              "phones": [
+                "0262 3815 656"
+              ],
+              "placeIds": [
+                "ks-bach-ma"
+              ],
+              "price": "Chưa có giá mới, gọi hỏi.",
+              "detail": "Lõi phố. (Một nguồn.)",
+              "sourceIds": [
+                "ngu-o-dau-n20"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Zan Homestay",
+              "address": "37 Hồ Giáo, phường Thành Nhất, Buôn Ma Thuột",
+              "phones": [
+                "0937 140 588"
+              ],
+              "placeIds": [
+                "zan-homestay"
+              ],
+              "price": "Chưa có giá mới, gọi hỏi.",
+              "detail": "Homestay phía tây thành phố, cần xe. (Một nguồn.)",
+              "sourceIds": [
+                "ngu-o-dau-n24"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Happy Homestay",
@@ -566,11 +1229,11 @@
           "items": [
             {
               "label": "Lak Tented Camp",
-              "address": "Bên hồ Lắk, khu Yang Tao, Liên Sơn Lắk",
-              "price": "Từ khoảng 2.000.000-2.200.000đ một đêm (trang khu nghỉ ghi từ 2.200.000đ, một cẩm nang 2026 ghi khoảng 2.000.000đ).",
-              "detail": "Ở lều hoặc nhà gỗ bên hồ, yên tĩnh, xa thị trấn.",
+              "address": "Yang Tao, xã Liên Sơn Lắk",
+              "price": "Khoảng 2.000.000-2.800.000đ một đêm tuỳ phòng (các trang không ghi ngày áp dụng).",
+              "detail": "Ở lều hoặc nhà gỗ sát hồ, yên tĩnh, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố.",
               "phones": [
-                "085 566 5554"
+                "0262 6255 552"
               ],
               "site": {
                 "name": "laktentedcamp.com",
@@ -581,17 +1244,18 @@
               ],
               "sourceIds": [
                 "ltc-room",
-                "ltc-contact",
-                "daklak360-lak"
+                "daklak360-lak",
+                "cungphuot-lak"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Lak Resort (Daklaktourist)",
               "address": "30 Âu Cơ, Liên Sơn Lắk",
               "price": "Gọi hỏi giá.",
-              "detail": "Phòng nhìn ra hồ, có hồ bơi và nhà hàng ven hồ, ở ngay Liên Sơn. Số điện thoại là của công ty quản lý.",
+              "detail": "Phòng và bungalow nhìn ra hồ, có hồ bơi và nhà hàng, ngay khu Liên Sơn. Số đầu là của khu nghỉ, số sau của công ty quản lý; gọi không được thì thử số kia. (Một nguồn.)",
               "phones": [
+                "0262 3586 184",
                 "0262 3852 246"
               ],
               "site": {
@@ -600,23 +1264,58 @@
               },
               "sourceIds": [
                 "dlt-lak",
-                "daklak360-lak",
-                "cungphuot-lak"
+                "cungphuot-lak",
+                "daklak360-lak"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26",
+              "placeIds": [
+                "lak-resort"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Buôn Đôn, cạnh rừng Yok Đôn",
+          "intro": "Ngủ ngay cửa rừng, sáng đi tour voi không phải dậy sớm chạy từ phố.",
+          "items": [
+            {
+              "label": "Nhà khách Vườn quốc gia Yok Đôn",
+              "address": "Trụ sở Vườn quốc gia Yok Đôn, xã Buôn Đôn",
+              "phones": [
+                "0961 382 323"
+              ],
+              "placeIds": [
+                "nha-khach-yok-don"
+              ],
+              "price": "300.000đ một phòng một đêm, chưa gồm ăn sáng (thêm 50.000đ một người).",
+              "detail": "13 phòng có máy lạnh, phòng tắm riêng, cạnh trung tâm du khách.",
+              "site": {
+                "name": "yokdonnationalpark.vn",
+                "url": "https://yokdonnationalpark.vn/noi-o.html"
+              },
+              "sourceIds": [
+                "ngu-o-dau-n25",
+                "ngu-o-dau-n26"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
         {
           "type": "facts",
-          "title": "Mức giá tham khảo (số cũ)",
+          "title": "Mức giá một đêm",
           "items": [
             {
-              "label": "Giá một đêm",
-              "detail": "Bài cập nhật 1/2024 ghi khách sạn trung tâm khoảng 300.000-900.000đ, homestay 300.000-1.200.000đ. Xem giá thật trên nơi bạn đặt phòng.",
+              "label": "Giá một đêm ở trung tâm",
+              "detail": "Homestay và khách sạn nhỏ khoảng 400.000-500.000đ, tầm trung khoảng 1.000.000đ, hạng cao từ khoảng 2.000.000đ một đêm (xem cuối tháng 12/2026).",
               "sourceIds": [
-                "vne-cam-nang"
-              ]
+                "bmth-site",
+                "ngu-o-dau-n18",
+                "sgbm-superior",
+                "mt-site"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -710,6 +1409,51 @@
           "title": "Cùng Phượt: chỗ nghỉ ở Lắk",
           "url": "https://cungphuot.info/khach-san-nha-nghi-tai-lak-dak-lak-post5831.cp",
           "publishedAt": "2026-11-21"
+        },
+        {
+          "id": "ngu-o-dau-n18",
+          "title": "Đòn Gánh Homestay: phòng đôi",
+          "url": "https://homestay.donganh.vn/rooms/double/"
+        },
+        {
+          "id": "ngu-o-dau-n19",
+          "title": "Hilton: Tru Buon Ma Thuot City Centre",
+          "url": "https://www.hilton.com/en/hotels/bmvbmru-tru-buon-ma-thuot-city-centre/"
+        },
+        {
+          "id": "ngu-o-dau-n20",
+          "title": "Vexere: khách sạn ở Buôn Ma Thuột",
+          "url": "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+        },
+        {
+          "id": "ngu-o-dau-n21",
+          "title": "Hotels.com: Hai Ba Trung Hotel",
+          "url": "https://widgets.hotels.com/ho1258123904/hai-ba-trung-hotel-buon-ma-thuot-vietnam"
+        },
+        {
+          "id": "ngu-o-dau-n22",
+          "title": "Agoda: Hai Ba Trung Hotel",
+          "url": "https://www.agoda.com/vi-vn/hai-ba-trung-hotel-and-spa/hotel/buon-ma-thuot-vn.html"
+        },
+        {
+          "id": "ngu-o-dau-n23",
+          "title": "Booking.com: chỗ ở tại Buôn Ma Thuột",
+          "url": "https://www.booking.com/city/vn/buon-ma-thuot.html"
+        },
+        {
+          "id": "ngu-o-dau-n24",
+          "title": "Vexere: homestay ở Buôn Ma Thuột",
+          "url": "https://blog.vexere.com/tong-hop-homestay-buon-ma-thuot-dang-o-nhat/"
+        },
+        {
+          "id": "ngu-o-dau-n25",
+          "title": "VQG Yok Đôn: nơi ở",
+          "url": "https://yokdonnationalpark.vn/noi-o.html"
+        },
+        {
+          "id": "ngu-o-dau-n26",
+          "title": "VQG Yok Đôn: tour có nghỉ đêm",
+          "url": "https://yokdonnationalpark.vn/EN/Tours/Detail/23"
         }
       ]
     },
@@ -812,67 +1556,243 @@
         },
         {
           "type": "list",
-          "title": "Quán đã kiểm tra (24/12/2026)",
+          "title": "Quán quen đã kiểm tra",
           "items": [
             {
               "label": "Bún đỏ Thu",
-              "detail": "26 Đinh Tiên Hoàng, 6:00-23:30.",
+              "detail": "26 Đinh Tiên Hoàng, 6:00-22:30. Có chi nhánh ở 05 Lê Hồng Phong.",
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "an-gi-q15"
               ],
               "placeIds": [
                 "bun-do-thu"
-              ]
+              ],
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Bánh ướt chồng đĩa Ban Mê",
-              "detail": "125 Nguyễn Khuyến. ĐT 0943 345 335.",
+              "detail": "125 Nguyễn Khuyến, 9:30-20:45.",
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "an-gi-q16"
               ],
               "placeIds": [
                 "banh-uot-ban-me"
+              ],
+              "checkedAt": "2026-12-25",
+              "phones": [
+                "0943 345 335"
               ]
             },
             {
               "label": "Cà Te Quán (bò nhúng me)",
-              "detail": "57 Nguyễn Khuyến. ĐT 0899 374 360.",
+              "detail": "57 Nguyễn Khuyến, 10:30-21:30.",
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "an-gi-q17"
               ],
               "placeIds": [
                 "ca-te-quan"
+              ],
+              "checkedAt": "2026-12-25",
+              "phones": [
+                "0899 374 360"
               ]
             },
             {
               "label": "Bún giò chìa cô Cúc",
-              "detail": "230 Nguyễn Tất Thành.",
+              "detail": "230 Nguyễn Tất Thành, bán cả ngày.",
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "an-gi-q17"
               ],
               "placeIds": [
                 "bun-chia-co-cuc"
+              ],
+              "checkedAt": "2026-12-25",
+              "phones": [
+                "0945 934 779"
               ]
             },
             {
               "label": "Gà nướng cơm lam Lĩnh",
               "detail": "30/4 Phạm Văn Đồng, 9:00-21:30.",
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "an-gi-q17"
               ],
               "placeIds": [
                 "ga-nuong-linh"
+              ],
+              "checkedAt": "2026-12-25",
+              "phones": [
+                "0932 514 226"
               ]
             },
             {
               "label": "Arul House",
-              "detail": "188-190 Trần Nhật Duật (nối dài), món Ê Đê và cà phê trong nhà dài, 6:30-21:30.",
+              "detail": "188-190 Trần Nhật Duật (nối dài), món Ê Đê và cà phê trong nhà dài, 6:30-22:00; nên tới trước 21:30.",
               "sourceIds": [
-                "arul"
+                "arul",
+                "an-gi-q18",
+                "vexere-an"
               ],
               "placeIds": [
                 "arul-coffee"
-              ]
+              ],
+              "checkedAt": "2026-12-25"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Thêm quán để đổi món",
+          "intro": "Chưa có giá mới đáng tin, hỏi tại quán.",
+          "items": [
+            {
+              "label": "Phở khô 99",
+              "detail": "99 Nguyễn Công Trứ, Buôn Ma Thuột, 5:30-10:00. Ăn sáng: phở khô hai tô. (Một nguồn.)",
+              "placeIds": [
+                "pho-kho-99"
+              ],
+              "sourceIds": [
+                "vexere-an",
+                "an-gi-q19"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Bún chìa Bà Mô",
+              "detail": "200 Lý Thường Kiệt, Buôn Ma Thuột, 6:00-11:00. Ăn sáng: bún giò chìa. (Một nguồn.)",
+              "placeIds": [
+                "bun-chia-ba-mo"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Bánh canh Cô Liên",
+              "detail": "10 Lê Đại Hành, Buôn Ma Thuột, 6:00-21:00. Bánh canh. (Một nguồn.)",
+              "placeIds": [
+                "banh-canh-co-lien"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Bún đỏ Hồng",
+              "detail": "31-33 Lê Hồng Phong, Buôn Ma Thuột, 15:30-23:30. Bún đỏ. (Một nguồn.)",
+              "placeIds": [
+                "bun-do-hong"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Bún đỏ Cô Thúy",
+              "detail": "01 Y Jút, Buôn Ma Thuột, 17:00-24:00. Bún đỏ ăn khuya. (Một nguồn.)",
+              "placeIds": [
+                "bun-do-co-thuy"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Nem nướng Thanh Loan",
+              "detail": "226 Y Jút, Buôn Ma Thuột, 10:30-21:30. Nem nướng. (Một nguồn.)",
+              "placeIds": [
+                "nem-nuong-thanh-loan"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Nhà sàn M'Nga Tăng Bi",
+              "detail": "29 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột, 6:00-22:00. Món Ê Đê trong nhà sàn.",
+              "placeIds": [
+                "mnga-tang-bi"
+              ],
+              "sourceIds": [
+                "vexere-an",
+                "an-gi-q20"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Quán cơm Lê Na (đặc sản Ê Đê)",
+              "detail": "21 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột. Cơm món Ê Đê, giờ chưa rõ, ghé giờ cơm trưa.",
+              "placeIds": [
+                "quan-le-na"
+              ],
+              "sourceIds": [
+                "vexere-an",
+                "an-gi-q20"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Soul Coffee (Soul Roastery)",
+              "detail": "87 Nguyễn Khuyến, Buôn Ma Thuột, 7:00-18:00. Cà phê rang xay, bán hạt mang về.",
+              "phones": [
+                "0262 8557 879"
+              ],
+              "placeIds": [
+                "soul-roastery"
+              ],
+              "sourceIds": [
+                "an-gi-q21",
+                "an-gi-q22"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Amour Bistro & Cafe",
+              "detail": "75A Nguyễn Đình Chiểu, Buôn Ma Thuột, 10:00-22:00. Cà phê và đồ ăn.",
+              "phones": [
+                "0262 6262 628"
+              ],
+              "placeIds": [
+                "amour-bistro"
+              ],
+              "sourceIds": [
+                "vexere-an",
+                "an-gi-q23"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "House Of Lens",
+              "detail": "14/19 Cù Chính Lan, Buôn Ma Thuột. Cà phê trong hẻm, giờ chưa rõ. (Một nguồn.)",
+              "placeIds": [
+                "house-of-lens"
+              ],
+              "sourceIds": [
+                "an-gi-q24",
+                "an-gi-q25"
+              ],
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Tiệm cà phê Dí Ơi 2",
+              "detail": "17 Mai Thị Lựu, phường Ea Tam, Buôn Ma Thuột, 6:15-23:15. Cà phê mở sớm, đóng muộn. (Một nguồn.)",
+              "placeIds": [
+                "di-oi-2"
+              ],
+              "sourceIds": [
+                "vexere-an"
+              ],
+              "checkedAt": "2026-12-25"
             }
           ]
         },
@@ -900,30 +1820,51 @@
             {
               "label": "Buôn Đôn: nhà hàng Sàn Si",
               "address": "Trong khu cầu treo Buôn Đôn, xã Buôn Đôn (xã Krông Na cũ)",
-              "detail": "Gà nướng, cơm lam, canh chua cá sông. Ngồi ăn giữa sông Sêrêpốk; khu cầu treo thu vé vào cổng.",
+              "detail": "Gà nướng, cơm lam, món Tây Nguyên trên nhà sàn, 8:15-16:15. Giờ và số chỉ có một nguồn (6/2025). Khu cầu treo thu vé vào cổng.",
               "placeIds": [
+                "nha-hang-san-si",
                 "cau-treo-buon-don"
               ],
               "sourceIds": [
                 "tripi-bd",
                 "bietdien-bd",
-                "mydaklak-bd"
+                "mydaklak-bd",
+                "an-gi-q26"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-25",
+              "phones": [
+                "026 2378 3344"
+              ]
+            },
+            {
+              "label": "Buôn Đôn: quán Sơn Phượng",
+              "detail": "5:00-22:00. Cơm và lẩu bình dân ngay lối vào cầu treo. Gọi trước. (Một nguồn.)",
+              "phones": [
+                "0914 502 229"
+              ],
+              "placeIds": [
+                "quan-son-phuong"
+              ],
+              "sourceIds": [
+                "tripi-bd",
+                "an-gi-q27"
+              ],
+              "checkedAt": "2026-12-25",
+              "address": "Ngã 3 Cầu Treo, Krông Na, Buôn Đôn"
             },
             {
               "label": "Hồ Lắk: Pai R'Lăm",
               "address": "30 Y Jút, Liên Sơn Lắk",
-              "detail": "Gà nướng, cơm lam nướng than, quán nhà sàn gần hồ. Gà nướng lâu, nên gọi đặt trước.",
-              "phones": [
-                "089 839 3983"
-              ],
+              "detail": "Gà nướng, cơm lam, canh cà đắng, cá hồ, gần buôn Jun. Chưa có số điện thoại và giá. (Một nguồn.)",
               "sourceIds": [
                 "lhvn-lak",
                 "vnguide-pai",
                 "wanderlog-pai"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-25",
+              "placeIds": [
+                "pai-rlam"
+              ]
             },
             {
               "label": "Hồ Lắk: nhà hàng của Lak Resort",
@@ -937,8 +1878,61 @@
                 "daklak360-lak"
               ],
               "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Hồ Lắk: nhà hàng Y Lak",
+              "detail": "6:30-22:00. Nhà dài gỗ sát hồ, trong Lak Tented Camp; không lưu trú thì nên hỏi trước. (Một nguồn.)",
+              "placeIds": [
+                "y-lak-restaurant"
+              ],
+              "sourceIds": [
+                "lhvn-lak"
+              ],
+              "checkedAt": "2026-12-25",
+              "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn"
+            },
+            {
+              "label": "Hồ Lắk: quán Thái Trí",
+              "detail": "Cá thác lác, lẩu cá, cạnh buôn Jun. Bỏ qua món thú rừng. (Một nguồn.)",
+              "placeIds": [
+                "thai-tri-ho-lak"
+              ],
+              "sourceIds": [
+                "lhvn-lak"
+              ],
+              "checkedAt": "2026-12-25",
+              "address": "124 Y Jút, cạnh buôn Jun, xã Liên Sơn"
+            },
+            {
+              "label": "Hồ Lắk: quán Lắk Leo",
+              "detail": "9:00-23:00. Món cua đồng, mỗi món khoảng 60.000-120.000đ (bài 12/2025). (Một nguồn.)",
+              "placeIds": [
+                "lak-leo"
+              ],
+              "sourceIds": [
+                "lhvn-lak"
+              ],
+              "checkedAt": "2026-12-25",
+              "address": "33 Âu Cơ, xã Liên Sơn"
+            },
+            {
+              "label": "Phía thác: cá lăng Phương Dung",
+              "detail": "Lẩu cá lăng sông Sêrêpốk. Chưa rõ giờ mở, gọi trước.",
+              "phones": [
+                "0908 755 640"
+              ],
+              "placeIds": [
+                "ca-lang-phuong-dung"
+              ],
+              "sourceIds": [
+                "an-gi-q28",
+                "an-gi-q29"
+              ],
+              "checkedAt": "2026-12-25",
+              "address": "126 Thôn 7, xã Hòa Phú, Buôn Ma Thuột"
             }
-          ]
+          ],
+          "intro": "Chưa quán nào ở Buôn Đôn và hồ Lắk được xác nhận chắc chắn: gọi trước hoặc hỏi chỗ nghỉ."
         }
       ],
       "sources": [
@@ -1017,6 +2011,81 @@
           "id": "daklak360-lak",
           "title": "DakLak360: cẩm nang khu du lịch hồ Lắk 2026",
           "url": "https://daklak360.vn/post/khu-du-lich-ho-lak"
+        },
+        {
+          "id": "an-gi-q15",
+          "title": "Wanderlog: Bún đỏ Thu",
+          "url": "https://wanderlog.com/place/details/11210799"
+        },
+        {
+          "id": "an-gi-q16",
+          "title": "Wanderlog: Bánh ướt chồng đĩa Ban Mê",
+          "url": "https://wanderlog.com/place/details/11576557"
+        },
+        {
+          "id": "an-gi-q17",
+          "title": "Wanderlog: Cà Te Quán (bò nhúng me)",
+          "url": "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot"
+        },
+        {
+          "id": "an-gi-q18",
+          "title": "Wanderlog: Arul House",
+          "url": "https://wanderlog.com/place/details/7144592/arul-house"
+        },
+        {
+          "id": "an-gi-q19",
+          "title": "mia.vn: Phở khô 99",
+          "url": "https://mia.vn/cam-nang-du-lich/thuong-thuc-ngay-pho-kho-hai-to-99-khi-du-lich-buon-ma-thuot-5452"
+        },
+        {
+          "id": "an-gi-q20",
+          "title": "Báo Lâm Đồng: Nhà sàn M'Nga Tăng Bi",
+          "url": "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+        },
+        {
+          "id": "an-gi-q21",
+          "title": "soulcoffee.vn: Soul Coffee (Soul Roastery)",
+          "url": "https://soulcoffee.vn/"
+        },
+        {
+          "id": "an-gi-q22",
+          "title": "Wanderlog: Soul Coffee (Soul Roastery)",
+          "url": "https://wanderlog.com/place/details/5809719"
+        },
+        {
+          "id": "an-gi-q23",
+          "title": "Wanderlog: Amour Bistro & Cafe",
+          "url": "https://wanderlog.com/place/details/9954622/amour-bistro--cafe"
+        },
+        {
+          "id": "an-gi-q24",
+          "title": "Hello5: House Of Lens",
+          "url": "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+        },
+        {
+          "id": "an-gi-q25",
+          "title": "Wanderlog: House Of Lens",
+          "url": "https://wanderlog.com/place/details/3389413/house-of-lens"
+        },
+        {
+          "id": "an-gi-q26",
+          "title": "saigonstartravel.com: Nhà hàng Sàn Si",
+          "url": "https://saigonstartravel.com/ve-tham-quan-cau-treo-buon-don"
+        },
+        {
+          "id": "an-gi-q27",
+          "title": "toplist.vn: Quán Sơn Phượng",
+          "url": "https://toplist.vn/top-list/quan-an-ngon-nhat-tai-buon-don-dak-lak-43045.htm"
+        },
+        {
+          "id": "an-gi-q28",
+          "title": "Vietravel: Cá lăng Phương Dung Sêrêpốk",
+          "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+        },
+        {
+          "id": "an-gi-q29",
+          "title": "Wanderlog: Cá lăng Phương Dung Sêrêpốk",
+          "url": "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok"
         }
       ],
       "photos": [
@@ -1048,7 +2117,7 @@
           "items": [
             {
               "label": "Tối ở buôn Akô Dhông",
-              "detail": "Ăn món Ê Đê và uống cà phê trong nhà dài ở Arul House. Quán nhận khách tới khoảng 21:30.",
+              "detail": "Ăn món Ê Đê và uống cà phê trong nhà dài ở Arul House. Quán đóng 22:00, nên tới trước 21:30.",
               "sourceIds": [
                 "toi-1",
                 "toi-2"
@@ -1056,7 +2125,8 @@
               "placeIds": [
                 "arul-coffee",
                 "ako-dhong"
-              ]
+              ],
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Một vòng đường Nguyễn Khuyến",
@@ -1072,14 +2142,15 @@
             },
             {
               "label": "Bún đỏ rồi dạo quảng trường 10/3",
-              "detail": "Ăn tô bún đỏ Thu (bán tới 23:30) rồi ra quảng trường 10/3 hóng gió. Quảng trường vào cửa tự do, đông từ khoảng 19h.",
+              "detail": "Ăn tô bún đỏ Thu (bán tới 22:30) rồi ra quảng trường 10/3 hóng gió. Quảng trường vào cửa tự do, đông từ khoảng 19h.",
               "sourceIds": [
                 "toi-5",
                 "toi-6"
               ],
               "placeIds": [
                 "bun-do-thu"
-              ]
+              ],
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Cồng chiêng tối thứ Bảy (nếu có)",
@@ -1088,6 +2159,19 @@
                 "toi-7",
                 "toi-8"
               ]
+            },
+            {
+              "label": "Đường sách cà phê",
+              "detail": "Đoạn đi bộ ngắn sau nhà thờ chính toà, ngồi cà phê giữa gian sách. Cuối tuần có khi có nhạc sống, không chắc lịch. Đi đầu tối.",
+              "placeIds": [
+                "duong-sach",
+                "nha-tho-chinh-toa"
+              ],
+              "sourceIds": [
+                "buoi-toi-n11",
+                "buoi-toi-n12"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -1156,6 +2240,16 @@
           "id": "toi-10",
           "title": "Top10 BMT: chợ đêm",
           "url": "https://top10bmt.com/cho-dem-buon-ma-thuot/"
+        },
+        {
+          "id": "buoi-toi-n11",
+          "title": "DakLak360: đường sách cà phê",
+          "url": "https://daklak360.vn/post/duong-sach-ca-phe-buon-ma-thuot"
+        },
+        {
+          "id": "buoi-toi-n12",
+          "title": "Mia.vn: điểm du lịch Buôn Ma Thuột",
+          "url": "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603"
         }
       ],
       "photos": [
@@ -1241,21 +2335,52 @@
             },
             {
               "label": "Có thể gặp hoa cà phê",
-              "detail": "Lễ hội Hoa cà phê dự kiến trong tháng 1/2027 ở xã Ea Knuếc và các vùng trồng. Ngày cụ thể tùy lúc hoa nở, sát ngày đi xem thông báo.",
+              "detail": "Hoa cà phê thường rộ nhất tháng 2-3, tháng 1 chỉ có thể gặp đợt sớm. Lễ hội Hoa cà phê dự kiến trong tháng 1/2027 ở xã Ea Knuếc, chưa có ngày.",
               "sourceIds": [
                 "congthuong-lh",
-                "vnplus-lh"
+                "vnplus-lh",
+                "thoi-tiet-n7"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Lễ hội Cà phê: phần chính sau chuyến đi",
-              "detail": "Chuỗi hoạt động từ 15/12/2026 đến 4/4/2027, chương trình chính từ 6/3/2027. Đi giữa tháng 1 sẽ không gặp khai mạc hay lễ hội đường phố.",
+              "detail": "Chuỗi hoạt động từ 15/12/2026 đến 4/4/2027, chương trình chính từ 6/3/2027 đến 4/4/2027. Đi giữa tháng 1 sẽ không gặp khai mạc hay lễ hội đường phố.",
               "sourceIds": [
                 "vnplus-lh",
-                "baotintuc-lh"
+                "baotintuc-lh",
+                "congthuong-lh"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "type": "facts",
+          "title": "Cảnh tháng 1",
+          "items": [
+            {
+              "label": "Thác Dray Nur",
+              "detail": "Vẫn có nước nhưng ít hơn mùa mưa, tới gần dễ hơn. (Một nguồn.)",
+              "placeIds": [
+                "dray-nur"
+              ],
+              "sourceIds": [
+                "thoi-tiet-n8"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Rừng khộp Yok Đôn",
+              "detail": "Mùa khô (khoảng tháng 11 đến tháng 4) rừng chuyển vàng đỏ rồi rụng lá. (Một nguồn.)",
+              "placeIds": [
+                "yok-don-voi"
+              ],
+              "sourceIds": [
+                "thoi-tiet-n9",
+                "thoi-tiet-n10"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -1294,6 +2419,26 @@
           "title": "Báo Tin tức: Lễ hội Cà phê 2027",
           "url": "https://baotintuc.vn/dak-lak-dua-ca-phe-robusta-vuon-tam-thi-truong-quoc-te-post1411194.html",
           "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "thoi-tiet-n7",
+          "title": "VnExpress: hoa cà phê nở",
+          "url": "https://vnexpress.net/hoa-ca-phe-no-trang-khap-dak-lak-4716643.html"
+        },
+        {
+          "id": "thoi-tiet-n8",
+          "title": "MyDaklak: thác đẹp Đắk Lắk",
+          "url": "https://mydaklak.vn/thac-dep-dak-lak/"
+        },
+        {
+          "id": "thoi-tiet-n9",
+          "title": "Đại biểu Nhân dân: rừng khộp mùa thay lá",
+          "url": "https://daibieunhandan.vn/me-man-truoc-ve-dep-cua-rung-khop-yok-don-mua-thay-la-10358013.html"
+        },
+        {
+          "id": "thoi-tiet-n10",
+          "title": "Báo Lâm Đồng: rừng khộp thay lá",
+          "url": "https://baolamdong.vn/dak-lak-me-man-sac-do-ruc-ro-cua-rung-khop-yok-don-mua-thay-la-420464.html"
         }
       ],
       "photos": [
@@ -1404,6 +2549,54 @@
               "placeIds": [
                 "aeroco-farm"
               ]
+            },
+            {
+              "label": "Thác Dray Sáp",
+              "detail": "Khoảng 40.000-60.000đ (nguồn 2026 ghi chung cho cụm Dray Nur - Dray Sáp).",
+              "placeIds": [
+                "thac-dray-sap"
+              ],
+              "sourceIds": [
+                "chi-phi-n19",
+                "vne-cam-nang"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Khu du lịch KoTam",
+              "detail": "Người lớn khoảng 20.000-40.000đ, trẻ em khoảng 20.000đ; hai nguồn ghi khác nhau.",
+              "placeIds": [
+                "kotam"
+              ],
+              "sourceIds": [
+                "chi-phi-n20",
+                "chi-phi-n21"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Vườn Troh Bư",
+              "detail": "Người lớn khoảng 30.000-35.000đ.",
+              "placeIds": [
+                "vuon-troh-bu"
+              ],
+              "sourceIds": [
+                "chi-phi-n20",
+                "vne-cam-nang"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Hồ Lắk",
+              "detail": "Ngắm hồ miễn phí. Thuyền độc mộc khoảng 150.000đ một thuyền 2 người, 30 phút.",
+              "placeIds": [
+                "ho-lak"
+              ],
+              "sourceIds": [
+                "chi-phi-n19",
+                "vne-cam-nang"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -1444,10 +2637,13 @@
             },
             {
               "label": "Thuê xe máy",
-              "detail": "Khoảng 120.000-180.000đ/ngày.",
+              "detail": "Khoảng 100.000-180.000đ/ngày.",
               "sourceIds": [
-                "vexere-anh-hung"
-              ]
+                "vexere-anh-hung",
+                "chi-phi-n17",
+                "chi-phi-n18"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -1543,6 +2739,31 @@
           "id": "to-momo",
           "title": "MoMo: vé xe Tiến Oanh",
           "url": "https://www.momo.vn/ve-xe/xe-tien-oanh"
+        },
+        {
+          "id": "chi-phi-n17",
+          "title": "Motogo: thuê xe máy Buôn Ma Thuột",
+          "url": "https://motogo.vn/thue-xe-may-buon-ma-thuot/"
+        },
+        {
+          "id": "chi-phi-n18",
+          "title": "DakLak360: thuê xe máy",
+          "url": "https://daklak360.vn/post/thue-xe-may-buon-ma-thuot"
+        },
+        {
+          "id": "chi-phi-n19",
+          "title": "Vexere: du lịch Buôn Ma Thuột tự túc",
+          "url": "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/"
+        },
+        {
+          "id": "chi-phi-n20",
+          "title": "Mia.vn: điểm du lịch Buôn Ma Thuột",
+          "url": "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603"
+        },
+        {
+          "id": "chi-phi-n21",
+          "title": "Bazaar: khu du lịch KoTam",
+          "url": "https://bazaarvietnam.vn/khu-du-lich-kotam/"
         }
       ]
     },
@@ -1683,11 +2904,15 @@
             },
             {
               "label": "Phòng nghỉ",
-              "detail": "Nhất là nếu muốn ngủ ở hồ Lắk.",
+              "detail": "Nhất là nếu muốn ngủ ở hồ Lắk hay ở nhà khách Yok Đôn. Số gọi ở mục Ngủ ở đâu.",
               "placeIds": [
                 "lak-tented-camp",
                 "ho-lak"
-              ]
+              ],
+              "sourceIds": [
+                "dat-truoc-n6"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bảo tàng Thế giới Cà phê",
@@ -1709,6 +2934,20 @@
               "placeIds": [
                 "aeroco-farm"
               ]
+            },
+            {
+              "label": "Xem dệt thổ cẩm, làm gốm trong buôn",
+              "detail": "Không mở cửa theo giờ. Liên hệ trước hợp tác xã dệt ở buôn Tơng Jú (phường Ea Kao), hoặc người làm gốm ở buôn Dơng Bắk (xã Liên Sơn Lắk).",
+              "placeIds": [
+                "buon-tong-ju",
+                "gom-yang-tao"
+              ],
+              "sourceIds": [
+                "dat-truoc-n7",
+                "dat-truoc-n8",
+                "dat-truoc-n9"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -1739,6 +2978,26 @@
           "title": "Aeroco: trải nghiệm nông trại",
           "url": "https://aeroco.vn/trai-nghiem",
           "publishedAt": "2026-11-09"
+        },
+        {
+          "id": "dat-truoc-n6",
+          "title": "VQG Yok Đôn: nơi ở",
+          "url": "https://yokdonnationalpark.vn/noi-o.html"
+        },
+        {
+          "id": "dat-truoc-n7",
+          "title": "Đại biểu Nhân dân: bản sắc buôn làng",
+          "url": "https://daibieunhandan.vn/dak-lak-dua-ban-sac-buon-lang-len-khong-gian-so-10403477.html"
+        },
+        {
+          "id": "dat-truoc-n8",
+          "title": "VnBusiness: hợp tác xã dệt",
+          "url": "https://vnbusiness.vn/htx-phat-trien-nghe-det-gin-giu-gia-tri-truyen-thong.html"
+        },
+        {
+          "id": "dat-truoc-n9",
+          "title": "Tuổi Trẻ: nghề gốm Yang Tao",
+          "url": "https://tuoitre.vn/gin-vang-giu-ngoc-nghe-gom-co-yang-tao-20250306110859963.htm"
         }
       ]
     },
@@ -1780,11 +3039,36 @@
           "title": "Bệnh viện ở Buôn Ma Thuột",
           "items": [
             {
+              "label": "Bệnh viện Đại học Y Dược Buôn Ma Thuột",
+              "detail": "298 Hà Huy Tập, phường Tân An. Cấp cứu 24/7.",
+              "phones": [
+                "0262 399 3388"
+              ],
+              "sourceIds": [
+                "an-toan-n7"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
               "label": "Bệnh viện Đa khoa vùng Tây Nguyên",
-              "detail": "184 Trần Quý Cáp. Cấp cứu 24/24. ĐT 0262 3851 135, hotline 0262 3841 649.",
+              "detail": "184 Trần Quý Cáp. Cấp cứu 24/24. ĐT 0262 3851 135 (số lấy từ nguồn ngoài bệnh viện; khẩn cấp gọi 115).",
               "sourceIds": [
                 "pharmacity-bv"
               ]
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Nhà thuốc mở muộn",
+          "items": [
+            {
+              "label": "Long Châu, 55 Phan Bội Châu",
+              "detail": "Mở từ 6:00 tới khoảng 22:00-23:00. Chưa tìm được nhà thuốc mở 24/24, nên mang theo thuốc cá nhân. (Một nguồn.)",
+              "sourceIds": [
+                "an-toan-n8"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -1794,10 +3078,11 @@
           "items": [
             {
               "label": "Thác đang tạm ngừng đón khách",
-              "detail": "Krông Kmar, Dray K'nao, Thủy Tiên tạm ngừng từ 2/2026 vì chưa đủ điều kiện an toàn. Đừng tự tìm đường vào.",
+              "detail": "Krông Kmar, Dray K'nao, Thủy Tiên tạm ngừng từ 2/2026 vì chưa đủ điều kiện an toàn; tới cuối 6/2026 vẫn đang dừng, chưa thấy tin mở lại. Đừng tự tìm đường vào.",
               "sourceIds": [
                 "tt-thac"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Ở thác và hồ",
@@ -1839,11 +3124,16 @@
             },
             {
               "label": "Tiền mặt, ATM",
-              "detail": "Rút tiền trong phố trước khi đi Buôn Đôn, hồ Lắk hay thác.",
+              "detail": "Rút tiền trong phố trước khi đi Buôn Đôn, hồ Lắk hay thác. Gần hồ Lắk có Agribank ở 191 Nguyễn Tất Thành, xã Liên Sơn Lắk. Agribank Buôn Đôn nằm ở thôn 15, xã Ea Wer, không ở trong khu du lịch.",
               "placeIds": [
                 "cau-treo-buon-don",
                 "ho-lak"
-              ]
+              ],
+              "sourceIds": [
+                "an-toan-n9",
+                "an-toan-n10"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -1883,6 +3173,26 @@
           "title": "Báo Pháp Luật: báo cháy và sự cố qua 114",
           "url": "https://baophapluat.vn/cong-an-huong-dan-cach-bao-chay-va-su-co-hang-ngay-qua-114-post427307.html",
           "publishedAt": "2021-12-21"
+        },
+        {
+          "id": "an-toan-n7",
+          "title": "Bệnh viện Đại học Y Dược Buôn Ma Thuột",
+          "url": "https://benhvienbmt.com/"
+        },
+        {
+          "id": "an-toan-n8",
+          "title": "Long Châu: cửa hàng 55 Phan Bội Châu",
+          "url": "https://nhathuoclongchau.com.vn/he-thong-cua-hang/55-phan-boi-chau-p-thong-nhat-tp-buon-ma-thuot-tinh-dak-lak"
+        },
+        {
+          "id": "an-toan-n9",
+          "title": "Ngân hàng: Agribank chi nhánh Lắk",
+          "url": "https://ngan-hang.com/agribank/chi-nhanh/dak-lak/chi-nhanh-lak/"
+        },
+        {
+          "id": "an-toan-n10",
+          "title": "Chợ Giá: Agribank ở Đắk Lắk",
+          "url": "https://chogia.vn/ngan-hang/agribank/dak-lak/"
         }
       ]
     },
@@ -1898,47 +3208,78 @@
           "items": [
             {
               "label": "Cà phê Buôn Ma Thuột",
-              "detail": "Tên này được bảo hộ chỉ dẫn địa lý. Chọn gói ghi rõ nơi rang, ngày rang.",
+              "detail": "Tên này được bảo hộ chỉ dẫn địa lý. Chọn gói ghi rõ nơi rang, ngày rang. Mua ở Soul Coffee (87 Nguyễn Khuyến) hoặc HIUP (112 Ngô Gia Tự). Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
               "sourceIds": [
                 "nhandan-am-thuc",
-                "vna-dak-lak"
-              ]
+                "vna-dak-lak",
+                "mua-gi-ve-q4",
+                "mua-gi-ve-q5"
+              ],
+              "price": "Khoảng 100.000–500.000đ gói 500g (tra 11/2026).",
+              "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Bò một nắng muối kiến vàng",
+              "detail": "Vang Danh, 67 Nguyễn Đình Chiểu (8:00-21:30). Xem ngày sản xuất, về là cất ngăn đá. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
+              "price": "Gói 500g niêm yết 349.000đ; khoảng 650.000–750.000đ/kg (trang cửa hàng, không ghi ngày).",
+              "sourceIds": [
+                "mua-gi-ve-q6",
+                "mua-gi-ve-q5"
+              ],
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Mắc ca, bột ca cao",
-              "detail": "Nhẹ, để được lâu.",
+              "detail": "Nhẹ, để được lâu. Xem hạn trên bao. Mắc ca có ở Quà Tây Nguyên (199 Lê Hồng Phong) và chợ Buôn Ma Thuột. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
               "sourceIds": [
-                "vna-dak-lak"
-              ]
+                "vna-dak-lak",
+                "mua-gi-ve-q7",
+                "mua-gi-ve-q5"
+              ],
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Mật ong hoa cà phê",
-              "detail": "Đóng kỹ, bỏ hành lý ký gửi.",
+              "detail": "Chọn chai ghi rõ cơ sở đóng và ngày đóng, bỏ hành lý ký gửi. Mua ở YokDon, 09/15 Xô Viết Nghệ Tĩnh.",
               "sourceIds": [
-                "vna-dak-lak"
-              ]
+                "vna-dak-lak",
+                "mua-gi-ve-q4"
+              ],
+              "price": "Khoảng 65.000–220.000đ một chai, tuỳ cỡ (tra 11/2026).",
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Măng khô",
-              "detail": "Hợp làm quà cho người nhà hay nấu ăn.",
+              "detail": "Chọn măng khô hẳn, không mốc. Mua ở 120 Hoàng Diệu hoặc chợ Buôn Ma Thuột. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
               "sourceIds": [
                 "vna-dak-lak",
-                "vne-cam-nang"
-              ]
+                "vne-cam-nang",
+                "mua-gi-ve-q4",
+                "mua-gi-ve-q5"
+              ],
+              "price": "Khoảng 140.000–210.000đ/kg (tra 11/2026).",
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Thổ cẩm dệt tay",
-              "detail": "Của người Ê Đê, M'Nông. Hỏi rõ dệt tay hay dệt máy.",
+              "detail": "Của người Ê Đê, M'Nông. Hỏi rõ dệt tay hay dệt máy. Có Hợp tác xã Dệt thổ cẩm ở Km5 Nguyễn Chí Thanh.",
               "sourceIds": [
-                "vna-dak-lak"
-              ]
+                "vna-dak-lak",
+                "mua-gi-ve-q4"
+              ],
+              "price": "Khoảng 100.000đ–1.000.000đ một món (tra 11/2026).",
+              "checkedAt": "2026-12-25"
             },
             {
               "label": "Rượu cần",
-              "detail": "Cồng kềnh, hỏi hãng bay về quy định chất lỏng có cồn trước khi mua.",
+              "detail": "Mua ché đậy kín. Ở Y Miên (539 Nguyễn Văn Cừ), Y Nguyên (27 Lê Thị Hồng Gấm) hoặc 220 Nguyễn Công Trứ. Vietnam Airlines: tới 24 độ không giới hạn; trên 24 đến 70 độ phải còn niêm phong và nhãn, tối đa 5 lít mỗi người; trên 70 độ cấm. Hãng khác hỏi trước.",
               "sourceIds": [
-                "vna-dak-lak"
-              ]
+                "vna-dak-lak",
+                "mua-gi-ve-q4",
+                "mua-gi-ve-q5"
+              ],
+              "price": "Khoảng 85.000–790.000đ/lít (tra 11/2026).",
+              "checkedAt": "2026-12-25"
             }
           ]
         },
@@ -1964,6 +3305,26 @@
           "id": "nhandan-am-thuc",
           "title": "Nhân Dân: Buôn Ma Thuột trong danh sách điểm đến ẩm thực 2026 của National Geographic",
           "url": "https://nhandan.vn/buon-ma-thuot-diem-den-am-thuc-tot-nhat-the-gioi-post970032.html"
+        },
+        {
+          "id": "mua-gi-ve-q4",
+          "title": "Vietravel: Cà phê rang xay Buôn Ma Thuột",
+          "url": "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+        },
+        {
+          "id": "mua-gi-ve-q5",
+          "title": "Vietnam Airlines: Cà phê rang xay Buôn Ma Thuột",
+          "url": "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+        },
+        {
+          "id": "mua-gi-ve-q6",
+          "title": "Vang Danh: Bò một nắng muối kiến vàng",
+          "url": "https://www.vangdanh.com/san-pham/bo-mot-nang"
+        },
+        {
+          "id": "mua-gi-ve-q7",
+          "title": "Vexere: Mắc ca",
+          "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
         }
       ],
       "photos": [

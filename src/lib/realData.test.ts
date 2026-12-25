@@ -35,8 +35,7 @@ describe('real data: suggested plans', () => {
   it('fill every active slot without overloading any', () => {
     for (const plan of plans) {
       for (const key of activeSlotKeys(plan.days)) {
-        // Buổi trưa được để trống: lịch gợi ý chưa xếp quán trưa.
-        if (!key.endsWith('-trua')) expect(plan.slots[key]?.length, `${plan.days} ${key}`).toBeGreaterThan(0);
+        expect(plan.slots[key]?.length, `${plan.days} ${key}`).toBeGreaterThan(0);
         const load = slotLoad(plan, key, PLACES, driveMinutes);
         expect(load.overloaded, `${plan.days} ${key} ${load.usedMin}/${load.capacityMin}`).toBe(false);
       }
@@ -138,10 +137,34 @@ describe('real data: places', () => {
   const where = (f: (p: Place) => unknown) => PLACES.filter(f).map((p) => p.id).sort();
 
   it('flags unverified, hidden and roughly located places', () => {
-    expect(where((p) => p.unverified)).toEqual(['com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
+    expect(where((p) => p.unverified)).toEqual(['chu-yang-lak', 'com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
     expect(where((p) => p.hidden)).toEqual(['banh-uot-ba-tui', 'cho-dem-bmt']);
-    expect(where((p) => p.coordPrecision === 'xa')).toEqual(['com-camp', 'mo-vua-voi']);
-    expect(where((p) => p.coordPrecision === 'duong')).toEqual(['kbin-camp', 'ma-thien', 'nha-day-buon-ma-thuot']);
+    expect(where((p) => p.coordPrecision === 'xa')).toEqual([
+      'ben-nuoc-kli-a', 'buon-tong-ju', 'chu-yang-lak', 'com-camp', 'dien-gio-ea-nam', 'gom-yang-tao', 'mo-vua-voi',
+      'nha-san-co-vua-voi', 'vuon-troh-bu',
+    ]);
+    expect(where((p) => p.coordPrecision === 'duong')).toEqual([
+      'banh-canh-co-lien',
+      'bun-chia-ba-mo',
+      'bun-do-co-thuy',
+      'bun-do-hong',
+      'di-oi-2',
+      'don-ganh-homestay',
+      'kbin-camp',
+      'ks-buon-ma-thuot',
+      'lak-leo',
+      'lak-resort',
+      'ma-thien',
+      'mnga-tang-bi',
+      'nha-day-buon-ma-thuot',
+      'nha-hang-san-si',
+      'pho-kho-99',
+      'quan-le-na',
+      'quan-son-phuong',
+      'suoi-ong',
+      'thai-tri-ho-lak',
+      'zan-homestay',
+    ]);
   });
 
   it('keeps hidden places readable but out of VISIBLE_PLACES', () => {
@@ -154,14 +177,15 @@ describe('real data: places', () => {
     for (const id of added) expect(byId.has(id), id).toBe(true);
     expect(byId.get('arul-coffee')!.name).toBe('Arul House');
     expect(byId.get('aeroco-farm')!.name).toContain('Aeroco');
-    expect(byId.get('soul-roastery')!.hours).toBeUndefined();
+    expect(byId.get('soul-roastery')!.hours).toBe('07:00–18:00');
   });
 
   it('promises no bridge at Dray Nur and leaves out prices nobody confirmed', () => {
     const dray = byId.get('dray-nur')!;
     expect(dray.why).not.toMatch(/cầu/i);
     expect(dray.tips.join(' ')).toMatch(/cầu treo.*cuốn/i);
-    expect(byId.get('ho-lak')!.ticket).toBeUndefined();
+    // Giá thuyền đã được kiểm lại ngày 26/12/2026.
+    expect(byId.get('ho-lak')!.ticket).toMatch(/150\.000đ/);
     expect(byId.get('mo-vua-voi')!.ticket).toBeUndefined();
     expect(byId.get('com-camp')!.hours).toBeUndefined();
     expect(byId.get('cau-treo-buon-don')!.tips.join(' ')).toMatch(/Mộ Vua Voi/);
@@ -176,7 +200,8 @@ describe('real data: places', () => {
 
   it('keeps the full Arul address and drops the unconfirmed grill phone', () => {
     expect(byId.get('arul-coffee')!.address).toContain('(nối dài)');
-    expect(byId.get('ga-nuong-linh')!.phone).toBeUndefined();
+    // Số đã được kiểm lại ngày 25/12/2026.
+    expect(byId.get('ga-nuong-linh')!.phone).toBe('0932 514 226');
     expect(byId.get('ga-nuong-linh')!.tips.join(' ')).not.toMatch(/\d{4} \d{3}/);
     expect(byId.get('antenna-glamping')!.tips.join(' ')).not.toMatch(/gọi/i);
   });

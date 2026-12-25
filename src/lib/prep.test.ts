@@ -187,3 +187,9 @@ describe('stored range rows', () => {
     }
   });
 });
+
+describe('phone numbers alone', () => {
+  it('do not turn a place into a booking task', () => {
+    expect(ids(bookingTasks(planWith('bao-tang-dak-lak', 'lang-ca-phe-trung-nguyen')))).toHaveLength(3);
+  });
+});
