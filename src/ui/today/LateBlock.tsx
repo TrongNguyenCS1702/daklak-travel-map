@@ -2,7 +2,7 @@
 import { fmtMinutes } from '../../lib/format';
 import { consequence, type Going } from './wording';
 
-export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameOf: (id: string) => string; onDrop: (id: string) => void }) {
+export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameOf: (id: string) => string; onDrop?: (id: string) => void }) {
   const next = view.stops[view.nextIndex!];
   const { lead, rest, bad } = consequence(view, nameOf(next.id));
   const { dropToCatchUp: drop, rescues, dropGainMin } = view;
@@ -12,7 +12,7 @@ export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameO
         <b>{lead}</b>
         {rest && ` ${rest}`}
       </p>
-      {drop ? (
+      {!onDrop ? null : drop ? (
         <button type="button" onClick={() => onDrop(drop)}>
           Bỏ {nameOf(drop)}, kịp lại {fmtMinutes(dropGainMin!)}
           <small>để tới {nameOf(rescues!)} đúng giờ</small>

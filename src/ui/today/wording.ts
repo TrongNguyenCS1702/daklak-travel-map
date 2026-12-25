@@ -9,13 +9,16 @@ export type Going = Extract<TodayState, { phase: 'dang-di' }>;
 /** Trễ từ chừng này phút thì mũ đổi sang báo trễ. */
 export const LATE_FROM = 10;
 
+/** Giờ dự kiến chỉ đúng cỡ đó: hiện tròn 5 phút. */
+export const round5 = (min: number): number => Math.round(min / 5) * 5;
+
 /** Giờ về tới Buôn Ma Thuột, tính từ điểm đang ở hoặc lúc rời điểm cuối. */
 function homeAt({ stops, currentIndex, nowMin, homeMin }: Going, leftAt: number | undefined): number {
   const last = stops[stops.length - 1];
   const back = homeMin! - last.leaveMin;
   if (currentIndex !== null) {
     const at = stops[currentIndex];
-    return Math.max(nowMin, at.projectedStartMin + at.leaveMin - at.startMin) + back;
+    return round5(Math.max(nowMin, at.projectedStartMin + at.leaveMin - at.startMin) + back);
   }
   if (leftAt === undefined) return homeMin!;
   // Giờ rời ghi sau nửa đêm theo đồng hồ.
@@ -25,16 +28,20 @@ function homeAt({ stops, currentIndex, nowMin, homeMin }: Going, leftAt: number 
 export interface Cap { label: string; big: string; sub: string; long?: boolean }
 
 export function capOf(view: Going, preview: boolean, leftAt: number | undefined): Cap {
-  const { nextIndex, currentIndex, leaveByMin, lateMin, nowMin, onRoadEta, day } = view;
+  const { nextIndex, currentIndex, leaveByMin, lateMin, nowMin, onRoadEta, day, missed } = view;
   if (nextIndex === null) {
-    const label = currentIndex === null ? `Xong Ngày ${day}` : `Điểm cuối Ngày ${day}`;
+    const done = missed.length ? 'Hết điểm phía sau' : `Xong Ngày ${day}`;
+    const label = currentIndex === null ? done : `Điểm cuối Ngày ${day}`;
     return { label, big: fmtClock(homeAt(view, leftAt)), sub: 'về tới Buôn Ma Thuột' };
   }
   const leave = fmtClock(leaveByMin!);
   if (preview) return { label: 'Rời đi lúc', big: leave, sub: 'giờ xuất phát' };
-  if (onRoadEta !== null) return { label: 'Tới nơi khoảng', big: fmtClock(onRoadEta), sub: 'đang trên đường' };
+  if (onRoadEta !== null) {
+    const sub = nowMin >= onRoadEta ? 'tới rồi thì chạm ô tròn' : 'đang trên đường';
+    return { label: 'Tới nơi khoảng', big: fmtClock(round5(onRoadEta)), sub };
+  }
   if (lateMin >= LATE_FROM) {
-    return { label: 'Trễ so với lịch', big: fmtMinutes(Math.round(lateMin / 5) * 5), sub: 'nên đi ngay', long: true };
+    return { label: 'Trễ so với lịch', big: fmtMinutes(round5(lateMin)), sub: 'nên đi ngay', long: true };
   }
   if (nowMin >= leaveByMin!) return { label: 'Tới giờ rồi', big: leave, sub: 'nên đi ngay' };
   return { label: 'Rời đi lúc', big: leave, sub: `còn ${fmtMinutes(leaveByMin! - nowMin)} nữa` };
@@ -42,7 +49,7 @@ export function capOf(view: Going, preview: boolean, leftAt: number | undefined)
 
 /** Giờ tới điểm kế nếu đi đúng lịch, hoặc đi ngay khi đã trễ. */
 export const arrivalOf = (view: Going): number =>
-  view.onRoadEta ?? Math.max(view.arriveMin!, view.stops[view.nextIndex!].startMin);
+  round5(view.onRoadEta ?? Math.max(view.arriveMin!, view.stops[view.nextIndex!].startMin));
 
 export interface OpenLine { text: string; bad?: true }
 
@@ -70,7 +77,8 @@ export function openLine(view: Going, place: Place): OpenLine {
 /** Khối trễ: hậu quả. `lead` in đậm, `rest` theo sau. */
 export function consequence(view: Going, name: string): { lead: string; rest: string; bad: boolean } {
   const open = view.nextOpen;
-  const arrive = view.onRoadEta ?? view.arriveMin!;
+  // Quá giờ dự kiến mà còn trên đường thì sớm nhất là bây giờ.
+  const arrive = round5(view.onRoadEta === null ? view.arriveMin! : Math.max(view.onRoadEta, view.nowMin));
   const at = `${name} lúc ${fmtClock(arrive)}`;
   if (open?.state === 'dong') {
     const why = open.closedAllDay ? 'hôm nay đóng cửa' : open.opensAt !== undefined ? 'chưa mở cửa' : 'đã đóng cửa';

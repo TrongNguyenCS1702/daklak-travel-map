@@ -3,18 +3,17 @@ import { useEffect, useState } from 'react';
 import type { Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
 import { isCustom, removeFromPlan, type DayNumber, type Plan } from '../../lib/itinerary';
-import { readTodayRaw } from '../../lib/storage';
-import { fmtClock } from '../../lib/timeline';
-import { arrived, departFor, markDone, previewState, todayNow } from '../../lib/today';
+import { readTodayRaw, storeToday } from '../../lib/storage';
+import { arrived, cancelTrip, departFor, markDone, notYet, previewState, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
-import Icon from '../Icon';
 import Actions from './Actions';
+import Circle from './Circle';
 import Column from './Column';
 import { LATE_FROM } from './wording';
 import LateBlock from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
 import Preview from './Preview';
-import { useTodayLog } from './useTodayLog';
+import StopList from './StopList';
 import './today.css';
 
 export interface TodayViewProps {
@@ -23,6 +22,8 @@ export interface TodayViewProps {
   drive?: (a: string, b: string) => number;
   liked?: ReadonlySet<string>;
   clock?: Clock;
+  /** Lịch được gửi tới: chỉ xem, không đụng tới nhật ký của mình. */
+  readOnly?: boolean;
   onChange: (plan: Plan, label: string) => unknown;
   onOpenPlace: (id: string) => void;
   /** Mở một ngày trong Cả chuyến. */
@@ -32,16 +33,22 @@ export interface TodayViewProps {
 }
 
 export default function TodayView(props: TodayViewProps) {
-  const { plan, places, drive = driveMinutes, liked, clock = systemClock, onOpenPlace, onDay } = props;
+  const { plan, places, drive = driveMinutes, liked, clock = systemClock, onOpenPlace, onDay, readOnly = false } = props;
   const [now, refresh] = useNow(clock);
   const online = useOnline();
   const [picked, setPicked] = useState<DayNumber>(1);
   const ctx = { places, drive, liked };
-  const { state, log } = todayNow(plan, nowParts(now), readTodayRaw(), ctx);
+  const { state, log } = todayNow(plan, nowParts(now), readOnly ? null : readTodayRaw(), ctx);
   const preview = state.phase !== 'dang-di';
   const view = state.phase === 'dang-di' ? state : previewState(plan, picked, ctx);
   const clockMin = () => nowParts(clock()).min;
-  const { save, undoable } = useTodayLog(log, view, clockMin, refresh);
+  /** Xem thử và lịch được gửi thì không ghi gì. */
+  const writes = !preview && !readOnly;
+  const save = (next: TodayLog) => {
+    if (!writes || next === log) return;
+    storeToday(next);
+    refresh();
+  };
   useEffect(() => onDay?.(view.day), [view.day, onDay]);
 
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -55,21 +62,33 @@ export default function TodayView(props: TodayViewProps) {
   // Xem thử là chưa đi đâu cả.
   const current = preview || view.currentIndex === null ? null : stops[view.currentIndex];
   const next = view.nextIndex === null ? null : stops[view.nextIndex];
-  const heading = !preview && !current && next && (view.onRoadEta !== null || stops.some((s) => s.done));
-  const later = stops.filter((s) => !s.done && s !== next && s !== current);
-  const late = !preview && next && view.lateMin >= LATE_FROM;
+  const road = !preview && view.onRoadEta !== null;
+  const missed = preview ? [] : view.missed.map((i) => stops[i]);
+  const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
+  // Điểm kế đóng cửa thì phải nói ra cả khi chưa trễ.
+  const shut = view.nextOpen?.state === 'dong' && view.nextOpen.opensAt === undefined;
+  const late = !preview && next && (view.lateMin >= LATE_FROM || shut);
+  /** Điểm vừa đánh dấu xong, còn mời hoàn tác suốt ngày. */
+  const finished = writes ? [...log.done].reverse().find((id) => stops.some((s) => s.id === id)) : undefined;
 
   const circle = current
     ? { label: `Đã xong ${nameOf(current.id)}`, act: () => save(markDone(log, current.id, clockMin())) }
-    : heading
-      ? { label: `Đã tới ${nameOf(next.id)}`, act: () => save(arrived(log, clockMin(), next.driveMin)) }
+    : !preview && next
+      ? { label: `Đã tới ${nameOf(next.id)}`, act: () => save(arrived(log, next.id, clockMin(), next.driveMin)) }
       : null;
   const where = current
     ? ['Đang ở', nameOf(current.id)]
-    : heading
-      ? ['Đang tới', nameOf(next.id)]
+    : preview
+      ? ['Xuất phát từ', 'Buôn Ma Thuột']
       : next
-        ? ['Xuất phát từ', 'Buôn Ma Thuột']
+        ? [road ? 'Đang tới' : log.done.length ? 'Điểm kế' : 'Điểm đầu', nameOf(next.id)]
+        : null;
+  /** Đường lui khi trạng thái nói sai. */
+  const notThere =
+    current && view.inferred
+      ? { label: 'Chưa tới', act: () => save(notYet(log, clockMin(), current.driveMin)) }
+      : road
+        ? { label: 'Chưa đi', act: () => save(cancelTrip(log)) }
         : null;
 
   const drop = (id: string) => props.onChange(removeFromPlan(plan, id), `Đã bỏ ${nameOf(id)} khỏi Ngày ${day}.`);
@@ -82,10 +101,10 @@ export default function TodayView(props: TodayViewProps) {
           <Preview phase={state.phase} plan={plan} day={day} onDay={setPicked} onDate={props.onChange} />
         )}
         <div className="hn__da" role="status">
-          {undoable && (
+          {finished && (
             <>
-              <p>Đã xong {nameOf(undoable.id)}.</p>
-              <button type="button" onClick={undoable.undo}>
+              <p>Đã xong {nameOf(finished)}.</p>
+              <button type="button" onClick={() => save(undoDone(log, finished))}>
                 Hoàn tác
               </button>
             </>
@@ -101,13 +120,7 @@ export default function TodayView(props: TodayViewProps) {
         ) : (
           <div className="hn__luoi">
             <div className={`hn__o${where ? '' : ' hn__o--trong'}`}>
-              {circle && (
-                <button type="button" className="hn__tron" aria-label={circle.label} onClick={circle.act}>
-                  <span>
-                    <Icon name="xong" size={20} />
-                  </span>
-                </button>
-              )}
+              {writes && circle && <Circle label={circle.label} onTap={circle.act} />}
               <p>
                 {where && (
                   <>
@@ -115,6 +128,11 @@ export default function TodayView(props: TodayViewProps) {
                   </>
                 )}
               </p>
+              {writes && notThere && (
+                <button type="button" className="hn__lui" onClick={notThere.act}>
+                  {notThere.label}
+                </button>
+              )}
               <span className="hn__so">Ngày {day}</span>
             </div>
             <div className="hn__trai">
@@ -122,26 +140,9 @@ export default function TodayView(props: TodayViewProps) {
               {!online && <p className="hn__mang">Đang mất sóng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
             </div>
             <div className="hn__phai">
-              {late && <LateBlock view={view} nameOf={nameOf} onDrop={drop} />}
-              {later.length > 0 && (
-                <div className="hn__sau">
-                  <h3>Sau đó</h3>
-                  <ul>
-                    {later.map((s) => (
-                      <li key={s.id}>
-                        <time>{fmtClock(s.projectedStartMin)}</time>
-                        {placeOf(s.id) ? (
-                          <button type="button" onClick={() => onOpenPlace(s.id)}>
-                            {nameOf(s.id)}
-                          </button>
-                        ) : (
-                          <span>{nameOf(s.id)}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {late && <LateBlock view={view} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />}
+              <StopList title="Sau đó" stops={later} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
+              <StopList title="Chưa ghé" timeless stops={missed} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
             </div>
           </div>
         )}
@@ -149,8 +150,8 @@ export default function TodayView(props: TodayViewProps) {
       {stops.length > 0 && (
         <Actions
           place={next ? placeOf(next.id) : null}
-          onDepart={() => !preview && save(departFor(log, view, clockMin()))}
-          onDoneOwn={() => !preview && save(markDone(log, (current ?? next)!.id, clockMin()))}
+          onDepart={() => writes && save(departFor(log, view, clockMin()))}
+          onDoneOwn={readOnly ? undefined : () => save(markDone(log, (current ?? next)!.id, clockMin()))}
         />
       )}
     </div>

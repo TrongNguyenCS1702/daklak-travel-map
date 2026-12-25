@@ -109,3 +109,7 @@ body:has(.hn__chan) .hoantac:not(.hoantac--an) { bottom: calc(154px + env(safe-a
 [data-ngang] .cot__ten { font-size: 24px; }
 [data-ngang] .hn__chan { padding-block: 6px; }
 [data-ngang] .hn__chan .btn { min-height: 52px; }
+
+/* "Chưa đi", "Chưa tới": nút chữ cạnh tên. */
+.hn__lui { flex: none; min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.hn .hn__lui { color: var(--xanh); }

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { emptyPlan, type Plan } from '../../lib/itinerary';
 import { encodePlan } from '../../lib/shareCodec';
-import { storePlan } from '../../lib/storage';
+import { STORAGE_KEY, storePlan, TODAY_KEY } from '../../lib/storage';
 import { preloadAreas } from '../areas/lazyAreas';
 
 const map = vi.hoisted(() => ({ mounts: 0 }));
@@ -78,5 +78,39 @@ describe('getting to the Hôm nay screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xem thử màn Hôm nay' }));
     expect(window.location.hash).toBe('#/lich-trinh/hom-nay');
     expect(screen.getByText('Chưa tới ngày đi.')).toBeInTheDocument();
+  });
+});
+
+describe('leaving the screen and coming back', () => {
+  const two: Plan = { ...mine, slots: { ...mine.slots, '1-sang': ['dray-nur', 'thac-dray-sap'] } };
+
+  it('Back from a place detail puts the focus on the row it was opened from', async () => {
+    storePlan(mine);
+    render(<App clock={during} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Thác Dray Nur' }));
+    expect(window.location.hash).toBe('#/kham-pha/dray-nur');
+    window.history.back();
+    await waitFor(() => expect(window.location.hash).toBe('#/lich-trinh/hom-nay'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Thác Dray Nur' })).toHaveFocus());
+  });
+
+  it('"Bỏ" changes the stored plan and "Hoàn tác" brings it back', () => {
+    storePlan(two);
+    // 23:00 thì thác đã đóng cửa: chắc chắn có nút bỏ.
+    render(<App clock={() => new Date(2027, 0, 16, 23, 0)} />);
+    const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as Plan;
+    fireEvent.click(screen.getByRole('button', { name: /^Bỏ / }));
+    expect(stored().slots['1-sang']).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
+    expect(stored().slots['1-sang']).toEqual(two.slots['1-sang']);
+  });
+
+  it('a shared plan writes nothing to my log', () => {
+    openAt(`#p=${encodePlan(mine)}`);
+    render(<App clock={during} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hôm nay' }));
+    expect(screen.queryByRole('button', { name: /^Đã / })).toBeNull();
+    fireEvent.click(screen.getByRole('link', { name: 'Chỉ đường' }));
+    expect(localStorage.getItem(TODAY_KEY)).toBeNull();
   });
 });

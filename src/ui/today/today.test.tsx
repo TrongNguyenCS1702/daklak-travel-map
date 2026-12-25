@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addCustom, type Plan } from '../../lib/itinerary';
-import { placeUrl } from '../../lib/mapsLink';
+import { directionsUrl } from '../../lib/mapsLink';
 import { driveOf, mk, planOf } from '../../lib/planFixtures';
 import { TODAY_KEY } from '../../lib/storage';
 import TodayView from './TodayView';
@@ -27,7 +27,7 @@ const changes = vi.fn();
 const openPlace = vi.fn();
 const allTrip = vi.fn();
 
-function Screen({ start = plan, list = places }: { start?: Plan; list?: typeof places }) {
+function Screen({ start = plan, list = places, readOnly }: { start?: Plan; list?: typeof places; readOnly?: boolean }) {
   const [p, setPlan] = useState(start);
   return (
     <TodayView
@@ -35,6 +35,7 @@ function Screen({ start = plan, list = places }: { start?: Plan; list?: typeof p
       places={list}
       drive={drive}
       clock={clock}
+      readOnly={readOnly}
       onChange={(next, label) => {
         changes(next, label);
         setPlan(next);
@@ -49,6 +50,13 @@ const column = () => document.querySelector('.cot')!.textContent!;
 const here = () => document.querySelector('.hn__o')?.textContent ?? '';
 const directions = () => screen.getByRole('link', { name: 'Chỉ đường' });
 const log = () => JSON.parse(localStorage.getItem(TODAY_KEY) ?? 'null');
+const seed = (more: object = {}) => localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: [], ...more }));
+/** Đang ở Cầu treo, đã bấm "Đã tới". */
+const atA = () => seed({ at: 'a' });
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const none = (name: string | RegExp) => expect(screen.queryByRole('button', { name })).toBeNull();
+/** Ô tròn bỏ qua chạm ngay sau khi đổi nghĩa. */
+const settle = () => act(() => void vi.advanceTimersByTime(600));
 /** Bấm link rồi đợi việc ghi nhật ký (làm sau khi trình duyệt đã đi theo link). */
 const press = (el: HTMLElement) => {
   fireEvent.click(el);
@@ -72,6 +80,7 @@ afterEach(() => {
 
 describe('the column', () => {
   it('at a stop: when to leave, how long left, the next place and a real link to it', () => {
+    atA();
     render(<Screen />);
     expect(column()).toContain('Rời đi lúc8:50còn 30 phút nữa');
     expect(column()).toContain('Thác Dray');
@@ -82,14 +91,17 @@ describe('the column', () => {
     expect(here()).toContain('Cầu treo');
     expect(here()).toContain('Ngày 1');
     const link = directions();
-    expect(link).toHaveAttribute('href', placeUrl(places[1]));
+    expect(link).toHaveAttribute('href', directionsUrl(places[1]));
     expect(link).toHaveAttribute('target', '_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
     expect(screen.getByRole('link', { name: 'Gọi' })).toHaveAttribute('href', 'tel:0262123456');
     expect(screen.getByRole('list').textContent).toMatch(/11:00Quán trưa13:30Bảo tàng/);
+    none('Chưa đi');
+    none('Chưa tới');
   });
 
   it('recounts while the screen stays open', () => {
+    atA();
     render(<Screen />);
     setClock(8, 21);
     tick();
@@ -97,6 +109,7 @@ describe('the column', () => {
   });
 
   it('time to go, under ten minutes late', () => {
+    atA();
     setClock(8, 55);
     render(<Screen />);
     expect(column()).toContain('Tới giờ rồi8:50nên đi ngay');
@@ -104,19 +117,21 @@ describe('the column', () => {
   });
 
   it('late: rounds to 5, says the consequence first, then one fix that can be applied', () => {
+    atA();
     setClock(9, 23);
     render(<Screen />);
     expect(column()).toContain('Trễ so với lịch35 phútnên đi ngay');
     const box = document.querySelector('.hn__bao')!;
-    expect(box.textContent).toContain('Cứ đi tiếp thì tới Thác Dray lúc 9:43, vẫn kịp trước giờ đóng cửa 17:00.');
+    expect(box.textContent).toContain('Cứ đi tiếp thì tới Thác Dray lúc 9:45, vẫn kịp trước giờ đóng cửa 17:00.');
     expect(box).not.toHaveClass('hn__bao--nang');
-    fireEvent.click(screen.getByRole('button', { name: /^Bỏ Thác Dray, kịp lại \d+ phút/ }));
+    fireEvent.click(button(/^Bỏ Thác Dray, kịp lại \d+ phút/));
     expect(screen.queryByText('Trễ so với lịch')).toBeNull();
     expect(changes).toHaveBeenCalledWith(expect.anything(), 'Đã bỏ Thác Dray khỏi Ngày 1.');
     expect(changes.mock.calls[0][0].slots['1-sang']).toEqual(['a']);
   });
 
   it('late enough to find it closed', () => {
+    atA();
     setClock(9, 25);
     render(<Screen list={places.map((p) => (p.id === 'b' ? { ...p, open: open('09:30') } : p))} />);
     const box = document.querySelector('.hn__bao')!;
@@ -124,68 +139,150 @@ describe('the column', () => {
     expect(box).toHaveClass('hn__bao--nang');
     // Không nói hai lần, và vẫn có lối ra.
     expect(column()).not.toContain('đã đóng cửa');
-    expect(screen.getByRole('button', { name: /^Bỏ Thác Dray/ })).toBeInTheDocument();
+    expect(button(/^Bỏ Thác Dray/)).toBeInTheDocument();
   });
 
-  it('closed with nothing to catch up on: offers to skip that place', () => {
-    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a', 'm', 'c'], leftAt: 1075 }));
-    setClock(18, 0);
-    render(<Screen />);
-    fireEvent.click(screen.getByRole('button', { name: 'Bỏ Thác Dray' }));
+  it('on time but the next place will be shut: still offers to skip it', () => {
+    atA();
+    render(<Screen list={places.map((p) => (p.id === 'b' ? { ...p, open: open('09:00') } : p))} />);
+    expect(column()).toContain('Rời đi lúc');
+    fireEvent.click(button('Bỏ Thác Dray'));
     expect(changes).toHaveBeenCalledWith(expect.anything(), 'Đã bỏ Thác Dray khỏi Ngày 1.');
   });
 
-  it('after Chỉ đường: on the road, undoable, then there', () => {
+  it('not yet gone: the first stop stays ahead, late by real time, with "Đã tới"', () => {
+    setClock(8, 0);
+    render(<Screen />);
+    expect(column()).toContain('Trễ so với lịch30 phútnên đi ngay');
+    expect(here()).toContain('Điểm đầu');
+    expect(here()).toContain('Cầu treo');
+    expect(directions()).toHaveAttribute('href', directionsUrl(places[0]));
+    none('Chưa đi');
+    fireEvent.click(button('Đã tới Cầu treo'));
+    expect(log()).toMatchObject({ done: [], at: 'a' });
+    expect(here()).toContain('Đang ở');
+  });
+
+  it('on the road: stays "Đang tới" past the arrival time, the button reopens the same map', () => {
+    setClock(7, 30);
+    render(<Screen />);
+    press(directions());
+    expect(log()).toEqual({ date: '2027-01-16', done: [], to: 'a', leftAt: 450 });
+    expect(column()).toContain('Tới nơi khoảng7:50đang trên đường');
+    setClock(7, 55);
+    tick();
+    expect(column()).toContain('Tới nơi khoảng7:50tới rồi thì chạm ô tròn');
+    expect(here()).toContain('Đang tới');
+    expect(directions()).toHaveAttribute('href', directionsUrl(places[0]));
+    // Hai mươi phút sau giờ tới thì coi như đã tới, và nói lại được.
+    setClock(8, 10);
+    tick();
+    expect(here()).toContain('Đang ở');
+    fireEvent.click(button('Chưa tới'));
+    expect(here()).toContain('Đang tới');
+    expect(column()).toContain('Tới nơi khoảng8:20đang trên đường');
+  });
+
+  it('rounds the arrival time to 5 minutes', () => {
+    setClock(7, 33);
+    render(<Screen />);
+    press(directions());
+    expect(column()).toContain('Tới nơi khoảng7:55');
+    expect(column()).toContain('tới khoảng 7:55');
+  });
+
+  it('pressing Chỉ đường far too early only opens the map', () => {
+    setClock(6, 30);
+    render(<Screen />);
+    press(directions());
+    expect(log()).toBeNull();
+  });
+
+  it('after Chỉ đường: the stop is done, "Chưa đi" takes it back', () => {
+    atA();
     render(<Screen />);
     press(directions());
     expect(column()).toContain('Tới nơi khoảng8:40đang trên đường');
     expect(here()).toContain('Đang tới');
-    expect(screen.getByRole('button', { name: 'Đã tới Thác Dray' })).toBeInTheDocument();
-    expect(log()).toEqual({ date: '2027-01-16', done: ['a'], leftAt: 500 });
+    expect(button('Đã tới Thác Dray')).toBeInTheDocument();
+    expect(log()).toEqual({ date: '2027-01-16', done: ['a'], from: 'a', to: 'b', leftAt: 500 });
     expect(screen.getByText('Đã xong Cầu treo.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
-    expect(log().done).toEqual([]);
-    expect(here()).toContain('Cầu treo');
+    fireEvent.click(button('Chưa đi'));
+    expect(log()).toEqual({ date: '2027-01-16', done: [], at: 'a' });
+    expect(here()).toContain('Đang ở');
     expect(column()).toContain('Rời đi lúc');
-
-    press(directions());
-    setClock(8, 41);
-    tick();
-    expect(here()).toContain('Đang ở');
-    expect(here()).toContain('Thác Dray');
-    expect(column()).toContain('Quán trưa');
   });
 
-  it('still offers to undo after the page was reloaded', () => {
-    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a'], leftAt: 495 }));
+  it('"Hoàn tác" for the stop just finished stays all day, and after a reload', () => {
+    seed({ done: ['a'], leftAt: 495 });
+    setClock(20, 0);
     render(<Screen />);
-    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
-    expect(log().done).toEqual([]);
+    fireEvent.click(button('Hoàn tác'));
+    expect(log()).toEqual({ date: '2027-01-16', done: [], at: 'a' });
     expect(here()).toContain('Đang ở');
     expect(here()).toContain('Cầu treo');
   });
 
-  it('the circle marks the stop done, and "Đã tới" ends the drive', () => {
+  it('ignores a second tap on the circle right after it changed meaning', () => {
+    atA();
     render(<Screen />);
-    fireEvent.click(screen.getByRole('button', { name: 'Đã xong Cầu treo' }));
-    expect(log().done).toEqual(['a']);
-    fireEvent.click(screen.getByRole('button', { name: 'Đã tới Thác Dray' }));
+    fireEvent.click(button('Đã xong Cầu treo'));
+    expect(here()).toContain('Điểm kế');
+    fireEvent.click(button('Đã tới Thác Dray'));
+    expect(log().at).toBeUndefined();
+    settle();
+    fireEvent.click(button('Đã tới Thác Dray'));
+    expect(log().at).toBe('b');
     expect(here()).toContain('Đang ở');
-    expect(here()).toContain('Thác Dray');
   });
 
   it('keeps working when the device refuses to save', () => {
+    atA();
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('private mode');
     });
     render(<Screen />);
-    fireEvent.click(screen.getByRole('button', { name: 'Đã xong Cầu treo' }));
-    expect(here()).toContain('Đang tới');
+    fireEvent.click(button('Đã xong Cầu treo'));
+    expect(here()).toContain('Điểm kế');
     vi.restoreAllMocks();
     // Lưu được lại thì bản nhớ tạm không còn lấn bản đã lưu.
-    fireEvent.click(screen.getByRole('button', { name: 'Đã tới Thác Dray' }));
+    settle();
+    fireEvent.click(button('Đã tới Thác Dray'));
     expect(log().done).toEqual(['a']);
+  });
+
+  it('lists what I passed by under "Chưa ghé", and does not call the day finished', () => {
+    seed({ done: ['c'], leftAt: 870 });
+    setClock(14, 35);
+    render(<Screen />);
+    expect(column()).toContain('Hết điểm phía sau');
+    expect(column()).not.toContain('Xong Ngày');
+    expect(column()).toContain('Còn 3 điểm chưa ghé');
+    expect(screen.getByRole('heading', { name: 'Chưa ghé' })).toBeInTheDocument();
+    fireEvent.click(button('Quán trưa'));
+    expect(openPlace).toHaveBeenCalledWith('m');
+  });
+
+  it('adding a stop before where I am does not move me', () => {
+    seed({ done: ['a'], at: 'b' });
+    setClock(9, 30);
+    const edited = planOf({ ...plan.slots, '1-sang': ['a', 'd', 'b'], '2-sang': [] }, 2, { startDate: '2027-01-16' });
+    render(<Screen start={edited} />);
+    expect(here()).toContain('Thác Dray');
+    expect(column()).toContain('Quán trưa');
+    expect(document.querySelector('.hn__phai')!.textContent).toMatch(/Chưa ghé.*Hồ Lắk/);
+  });
+
+  it('a received plan is only looked at: no circle, nothing written, directions still open', () => {
+    seed({ at: 'a' });
+    const before = localStorage.getItem(TODAY_KEY);
+    setClock(9, 25);
+    render(<Screen readOnly />);
+    none(/^Đã /);
+    none(/^Bỏ /);
+    press(directions());
+    expect(localStorage.getItem(TODAY_KEY)).toBe(before);
   });
 
   it('an item of my own: the main button moves on instead of navigating', () => {
@@ -193,29 +290,32 @@ describe('the column', () => {
       title: 'Ghé nhà bạn',
       durationMin: 60,
     });
+    atA();
     render(<Screen start={own} />);
     expect(column()).toContain('Ghé nhà bạn');
     expect(column()).not.toContain('Lái 0');
     expect(screen.queryByRole('link', { name: 'Chỉ đường' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Xong, xem điểm kế tiếp' }));
+    fireEvent.click(button('Xong, xem điểm kế tiếp'));
     expect(here()).toContain('Ghé nhà bạn');
+    fireEvent.click(button('Xong, xem điểm kế tiếp'));
     expect(column()).toContain('Bảo tàng');
     expect(directions()).toBeInTheDocument();
   });
 
   it('out of stops: home time, tomorrow, and directions home', () => {
-    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a', 'b', 'm', 'c'], leftAt: 870 }));
+    seed({ done: ['a', 'b', 'm', 'c'], leftAt: 870 });
     setClock(14, 35);
     render(<Screen />);
     expect(column()).toContain('Xong Ngày 114:50về tới Buôn Ma Thuột');
     expect(column()).toContain('Mai rời đi lúc 7:30, đi Hồ Lắk.');
     const home = screen.getByRole('link', { name: 'Chỉ đường về' });
     expect(home.getAttribute('href')).toContain('/maps/dir/?api=1&destination=12.6676,108.0381');
+    expect(home.getAttribute('href')).toContain('dir_action=navigate');
     expect(screen.queryByRole('link', { name: 'Gọi' })).toBeNull();
   });
 
   it('at the last stop: the way home marks it done', () => {
-    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a', 'b', 'm'], leftAt: 720 }));
+    seed({ done: ['a', 'b', 'm'], at: 'c' });
     setClock(14, 0);
     render(<Screen />);
     expect(here()).toContain('Bảo tàng');
@@ -223,15 +323,17 @@ describe('the column', () => {
     expect(log().done).toEqual(['a', 'b', 'm', 'c']);
   });
 
-  it('after midnight still shows the previous day and writes to its log', () => {
+  it('after midnight still shows the previous day, its heading and its arrival', () => {
     const late = planOf({ '1-toi': ['a', 'b', 'c'] }, 2, { startDate: '2027-01-16' });
-    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a'], leftAt: 1430 }));
-    setClock(0, 30, 17);
+    seed({ done: ['a'], to: 'b', from: 'a', leftAt: 1430 });
+    setClock(0, 0, 17);
     render(<Screen start={late} />);
     expect(here()).toContain('Ngày 1');
-    fireEvent.click(screen.getByRole('button', { name: 'Đã xong Thác Dray' }));
-    expect(log()).toEqual({ date: '2027-01-16', done: ['a', 'b'], leftAt: 30 });
     expect(here()).toContain('Đang tới');
+    expect(column()).toContain('Tới nơi khoảng0:10');
+    fireEvent.click(button('Đã tới Thác Dray'));
+    expect(log()).toEqual({ date: '2027-01-16', done: ['a'], at: 'b', leftAt: -20 });
+    expect(here()).toContain('Đang ở');
   });
 
   it('opens a place from the column', () => {
@@ -248,7 +350,7 @@ describe('outside the trip and other edges', () => {
     expect(screen.getByText('Chưa tới ngày đi.')).toBeInTheDocument();
     expect(screen.getByText(/Đang xem thử Ngày 1\./)).toBeInTheDocument();
     expect(column()).toContain('Rời đi lúc7:30giờ xuất phát');
-    expect(screen.queryByRole('button', { name: /^Đã / })).toBeNull();
+    none(/^Đã /);
     press(directions());
     expect(log()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Ngày 2' }));

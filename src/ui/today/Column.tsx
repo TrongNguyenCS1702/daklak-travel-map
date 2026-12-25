@@ -34,7 +34,7 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
           <>
             <h3 className="cot__ten">
               {place ? (
-                <button type="button" onClick={() => onOpenPlace(next.id)}>
+                <button type="button" data-today={next.id} onClick={() => onOpenPlace(next.id)}>
                   {place.name}
                 </button>
               ) : (
@@ -55,11 +55,14 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
             )}
           </>
         ) : (
-          <p>
-            {tomorrow
-              ? `Mai rời đi lúc ${fmtClock(tomorrow.leaveMin)}, đi ${nameOf(tomorrow.firstId)}.`
-              : 'Hết lịch của chuyến đi.'}
-          </p>
+          <>
+            {view.missed.length > 0 && <p className="cot__sot">Còn {view.missed.length} điểm chưa ghé, xem bên dưới.</p>}
+            <p>
+              {tomorrow
+                ? `Mai rời đi lúc ${fmtClock(tomorrow.leaveMin)}, đi ${nameOf(tomorrow.firstId)}.`
+                : 'Hết lịch của chuyến đi.'}
+            </p>
+          </>
         )}
       </div>
     </section>

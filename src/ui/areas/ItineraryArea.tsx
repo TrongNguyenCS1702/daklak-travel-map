@@ -29,6 +29,7 @@ export default function ItineraryArea({ today, clock = systemClock, onToday, onA
           drive={props.drive}
           liked={todayLiked}
           clock={clock}
+          readOnly={props.readOnly}
           onChange={props.onChange}
           onOpenPlace={props.onOpenPlace}
           onAllTrip={onAllTrip}
