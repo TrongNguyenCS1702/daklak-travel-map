@@ -1,19 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Slot } from '../../data/types';
+import type { DayView } from '../../lib/dayView';
 import { fmtMinutes } from '../../lib/format';
 import { addCustom, MAX_CUSTOM, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
-import { fmtClock, SLOT_START, slotStart, slotTimeline } from '../../lib/timeline';
+import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
 import { slotText, SLOT_NAME } from '../explore/planText';
 import Icon from '../Icon';
 import { useBoard } from './board';
 import CustomItemForm from './CustomItemForm';
+import GapBlock from './GapBlock';
+import ItemWarnings from './ItemWarnings';
 import LunchLink from './LunchLink';
 import PlanItem from './PlanItem';
+import { OverWarning } from './Warning';
 
 const TITLE: Record<Slot, string> = { sang: 'Sáng', trua: 'Trưa', chieu: 'Chiều', toi: 'Tối' };
 
-export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; orders: Map<string, number> }) {
-  const { plan, places, byId, drive, edit, drag } = useBoard();
+export interface SlotBlockProps {
+  slotKey: SlotKey;
+  orders: Map<string, number>;
+  view: DayView;
+  /** Khối gợi ý của buổi này đang mở; `near` là đang bày quán gần. */
+  open: boolean;
+  near: boolean;
+  onOpen: (open: boolean, near?: boolean) => void;
+}
+
+export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }: SlotBlockProps) {
+  const { plan, places, byId, drive, edit, drag, readOnly } = useBoard();
   const [adding, setAdding] = useState(false);
   const [full, setFull] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -30,42 +44,77 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
   const over = load.usedMin - load.capacityMin;
   const from = slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
-  const emptyNoon = slot === 'trua' && times.length === 0;
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
   const before = target === null ? undefined : others[target]?.id;
   const nameOf = (id: string) => (id === 'bmt' ? 'Buôn Ma Thuột' : (byId.get(id)?.name ?? id));
+  const tooLong = view.warnings.find((w) => w.kind === 'qua-gio' && w.slot === slotKey);
+  const minor = tooLong?.kind === 'qua-gio' && tooLong.minor;
+  const hungry = view.hungry === slotKey;
+  const gap = readOnly ? undefined : view.gaps.get(slotKey);
+  const nearList = near && !readOnly && view.near.length ? view.near : undefined;
+  const shown = open && !!(gap || nearList);
+
+  // Nút thêm việc riêng đổi dáng theo chỗ nó đứng.
+  const ownLabel = shown
+    ? slot === 'trua'
+      ? `Thêm quán ${gap?.ideas.length || nearList ? 'khác ' : ''}hoặc việc riêng`
+      : 'Thêm việc riêng'
+    : gap?.ideas.length
+      ? 'Việc riêng'
+      : times.length
+        ? 'Thêm việc riêng'
+        : 'Thêm quán ăn hoặc việc riêng';
+  const quiet = shown || times.length > 0 || !!gap?.ideas.length;
+
+  const addOwn = adding ? (
+    <CustomItemForm
+      submitLabel="Thêm"
+      error={full && Object.keys(plan.custom).length >= MAX_CUSTOM ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
+      onCancel={() => {
+        setAdding(false);
+        setFull(false);
+      }}
+      onSubmit={(item) => {
+        const next = addCustom(plan, slotKey, item);
+        // Không thêm được (đầy, hoặc đang chỉ xem) thì giữ nguyên chữ đã gõ.
+        if (next === plan) return setFull(true);
+        if (edit(next, `Đã thêm ${item.title.trim()} vào ${slotText(slotKey)}.`)) setAdding(false);
+      }}
+    />
+  ) : (
+    <button
+      type="button"
+      ref={addButton}
+      className={quiet ? 'nut-chu buoi__them' : 'buoi__trong buoi__them'}
+      aria-label={ownLabel === 'Việc riêng' ? 'Thêm việc riêng' : undefined}
+      onClick={() => setAdding(true)}
+    >
+      {ownLabel !== 'Việc riêng' && <Icon name="cong" size={20} />}
+      {ownLabel}
+    </button>
+  );
 
   return (
     // Cả khối buổi là chỗ thả, để thả lên tên buổi hay nút bên dưới vẫn vào buổi đó.
     <div className="buoi" data-drop={slotKey}>
-      <div className={`buoi__dau${emptyNoon ? ' buoi__dau--trong' : ''}`}>
+      <div className="buoi__dau">
         <h4>{TITLE[slot]}</h4>
-        {emptyNoon ? (
-          <>
-            {/* Sáng kéo quá 13:30 thì không còn giờ kết thúc để nói. */}
-            <span>
-              {from < SLOT_START.chieu ? `trống từ ${fmtClock(from)} đến ${fmtClock(SLOT_START.chieu)}` : `từ ${fmtClock(from)}, trống`}
-            </span>
+        <span>từ {fmtClock(from)}</span>
+        <span className="buoi__con">
+          {times.length === 0 ? 'trống' : minor ? 'sát giờ' : over > 0 ? '' : over === 0 ? 'vừa đủ giờ' : `còn ${fmtMinutes(-over)}`}
+        </span>
+        {hungry &&
+          (view.near.length && !readOnly ? (
+            <button type="button" className="nut-chu buoi__an" aria-expanded={open && near} onClick={() => onOpen(!(open && near), true)}>
+              Ăn gì gần đây
+            </button>
+          ) : (
             <LunchLink />
-          </>
-        ) : (
-          <>
-            <span>từ {fmtClock(from)}</span>
-            <span className="buoi__con">
-              {times.length === 0 ? 'trống' : over > 0 ? '' : `còn ${fmtMinutes(-over)}`}
-            </span>
-          </>
-        )}
+          ))}
       </div>
-      {over > 0 && (
-        <p className="buoi__qua">
-          <Icon name="dong-ho" size={18} />
-          <span>
-            <b>Buổi này hơi dày: quá {fmtMinutes(over)}.</b> Chơi và lái hết {fmtMinutes(load.usedMin)}, buổi{' '}
-            {SLOT_NAME[slot]} chỉ có {fmtMinutes(load.capacityMin)}.
-          </span>
-        </p>
+      {tooLong?.kind === 'qua-gio' && !tooLong.minor && (
+        <OverWarning warning={tooLong} day={day} detail={`Chơi và lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
       )}
       <ul
         className={`buoi__ds buoi__ds--${day}${target !== null ? ' buoi__ds--tha' : ''}${target !== null && !before ? ' buoi__ds--cuoi' : ''}`}
@@ -82,32 +131,13 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
               order={orders.get(t.id)}
               drive={leg && leg.minutes > 0 ? `${leg.minutes} phút lái từ ${nameOf(leg.from)}` : undefined}
               dropBefore={before === t.id}
+              warnings={<ItemWarnings id={t.id} day={day} view={view} />}
             />
           );
         })}
       </ul>
+      <GapBlock day={day} gap={gap} near={nearList} open={shown} onOpen={(next) => onOpen(next)} addOwn={addOwn} />
       {home && home.minutes > 0 && <p className="buoi__ve">{home.minutes} phút lái về Buôn Ma Thuột</p>}
-      {adding ? (
-        <CustomItemForm
-          submitLabel="Thêm"
-          error={full && Object.keys(plan.custom).length >= MAX_CUSTOM ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
-          onCancel={() => {
-            setAdding(false);
-            setFull(false);
-          }}
-          onSubmit={(item) => {
-            const next = addCustom(plan, slotKey, item);
-            // Không thêm được (đầy, hoặc đang chỉ xem) thì giữ nguyên chữ đã gõ.
-            if (next === plan) return setFull(true);
-            if (edit(next, `Đã thêm ${item.title.trim()} vào ${slotText(slotKey)}.`)) setAdding(false);
-          }}
-        />
-      ) : (
-        <button type="button" ref={addButton} className={times.length ? 'nut-chu buoi__them' : 'buoi__trong'} onClick={() => setAdding(true)}>
-          <Icon name="cong" size={20} />
-          {times.length ? 'Thêm việc riêng' : 'Thêm quán ăn hoặc việc riêng'}
-        </button>
-      )}
     </div>
   );
 }

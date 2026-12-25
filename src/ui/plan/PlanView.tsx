@@ -23,11 +23,10 @@ import { BoardContext, dayCount, daysText, itemName, movedText, planSize, remove
 import DayColumn from './DayColumn';
 import DayTabs from './DayTabs';
 import PlanHeader from './PlanHeader';
-import PlanItem from './PlanItem';
 import SuggestButton from './SuggestButton';
-import ThumbCredits from './ThumbCredits';
 import TrialBanner from './TrialBanner';
 import { useDragItem, type DropTarget } from './useDragItem';
+import Unscheduled from './Unscheduled';
 import './plan.css';
 
 /** Màn từ cỡ này thì mở sẵn các ngày cạnh nhau. */
@@ -54,8 +53,10 @@ export interface PlanViewProps {
   onUndo?: () => void;
   /** Đang bày các ngày cạnh nhau hay một ngày. */
   onWide?: (wide: boolean) => void;
-  /** Sang Chuẩn bị để chọn ngày đi. */
-  onPickDate?: () => void;
+  /** Lịch được gửi tới, chưa nhận: chỉ xem, không gợi ý, không nút sửa. */
+  readOnly?: boolean;
+  /** Điểm đã thả tim. */
+  liked?: ReadonlySet<string>;
   /** Mở một mục Cẩm nang. */
   onOpenGuide?: (id: 'an-gi') => void;
   /** Câu báo cho việc không đổi gì. */
@@ -65,12 +66,16 @@ export interface PlanViewProps {
   shareBase?: () => string;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 const here = () => `${window.location.origin}${window.location.pathname}`;
 
 export default function PlanView(props: PlanViewProps) {
-  const { plan, places, drive = driveMinutes, suggested = DEFAULT_PLANS, trial, desktop, onDay } = props;
+  const { plan, places, drive = driveMinutes, suggested = DEFAULT_PLANS, trial, desktop, onDay, readOnly = false, liked = NONE } = props;
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [swapId, setSwapId] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
   const [picking, setPicking] = useState<Place | null>(null);
   const [expanded, setExpanded] = useState(() => window.innerWidth >= WIDE_FROM);
   const root = useRef<HTMLDivElement>(null);
@@ -106,6 +111,14 @@ export default function PlanView(props: PlanViewProps) {
     if (!from || !edit(removeFromPlan(plan, id), removedText(itemName(plan, byId, id), from))) return;
     setOpenId(null);
     focusNext.current = `[data-drop="${from}"] :is(.buoi__them, .buoi__trong, [data-handle])`;
+  };
+  const add = (id: string, next: Plan, label: string) => {
+    if (!edit(next, label)) return;
+    setOpenId(null);
+    setSwapId(null);
+    setAdded(id);
+    follow(id, next);
+    focusNext.current = `[data-item="${id}"] button.dong__ten`;
   };
   const drop = (id: string, to: DropTarget) => {
     const now = latest.current;
@@ -155,6 +168,14 @@ export default function PlanView(props: PlanViewProps) {
       const place = byId.get(id);
       if (place && !place.hidden) props.onFocusPlace?.(id);
     },
+    add,
+    added,
+    swapId,
+    setSwapId,
+    focusAfter: (selector) => (focusNext.current = selector),
+    liked,
+    readOnly,
+    canFix: !readOnly && !trial,
     pickSlot: setPicking,
     openId,
     setOpenId,
@@ -180,7 +201,7 @@ export default function PlanView(props: PlanViewProps) {
           onDays={changeDays}
           undoLabel={props.undoLabel ?? null}
           onUndo={() => props.onUndo?.()}
-          onPickDate={() => props.onPickDate?.()}
+          onDate={(next, label) => edit(next, label)}
           shareBase={props.shareBase ?? here}
         />
         {trial && <TrialBanner onAccept={leaveTo(props.onAccept)} onStartEmpty={leaveTo(props.onStartEmpty)} />}
@@ -197,20 +218,7 @@ export default function PlanView(props: PlanViewProps) {
             <DayColumn key={d} day={d} />
           ))}
         </div>
-        {(plan.unscheduled.length > 0 || drag) && (
-          <section className="ngay ngay--0" data-drop="unscheduled">
-            <div className="ngay__dau">
-              <h3>Chưa xếp</h3>
-            </div>
-            <ul className={`buoi__ds${drag?.target?.slot === 'unscheduled' ? ' buoi__ds--tha' : ''}`}>
-              {plan.unscheduled.map((id) => (
-                <PlanItem key={id} id={id} />
-              ))}
-              {plan.unscheduled.length === 0 && <li className="ngay__ghi">Thả vào đây để tạm cất.</li>}
-            </ul>
-            <ThumbCredits ids={plan.unscheduled} />
-          </section>
-        )}
+        <Unscheduled />
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
         <p className="sr-only" role="status" data-testid="keo-bao">
           {dragText}

@@ -12,7 +12,7 @@ import { itemName, useBoard } from './board';
 const AXIS_END = 1290;
 /** Ngày nửa buổi hết sau buổi trưa. */
 const HALF_END = 810;
-const MARKS: [string, number][] = [['Sáng', 450], ['Chiều', 810], ['Tối', 1080]];
+const MARKS: [string, number][] = [['Sáng', 450], ['Trưa', 660], ['Chiều', 810], ['Tối', 1080]];
 
 export interface DayTabsProps {
   days: DayNumber[];
@@ -47,7 +47,8 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
         // Đường về nằm ở buổi cuối cùng có điểm.
         const home = slots.flatMap((s) => s.load.legs).find((l) => l.to === 'bmt')?.minutes ?? 0;
         const end = (times[times.length - 1]?.leaveMin ?? 0) + home;
-        const over = slots.some((s) => s.load.overloaded);
+        // Quá dưới 15 phút chỉ là sát giờ, không tô đỏ.
+        const over = slots.some((s) => s.load.usedMin - s.load.capacityMin >= 15);
         const label = times.length
           ? `${dayLabel(plan, day)}, ${times.length} điểm, từ ${fmtClock(plan.dayStart?.[day] ?? DEFAULT_DAY_START)} tới ${fmtClock(end)}${over ? ', có buổi quá giờ' : ''}`
           : `${dayLabel(plan, day)}, trống`;
@@ -75,7 +76,7 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
               {slots.map((s) => {
                 const stop = s.times[s.times.length - 1]?.leaveMin;
                 return (
-                  s.load.overloaded &&
+                  s.load.usedMin - s.load.capacityMin >= 15 &&
                   stop !== undefined && (
                     <i key={s.k} className="qua" style={box(stop - (s.load.usedMin - s.load.capacityMin), stop)} />
                   )

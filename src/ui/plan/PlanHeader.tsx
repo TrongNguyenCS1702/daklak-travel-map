@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { DayLength, Plan } from '../../lib/itinerary';
 import { shareLink } from '../../lib/planLink';
+import { parseDate, shortDate, tripRange } from '../../lib/tripDate';
 import Icon from '../Icon';
 import { daysText, planSize } from './board';
 
@@ -12,17 +13,24 @@ export interface PlanHeaderProps {
   expanded: boolean;
   onExpand: () => void;
   onDays: (days: DayLength) => void;
+  /** Đổi ngày đi. Trả về false nếu lịch không được đổi. */
+  onDate: (plan: Plan, label: string) => boolean;
   undoLabel: string | null;
   onUndo: () => void;
-  onPickDate: () => void;
   shareBase: () => string;
 }
 
-/** Tên màn, độ dài chuyến, chia sẻ, mở rộng. */
-export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, undoLabel, onUndo, onPickDate, shareBase }: PlanHeaderProps) {
+/** Tên màn, ngày đi và độ dài chuyến, hoàn tác, chia sẻ, mở rộng. */
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, onDate, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
+  const [panel, setPanel] = useState<'ngay' | 'gui' | null>(null);
+  // Ô giữ chữ riêng: lúc đang gõ dở năm thì chưa ghi vào lịch.
+  const [date, setDate] = useState(plan.startDate ?? '');
+  useEffect(() => setDate(plan.startDate ?? ''), [plan.startDate]);
   const title = useRef<HTMLHeadingElement>(null);
+  const dayButton = useRef<HTMLButtonElement>(null);
+  const shareButton = useRef<HTMLButtonElement>(null);
   const undid = useRef(false);
   // Link và câu báo là của lịch cũ: lịch đổi thì bỏ.
   useEffect(() => {
@@ -36,6 +44,8 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
   }, [undoLabel]);
 
   const share = async () => {
+    setPanel(null);
+    shareButton.current?.focus();
     const link = shareLink(shareBase(), plan);
     setUrl('');
     if (typeof navigator.share === 'function') {
@@ -56,34 +66,38 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
     }
   };
 
+  const pickDate = (value: string) => {
+    setDate(value);
+    const picked = parseDate(value);
+    let taken = true;
+    if (picked && value !== plan.startDate) taken = onDate({ ...plan, startDate: value }, `Đã chọn ngày đi ${shortDate(picked)}.`);
+    if (!value && plan.startDate) {
+      const next = { ...plan };
+      delete next.startDate;
+      taken = onDate(next, 'Đã bỏ ngày đi.');
+    }
+    if (!taken) setDate(plan.startDate ?? '');
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !panel) return;
+    (panel === 'ngay' ? dayButton : shareButton).current?.focus();
+    setPanel(null);
+  };
+  const toggle = (which: 'ngay' | 'gui') => setPanel((p) => (p === which ? null : which));
+  const range = tripRange(plan);
+  const trip = range ? (desktop ? `${range}, ${daysText(plan.days)}` : range) : daysText(plan.days);
+
   return (
-    <>
+    <div onKeyDown={onKeyDown}>
       <div className="plan__dau">
         <h2 ref={title} tabIndex={-1}>
           Lịch trình
         </h2>
-        {desktop ? (
-          <div className="doan" role="group" aria-label="Độ dài chuyến đi">
-            {LENGTHS.map((n) => (
-              <button key={n} type="button" aria-pressed={plan.days === n} onClick={() => onDays(n)}>
-                {daysText(n)}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <select
-            className="plan__ngay-chon"
-            aria-label="Độ dài chuyến đi"
-            value={plan.days}
-            onChange={(e) => onDays(Number(e.target.value) as DayLength)}
-          >
-            {LENGTHS.map((n) => (
-              <option key={n} value={n}>
-                {daysText(n)}
-              </option>
-            ))}
-          </select>
-        )}
+        <button type="button" ref={dayButton} className="nut-chu plan__ngay-nut" aria-expanded={panel === 'ngay'} aria-label={`Ngày đi và số ngày: ${trip}`} onClick={() => toggle('ngay')}>
+          {trip}
+          <Icon name="xuong" size={16} />
+        </button>
         <span className="plan__cach" />
         {/* Còn đó khi câu báo đã tắt: điện thoại không có Ctrl+Z. */}
         <button
@@ -102,7 +116,7 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           </svg>
           {desktop && <span>Hoàn tác</span>}
         </button>
-        <button type="button" className="nut-chu" onClick={share} disabled={planSize(plan) === 0}>
+        <button type="button" ref={shareButton} className="nut-chu" aria-expanded={panel === 'gui'} onClick={() => toggle('gui')} disabled={planSize(plan) === 0}>
           <Icon name="chia-se" size={20} />
           <span className={desktop ? undefined : 'sr-only'}>Chia sẻ</span>
         </button>
@@ -113,32 +127,46 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           </button>
         )}
       </div>
-      <div className="plan__phu">
-        {!plan.startDate && (
-          <a
-            className="plan__chon-ngay"
-            href="#/chuan-bi"
-            onClick={(e) => {
-              if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-              e.preventDefault();
-              onPickDate();
+      {panel === 'ngay' && (
+        <div className="plan__bang">
+          <label className="plan__bang-o">
+            Ngày đi
+            <input type="date" value={date} onChange={(e) => pickDate(e.target.value)} />
+          </label>
+          <div className="doan" role="group" aria-label="Độ dài chuyến đi">
+            {LENGTHS.map((n) => (
+              <button key={n} type="button" aria-pressed={plan.days === n} onClick={() => onDays(n)}>
+                {daysText(n)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {panel === 'gui' && (
+        <div className="plan__bang">
+          <button type="button" className="nut-nho" onClick={share}>
+            <Icon name="chia-se" size={20} />
+            Gửi link
+          </button>
+          <button
+            type="button"
+            className="nut-nho"
+            onClick={() => {
+              setPanel(null);
+              window.print();
             }}
           >
-            Chọn ngày đi
-          </a>
-        )}
-        {planSize(plan) > 0 && (
-          <button type="button" className="nut-chu plan__in" onClick={() => window.print()}>
+            <Icon name="in" size={20} />
             In lịch trình
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <div className="plan__bao" role="status">
         {status && <p>{status}</p>}
       </div>
       {url && (
         <input className="plan__link" readOnly value={url} aria-label="Link chia sẻ" onFocus={(e) => e.currentTarget.select()} />
       )}
-    </>
+    </div>
   );
 }

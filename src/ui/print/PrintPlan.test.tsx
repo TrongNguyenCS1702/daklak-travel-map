@@ -74,19 +74,21 @@ describe('PrintPlan', () => {
 describe('"In lịch trình"', () => {
   const header = (p: Plan) => (
     <PlanHeader plan={p} desktop={false} expanded={false} onExpand={() => {}} onDays={() => {}} undoLabel={null}
-      onUndo={() => {}} onPickDate={() => {}} shareBase={() => 'x'} />
+      onUndo={() => {}} onDate={() => true} shareBase={() => 'x'} />
   );
 
   it('opens the print dialog', () => {
     const print = vi.fn();
     window.print = print;
     render(header(plan));
+    fireEvent.click(screen.getByRole('button', { name: 'Chia sẻ' }));
     fireEvent.click(screen.getByRole('button', { name: 'In lịch trình' }));
     expect(print).toHaveBeenCalledOnce();
   });
 
   it('is not offered for an empty plan', () => {
     render(header(emptyPlan(2)));
+    expect(screen.getByRole('button', { name: 'Chia sẻ' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'In lịch trình' })).toBeNull();
   });
 });

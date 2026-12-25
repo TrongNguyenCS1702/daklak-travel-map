@@ -35,3 +35,17 @@ export function dayLabel(plan: Plan, day: DayNumber): string {
   const date = dayDate(plan, day);
   return date ? `Ngày ${day}, ${WEEKDAYS[date.getDay()]} ${shortDate(date)}` : `Ngày ${day}`;
 }
+
+/** Hôm nay (theo ngày của máy) là ngày thứ mấy của chuyến; ngoài chuyến thì null. */
+export function tripDayOf(plan: Plan, now: Date): DayNumber | null {
+  const start = parseDate(plan.startDate);
+  return start ? (tripDays(plan)[daysBetween(start, now)] ?? null) : null;
+}
+
+/** "15–17/1", qua tháng thì "31/1–2/2"; chưa chọn ngày đi thì null. */
+export function tripRange(plan: Plan): string | null {
+  const first = dayDate(plan, 1);
+  const last = dayDate(plan, tripDays(plan).at(-1)!);
+  if (!first || !last) return null;
+  return `${first.getMonth() === last.getMonth() ? first.getDate() : shortDate(first)}–${shortDate(last)}`;
+}

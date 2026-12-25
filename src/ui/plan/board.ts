@@ -19,6 +19,20 @@ export interface Board {
   openGuide?: (id: 'an-gi') => void;
   /** Dời bản đồ tới điểm của dòng đang chạm. */
   focusPlace: (id: string) => void;
+  /** Đưa một chỗ gợi ý vào lịch rồi đứng ngay ở dòng mới. */
+  add: (id: string, next: Plan, label: string) => void;
+  /** Dòng vừa thêm từ gợi ý. */
+  added: string | null;
+  /** Mục đang chọn chỗ thay. */
+  swapId: string | null;
+  setSwapId: (id: string | null) => void;
+  /** Chỗ nhận focus sau khi lịch vẽ lại. */
+  focusAfter: (selector: string) => void;
+  liked: ReadonlySet<string>;
+  /** Lịch được gửi tới, chưa nhận: chỉ xem. */
+  readOnly: boolean;
+  /** Cảnh báo có kèm nút sửa không (không, khi chỉ xem hay đang xem thử). */
+  canFix: boolean;
   /** Mở lớp chọn buổi cho một địa điểm. */
   pickSlot: (place: Place) => void;
   openId: string | null;
@@ -37,6 +51,8 @@ export const itemName = (plan: Plan, byId: Map<string, Place>, id: string): stri
 
 export const movedText = (name: string, to: Where) =>
   to === 'unscheduled' ? `Đã chuyển ${name} vào mục Chưa xếp.` : `Đã chuyển ${name} sang ${slotText(to)}.`;
+
+export const addedText = (name: string, to: SlotKey) => `Đã thêm ${name} vào ${slotText(to)}.`;
 
 export const removedText = (name: string, from: Where) =>
   `Đã bỏ ${name} khỏi ${from === 'unscheduled' ? 'mục Chưa xếp' : `Ngày ${from[0]}`}.`;

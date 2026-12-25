@@ -1,0 +1,721 @@
+{
+ "photos": [
+  {
+   "placeId": "ho-ea-kao",
+   "file": "ho-ea-kao-1.jpg",
+   "author": "Nambian47",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://www.flickr.com/photos/139784290@N06/44295696550",
+   "alt": "Đường đê bên hồ Ea Kao lúc nắng chiều",
+   "quality": 3,
+   "note": "Đã cắt bỏ phần có chữ tác giả chèn (CC BY cho sửa, ghi chú đã cắt)."
+  },
+  {
+   "placeId": "chu-yang-lak",
+   "file": "chu-yang-lak-1.jpg",
+   "author": "Kỳ Vậy",
+   "license": "CC BY-NC-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+   "sourceUrl": "https://www.flickr.com/photos/96202714@N06/53625987607",
+   "alt": "Nhìn xuống thung lũng và hồ từ đường lên đỉnh Chư Yang Lak",
+   "quality": 4,
+   "note": "Ảnh chuyến leo Tết Tây 2024."
+  },
+  {
+   "placeId": "chu-yang-lak",
+   "file": "chu-yang-lak-2.jpg",
+   "author": "Kỳ Vậy",
+   "license": "CC BY-NC-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+   "sourceUrl": "https://www.flickr.com/photos/96202714@N06/53625986477",
+   "alt": "Rừng già trên đường leo Chư Yang Lak",
+   "quality": 3,
+   "note": ""
+  },
+  {
+   "placeIds": [
+    "bun-do-thu",
+    "bun-do-hong",
+    "bun-do-co-thuy"
+   ],
+   "file": "bun-do-thu-1.jpg",
+   "author": "Nlam.94",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%9AN_%C4%90%E1%BB%8E_%C4%90%E1%BA%AEK_L%E1%BA%AEK.jpg",
+   "alt": "Tô bún đỏ Đắk Lắk (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "banh-uot-ban-me",
+   "file": "banh-uot-ban-me-1.jpg",
+   "author": "Phương Huy",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_m%C3%ACnh_L%E1%BB%85_30th4n2023_(b%C3%A1nh_%C6%B0%E1%BB%9Bt_Ph%C6%B0%C6%A1ng_Lang)_(1).jpg",
+   "alt": "Bánh ướt bày từng đĩa kèm nước chấm (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 2,
+   "note": "Bánh ướt kiểu Quảng Trị, chụp tại nhà; không phải chồng đĩa Ban Mê có thịt nướng."
+  },
+  {
+   "placeIds": [
+    "ga-nuong-linh",
+    "mnga-tang-bi",
+    "pai-rlam",
+    "thai-tri-ho-lak",
+    "y-lak-restaurant",
+    "nha-hang-san-si"
+   ],
+   "file": "ga-nuong-linh-1.jpg",
+   "author": "Lam Nguyen from Ho Chi Minh City, Vietnam",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_lam_T%C3%A2y_Nguy%C3%AAn.jpg",
+   "alt": "Cơm lam và thịt nướng Tây Nguyên (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 4,
+   "note": "Trong ảnh là thịt xiên, không phải gà nướng."
+  },
+  {
+   "placeIds": [
+    "soul-roastery",
+    "arul-coffee",
+    "house-of-lens",
+    "amour-bistro",
+    "di-oi-2"
+   ],
+   "file": "soul-roastery-1.jpg",
+   "author": "Frank Fox",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_Coffee_in_Da_Lat.jpg",
+   "alt": "Hai phin cà phê đang nhỏ giọt (ảnh minh hoạ, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 4,
+   "note": "Chụp ở Đà Lạt."
+  },
+  {
+   "placeIds": [
+    "soul-roastery",
+    "arul-coffee",
+    "house-of-lens",
+    "amour-bistro",
+    "di-oi-2"
+   ],
+   "file": "soul-roastery-2.jpg",
+   "author": "Phương Huy",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cafe_Qu%E1%BB%91c_H%C3%B9ng_ng4th9n2022_(c%C3%A0_ph%C3%AA_phin_%C4%91ang_pha)_(2).jpg",
+   "alt": "Phin cà phê trên bàn (ảnh minh hoạ, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 3,
+   "note": "Ảnh chụp ở nơi khác."
+  },
+  {
+   "placeId": "pho-kho-99",
+   "file": "pho-kho-99-1.jpg",
+   "author": "Phương Huy",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ph%E1%BB%9F_kh%C3%B4_Hoa_P%C6%A1_lang_th%C3%A1ng_6_n%C4%83m_2018.jpg",
+   "alt": "Phở khô hai tô kiểu Gia Lai (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "banh-canh-co-lien",
+   "file": "banh-canh-co-lien-1.jpg",
+   "author": "no9blue",
+   "license": "CC BY-NC-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+   "sourceUrl": "https://www.flickr.com/photos/45972621@N00/4163325013",
+   "alt": "Tô bánh canh tôm (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 3,
+   "note": "Chưa rõ topping của quán."
+  },
+  {
+   "placeIds": [
+    "nem-nuong-thanh-tram",
+    "nem-nuong-thanh-loan"
+   ],
+   "file": "nem-nuong-thanh-tram-1.jpg",
+   "author": "khelvan",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://www.flickr.com/photos/34829264@N03/5576641772",
+   "alt": "Đĩa nem nướng cuốn kiểu Ninh Hòa (ảnh món, không phải ảnh quán)",
+   "illustrative": true,
+   "quality": 4,
+   "note": "Chụp tại một quán nem Ninh Hòa ở Mỹ."
+  },
+  {
+   "placeId": "thac-dray-sap",
+   "file": "thac-dray-sap-1.jpg",
+   "author": "Bich Le",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_Dray_Sap-Dak_N%C3%B4ng_-_panoramio.jpg",
+   "alt": "Thác Dray Sáp nhìn từ bờ sông",
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "thac-dray-sap",
+   "file": "thac-dray-sap-2.jpg",
+   "author": "Dotuanhungdaklak at Vietnamese Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Draysap02.JPG",
+   "alt": "Thác Dray Sáp mùa nước đục",
+   "quality": 3,
+   "note": ""
+  },
+  {
+   "placeId": "nha-tho-chinh-toa",
+   "file": "nha-tho-chinh-toa-1.jpg",
+   "author": "Dinh Ngoc Binh",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%A1nh_t%C3%B2a_-_panoramio.jpg",
+   "alt": "Mặt trước Nhà thờ Chính toà Buôn Ma Thuột",
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "dinh-lac-giao",
+   "file": "dinh-lac-giao-1.jpg",
+   "author": "Y Kpia Mlo",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Lac_giao_tabernacle.jpg",
+   "alt": "Sân và nhà thờ tự đình Lạc Giao",
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "dinh-lac-giao",
+   "file": "dinh-lac-giao-2.jpg",
+   "author": "Daoduyan09",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A2y_%C4%91a,_ch%E1%BB%A9ng_sinh_c%E1%BB%A7a_%C4%91%C3%ACnh_L%E1%BA%A1c_Giao.jpg",
+   "alt": "Cây đa trong sân đình Lạc Giao",
+   "quality": 2,
+   "note": "Có dấu ngày giờ máy ảnh ở góc."
+  },
+  {
+   "placeId": "ako-dhong",
+   "file": "ako-dhong-2.jpg",
+   "author": "Key2015",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ako_nha_san.JPG",
+   "alt": "Nhà dài mái ngói trong buôn Akô Dhông",
+   "quality": 4,
+   "note": "Bổ sung cho ảnh hiện tại."
+  },
+  {
+   "placeId": "ako-dhong",
+   "file": "ako-dhong-3.jpg",
+   "author": "Key2015",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ak%C3%B5_nha_san_yang_sun_2.JPG",
+   "alt": "Mặt trước một nhà dài ở buôn Akô Dhông",
+   "quality": 4,
+   "note": ""
+  },
+  {
+   "placeId": "chua-sac-tu",
+   "file": "chua-sac-tu-2.jpg",
+   "author": "DXLINH",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khai_doan_pagoda.jpg",
+   "alt": "Chính điện chùa Sắc tứ Khải Đoan và sân chùa",
+   "quality": 4,
+   "note": "Đẹp hơn ảnh hiện tại (ảnh hiện tại vướng giàn sắt), nên đưa lên đầu."
+  }
+ ],
+ "videos": [
+  {
+   "placeId": "yok-don-voi",
+   "videoId": "EIvWCw_vspk",
+   "title": "Ethical Elephant Tour | Yok Don National Park | Du Lịch Thân Thiện Với Voi",
+   "channel": "Y Thien Adrong",
+   "publishedAt": "2026-08-19"
+  },
+  {
+   "placeId": "cau-treo-buon-don",
+   "videoId": "l9UUxekPEVI",
+   "title": "Review Khu du lịch cầu treo Buôn Đôn Đak Lak",
+   "channel": "Văn Thi Vlog",
+   "publishedAt": "2026-04-21"
+  },
+  {
+   "placeId": "mo-vua-voi",
+   "videoId": "mkqxzfOelsU",
+   "title": "Viếng mộ VUA SĂN VOI Buôn Đôn (Đắk Lắk) - khám phá TỤC BỎ MẢ độc lạ",
+   "channel": "Hoàng Phi lủi",
+   "publishedAt": "2023-01-15"
+  },
+  {
+   "placeId": "ho-lak",
+   "videoId": "u1pq4pGE2Uw",
+   "title": "Về với Hồ Lắk,để nghe gió hát trên mặt hồ xanh biếc,ngắm thuyền độc mộc lướt nhẹ giữa hoàng hôn     ",
+   "channel": "DU LỊCH VIỆT NAM & Du Lịch Tây Nguyên",
+   "publishedAt": "2026-05-11"
+  },
+  {
+   "placeId": "dray-nur",
+   "videoId": "ohAYLzYlTHM",
+   "title": "Hùng Vĩ Thác Dray Nur Đắk Lắk Giữa Đại Ngàn Tây Nguyên | Vui Travel",
+   "channel": "Vui Travel",
+   "publishedAt": "2025-08-24"
+  },
+  {
+   "placeId": "ako-dhong",
+   "videoId": "i1mReJCZpHM",
+   "title": "Buôn AKô Dhông: Nơi “phố và rừng” giao hòa ở Ban Mê | Khám Phá Tây Nguyên Đại Ngàn",
+   "channel": "Khám Phá Tây Nguyên Đại Ngàn",
+   "publishedAt": "2024-11-20"
+  },
+  {
+   "placeId": "biet-dien-bao-dai-ho-lak",
+   "videoId": "GuRCCJr4Rkc",
+   "title": "Chiêm ngưỡng biệt điện Bảo Đại ở hồ Lắk",
+   "channel": "Du lich 5.1",
+   "publishedAt": "2024-11-12"
+  },
+  {
+   "placeId": "bao-tang-dak-lak",
+   "videoId": "5ww5ZiWqA0A",
+   "title": "Trải nghiệm văn hóa tại Bảo tàng Đắk Lắk| Truyền hình Đắk Lắk",
+   "channel": "Truyền hình Đắk Lắk",
+   "publishedAt": "2026-09-01"
+  },
+  {
+   "placeId": "chua-sac-tu",
+   "videoId": "NhE45W9xR1s",
+   "title": "Buôn Ma Thuộc: Chùa Sắc Tứ Khải Đoan - ngôi chùa nổi tiếng nhất BMT / Trinhdidaydido ",
+   "channel": "Trinh đi đây đi đó…!",
+   "publishedAt": "2026-03-17"
+  },
+  {
+   "placeId": "nha-day-buon-ma-thuot",
+   "videoId": "LaDCjOvNQVM",
+   "title": "Hành trình về Nhà đày Buôn Ma Thuột – Đừng chỉ đọc lịch sử, hãy một lần đến và cảm nhận",
+   "channel": "Người Tây Nguyên",
+   "publishedAt": "2026-07-19"
+  },
+  {
+   "placeId": "lang-ca-phe-trung-nguyen",
+   "videoId": "2L08Kt0T2tY",
+   "title": "Làng Cà Phê Trung Nguyên – Một góc Tây Nguyên giữa lòng Buôn Ma Thuột | Trung Nguyen Coffee Village",
+   "channel": "Nguyen Walking Tours",
+   "publishedAt": "2025-07-31"
+  },
+  {
+   "placeId": "ho-ea-kao",
+   "videoId": "b0eSBdUCZcA",
+   "title": "Hồ Đẹp Nhất Ở Buôn Ma Thuột Sẽ Như Thế Nào ?",
+   "channel": "Duong Trinh TV",
+   "publishedAt": "2026-11-11"
+  },
+  {
+   "placeId": "bao-tang-the-gioi-ca-phe",
+   "videoId": "ZhNcz7p2QEs",
+   "title": "Bảo Tàng Thế Giới Cà Phê Trung Nguyên, Buôn Ma Thuột Đắk Lắk | Vui Music & Travel",
+   "channel": "Vui Travel",
+   "publishedAt": "2024-09-15"
+  },
+  {
+   "placeId": "ca-te-quan",
+   "videoId": "yX_UGFjjNxk",
+   "title": "Cách thưởng thức món bò nhúng me Cà Te chuẩn vị - Cà Te Quán Buôn Ma Thuột",
+   "channel": "Kha Huynh",
+   "publishedAt": "2024-05-29"
+  },
+  {
+   "placeId": "com-camp",
+   "videoId": "MlpJFMt5EeQ",
+   "title": "Cốm Camping - Buôn Mê Thuật - Daklak",
+   "channel": "HH Review 99",
+   "publishedAt": "2023-06-01"
+  },
+  {
+   "placeId": "kbin-camp",
+   "videoId": "AEZUnLWnFQ8",
+   "title": "K’Bin Camp | Buôn Ma Thuột",
+   "channel": "BLACK & WHITE MEDIA",
+   "publishedAt": "2023-10-22"
+  },
+  {
+   "placeId": "lak-tented-camp",
+   "videoId": "1csOdz89gRc",
+   "title": "NGỦ LỀU giữa rừng với khu cắm trại HOT nhất Buôn Mê Thuột : LAK TENDED CAMP!",
+   "channel": "PanhTR",
+   "publishedAt": "2023-05-27"
+  },
+  {
+   "placeId": "ma-thien",
+   "videoId": "DlosQFm-cdI",
+   "title": "Đỉnh Ma Thiên - Daklak",
+   "channel": "Viva Vivu",
+   "publishedAt": "2023-07-25"
+  },
+  {
+   "placeId": "chu-yang-lak",
+   "videoId": "q0a40qRlk9c",
+   "title": "Full Hành trình chinh phục đỉnh Chư Yang Lăk với nhiều cung bậc cảm xúc của nhóm Trekking Newbie",
+   "channel": "Li Ti Vi Vu",
+   "publishedAt": "2026-12-13"
+  },
+  {
+   "placeId": "bun-do-thu",
+   "videoId": "sZjluOHpHyc",
+   "title": "Bún đỏ cô Thu Buôn Ma Thuột: ăn gì, giá bao nhiêu?",
+   "channel": "ĐI ĂN CÙNG QUỐC",
+   "publishedAt": "2026-12-17"
+  },
+  {
+   "placeId": "banh-uot-ban-me",
+   "videoId": "U_EMyj4ZQhg",
+   "title": "Đặc sản Ban Mê Thuột Bánh ướt chồng dĩa | Du Lịch Tây Nguyên",
+   "channel": "Cuộc sống hằng ngày 75",
+   "publishedAt": "2026-05-17"
+  },
+  {
+   "placeId": "bun-chia-ba-mo",
+   "videoId": "EkE8L94bRpY",
+   "title": "Bún chìa Bà Mô ở Buôn Ma Thuột khác bún bò Huế chỗ nào?",
+   "channel": "ĐI ĂN CÙNG QUỐC",
+   "publishedAt": "2026-12-19"
+  },
+  {
+   "placeId": "soul-roastery",
+   "videoId": "dYzfdYiKSgE",
+   "title": "Soul Specialty Coffee, Buon Ma Thuot | From Farm to Cup in Vietnam’s Coffee Capital",
+   "channel": "SHYGHOST OFFICIAL",
+   "publishedAt": "2025-03-26"
+  },
+  {
+   "placeId": "arul-coffee",
+   "videoId": "yXKyNhHouSU",
+   "title": "Chuyện văn hoá gia đình Ê Đê ở Buôn Mê | Cafe Arul",
+   "channel": "COME MINH VIETNAM",
+   "publishedAt": "2025-03-22"
+  },
+  {
+   "placeId": "thac-dray-sap",
+   "videoId": "a2vXCe2Pv3g",
+   "title": "Tham quan cụm Thác Dray Nur - Dray Sap - biểu tượng của Đắk Lắk",
+   "channel": "Quân Cận Adventure",
+   "publishedAt": "2025-07-02"
+  },
+  {
+   "placeId": "da-voi-me",
+   "videoId": "Z9_AI_lInso",
+   "title": "Đá Voi Mẹ, Yang Tao Đak Lak 2026",
+   "channel": "Văn Ba Pham",
+   "publishedAt": "2026-11-11"
+  },
+  {
+   "placeId": "kotam",
+   "videoId": "dJ-y0_f5h5A",
+   "title": "Du Lịch KOTAM là nơi nhất định phải đến tại Buôn Ma Thuột?",
+   "channel": "Duong Trinh TV",
+   "publishedAt": "2026-02-25"
+  },
+  {
+   "placeId": "dinh-lac-giao",
+   "videoId": "nBYOzF6yv0o",
+   "title": "Đình Lạc Giao – nơi ký ức được trao truyền| Truyền hình Đắk Lắk",
+   "channel": "Truyền hình Đắk Lắk",
+   "publishedAt": "2026-12-19"
+  },
+  {
+   "placeId": "nha-tho-chinh-toa",
+   "videoId": "BNZBOSH76ws",
+   "title": "Nhà thờ Ban Mê Thuột",
+   "channel": "Cỏ Nhỏ",
+   "publishedAt": "2026-03-06"
+  },
+  {
+   "placeId": "gom-yang-tao",
+   "videoId": "q9o39epM8Lc",
+   "title": "Gốm đen Yang Tao và những điệu vũ nguyên thủy giữa đại ngàn",
+   "channel": "Báo Phụ Nữ Việt Nam",
+   "publishedAt": "2026-04-20"
+  },
+  {
+   "placeId": "buon-tong-ju",
+   "videoId": "pDnZ3TzrAnc",
+   "title": "Dệt thổ cẩm Buôn Tơng Jŭ, phường Ea Kao, tỉnh Đắk Lắk",
+   "channel": "Ban Mê TV",
+   "publishedAt": "2026-01-13"
+  },
+  {
+   "placeId": "duong-sach",
+   "videoId": "_DVkAgT2gy8",
+   "title": "Review Đường sách Cà phê Buôn Ma Thuột I Buôn Ma Thuột I Daklak I Vietnam I Vũ Thắng",
+   "channel": "Vũ Thắng TV",
+   "publishedAt": "2026-09-24"
+  },
+  {
+   "placeId": "nha-san-co-vua-voi",
+   "videoId": "6U0bBsqVGmM",
+   "title": "Ngôi nhà sàn hơn 130 năm tuổi của vua săn voi | Tiền Phong TV",
+   "channel": "Tiền Phong TV",
+   "publishedAt": "2023-07-10"
+  },
+  {
+   "placeId": "suoi-ong",
+   "videoId": "aQA_Hs0H8l0",
+   "title": "khu du lịch Suối Ong - Trải nghiệm hoạt động hấp dẫn giữa thiên nhiên",
+   "channel": "DU LỊCH ĐẮK LẮK",
+   "publishedAt": "2024-04-01"
+  },
+  {
+   "placeId": "ben-nuoc-kli-a",
+   "videoId": "Sv6wXCeZaJA",
+   "title": "Bến nước Buôn Kli A",
+   "channel": "trang nguyen",
+   "publishedAt": "2026-02-25"
+  },
+  {
+   "placeId": "dien-gio-ea-nam",
+   "videoId": "xKqKSbEnL0M",
+   "title": "PHIM NGẮN ĐIỆN GIÓ EA NAM - ĐẮK LẮK | TRUNGNAM GROUP",
+   "channel": "TRUNGNAM",
+   "publishedAt": "2023-06-22"
+  },
+  {
+   "placeId": "quan-le-na",
+   "videoId": "Kqc6WN7yQ5g",
+   "title": "QUÁN CƠM LÊNA NGƯỜI ĐỒNG BÀO BUÔN MA THUỘT",
+   "channel": "NGƯỜI CHỈ TOUR",
+   "publishedAt": "2025-03-03"
+  },
+  {
+   "placeId": "pai-rlam",
+   "videoId": "HEI-LN9iY9w",
+   "title": "Các Hot tiktoker và Youtuber về quán mình Pai R'lăm ẩm thực Bản Địa Hồ Lăk",
+   "channel": "Đăng Hồ Lăk",
+   "publishedAt": "2025-03-16"
+  },
+  {
+   "placeId": "pho-kho-99",
+   "videoId": "A5AkZxgvtiM",
+   "title": "#1236 Nước sốt trộn khô của phở khô 2 tô ngon xỉu ở Buôn Ma Thuột",
+   "channel": "Đi Cùng Phúc",
+   "publishedAt": "2023-07-19"
+  },
+  {
+   "placeId": "gia-long",
+   "videoId": "CF0v-mbp3qY",
+   "title": "Khám Phá Thác Gia Long . Nơi từng dc Vua Bảo Đại chọn làm nơi nghĩ dưỡng #travel #tâynguyên #vietnam",
+   "channel": "Lang Thang Cùng Huy",
+   "publishedAt": "2025-10-05"
+  }
+ ],
+ "none": [
+  {
+   "placeId": "bao-tang-the-gioi-ca-phe",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "ca-te-quan",
+   "tried": [
+    "Openverse",
+    "Flickr \"bò nhúng me/giấm\" (chỉ có ảnh ND, bỏ)",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "antenna-glamping",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "com-camp",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "kbin-camp",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "lak-tented-camp",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "ma-thien",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "bun-chia-co-cuc",
+   "tried": [
+    "Flickr/Commons \"bún giò chìa\", \"bún giò heo\" (chỉ có ảnh ND hoặc sai món)"
+   ]
+  },
+  {
+   "placeId": "aeroco-farm",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "da-voi-me",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "gom-yang-tao",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "kotam",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "duong-sach",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "buon-tong-ju",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "nha-san-co-vua-voi",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "vuon-troh-bu",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "suoi-ong",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "ben-nuoc-kli-a",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "dien-gio-ea-nam",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "bun-chia-ba-mo",
+   "tried": [
+    "Flickr/Commons \"bún giò chìa\", \"bún giò heo\" (chỉ có ảnh ND hoặc sai món)"
+   ]
+  },
+  {
+   "placeId": "quan-le-na",
+   "tried": [
+    "Flickr \"cà đắng Ê Đê\""
+   ]
+  },
+  {
+   "placeId": "ca-lang-phuong-dung",
+   "tried": [
+    "Flickr/Commons \"lẩu cá lăng\", \"lẩu cá\""
+   ]
+  },
+  {
+   "placeId": "lak-leo",
+   "tried": [
+    "Commons/Flickr lẩu"
+   ]
+  },
+  {
+   "placeId": "quan-son-phuong",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  },
+  {
+   "placeId": "quan-com-ban-don",
+   "tried": [
+    "Openverse (bị giới hạn giữa chừng)",
+    "Flickr CC theo nhiều tên",
+    "Commons (tìm chữ và theo toạ độ)"
+   ]
+  }
+ ]
+}

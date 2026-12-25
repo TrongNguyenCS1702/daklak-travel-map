@@ -1,12 +1,12 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { durationLabel } from '../../lib/format';
 import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
-import { closedVisits } from '../../lib/prep';
 import { fmtClock, startNote, type TimelineEntry } from '../../lib/timeline';
 import PlacePhoto from '../explore/PlacePhoto';
 import Icon from '../Icon';
 import { itemName, movedText, useBoard } from './board';
 import ItemActions from './ItemActions';
+import SwapList from './SwapList';
 
 export interface PlanItemProps {
   id: string;
@@ -19,16 +19,17 @@ export interface PlanItemProps {
   drive?: string;
   /** Mục đang kéo sẽ rơi vào ngay trước mục này. */
   dropBefore?: boolean;
+  /** Cảnh báo của riêng mục này. */
+  warnings?: ReactNode;
 }
 
-export default function PlanItem({ id, time, order, day, drive, dropBefore }: PlanItemProps) {
+export default function PlanItem({ id, time, order, day, drive, dropBefore, warnings }: PlanItemProps) {
   const board = useBoard();
   const { plan, byId, openId, drag } = board;
   const place = byId.get(id);
   const own = isCustom(plan, id);
   const name = itemName(plan, byId, id);
   const open = openId === id;
-  const closed = closedVisits(plan).find((v) => v.placeId === id);
   const at = placeAt(plan, id);
   const tour = time && at && at !== 'unscheduled' ? startNote(place, at, time) : null;
   const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
@@ -52,7 +53,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
   };
 
   return (
-    <li className={`dong${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}
+    <li className={`dong${board.added === id ? ' dong--moi' : ''}${drag?.id === id ? ' dong--keo' : ''}${dropBefore ? ' dong--truoc' : ''}`} data-item={id} onFocus={() => board.focusPlace(id)}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
         board.setOpenId(null);
@@ -88,7 +89,6 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
           {place?.unverified && !place.hidden && <span className="dong__nhan">Chưa xác minh còn mở</span>}
           {place?.coordPrecision === 'xa' && <span className="dong__nhan">Vị trí ước chừng</span>}
           {tour && <p className={tour.warn ? 'dong__nghi' : 'dong__cho'}>{tour.text}</p>}
-          {closed && <p className="dong__nghi">Nghỉ {closed.weekday}, đổi ngày</p>}
           {plan.notes[id] && <p className="dong__ghi">{plan.notes[id]}</p>}
         </div>
         {place && !own && <PlacePhoto place={place} variant="card" sizes="58px" />}
@@ -112,6 +112,8 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore }: Pl
           <Icon name="keo" />
         </button>
       </div>
+      {warnings}
+      {board.swapId === id && <SwapList id={id} />}
       {open && <ItemActions id={id} />}
     </li>
   );
