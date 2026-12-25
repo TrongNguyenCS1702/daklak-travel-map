@@ -30,6 +30,7 @@ export interface PlaceDetailProps {
 /** Ảnh vuốt ngang, mỗi ảnh một dòng ghi công. */
 function Gallery({ place }: { place: Place }) {
   const [index, setIndex] = useState(0);
+  const [broken, setBroken] = useState<string[]>([]);
   if (place.photos.length === 0) return <PlacePhoto place={place} variant="hero" />;
   const many = place.photos.length > 1;
   return (
@@ -43,8 +44,8 @@ function Gallery({ place }: { place: Place }) {
       >
         {place.photos.map((ph) => (
           <figure key={ph.src}>
-            <PlacePhoto place={place} photo={ph} variant="hero" />
-            <figcaption>
+            <PlacePhoto place={place} photo={ph} variant="hero" onBroken={() => setBroken((b) => [...b, ph.src])} />
+            <figcaption hidden={broken.includes(ph.src)}>
               Ảnh: {ph.credit},{' '}
               <a href={ph.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {ph.license}

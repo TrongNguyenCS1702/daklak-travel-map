@@ -111,7 +111,7 @@
 .cbi-hoan-tac { position: sticky; bottom: 0; z-index: 2; }
 .cbi-hoan-tac > div {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 6px 8px 6px 14px;
-  border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--tren-dam); box-shadow: var(--noi);
+  border-radius: var(--bo-nut); background: var(--dat); color: var(--tren-dam); box-shadow: var(--noi);
 }
 .cbi-hoan-tac p { min-width: 0; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
 .cbi-hoan-tac button { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--bo-nut); background: none; color: var(--tren-dam); font: 700 15px var(--chu); text-decoration: underline; }

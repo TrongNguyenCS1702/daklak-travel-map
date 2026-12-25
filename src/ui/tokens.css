@@ -1,55 +1,73 @@
-/* Token giao diện, theo docs/design/2026-12-24-thiet-ke.md mục 2. CSS mới chỉ dùng token. */
+/* Token giao diện, theo docs/design/2026-12-26-dot-2.md mục 2. CSS mới chỉ dùng token. */
 :root {
   /* `only`: trình duyệt không được tự làm tối bản sáng. */
   color-scheme: only light;
   --giay: #FFFFFF;
-  --suong: #EDF2EE;
-  --muc: #2A1D18;
-  --muc-2: #5F534C;
-  --ke: #D3DCD5;
-  --vien: #74857B;
-  --xanh: #1C5C43;
-  --xanh-re: #164A36;
-  --xanh-nhat: #DCEBE2;
-  --xanh-nhat-re: #C9DFD2;
-  --xanh-dam: #14372A;
-  --luu-y: #FFF0C2;
-  --canh-bao: #A8123F;
-  --canh-bao-nhat: #FBE6EC;
+  --suong: #F6EFEC;
+  --muc: #25140F;
+  --muc-2: #65493F;
+  --ke: #E4D5CE;
+  --vien: #8E7368;
+  --xanh: #00694A;
+  --xanh-re: #00523A;
+  --xanh-nhat: #D9F0E2;
+  --xanh-nhat-re: #BFE3CE;
+  --xanh-dam: #003D2B;
+  --luu-y: #FFE9A6;
+  --canh-bao: #B00D45;
+  --canh-bao-nhat: #FDE4EC;
 
-  /* Thanh điều hướng, nút tắt, tay nắm */
-  --nav-chu: #BFD3C7;
-  --nav-chon: #2A5E49;
-  --tat-nen: #E3E8E4;
-  --tat-chu: #66736B;
-  --tay-nam: #9DAAA2;
-  --nen-ban-do: #CEDAAC;
+  /* Đất bazan làm khung: thanh điều hướng, thông báo nổi, cụm trên bản đồ. Xanh là chỗ bấm. */
+  --dat: #4A1A10;
+  --dat-chon: #7A3020;
+  --dat-chu: #EBCFC4;
+  --cum-nen: #4A1A10;
+  --cum-chu: #FFFFFF;
+
+  /* Nút tắt, tay nắm, nền bản đồ */
+  --tat-nen: #ECE3DF;
+  --tat-chu: #725D54;
+  --tay-nam: #B9A299;
+  --nen-ban-do: #C3D3A0;
 
   /* Ngày 1 đỏ bazan, 2 chàm, 3 nghệ */
-  --n1: #A63A1B;
-  --n2: #3447A8;
-  --n3: #E9AE1C;
-  --n1-nhat: #F7E4DC;
-  --n2-nhat: #E3E7F7;
-  --n3-nhat: #FBEFCB;
-  --chi-1: #EE8A63;
-  --chi-2: #93A3F5;
-  --chi-3: #E9AE1C;
+  --n1: #B5381A;
+  --n2: #3346B0;
+  --n3: #F0B31E;
+  --n1-nhat: #FBE3DA;
+  --n2-nhat: #E3E7FB;
+  --n3-nhat: #FDEFC4;
+  --chi-1: #F27F57;
+  --chi-2: #9AA9FA;
+  --chi-3: #F0B31E;
 
   /* Không đổi theo sáng tối: chữ trên nền đậm, chữ trên nghệ, nền dải vải */
   --tren-dam: #FFFFFF;
-  --tren-nghe: #2A1D18;
-  --vai: #2A1D18;
-  /* Viền cột mốc và viền chữ trên bản đồ; icon màu ngày 1 trên nền giấy */
+  --tren-nghe: #25140F;
+  --vai: #1B0F0C;
+  /* Vòng quanh cột mốc, viền chữ trên bản đồ, icon màu ngày 1 trên nền giấy */
   --vien-moc: #FFFFFF;
-  --n1-chu: #A63A1B;
+  --vien-chu: #FFFFFF;
+  --n1-chu: #B5381A;
+  --vien-dai: transparent;
 
-  /* Loại địa điểm: chỉ tô icon và nền thẻ thiếu ảnh */
-  --loai-thien-nhien: #2F6B3F;
-  --loai-buon-lang: #7B3F61;
-  --loai-an-uong: #8F5200;
-  --loai-ca-phe: #5C4033;
-  --loai-luu-tru: #1D6573;
+  /* Loại địa điểm: tô icon và chấm trên bản đồ */
+  --loai-thien-nhien: #2C6E33;
+  --loai-buon-lang: #8A3568;
+  --loai-an-uong: #935000;
+  --loai-ca-phe: #6B3A26;
+  --loai-luu-tru: #0F6478;
+
+  /* Hình vẽ thay ảnh */
+  --h-nen: #F7DDA0;
+  --h-xa: #A8CDA6;
+  --h-la: #2F7F50;
+  --h-la2: #12503A;
+  --h-dat: #BC4A2B;
+  --h-dat2: #54200F;
+  --h-nuoc: #4AA3C6;
+  --h-sang: #FFFFFF;
+  --h-nang: #F2B632;
 
   --chu: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
   --bien: 'Phudu', 'Be Vietnam Pro', system-ui, sans-serif;
@@ -59,7 +77,7 @@
   --bo-nut: 10px;
   --bo-chip: 22px;
 
-  --noi: 0 1px 2px rgba(20, 55, 42, 0.28), 0 6px 20px rgba(20, 55, 42, 0.18);
+  --noi: 0 1px 2px rgba(60, 20, 10, 0.28), 0 6px 20px rgba(60, 20, 10, 0.18);
   --bam: 120ms;
   --mo: 260ms;
   --dem: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -69,40 +87,57 @@
 @media screen {
   :root[data-nen='toi'] {
     color-scheme: only dark;
-    --giay: #16211C;
-    --suong: #202E27;
-    --muc: #ECF2EC;
-    --muc-2: #B4C1B8;
-    --ke: #35463C;
-    --vien: #7F9388;
-    --xanh: #8CCBA8;
-    --xanh-re: #A6DBBE;
-    --xanh-nhat: #254335;
-    --xanh-nhat-re: #2F5443;
-    --xanh-dam: #143C2C;
-    --luu-y: #48390F;
-    --canh-bao: #FF9DB4;
-    --canh-bao-nhat: #4A1F2C;
-    --tat-nen: #2A3831;
-    --tat-chu: #9AAAA0;
-    --tay-nam: #6E8177;
-    --nen-ban-do: #2A3B30;
+    --giay: #231613;
+    --suong: #33221C;
+    --muc: #F8EFEA;
+    --muc-2: #D2BDB3;
+    --ke: #4C362E;
+    --vien: #A0877B;
+    --xanh: #8ED3A9;
+    --xanh-re: #ACE2C0;
+    --xanh-nhat: #1E4635;
+    --xanh-nhat-re: #285844;
+    --xanh-dam: #123D2B;
+    --luu-y: #59420F;
+    --canh-bao: #FF9EB5;
+    --canh-bao-nhat: #541C2E;
+    --dat: #451A10;
+    --dat-chon: #75301F;
+    --dat-chu: #E9CBBF;
+    --cum-nen: #F3E1D7;
+    --cum-chu: #3A160D;
+    --tat-nen: #3A2A24;
+    --tat-chu: #B09B91;
+    --tay-nam: #8D766B;
+    --nen-ban-do: #495841;
 
-    --n1: #B8482A;
-    --n2: #4C60C8;
-    --n1-nhat: #43261C;
-    --n2-nhat: #262F55;
-    --n3-nhat: #443713;
-    --vai: #0A0F0D;
-    --vien-moc: #0F1814;
-    --n1-chu: #EE8A63;
+    --n1: #C24A28;
+    --n2: #5468D6;
+    --n1-nhat: #55291B;
+    --n2-nhat: #2C3466;
+    --n3-nhat: #4F3D10;
+    --vai: #0F0806;
+    --vien-moc: #F8EFEA;
+    --vien-chu: #1A100D;
+    --n1-chu: #F27F57;
+    --vien-dai: #4C362E;
 
-    --loai-thien-nhien: #8FCB9C;
-    --loai-buon-lang: #E0A5C6;
-    --loai-an-uong: #EDB062;
-    --loai-ca-phe: #D3B09D;
-    --loai-luu-tru: #7FC6D4;
+    --loai-thien-nhien: #93D08F;
+    --loai-buon-lang: #EBA6CB;
+    --loai-an-uong: #F2B45E;
+    --loai-ca-phe: #E0B29B;
+    --loai-luu-tru: #80CBDC;
 
-    --noi: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.4);
+    --h-nen: #3C5262;
+    --h-xa: #5E7F6B;
+    --h-la: #3C8159;
+    --h-la2: #1D4A39;
+    --h-dat: #B24D30;
+    --h-dat2: #35140B;
+    --h-nuoc: #2F7D9B;
+    --h-sang: #F1E2D8;
+    --h-nang: #DDA233;
+
+    --noi: 0 0 0 1px rgba(255, 235, 225, 0.1), 0 2px 4px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.4);
   }
 }

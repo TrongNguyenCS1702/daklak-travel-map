@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { formatRoute, type Area } from '../../lib/route';
+import SceneSymbols from '../explore/SceneSymbols';
 import Icon from '../Icon';
 import './shell.css';
 
@@ -74,6 +75,7 @@ export default function AppShell({ area, onArea, onIntent, notice, panel, stage 
         {panel}
         <div className="khung__bando">{stage}</div>
       </main>
+      <SceneSymbols />
     </div>
   );
 }

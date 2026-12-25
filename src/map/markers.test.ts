@@ -6,7 +6,7 @@ import { createPin, updatePin } from './markers';
 
 const pin = (over: Partial<Pin> = {}): Pin => ({
   key: 'x', kind: 'place', ids: ['x'], lngLat: [108, 12], day: null, text: '', category: 'thien-nhien', wide: false,
-  name: 'Thác X', sub: '', unverified: false, selected: false, focused: false, offsetX: 0, label: 'phai', ...over,
+  name: 'Thác X', sub: '', dot: false, unverified: false, selected: false, focused: false, offsetX: 0, label: 'phai', ...over,
 });
 const make = (over: Partial<Pin> = {}) => {
   const el = createPin({ onPick: () => {}, onHover: () => {} });
@@ -28,6 +28,15 @@ describe('pin states', () => {
     expect(el.classList.contains('pin--n2')).toBe(true);
     expect(coc(el).textContent).toBe('3');
     expect(el.getAttribute('aria-label')).toBe('Ngày 2, điểm 3: Thác X');
+  });
+
+  it('draws a low-tier place as a dot that still carries its name', () => {
+    const el = make({ dot: true, label: null });
+    expect(el.className).toBe('pin pin--thien-nhien pin--an pin--cham');
+    expect(el.getAttribute('aria-label')).toBe('Thác X');
+    expect(el.querySelector('.pin__ten')!.textContent).toBe('Thác X');
+    updatePin(el, pin());
+    expect(el.classList.contains('pin--cham')).toBe(false);
   });
 
   it('describes a cluster', () => {

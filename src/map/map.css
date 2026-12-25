@@ -26,7 +26,7 @@
 .pin--n1 .pin__coc { background: var(--n1); color: var(--tren-dam); }
 .pin--n2 .pin__coc { background: var(--n2); color: var(--tren-dam); }
 .pin--n3 .pin__coc { background: var(--n3); color: var(--tren-nghe); }
-.pin--cum .pin__coc { background: var(--xanh-dam); color: var(--tren-dam); }
+.pin--cum .pin__coc { background: var(--cum-nen); color: var(--cum-chu); }
 .pin--chua .pin__coc { outline: 2px dashed var(--muc-2); outline-offset: -4px; }
 .pin:hover .pin__coc, .pin--xem .pin__coc { transform: translateY(-3px); }
 .pin--xem .pin__coc { box-shadow: 0 0 0 2px var(--vien-moc), 0 0 0 5px var(--xanh), var(--noi); }
@@ -36,11 +36,24 @@
 .pin:focus { outline: none; }
 .pin:focus-visible .pin__coc { outline: 3px solid var(--xanh); outline-offset: 3px; }
 
-/* Tên là chữ trần viền trắng, không có hộp. */
+/* Điểm hạng thấp nhìn từ xa: chấm 14px màu loại, vùng bấm 44px. */
+.pin--cham { width: 14px; height: 14px; }
+.pin--cham::after { inset: -15px; }
+.pin--cham .pin__coc { border-radius: 50%; box-shadow: 0 0 0 2px var(--giay), 0 1px 4px rgba(0, 0, 0, 0.4); font-size: 0; }
+.pin--cham .pin__coc svg { display: none; }
+.pin--cham.pin--thien-nhien .pin__coc { background: var(--loai-thien-nhien); }
+.pin--cham.pin--buon-lang .pin__coc { background: var(--loai-buon-lang); }
+.pin--cham.pin--an-uong .pin__coc { background: var(--loai-an-uong); }
+.pin--cham.pin--ca-phe .pin__coc { background: var(--loai-ca-phe); }
+.pin--cham.pin--luu-tru .pin__coc { background: var(--loai-luu-tru); }
+.pin--cham.pin--xem .pin__coc { box-shadow: 0 0 0 2px var(--giay), 0 0 0 5px var(--xanh); }
+.pin--cham.pin--chua .pin__coc { outline: 0; }
+
+/* Tên là chữ trần có viền, không hộp. */
 .pin__ten {
   position: absolute; top: 50%; translate: 0 -50%; width: max-content; pointer-events: none; text-align: left;
   font: 700 15px/1.2 var(--chu); color: var(--muc); white-space: nowrap;
-  text-shadow: 0 0 2px var(--vien-moc), 0 0 2px var(--vien-moc), 0 0 3px var(--vien-moc), 0 0 5px var(--vien-moc), 0 0 8px var(--vien-moc);
+  text-shadow: 0 0 2px var(--vien-chu), 0 0 2px var(--vien-chu), 0 0 3px var(--vien-chu), 0 0 5px var(--vien-chu), 0 0 8px var(--vien-chu);
 }
 .pin__ten small { display: block; font: 500 14px/1.25 var(--chu); }
 .pin--phai .pin__ten, .pin--an .pin__ten { left: calc(100% + 8px); }
@@ -52,7 +65,7 @@
 .pin--an:hover .pin__ten, .pin--an:focus-visible .pin__ten, .pin--an.pin--xem .pin__ten, .pin--an.pin--chon .pin__ten { display: block; }
 
 /* Ngã Sáu, chấm xuất phát. */
-.goc { width: 14px; height: 14px; border: 3.5px solid var(--muc); border-radius: 50%; background: var(--vien-moc); pointer-events: none; }
+.goc { width: 14px; height: 14px; border: 3.5px solid var(--muc); border-radius: 50%; background: var(--vien-chu); pointer-events: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .pin__coc { transition: transform var(--bam) var(--dem), box-shadow var(--bam); }

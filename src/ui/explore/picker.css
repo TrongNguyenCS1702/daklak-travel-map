@@ -1,5 +1,5 @@
 /* Lớp chọn buổi: điện thoại trượt từ đáy lên, che cả thanh tab; PC là hộp giữa màn. */
-.chon { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 55, 42, 0.45); }
+.chon { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(20, 8, 5, 0.55); }
 .chon__tam {
   width: 100%; max-width: 440px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
   padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: var(--bo-tam) var(--bo-tam) 0 0;

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'sang' | 'toi';
 const KEY = 'dl-giao-dien';
-const THEME_COLOR: Record<Theme, string> = { sang: '#14372A', toi: '#143C2C' };
+const THEME_COLOR: Record<Theme, string> = { sang: '#4A1A10', toi: '#451A10' };
 const listeners = new Set<() => void>();
 /** Dùng khi máy không cho lưu. */
 let picked: Theme | null = null;

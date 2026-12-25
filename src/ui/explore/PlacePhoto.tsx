@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Photo, Place } from '../../data/types';
 import { photoSrcSet } from '../../lib/photoSrc';
-import Icon from '../Icon';
+import { sceneOf } from './scenes';
 
 const SIZES = { card: { width: 290, height: 174 }, hero: { width: 464, height: 286 } };
 /** Bề rộng ảnh hiện ra theo CSS, để trình duyệt chọn file nhỏ vừa đủ. */
@@ -22,22 +22,6 @@ export interface PlacePhotoProps {
   sizes?: string;
 }
 
-/** Hình thay thế: nền màu loại, đường đồng mức, vị trí vòng sinh từ id. */
-function Contours({ place }: { place: Place }) {
-  const seed = Array.from(place.id).reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
-  const x = 80 + (seed % 140);
-  const y = 30 + (seed % 90);
-  return (
-    <svg viewBox="0 0 290 174" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="#fff" strokeOpacity=".38">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <ellipse key={i} cx={x} cy={y + i * 4} rx={i * 30} ry={i * 17} transform={`rotate(${(seed % 40) - 20} ${x} ${y})`} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
 /**
  * Chỗ duy nhất chọn file ảnh cho giao diện. Thẻ có tên ngay bên dưới nên
  * ảnh trên thẻ là trang trí; ảnh ở trang chi tiết mang mô tả riêng.
@@ -47,11 +31,19 @@ export default function PlacePhoto({ place, variant, photo = place.photos[0], on
   const hero = variant === 'hero';
   if (!photo || broken === photo.src) {
     return (
-      <span className={`anh anh--thay anh--${variant}`} data-loai={place.category}>
-        <Contours place={place} />
-        <Icon name={place.category} size={40} />
-        {hero && <span className="anh__chu">Chưa có ảnh</span>}
-      </span>
+      <>
+        <span className={`anh anh--thay anh--${variant}`}>
+          <svg viewBox="0 0 464 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <use href={`#hinh-${sceneOf(place)}`} />
+          </svg>
+        </span>
+        {/* Trang chi tiết: ghi ở chỗ ghi công ảnh. */}
+        {hero && (
+          <span className="anh__gc">
+            <span>Hình vẽ minh hoạ.</span> <span>Chưa có ảnh</span>
+          </span>
+        )}
+      </>
     );
   }
   return (

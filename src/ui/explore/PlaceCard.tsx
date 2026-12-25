@@ -30,7 +30,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
   const credit = photo && `Ảnh: ${photo.credit}, ${photo.license}`;
   return (
     <li
-      className={`the${marked ? ' the--chon' : ''}`}
+      className={`the${marked ? ' the--chon' : ''}${at ? '' : ' the--them'}`}
       data-id={place.id}
       onMouseEnter={() => onHover(place.id)}
       onMouseLeave={() => onHover(null)}
@@ -72,17 +72,16 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
           </span>
         </span>
       </button>
-      {/* Nằm ngoài nút, phủ đúng khung ảnh; bấm xuyên qua được. Bản đầy đủ kèm liên kết ở trang chi tiết. */}
-      {credit && (
-        <span className="the__gc">
-          <span>{credit}</span>
-        </span>
-      )}
-      {!at && (
-        <button type="button" className="the__them" aria-label={suggested ? `Đổi buổi cho ${place.name}, đã có trong lịch gợi ý` : `Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
-          <Icon name="cong" size={22} />
-        </button>
-      )}
+      {/* Lớp phủ ngoài nút, bấm xuyên qua được: ô đầu cao đúng bằng ảnh, nút dấu cộng nằm ngay dưới, bên phải tên. */}
+      <div className="the__phu">
+        {/* Bản ghi công đầy đủ kèm liên kết ở trang chi tiết. */}
+        <span className="the__gc">{credit && <span>{credit}</span>}</span>
+        {!at && (
+          <button type="button" className="the__them" aria-label={suggested ? `Đổi buổi cho ${place.name}, đã có trong lịch gợi ý` : `Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>
+            <Icon name="cong" size={22} />
+          </button>
+        )}
+      </div>
     </li>
   );
 }

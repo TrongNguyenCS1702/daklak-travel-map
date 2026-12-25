@@ -68,7 +68,8 @@ export function usePins(props: Props) {
       } else updatePin(entry.el, pin);
       entry.ids = pin.ids;
       entry.focused = pin.focused;
-      entry.marker.setLngLat(pin.lngLat).setOffset([pin.offsetX, 0]);
+      // Marker neo ở chân: chấm 14px thì hạ nửa chiều cao cho tâm nằm đúng chỗ.
+      entry.marker.setLngLat(pin.lngLat).setOffset([pin.offsetX, pin.dot ? 7 : 0]);
       // Cột ngoài khung hay nằm sau tấm kéo thì Tab bỏ qua: focus vào chỗ không thấy được.
       const at = map.project(pin.lngLat);
       const { width, height } = sizeOf(host);

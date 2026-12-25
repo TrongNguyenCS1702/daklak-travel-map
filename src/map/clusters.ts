@@ -42,6 +42,8 @@ export interface Pin {
   focused: boolean;
   /** Dời ngang để hai cột không đè nhau, px. */
   offsetX: number;
+  /** Điểm hạng thấp nhìn từ xa: chấm tròn nằm dưới các cột. */
+  dot: boolean;
   /** Tên đặt bên nào; null là chỉ hiện khi rê, focus. */
   label: 'phai' | 'trai' | 'duoi' | null;
 }
@@ -52,6 +54,10 @@ const REGION_ZOOM = 9.3;
 const STREET_ZOOM = 16;
 /** Cụm mang tên vùng cho tới mức này; gần hơn thì một vùng tách thành nhiều cụm, gọi theo điểm đầu. */
 const NAMED_ZOOM = 11;
+/** Gần hơn mức này thì điểm hạng thấp cũng là cột mốc. */
+const DOT_ZOOM = 10.5;
+/** Lọc còn ít hơn số này thì điểm nào cũng là cột mốc. */
+const FEW = 15;
 const GAP = 40;
 const PIN_H = 38;
 
@@ -147,6 +153,8 @@ function toPin(group: Item[], input: PinInput): Pin & { at: Point } {
     focused: input.focusedId !== null && ids.includes(input.focusedId),
     offsetX: 0,
     label: null,
+    // Đã thả tim thì cũng giữ cột mốc: thêm điều kiện ở đây khi có thả tim.
+    dot: !many && !stops && head.tier !== 'goi-y' && input.zoom < DOT_ZOOM && input.places.length >= FEW && head.id !== input.selectedId,
   };
   if (many && stops) base.name = joinNames(group.map((i) => shortName(i.place.name)));
   if (base.kind === 'cluster') base.sub = `và ${group.length - 1} điểm nữa`;
@@ -207,9 +215,11 @@ export function buildPins(input: PinInput): Pin[] {
     .map((g) => toPin(g, input))
     .sort((a, b) => rank(a) - rank(b));
   nameRegions(pins, input);
-  nudge(pins);
+  // Chấm không giữ chỗ: không đẩy cột nào, tên chỉ hiện khi rê, focus.
+  const posts = pins.filter((p) => !p.dot);
+  nudge(posts);
   placeLabels(
-    pins.map((p) => ({ pin: p, x: p.at.x + p.offsetX, y: p.at.y })),
+    posts.map((p) => ({ pin: p, x: p.at.x + p.offsetX, y: p.at.y })),
     input.size,
   );
   return pins.map(({ at: _, ...pin }) => pin);

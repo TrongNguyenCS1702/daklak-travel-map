@@ -45,6 +45,6 @@ a { color: var(--xanh); }
 }
 .btn--primary { flex: 1; background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
 .btn--primary:hover:not(:disabled) { background: var(--xanh-re); }
-.btn--primary.btn--done, .btn--primary:disabled { background: var(--kem-dam); border-color: var(--kem-dam); color: var(--muc-nhat); cursor: default; }
+.btn--primary.btn--done, .btn--primary:disabled { background: var(--tat-nen); border-color: var(--tat-nen); color: var(--tat-chu); cursor: default; }
 .btn--ghost { background: transparent; color: var(--ca-phe); }
 .btn--ghost:hover { background: var(--ca-phe); color: var(--kem-sang); }
