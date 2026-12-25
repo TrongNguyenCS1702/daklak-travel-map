@@ -14,10 +14,10 @@ function target(place: Place): string {
   return [place.name, where, province].filter(Boolean).join(', ');
 }
 
+const param = (place: Place) => (byText(place) ? encodeURIComponent(target(place)) : target(place));
+
 export function placeUrl(place: Place): string {
-  const t = target(place);
-  const query = byText(place) ? encodeURIComponent(t) : t;
-  return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  return `https://www.google.com/maps/search/?api=1&query=${param(place)}`;
 }
 
 /** Tìm theo tên để Google Maps mở trang của nơi đó (có ảnh), không chỉ một ghim toạ độ. */
@@ -27,6 +27,13 @@ export function photosUrl(place: Place): string {
   const province = /Đắk Lắk|Buôn Ma Thuột/.test(where) ? '' : 'Đắk Lắk';
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([name, where, province].filter(Boolean).join(', '))}`;
 }
+
+/** Mở thẳng dẫn đường tới `destination`; không ghi điểm xuất phát để Google lấy vị trí hiện tại. */
+const navigateTo = (destination: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=driving&dir_action=navigate`;
+
+export const directionsUrl = (place: Place): string => navigateTo(param(place));
+export const HOME_DIRECTIONS_URL = navigateTo(ll(BMT_ORIGIN.lngLat));
 
 export function dayRouteUrl(stops: Place[]): { url: string; omitted: number } {
   const used = stops.slice(0, MAX_WAYPOINTS);

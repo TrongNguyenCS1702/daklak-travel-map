@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayRouteUrl, placeUrl } from './mapsLink';
+import { dayRouteUrl, directionsUrl, HOME_DIRECTIONS_URL, placeUrl } from './mapsLink';
 import { PLACES } from '../data/places';
 import type { Place } from '../data/types';
 
@@ -57,5 +57,18 @@ describe('mapsLink: nơi phải đi thuyền', () => {
     for (const p of boat) expect(new URL(placeUrl(p)).searchParams.get('query')).toBe(pier);
     const { url } = dayRouteUrl([mk(2), boat[1]]);
     expect(new URL(url).searchParams.get('waypoints')).toBe(`12.5,108.02|${pier}`);
+  });
+});
+
+describe('directionsUrl', () => {
+  it('starts navigation from where the phone is, with the same target as placeUrl', () => {
+    for (const patch of [{}, { coordPrecision: 'xa' as const, address: 'Xã Ea Huar' }, { board: { lngLat: [108.1, 12.4] as [number, number], label: 'thuyền' } }]) {
+      const place = { ...PLACES[0], ...patch };
+      const query = placeUrl(place).split('query=')[1];
+      expect(directionsUrl(place)).toBe(
+        `https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=driving&dir_action=navigate`,
+      );
+    }
+    expect(HOME_DIRECTIONS_URL).toContain('destination=12.6676,108.0381&');
   });
 });

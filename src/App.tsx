@@ -197,7 +197,7 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
     openedFromBoard.current = null;
     // Tấm chưa kéo hết thì người dùng không tự cuộn lại được: đừng để focus làm trôi bảng.
     const still = sheet.mode === 'sheet' && sheet.level !== 'cao';
-    if (route.area === 'lich-trinh') focusSoon(`[data-item="${id}"] button.dong__ten`, { preventScroll: still });
+    if (route.area === 'lich-trinh') focusSoon([`[data-today="${id}"]`, `[data-item="${id}"] button.dong__ten`], { preventScroll: still });
   }, [route.area, selected?.id]);
   const backLabel = nav.from?.startsWith('#/lich-trinh')
     ? 'Quay lại lịch trình'
