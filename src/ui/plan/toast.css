@@ -2,13 +2,13 @@
 .hoantac {
   position: fixed; z-index: 15; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 12px; width: fit-content; max-width: min(440px, calc(100% - 24px)); margin: 0 auto;
-  padding: 6px 8px 6px 16px; border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--giay); box-shadow: var(--noi);
+  padding: 6px 8px 6px 16px; border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--tren-dam); box-shadow: var(--noi);
   font-weight: 600; font-size: 15px; line-height: 1.4;
 }
 .hoantac p { margin: 0; padding: 6px 0; }
 .hoantac button {
   flex: none; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--nav-chu); border-radius: var(--bo-nut);
-  background: none; color: var(--giay); font-weight: 700; cursor: pointer;
+  background: none; color: var(--tren-dam); font-weight: 700; cursor: pointer;
 }
 .hoantac :focus-visible { outline: 3px solid var(--giay); outline-offset: 2px; }
 /* Vùng đọc vẫn nằm sẵn trong trang khi chưa có chữ. */

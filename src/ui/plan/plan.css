@@ -54,18 +54,18 @@
 }
 .dai-hang b { font: 700 18px/1 var(--bien); white-space: nowrap; }
 .dai-hang[aria-pressed='true'] { background: var(--xanh-nhat); }
-.dai { position: relative; display: block; height: 28px; border-radius: 3px; background: linear-gradient(var(--muc) 0 0) no-repeat 0 0 / 100% 100%; }
+.dai { position: relative; display: block; height: 28px; border-radius: 3px; background: linear-gradient(var(--vai) 0 0) no-repeat 0 0 / 100% 100%; }
 .dai i { position: absolute; top: 0; bottom: 0; display: block; }
 .dai .di { top: calc(50% - 3px); bottom: auto; height: 6px; border-top: 2px solid var(--chi); border-bottom: 2px solid var(--chi); }
-.dai .det { background-size: auto 100%; background-repeat: round no-repeat; box-shadow: 0 0 0 1px var(--muc); }
+.dai .det { background-size: auto 100%; background-repeat: round no-repeat; box-shadow: 0 0 0 1px var(--vai); }
 .dai--1 { --chi: var(--chi-1); }
 .dai--2 { --chi: var(--chi-2); }
 .dai--3 { --chi: var(--chi-3); }
 .dai--1 .det { background-image: var(--det1); }
 .dai--2 .det { background-image: var(--det2); }
 .dai--3 .det { background-image: var(--det3); }
-.dai .qua { top: auto; height: 9px; background: repeating-linear-gradient(135deg, #fff 0 3px, var(--canh-bao) 3px 9px); }
-.dai--trong { background: repeating-linear-gradient(90deg, var(--muc) 0 2px, #4A3A33 2px 4px); }
+.dai .qua { top: auto; height: 9px; background: repeating-linear-gradient(135deg, #fff 0 3px, #C2184B 3px 9px); }
+.dai--trong { background: repeating-linear-gradient(90deg, var(--vai) 0 2px, #4A3A33 2px 4px); }
 .dai em { position: absolute; top: 4px; font-style: normal; font-size: 14px; line-height: 20px; color: var(--muc-2); white-space: nowrap; }
 
 /* Một ngày */
@@ -148,7 +148,7 @@ button.dong__ten { display: flex; align-items: center; min-width: 44px; min-heig
 .viec__loi { flex: 1 0 100%; margin: 0; color: var(--canh-bao); font-size: 14px; }
 
 .bong {
-  position: fixed; z-index: 30; width: max-content; max-width: 240px; padding: 8px 14px; border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--giay);
+  position: fixed; z-index: 30; width: max-content; max-width: 240px; padding: 8px 14px; border-radius: var(--bo-nut); background: var(--xanh-dam); color: var(--tren-dam);
   box-shadow: var(--noi); font-weight: 600; font-size: 15px; pointer-events: none; transform: translate(-85%, -130%);
 }
 

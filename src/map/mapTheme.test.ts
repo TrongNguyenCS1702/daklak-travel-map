@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification } from 'maplibre-gl';
-import { applyTheme, COLORS, DAY_COLORS } from './mapTheme';
+import { applyTheme, COLORS, DAY_COLORS, recolor } from './mapTheme';
 
 const fill = (id: string, extra: object = {}) => ({ id, type: 'fill', source: 'om', 'source-layer': 'x', ...extra });
 const line = (id: string, extra: object = {}) => ({ id, type: 'line', source: 'om', 'source-layer': 'x', ...extra });
@@ -84,5 +84,22 @@ describe('applyTheme', () => {
     expect(layer('di-3').paint['line-dasharray'][0]).toBe(0);
     expect(layer('di-3-vien').paint['line-color']).toBe(COLORS.muc);
     expect(layer('di-1-thang').paint['line-width']).toBeLessThan(layer('di-1').paint['line-width']);
+  });
+});
+
+describe('dark theme', () => {
+  const dark = applyTheme(base, true);
+  it('is a valid style with the same layers in the same order', () => {
+    expect(validateStyleMin(dark as never)).toEqual([]);
+    expect(dark.layers.map((l) => l.id)).toEqual(ids);
+  });
+
+  it('recolours a live map without touching anything but colours', () => {
+    const map = { setPaintProperty: vi.fn(), setSky: vi.fn() };
+    recolor(map as never, base, true);
+    const keys = map.setPaintProperty.mock.calls.map((c) => c[1] as string);
+    expect(keys.length).toBeGreaterThan(8);
+    expect(keys.every((k) => /color$/.test(k))).toBe(true);
+    expect(map.setPaintProperty).toHaveBeenCalledWith('label_town', 'text-color', '#ECF2EC');
   });
 });

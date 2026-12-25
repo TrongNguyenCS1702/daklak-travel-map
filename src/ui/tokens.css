@@ -1,5 +1,7 @@
 /* Token giao diện, theo docs/design/2026-12-24-thiet-ke.md mục 2. CSS mới chỉ dùng token. */
 :root {
+  /* `only`: trình duyệt không được tự làm tối bản sáng. */
+  color-scheme: only light;
   --giay: #FFFFFF;
   --suong: #EDF2EE;
   --muc: #2A1D18;
@@ -34,6 +36,14 @@
   --chi-2: #93A3F5;
   --chi-3: #E9AE1C;
 
+  /* Không đổi theo sáng tối: chữ trên nền đậm, chữ trên nghệ, nền dải vải */
+  --tren-dam: #FFFFFF;
+  --tren-nghe: #2A1D18;
+  --vai: #2A1D18;
+  /* Viền cột mốc và viền chữ trên bản đồ; icon màu ngày 1 trên nền giấy */
+  --vien-moc: #FFFFFF;
+  --n1-chu: #A63A1B;
+
   /* Loại địa điểm: chỉ tô icon và nền thẻ thiếu ảnh */
   --loai-thien-nhien: #2F6B3F;
   --loai-buon-lang: #7B3F61;
@@ -53,4 +63,46 @@
   --bam: 120ms;
   --mo: 260ms;
   --dem: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Chế độ tối (src/lib/theme.ts đặt data-nen). Chỉ trên màn hình: bản in luôn đen trên trắng. */
+@media screen {
+  :root[data-nen='toi'] {
+    color-scheme: only dark;
+    --giay: #16211C;
+    --suong: #202E27;
+    --muc: #ECF2EC;
+    --muc-2: #B4C1B8;
+    --ke: #35463C;
+    --vien: #7F9388;
+    --xanh: #8CCBA8;
+    --xanh-re: #A6DBBE;
+    --xanh-nhat: #254335;
+    --xanh-nhat-re: #2F5443;
+    --xanh-dam: #143C2C;
+    --luu-y: #48390F;
+    --canh-bao: #FF9DB4;
+    --canh-bao-nhat: #4A1F2C;
+    --tat-nen: #2A3831;
+    --tat-chu: #9AAAA0;
+    --tay-nam: #6E8177;
+    --nen-ban-do: #2A3B30;
+
+    --n1: #B8482A;
+    --n2: #4C60C8;
+    --n1-nhat: #43261C;
+    --n2-nhat: #262F55;
+    --n3-nhat: #443713;
+    --vai: #0A0F0D;
+    --vien-moc: #0F1814;
+    --n1-chu: #EE8A63;
+
+    --loai-thien-nhien: #8FCB9C;
+    --loai-buon-lang: #E0A5C6;
+    --loai-an-uong: #EDB062;
+    --loai-ca-phe: #D3B09D;
+    --loai-luu-tru: #7FC6D4;
+
+    --noi: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.5), 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
 }

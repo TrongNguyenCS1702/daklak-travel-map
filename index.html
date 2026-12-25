@@ -22,6 +22,18 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2" fetchpriority="low" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/be-vietnam-pro/files/be-vietnam-pro-vietnamese-400-normal.woff2" fetchpriority="low" />
     <meta name="theme-color" content="#14372A" />
+    <!-- Site có chế độ tối riêng: báo cho trình duyệt và Dark Reader đừng tự đổi màu. -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <!-- Chọn sáng hay tối trước khi vẽ để khỏi chớp trắng; bản đầy đủ ở src/lib/theme.ts. -->
+    <script>
+      (function () {
+        var d = document.documentElement, t = null;
+        try { t = localStorage.getItem('dl-giao-dien'); } catch (e) {}
+        if (t !== 'sang' && t !== 'toi') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'toi' : 'sang';
+        d.setAttribute('data-nen', t);
+      })();
+    </script>
     <title>Đắk Lắk · chuyến của mình</title>
   </head>
   <body>

@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Map as MLMap, StyleSpecification } from 'maplibre-gl';
 import type { Place } from '../data/types';
 import { BMT_ORIGIN } from '../data/types';
+import { currentTheme, toggleTheme, useTheme } from '../lib/theme';
 import Icon from '../ui/Icon';
 import { homeView, PITCH_3D, type Covered } from './camera';
 import type { Day, MapMode, Stop } from './clusters';
 import { watchLoad, type LoadWatchdog } from './loadWatchdog';
-import { applyTheme, ELEVATION_STOPS } from './mapTheme';
+import { applyTheme, ELEVATION_STOPS, ELEVATION_STOPS_DARK, recolor } from './mapTheme';
 import './map.css';
 import { remembered3d, useCamera } from './useCamera';
 import { usePins } from './usePins';
@@ -54,7 +55,7 @@ const LOCALE = {
 
 const NOTHING_COVERED: Covered = { top: 0, bottom: 0 };
 const NO_STOPS: Stop[] = [];
-const GRADIENT = `linear-gradient(90deg, ${ELEVATION_STOPS.map(
+const gradient = (stops: [number, string][]) => `linear-gradient(90deg, ${stops.map(
   ([m, color]) => `${color} ${Math.round(((m - 150) / (2400 - 150)) * 100)}%`,
 ).join(', ')})`;
 
@@ -67,6 +68,9 @@ export default function MapView(props: MapViewProps) {
   const mapRef = useRef<MLMap | null>(null);
   const mlRef = useRef<typeof import('maplibre-gl') | null>(null);
   const [ready, setReady] = useState(false);
+  const theme = useTheme();
+  /** Style gốc và màu đang vẽ trên bản đồ. */
+  const painted = useRef<{ style: StyleSpecification; theme: typeof theme } | null>(null);
   const scene = { places, stops, mode, activeDay, covered };
   const latest = useRef({ ...props, ...scene });
   latest.current = { ...props, ...scene };
@@ -114,9 +118,10 @@ export default function MapView(props: MapViewProps) {
         if (cancelled || failed || !host) return;
 
         const first = homeView(host, latest.current, remembered3d() ? PITCH_3D : 0);
+        painted.current = { style, theme: currentTheme() };
         const opts = {
           container: host,
-          style: applyTheme(style),
+          style: applyTheme(style, painted.current.theme === 'toi'),
           locale: LOCALE,
           ...first,
           maxPitch: 65,
@@ -170,6 +175,13 @@ export default function MapView(props: MapViewProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const now = painted.current;
+    if (!ready || !mapRef.current || !now || now.theme === theme) return;
+    now.theme = theme;
+    recolor(mapRef.current, now.style, theme === 'toi');
+  }, [ready, theme]);
+
   const camera = useCamera({ ...scene, mapRef, hostRef, ready, selectedId, focusedId });
   usePins({
     ...scene, mapRef, hostRef, mlRef, ready, selectedId, focusedId, hoveredId,
@@ -199,9 +211,12 @@ export default function MapView(props: MapViewProps) {
       <button type="button" className="ba-d" aria-pressed={camera.tilted} onClick={camera.toggle3d}>
         3D
       </button>
+      <button type="button" className="nen-nut" onClick={toggleTheme} aria-label={theme === 'toi' ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối'}>
+        <Icon name={theme === 'toi' ? 'mat-troi' : 'trang'} size={22} />
+      </button>
       <div className="thang">
         Độ cao
-        <span className="thang__dai" style={{ background: GRADIENT }} />
+        <span className="thang__dai" style={{ background: gradient(theme === 'toi' ? ELEVATION_STOPS_DARK : ELEVATION_STOPS) }} />
         <span className="thang__so">
           <span>150 m</span>
           <span>2.400 m</span>

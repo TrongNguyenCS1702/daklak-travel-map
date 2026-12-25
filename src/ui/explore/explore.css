@@ -23,6 +23,7 @@
 /* Ô tìm nổi chiếm mép trên của bản đồ: cột nút và ô báo lỗi lùi xuống. Ghi công nằm trên mép tấm kéo. */
 .khung__chinh:has(.tim--noi) :is(.home-btn, .maploi) { top: 72px; }
 .khung__chinh:has(.tim--noi) .ba-d { top: 124px; }
+.khung__chinh:has(.tim--noi) .nen-nut { top: 72px; }
 
 .kp { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .loc { flex: none; display: flex; gap: 8px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
@@ -33,8 +34,8 @@
   font: 500 15px var(--chu); white-space: nowrap; cursor: pointer;
 }
 .chip .ic { color: var(--loai); }
-.chip--cum { padding: 0 10px 0 14px; background: var(--xanh-dam); border-color: var(--xanh-dam); color: var(--giay); }
-.chip--cum .ic { color: var(--giay); }
+.chip--cum { padding: 0 10px 0 14px; background: var(--xanh-dam); border-color: var(--xanh-dam); color: var(--tren-dam); }
+.chip--cum .ic { color: var(--tren-dam); }
 .chip[aria-pressed='true'] { background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
 .chip[aria-pressed='true'] .ic { color: var(--giay); }
 .loc .chip:focus-visible { outline-offset: -3px; }
@@ -84,7 +85,7 @@
   /* Thẻ hẹp thì xuống hai dòng để còn thấy tên giấy phép. Đệm bằng viền để dòng thứ ba không ló ra. */
   flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   overflow-wrap: anywhere; border: solid transparent; border-width: 2px 10px 3px;
-  background: rgba(42, 29, 24, 0.78); color: var(--giay); font-size: 12px; line-height: 17px;
+  background: rgba(42, 29, 24, 0.78); color: var(--tren-dam); font-size: 12px; line-height: 17px;
 }
 .the__mo:focus-visible { outline: 0; }
 .the__mo:focus-visible .the__o, .the--chon .the__o { outline: 3px solid var(--xanh); outline-offset: 3px; }
@@ -95,22 +96,23 @@
 .anh--card { height: 174px; border-radius: var(--bo-anh); }
 .kp__luoi .anh--card { height: auto; aspect-ratio: 290 / 174; }
 .anh--thay { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--loai); color: var(--giay); }
+[data-nen='toi'] .anh--thay { background: color-mix(in srgb, var(--loai) 32%, var(--giay)); color: var(--loai); }
 .anh--thay > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
 .anh--thay > .ic { position: relative; }
 
 .nhan { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 10px; border-radius: 7px; background: var(--giay); color: var(--muc); font: 600 14px/1.2 var(--chu); }
-.nhan--1 { background: var(--n1); color: var(--giay); }
-.nhan--2 { background: var(--n2); color: var(--giay); }
-.nhan--3 { background: var(--n3); }
+.nhan--1 { background: var(--n1); color: var(--tren-dam); }
+.nhan--2 { background: var(--n2); color: var(--tren-dam); }
+.nhan--3 { background: var(--n3); color: var(--tren-nghe); }
 .nhan--luu-y { background: var(--luu-y); }
 
 .btn--phu { gap: 8px; background: var(--xanh-nhat); border-color: var(--xanh-nhat); color: var(--xanh); }
 .btn--phu:hover { background: var(--xanh-nhat-re); }
 
 .moc { display: inline-grid; place-items: center; flex: none; width: 34px; height: 38px; border-radius: 17px 17px 5px 5px; font: 700 19px/1 var(--bien); }
-.moc--1 { background: var(--n1); color: var(--giay); }
-.moc--2 { background: var(--n2); color: var(--giay); }
-.moc--3 { background: var(--n3); color: var(--muc); }
+.moc--1 { background: var(--n1); color: var(--tren-dam); }
+.moc--2 { background: var(--n2); color: var(--tren-dam); }
+.moc--3 { background: var(--n3); color: var(--tren-nghe); }
 
 @media (min-width: 600px) {
   :where(:root:not([data-cot])) .kp__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }

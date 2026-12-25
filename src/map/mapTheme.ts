@@ -2,7 +2,7 @@
  * Đổi style OpenFreeMap liberty sang bản đồ địa hình của thiết kế (mục 3): màu theo độ cao, bóng núi,
  * thành phố là mảng đất đỏ, đường đi trong ngày nằm giữa đường xá và nhãn.
  */
-import type { LayerSpecification, SourceSpecification, StyleSpecification } from 'maplibre-gl';
+import type { LayerSpecification, Map as MLMap, SourceSpecification, StyleSpecification } from 'maplibre-gl';
 import type { Day } from './clusters';
 
 export const TERRARIUM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
@@ -19,6 +19,17 @@ export const COLORS = {
   muc2: '#5F534C',
 } as const;
 
+type Palette = Record<keyof typeof COLORS | 'vienChu' | 'vienChuNuoc' | 'nha' | 'vienNha' | 'sanBay' | 'duongBang', string>;
+const LIGHT: Palette = {
+  ...COLORS, vienChu: 'rgba(255, 255, 255, 0.8)', vienChuNuoc: '#FFFFFF', nha: '#D29A80', vienNha: '#C58C73', sanBay: '#D9DDC6', duongBang: '#F1F0E2',
+};
+/** Bản tối: cùng thứ tự đậm nhạt, đường sáng hơn đất, chữ sáng viền tối. */
+const DARK: Palette = {
+  nen: '#2A3B30', nuoc: '#1D5468', chuNuoc: '#A9D8E8', dan: '#5C4438', rung: '#1F4A33', duong: '#76877A', vien: '#1E2B24',
+  muc: '#ECF2EC', muc2: '#B4C1B8', vienChu: 'rgba(15, 24, 20, 0.85)', vienChuNuoc: '#0F1814', nha: '#6B4F41', vienNha: '#7D5D4C',
+  sanBay: '#3A473D', duongBang: '#8A988C',
+};
+
 export const DAY_COLORS: Record<Day, string> = { 1: '#A63A1B', 2: '#3447A8', 3: '#E9AE1C' };
 
 /** Màu theo đất thật tháng 1: rừng khộp ngả vàng rơm, cao nguyên xanh nhạt, núi lam đậm, đỉnh phủ sương. */
@@ -27,6 +38,13 @@ export const ELEVATION_STOPS: [number, string][] = [
   [150, '#EBDFA9'], [250, '#E5DCA8'], [350, '#DCDBA8'], [450, '#CCD9A6'], [550, '#B9CF9C'], [700, '#A3C292'],
   [900, '#97BA8E'], [1200, '#7CA885'], [1600, '#63957F'], [2000, '#5E8D86'], [2400, '#C4D6D3'],
 ];
+
+export const ELEVATION_STOPS_DARK: [number, string][] = [
+  [150, '#3E3D2A'], [250, '#3A3D2B'], [350, '#35402D'], [450, '#304030'], [550, '#2B3E31'], [700, '#273B32'],
+  [900, '#243833'], [1200, '#223734'], [1600, '#263E3D'], [2000, '#2F4A4B'], [2400, '#5A7373'],
+];
+/** Màu đường đi trên nền tối: sáng hơn cột mốc cùng ngày. */
+const DAY_COLORS_DARK: Record<Day, string> = { 1: '#EE8A63', 2: '#93A3F5', 3: '#E9AE1C' };
 
 /** DEM chi tiết hơn mức 12 không thấy khác trên bản đồ này mà tốn tile. */
 const dem: SourceSpecification = {
@@ -57,15 +75,15 @@ const HIDE = /^(natural_earth|landcover_(grass|ice|wetland|sand)|landuse_(pitch|
 const MINOR_ROAD = /minor|service|track|path|street|link/;
 const VIETNAMESE = ['coalesce', ['get', 'name:vi'], ['get', 'name:latin']];
 
-function themeLayer(layer: Layer): Layer {
+function themeLayer(layer: Layer, c: Palette): Layer {
   const { id, type } = layer;
   if (HIDE.test(id)) return hidden(layer);
-  if (id === 'background') return painted(layer, { 'background-color': COLORS.nen });
+  if (id === 'background') return painted(layer, { 'background-color': c.nen });
   if (type === 'symbol') {
     const water = id.startsWith('water');
     const themed = painted(layer, {
-      'text-color': water ? COLORS.chuNuoc : COLORS.muc,
-      'text-halo-color': water ? '#FFFFFF' : 'rgba(255, 255, 255, 0.8)',
+      'text-color': water ? c.chuNuoc : c.muc,
+      'text-halo-color': water ? c.vienChuNuoc : c.vienChu,
       'text-halo-width': 1.5,
       'text-opacity': 1,
     }, id === 'label_other' || id === 'label_village' ? 12 : undefined);
@@ -82,15 +100,15 @@ function themeLayer(layer: Layer): Layer {
         : undefined;
     return { ...themed, layout, ...(filter ? { filter } : {}) };
   }
-  if (id === 'water') return painted(layer, { 'fill-color': COLORS.nuoc });
-  if (id.startsWith('waterway')) return painted(layer, { 'line-color': COLORS.nuoc });
-  if (id === 'park' || id === 'landcover_wood') return painted(layer, { 'fill-color': COLORS.rung, 'fill-opacity': 0.18 });
-  if (id === 'landuse_residential') return painted(layer, { 'fill-color': COLORS.dan, 'fill-opacity': 0.7 });
-  if (id === 'building') return painted(layer, { 'fill-color': '#D29A80', 'fill-outline-color': '#C58C73' });
-  if (id.startsWith('aeroway')) return painted(layer, type === 'fill' ? { 'fill-color': '#D9DDC6' } : { 'line-color': '#F1F0E2' });
-  if (id.startsWith('boundary')) return painted(layer, { 'line-color': COLORS.muc2, 'line-opacity': 0.35 });
+  if (id === 'water') return painted(layer, { 'fill-color': c.nuoc });
+  if (id.startsWith('waterway')) return painted(layer, { 'line-color': c.nuoc });
+  if (id === 'park' || id === 'landcover_wood') return painted(layer, { 'fill-color': c.rung, 'fill-opacity': 0.18 });
+  if (id === 'landuse_residential') return painted(layer, { 'fill-color': c.dan, 'fill-opacity': 0.7 });
+  if (id === 'building') return painted(layer, { 'fill-color': c.nha, 'fill-outline-color': c.vienNha });
+  if (id.startsWith('aeroway')) return painted(layer, type === 'fill' ? { 'fill-color': c.sanBay } : { 'line-color': c.duongBang });
+  if (id.startsWith('boundary')) return painted(layer, { 'line-color': c.muc2, 'line-opacity': 0.35 });
   if (type === 'line') {
-    const color = id.includes('casing') ? COLORS.vien : id.includes('path') ? COLORS.vien : COLORS.duong;
+    const color = id.includes('casing') ? c.vien : id.includes('path') ? c.vien : c.duong;
     return painted(layer, { 'line-color': color }, MINOR_ROAD.test(id) ? 11 : undefined);
   }
   return layer;
@@ -107,14 +125,14 @@ function rank({ id, type }: Layer): number {
   return type === 'line' ? 7 : 6;
 }
 
-const relief: Layer[] = [
+const relief = (dark: boolean): Layer[] => [
   {
     id: 'do-cao',
     type: 'color-relief',
     source: 'dem-mau',
     paint: {
       'color-relief-opacity': 1,
-      'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...ELEVATION_STOPS.flat()],
+      'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...(dark ? ELEVATION_STOPS_DARK : ELEVATION_STOPS).flat()],
     },
   } as Layer,
   {
@@ -123,9 +141,9 @@ const relief: Layer[] = [
     source: 'dem-mau',
     paint: {
       'hillshade-exaggeration': 0.45,
-      'hillshade-shadow-color': '#1F4740',
-      'hillshade-highlight-color': '#FFFDF0',
-      'hillshade-accent-color': '#3C6B5E',
+      'hillshade-shadow-color': dark ? '#0B1613' : '#1F4740',
+      'hillshade-highlight-color': dark ? '#5F7568' : '#FFFDF0',
+      'hillshade-accent-color': dark ? '#15241F' : '#3C6B5E',
       'hillshade-illumination-direction': 315,
     },
   } as Layer,
@@ -141,7 +159,8 @@ const ROUTE_STYLE: Record<Day, { line: number; casing: number; casingColor: stri
 export const ROUTE_SOURCE = 'duong-di';
 export const routeLayerIds = (day: Day) => [`di-${day}-vien`, `di-${day}`, `di-${day}-thang`];
 
-function routeLayers(day: Day): Layer[] {
+function routeLayers(day: Day, dark: boolean): Layer[] {
+  const color = (dark ? DAY_COLORS_DARK : DAY_COLORS)[day];
   const s = ROUTE_STYLE[day];
   const [casingId, lineId, straightId] = routeLayerIds(day);
   const make = (id: string, straight: boolean, color: string, width: number, dash?: number[]) =>
@@ -154,21 +173,21 @@ function routeLayers(day: Day): Layer[] {
       paint: { 'line-color': color, 'line-width': width, ...(dash ? { 'line-dasharray': dash } : {}) },
     }) as Layer;
   return [
-    make(casingId, false, s.casingColor, s.casing, s.casingDash),
-    make(lineId, false, DAY_COLORS[day], s.line, s.dash),
+    make(casingId, false, dark ? '#0F1814' : s.casingColor, s.casing, s.casingDash),
+    make(lineId, false, color, s.line, s.dash),
     // Chưa có đường thật: nét đứt mảnh, không giả làm đường xe chạy.
-    make(straightId, true, day === 3 ? '#8A6410' : DAY_COLORS[day], 2, [2, 2]),
+    make(straightId, true, day === 3 && !dark ? '#8A6410' : color, 2, [2, 2]),
   ];
 }
 
-export function applyTheme(style: StyleSpecification): StyleSpecification {
-  const themed = (style.layers as unknown as Layer[]).map(themeLayer);
-  const layers = [...themed, ...relief].sort((a, b) => {
+export function applyTheme(style: StyleSpecification, dark = false): StyleSpecification {
+  const themed = (style.layers as unknown as Layer[]).map((l) => themeLayer(l, dark ? DARK : LIGHT));
+  const layers = [...themed, ...relief(dark)].sort((a, b) => {
     const order = (l: Layer) => (l.id === 'do-cao' ? 1 : l.id === 'bong-nui' ? 2 : rank(l));
     return order(a) - order(b);
   });
   const firstLabel = layers.findIndex((l) => l.type === 'symbol');
-  layers.splice(firstLabel < 0 ? layers.length : firstLabel, 0, ...routeLayers(3), ...routeLayers(2), ...routeLayers(1));
+  layers.splice(firstLabel < 0 ? layers.length : firstLabel, 0, ...routeLayers(3, dark), ...routeLayers(2, dark), ...routeLayers(1, dark));
   return {
     ...style,
     sources: {
@@ -183,9 +202,9 @@ export function applyTheme(style: StyleSpecification): StyleSpecification {
       },
     },
     sky: {
-      'sky-color': '#9CC4CF',
-      'horizon-color': '#EDF2EE',
-      'fog-color': '#DCE6D2',
+      'sky-color': dark ? '#16262B' : '#9CC4CF',
+      'horizon-color': dark ? '#2B3B38' : '#EDF2EE',
+      'fog-color': dark ? '#22302A' : '#DCE6D2',
       'sky-horizon-blend': 0.6,
       'horizon-fog-blend': 0.7,
       'fog-ground-blend': 0.6,
@@ -193,4 +212,17 @@ export function applyTheme(style: StyleSpecification): StyleSpecification {
     },
     layers: layers as unknown as LayerSpecification[],
   };
+}
+
+/** Đổi sáng tối trên bản đồ đang mở: chỉ sửa màu khác nhau, giữ đường đi, độ mờ, địa hình và khung nhìn. */
+export function recolor(map: MLMap, style: StyleSpecification, dark: boolean): void {
+  const from = applyTheme(style, !dark);
+  const to = applyTheme(style, dark);
+  const before = new Map(from.layers.map((l) => [l.id, (l.paint ?? {}) as Record<string, unknown>]));
+  for (const { id, paint } of to.layers) {
+    for (const [key, value] of Object.entries(paint ?? {})) {
+      if (JSON.stringify(value) !== JSON.stringify(before.get(id)?.[key])) map.setPaintProperty(id, key as never, value as never);
+    }
+  }
+  if (to.sky) map.setSky(to.sky);
 }
