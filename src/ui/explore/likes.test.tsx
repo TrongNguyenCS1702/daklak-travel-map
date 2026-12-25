@@ -123,6 +123,19 @@ describe('filters on the phone', () => {
     expect(within(dialog()).getByRole('radio', { name: 'Gần Buôn Ma Thuột' })).toBeChecked();
   });
 
+  it('does not count the suggested plan nobody accepted as "in the plan"', () => {
+    render(<App />);
+    fireEvent.click(button('Chưa có trong lịch'));
+    expect(screen.getByText(`${VISIBLE_PLACES.length} điểm`)).toBeInTheDocument();
+  });
+
+  it('points at the suggestion instead of saying nothing has that name', () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'mien phi gan' } });
+    expect(screen.getByText('Bấm gợi ý ở trên để lọc.')).toBeInTheDocument();
+    expect(screen.queryByText(/^Không có điểm nào tên/)).toBeNull();
+  });
+
   it('offers the matching filter for the words typed', () => {
     render(<App />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'gan' } });
@@ -168,6 +181,21 @@ describe('sending', () => {
     expect(decodeLikes(url.split('#t=')[1], KNOWN)).toEqual({ v: 1, ids: [one.id, two.id] });
     await act(async () => void fireEvent.click(button('Gửi cho bạn')));
     expect(share).toHaveBeenCalledTimes(2);
+  });
+
+  it('says what the link holds while asking the name, and after copying, in the card strip too', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('no'));
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share: undefined, clipboard: { writeText } }));
+    save([one.id]);
+    render(<App />);
+    fireEvent.click(button('Đã thả tim'));
+    const box = () => button(/^(Gửi cho bạn|Gửi link)$/).closest('.gui')!;
+    expect(box()).not.toHaveClass('gui--noi');
+    fireEvent.click(button('Gửi cho bạn'));
+    expect(box()).toHaveClass('gui--noi');
+    await act(async () => void fireEvent.click(button('Gửi link')));
+    expect(box()).toHaveClass('gui--noi');
+    expect(screen.getByRole('textbox', { name: /^Chép không được/ })).toHaveValue(`${window.location.origin}/#t=${encodeLikes({ v: 1, ids: [one.id] })}`);
   });
 
   it('copies the link and says so without a share sheet', async () => {
@@ -233,6 +261,49 @@ describe('Hợp ý', () => {
     open(link([one.id]));
     render(<App />);
     expect(screen.getByText('Hai danh sách trùng hết: 1 điểm cả hai cùng thích.')).toBeInTheDocument();
+  });
+
+  it('opens a link pasted into a tab that is already on Khám phá', async () => {
+    render(<App />);
+    act(() => {
+      window.location.hash = link([two.id], 'Lan');
+    });
+    await waitFor(() => expect(window.location.hash).toBe('#/hop-y'));
+    expect(screen.getByText(/^Lan đã thả tim 1 điểm/)).toBeInTheDocument();
+  });
+
+  it('is one history step: Back returns to the list, closing leaves no extra entry', async () => {
+    sessionStorage.setItem(FRIEND_KEY, JSON.stringify({ v: 1, ids: [two.id] }));
+    open('#/kham-pha');
+    render(<App />);
+    const openIt = () => {
+      button('Hợp ý').focus();
+      fireEvent.click(button('Hợp ý'));
+    };
+    const start = window.history.length;
+    openIt();
+    expect(window.history.length).toBe(start + 1);
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hợp ý' })).toBeNull());
+    expect(window.location.hash).toBe('#/kham-pha');
+
+    openIt();
+    const go = vi.spyOn(window.history, 'go');
+    fireEvent.click(button('Đóng Hợp ý'));
+    expect(go).toHaveBeenCalledWith(-1);
+    await waitFor(() => expect(window.location.hash).toBe('#/kham-pha'));
+    await waitFor(() => expect(button('Hợp ý')).toHaveFocus());
+    go.mockRestore();
+  });
+
+  it('closes to the list, without leaving the page, when the link opened the site', () => {
+    open(link([two.id]));
+    render(<App />);
+    const go = vi.spyOn(window.history, 'go');
+    fireEvent.click(button('Đóng Hợp ý'));
+    expect(go).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('#/kham-pha');
+    go.mockRestore();
   });
 
   it('says a broken link is broken and leads to Khám phá', () => {

@@ -29,11 +29,13 @@ export default function LikesActions({ label = 'Gửi cho bạn', className = ''
   const notice = useContext(NoticeContext);
   const [asking, setAsking] = useState(false);
   const [link, setLink] = useState('');
+  const [copied, setCopied] = useState(false);
   const canBuild = !!onBuildFrom && !!buildIds?.length;
 
   const send = async () => {
     const result = await shareLikes(likes);
     if (result === 'chep') notice('Đã chép link. Dán vào tin nhắn để gửi.');
+    setCopied(result === 'chep' || result === 'loi');
     setLink(result === 'loi' ? likesUrl(likes) : '');
   };
   /** Hỏi tên đúng một lần, không bắt buộc. */
@@ -43,7 +45,8 @@ export default function LikesActions({ label = 'Gửi cho bạn', className = ''
   };
 
   return (
-    <div className={`gui ${className}`}>
+    // `gui--noi`: lúc này câu "link chứa gì" phải hiện cả ở chỗ chật.
+    <div className={`gui ${className}${asking || copied ? ' gui--noi' : ''}`}>
       {asking ? (
         <form
           className="gui__ten"

@@ -53,16 +53,18 @@ export default function App() {
   /** Cụm vừa bấm trên bản đồ: danh sách chỉ còn các điểm đó, bản đồ vẫn đủ. */
   const [cluster, setCluster] = useState<string[] | null>(null);
   const exploring = route.area === 'kham-pha';
-  const planned = useMemo(() => new Set(VISIBLE_PLACES.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)), [plan]);
+  // Lịch gợi ý chưa nhận thì chưa phải lịch của mình.
+  const planned = useMemo(
+    () => new Set(session.trial ? [] : VISIBLE_PLACES.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)),
+    [plan, session.trial],
+  );
   const liked = useMemo(() => new Set(likes.ids), [likes]);
   // Lịch trống thì không còn gì để xếp theo.
   const sort = sortKey === 'lich' && !planned.size ? 'nen' : sortKey;
-  // Thứ tự chỉ tính theo tim lúc đổi cách lọc, xếp: thả tim không làm thẻ nhảy khỏi ngón tay.
-  const likedAtSort = useMemo(() => liked, [query, filters, sort]);
   const shown = useMemo(() => {
     const ctx = { liked, planned, drive: driveMinutes };
-    return sortPlaces(filterBy(VISIBLE_PLACES, query, filters, ctx), sort, { ...ctx, liked: likedAtSort });
-  }, [query, filters, sort, liked, likedAtSort, planned]);
+    return sortPlaces(filterBy(VISIBLE_PLACES, query, filters, ctx), sort, ctx);
+  }, [query, filters, sort, liked, planned]);
   const matching = route.area === 'kham-pha' && !!route.hopY;
   /** Điểm của cả hai danh sách tim; điểm chung đứng cột, còn lại là chấm. */
   const matchPins = useMemo(() => {
@@ -113,7 +115,8 @@ export default function App() {
     }
     setBrokenLink(!usable);
     nav.replace({ area: 'kham-pha', hopY: true });
-  }, [route, nav.replace]);
+    // `route` của danh sách luôn là một đối tượng: phải so cả địa chỉ, kẻo dán link vào tab đang mở không chạy.
+  }, [route, window.location.hash, nav.replace]);
 
   useEffect(preloadWhenIdle, []);
   useStaleLayerGuard();
@@ -253,7 +256,7 @@ export default function App() {
           }}
           onCloseMatch={() => {
             setBrokenLink(false);
-            nav.replace({ area: 'kham-pha' });
+            nav.close();
           }}
           onBuildFrom={onBuildFrom}
           onNotice={session.notify}

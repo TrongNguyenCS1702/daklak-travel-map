@@ -50,9 +50,12 @@
 .kp__dem .kp__so { margin: 0 auto 0 0; }
 .kp__dem .kp__nut { margin: -12px 0; }
 .kp__dem .gui__nut { display: contents; }
-.kp__dem .gui .btn { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: var(--xanh); font-size: 15px; }
+.kp__dem .gui__nut .btn { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: var(--xanh); font-size: 15px; }
 .kp__dem .gui { display: contents; }
-.kp__dem .gui__gc, .kp__dem .gui__ic { display: none; }
+.kp__dem .gui:not(.gui--noi) .gui__gc { display: none; }
+/* Ô hỏi tên, link chép tay và câu ghi chú xuống dòng riêng dưới hàng đếm. */
+.kp__dem .gui__ten, .kp__dem .gui__link, .kp__dem .gui__gc { flex: 1 0 100%; order: 1; }
+.kp__dem .gui__ten, .kp__dem .gui__link { margin-top: 14px; }
 .kp__xep {
   flex: none; height: 44px; margin: -12px 0; padding: 0 4px; border: 0; border-radius: var(--bo-nut); background: var(--giay);
   color: var(--xanh); font: 600 15px var(--chu); cursor: pointer;
@@ -69,9 +72,9 @@
 .gui__gc { margin: 0; color: var(--muc-2); font-size: 14px; line-height: 1.4; }
 :where([data-cot]) .kp__cuon .gui { padding-inline: 22px; }
 .gui--day { flex: none; padding-bottom: calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ke); background: var(--giay); }
-/* Điện thoại nằm ngang: chỉ còn một khe cho danh sách, câu ghi chú đã có ở bộ lọc Đã thả tim. */
+/* Điện thoại nằm ngang: chỉ còn một khe cho danh sách, câu ghi chú chỉ hiện lúc hỏi tên và sau khi chép. */
 [data-ngang] .gui--day { padding-block: 6px; }
-[data-ngang] .gui--day .gui__gc { display: none; }
+[data-ngang] .gui--day:not(.gui--noi) .gui__gc { display: none; }
 
 /* Dòng gọn. Nút mở trải phần hình và chữ; hình đứng trước nhờ order. */
 .dd__ds { margin: 0; padding: 0; list-style: none; }

@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CultureSectionId, Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
+import { focusSoon } from '../../lib/focusSoon';
 import type { Filters, SortKey } from '../../lib/filters';
 import type { Likes } from '../../lib/likes';
 import { addToSlot, placeAt, removeFromPlan, type Plan, type SlotKey } from '../../lib/itinerary';
@@ -71,6 +72,15 @@ export default function ExploreArea(props: ExploreAreaProps) {
   const [picking, setPicking] = useState<Place | null>(null);
   const list = useRef<HTMLDivElement>(null);
   useReturnFocus(selected?.id ?? null, list, props.cluster, props.match);
+  // Đóng Hợp ý: focus về nút đã mở nó, không rơi về body.
+  const wasMatch = useRef(false);
+  useEffect(() => {
+    if (props.match) wasMatch.current = true;
+    else if (wasMatch.current && !selected) {
+      wasMatch.current = false;
+      focusSoon(['.kp__hop-y', '.kp__dau'], { preventScroll: true });
+    }
+  }, [props.match, selected]);
   const pool = useMemo(() => props.allPlaces.filter((p) => !p.hidden), [props.allPlaces]);
   /** Dòng ở Hợp ý đã mở trang chi tiết. */
   const fromMatch = useRef<string | null>(null);

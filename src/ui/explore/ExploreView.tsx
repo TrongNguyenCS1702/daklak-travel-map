@@ -39,7 +39,10 @@ export interface ExploreViewProps extends Omit<PlaceListProps, 'resetOn'> {
 export default function ExploreView(props: ExploreViewProps) {
   const { places, plan, pool, query, filters, sort, strip, wide, cluster } = props;
   const { likes } = useLikes();
-  const planned = useMemo(() => new Set(pool.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)), [pool, plan]);
+  const planned = useMemo(
+    () => new Set(props.trial ? [] : pool.filter((p) => placeAt(plan, p.id) !== null).map((p) => p.id)),
+    [pool, plan, props.trial],
+  );
   const ctx: Ctx = { liked: new Set(likes.ids), planned, drive: props.drive };
   const filtered = !!query.trim() || filters.categories.length + filters.needs.length > 0 || !!cluster;
   const hearted = filters.needs.includes('tim') && likes.ids.length > 0;
@@ -59,6 +62,7 @@ export default function ExploreView(props: ExploreViewProps) {
     if (filters.needs.includes('tim') && !likes.ids.length) {
       return { text: 'Chưa thả tim điểm nào. Bấm hình tim trên ảnh để giữ lại điểm muốn đi.', button: 'Xem mọi điểm', act: clear };
     }
+    if (query.trim() && hints.length) return { text: 'Bấm gợi ý ở trên để lọc.', button: 'Xoá tìm kiếm', act: clear };
     if (query.trim()) {
       return { text: `Không có điểm nào tên "${query.trim()}". Thử tên ngắn hơn hoặc bỏ bộ lọc.`, button: 'Xoá tìm kiếm', act: clear };
     }
@@ -124,7 +128,7 @@ export default function ExploreView(props: ExploreViewProps) {
         </p>
         {strip && hearted && <LikesActions />}
         {props.onOpenMatch && (
-          <button type="button" className="kp__nut" onClick={props.onOpenMatch}>
+          <button type="button" className="kp__nut kp__hop-y" onClick={props.onOpenMatch}>
             Hợp ý
           </button>
         )}

@@ -36,6 +36,12 @@ export interface Ctx {
 
 const NEAR_MIN = 15;
 
+/** Mở đầu của "Nên đi trước", do người biên tập chọn: những chỗ gợi hứng đi nhất. */
+export const EDITOR_ORDER = [
+  'ho-lak', 'dray-nur', 'ako-dhong', 'yok-don-voi', 'buon-jun',
+  'bao-tang-the-gioi-ca-phe', 'ho-ea-kao', 'bao-tang-dak-lak', 'cau-treo-buon-don', 'chua-sac-tu',
+];
+
 /** Thiếu dữ liệu thì không lọt, không đoán. */
 const MEETS: Record<Need, (p: Place, ctx: Ctx) => boolean> = {
   tim: (p, c) => c.liked.has(p.id),
@@ -89,7 +95,11 @@ export function sortPlaces(places: Place[], key: SortKey, ctx: Ctx): Place[] {
   const tier = (p: Place) => TIERS.indexOf(p.tier);
   const fromTown = (p: Place) => ctx.drive(BMT_ORIGIN.id, p.id);
   const rank = (p: Place): number[] => {
-    if (key === 'nen') return [tier(p), ctx.liked.has(p.id) ? 0 : 1, p.photos.length ? 0 : 1, fromTown(p)];
+    // Không tính tim: chạm tim mà thẻ nhảy chỗ thì khó theo; đã có lọc "Đã thả tim".
+    if (key === 'nen') {
+      const picked = EDITOR_ORDER.indexOf(p.id);
+      return picked >= 0 ? [0, picked, 0, 0] : [1, tier(p), p.photos.length ? 0 : 1, fromTown(p)];
+    }
     if (key === 'lich' && ctx.planned.size) {
       // Tìm chỗ đi thêm: điểm đã có trong lịch xuống cuối.
       if (ctx.planned.has(p.id)) return [1, 0, tier(p)];

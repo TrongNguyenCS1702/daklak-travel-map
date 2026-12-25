@@ -195,4 +195,12 @@ describe('hearted places and dots', () => {
     expect(list.find((p) => p.ids[0] === 'p15')!.flip).toBe(true);
     expect(list.find((p) => p.ids[0] === 'p1')!.flip).toBeUndefined();
   });
+
+  it('never groups a forced dot into a numbered post', () => {
+    const close = [at('a', 100), at('b', 101), at('c', 102)];
+    for (const zoom of [8, 10]) {
+      const list = pins({ places: close, zoom, dots: ['a', 'b', 'c'] });
+      expect(list.map((p) => [p.kind, p.dot])).toEqual(Array(3).fill(['place', true]));
+    }
+  });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { VISIBLE_PLACES } from '../data/places';
 import type { Place } from '../data/types';
-import { countIf, filterBy, groupByArea, NO_FILTERS, relax, searchHints, sortPlaces, type Ctx, type Filters } from './filters';
+import { countIf, EDITOR_ORDER, filterBy, groupByArea, NO_FILTERS, relax, searchHints, sortPlaces, type Ctx, type Filters } from './filters';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
   id, name: id, category: 'thien-nhien', tier: 'goi-y', cluster: 'ho-lak', lngLat: [108, 12.5],
@@ -65,8 +66,14 @@ describe('sortPlaces', () => {
   const drive = (from: string, to: string) => (from === 'bmt' ? far[to] : from === 'them' && to === 've' ? 1 : from === 'them' && to === 'xa' ? 3 : 90);
   const order = (key: 'nen' | 'bmt' | 'lich', c: Partial<Ctx> = {}) => sortPlaces(sorted, key, ctx({ drive, ...c })).map((p) => p.id);
 
-  it('"Nên đi trước": tier, liked, real photo, drive', () => {
-    expect(order('nen', { liked: new Set(['tim']) })).toEqual(['tim', 'anh', 'xa', 've', 'them', 'lan']);
+  it('"Nên đi trước": tier, real photo, drive; hearts do not move anything', () => {
+    const plain = ['anh', 'xa', 've', 'tim', 'them', 'lan'];
+    expect(order('nen')).toEqual(plain);
+    expect(order('nen', { liked: new Set(['tim']) })).toEqual(plain);
+  });
+  it('"Nên đi trước" opens with the editor list, in its order', () => {
+    const got = sortPlaces([...sorted, place('dray-nur', { tier: 'lan-sau' }), place('ho-lak', { tier: 'them' })], 'nen', ctx({ drive: () => 1 }));
+    expect(got.slice(0, 2).map((p) => p.id)).toEqual(['ho-lak', 'dray-nur']);
   });
   it('by drive from Buôn Ma Thuột', () => {
     expect(order('bmt')).toEqual(['lan', 'them', 've', 'anh', 'tim', 'xa']);
@@ -94,5 +101,16 @@ describe('groupByArea', () => {
       ['Hồ Lắk', ['1', '4']],
       ['Buôn Ma Thuột', ['2', '3']],
     ]);
+  });
+});
+
+describe('the editor list against the real data', () => {
+  const real = sortPlaces(VISIBLE_PLACES, 'nen', ctx({ drive: () => 10 }));
+  it('leads with three places that have a real photo', () => {
+    expect(real.slice(0, 3).map((p) => p.id)).toEqual(['ho-lak', 'dray-nur', 'ako-dhong']);
+    for (const p of real.slice(0, 3)) expect(p.photos.length).toBeGreaterThan(0);
+  });
+  it('names only places that exist and show', () => {
+    for (const id of EDITOR_ORDER) expect(VISIBLE_PLACES.map((p) => p.id)).toContain(id);
   });
 });

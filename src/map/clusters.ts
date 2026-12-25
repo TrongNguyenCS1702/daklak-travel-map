@@ -106,7 +106,8 @@ interface Item { place: Place; point: Point; stop: Stop | null }
 
 function groupItems(items: Item[], input: PinInput): Item[][] {
   const { zoom, mode } = input;
-  const alone = (i: Item) => i.place.id === input.selectedId || i.place.id === input.focusedId;
+  // Điểm chỉ hiện là chấm (Hợp ý) cũng không gom: gom lại thành cột số như thể hai người cùng thích.
+  const alone = (i: Item) => i.place.id === input.selectedId || i.place.id === input.focusedId || !!input.dots?.includes(i.place.id);
   const groups: Item[][] = [];
   const byRegion = new Map<string, Item[]>();
   const seeds: { day: Day | null; point: Point; group: Item[] }[] = [];
