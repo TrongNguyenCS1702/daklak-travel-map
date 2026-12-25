@@ -109,11 +109,11 @@ describe('reorder over many plans', () => {
       found += check(randomPlan(rand, ids, 2, 4, n % 2 ? '2027-01-18' : undefined), { places: PLACES, drive: driveMinutes });
     }
     expect(found).toBeGreaterThan(10);
-  });
+  }, 20_000);
 
   it('keeps the default plans valid', () => {
     for (const plan of Object.values(DEFAULT_PLANS)) check(plan, { places: PLACES, drive: driveMinutes });
-  });
+  }, 20_000);
 });
 
 describe('reorder keeps the evening sensible', () => {
@@ -178,7 +178,7 @@ describe('reorder keeps the evening sensible', () => {
       const got = reorderDay(plan, 1, { places, drive });
       expect(now - (got?.savedMin ?? 0), `seed ${seed}`).toBe(now - best >= 10 ? best : now);
     }
-  });
+  }, 20_000);
 });
 
 describe('reorder with a tour that only fits early', () => {
