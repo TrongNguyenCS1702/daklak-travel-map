@@ -58,6 +58,8 @@ export interface Place {
   hidden?: true;
   /** Toạ độ chỉ đúng tới đường hoặc xã; không ghi nghĩa là đúng điểm. */
   coordPrecision?: 'duong' | 'xa';
+  /** Chỗ lên thuyền (ước chừng) của nơi ô tô không tới được. Chỉ đường và ma trận lái xe tới đây; ghim vẫn là `lngLat`. */
+  board?: { lngLat: [number, number]; label: string };
   phone?: string;
   /** Giờ mở máy đọc được; nhiều khoảng một ngày thì nhiều phần tử. days: 0 là Chủ nhật; bỏ trống là mọi ngày. `to` nhỏ hơn hoặc bằng `from` là qua nửa đêm. */
   open?: { days?: number[]; from: string; to: string }[];

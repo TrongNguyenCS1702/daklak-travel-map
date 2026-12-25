@@ -61,7 +61,8 @@ export function ideaText(idea: FillIdea, place: Place): string {
   return `${detour}, tới ${fmtClock(idea.startMin)}, ${stay(place)}.${hoursNote(place)}`;
 }
 
-export const nearText = (driveMin: number, place: Place) => `Lái ${fmtMinutes(driveMin)}, ${stay(place)}.${hoursNote(place)}`;
+export const nearText = (driveMin: number, place: Place) =>
+  `${place.board ? 'Đi' : 'Lái'} ${fmtMinutes(driveMin)}${place.board ? ' gồm thuyền' : ''}, ${stay(place)}.${hoursNote(place)}`;
 
 /** Đổi gì khi sắp lại: thứ tự mới của từng buổi có đổi. */
 export function reorderText(before: Plan, after: Plan, day: DayNumber, name: (id: string) => string): string {

@@ -1231,7 +1231,7 @@
               "label": "Lak Tented Camp",
               "address": "Yang Tao, xã Liên Sơn Lắk",
               "price": "Khoảng 2.000.000-2.800.000đ một đêm tuỳ phòng (các trang không ghi ngày áp dụng).",
-              "detail": "Ở lều hoặc nhà gỗ sát hồ, yên tĩnh, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố. Vào bằng thuyền của khu nghỉ, khoảng 10 phút (theo bài 2023), gọi trước để hẹn.",
+              "detail": "Ở lều hoặc nhà gỗ sát hồ, yên tĩnh, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố. Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
               "phones": [
                 "0262 6255 552"
               ],
@@ -1893,7 +1893,7 @@
             },
             {
               "label": "Hồ Lắk: nhà hàng Y Lak",
-              "detail": "6:30-22:00. Nhà dài gỗ sát hồ, trong Lak Tented Camp; vào bằng thuyền của khu nghỉ, khoảng 10 phút (theo bài 2023). Không ngủ ở đó thì gọi trước để hẹn. (Một nguồn.)",
+              "detail": "6:30-22:00. Nhà dài gỗ sát hồ, trong Lak Tented Camp. Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn. (Giờ mở: một nguồn.)",
               "placeIds": [
                 "y-lak-restaurant"
               ],
@@ -1902,8 +1902,8 @@
                 "an-gi-boat-30",
                 "an-gi-boat-31"
               ],
-              "checkedAt": "2026-12-25",
-              "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn",
+              "checkedAt": "2026-12-26",
+              "address": "Trong Lak Tented Camp, bên kia hồ Lắk (đi thuyền), xã Liên Sơn",
               "phones": [
                 "0262 6255 552"
               ]

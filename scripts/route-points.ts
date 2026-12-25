@@ -1,16 +1,11 @@
+import places from '../src/data/places.json' with { type: 'json' };
+
 /**
- * Nơi không lái xe tới tận cửa: ma trận và đường vẽ tính tới `lngLat` ở đây, ghim hiển thị giữ nguyên.
- * `boatMin` là phút cộng thêm cho đoạn đi thuyền.
+ * Nơi không lái xe tới tận cửa (`board` trong dữ liệu): ma trận và đường vẽ tính tới chỗ lên thuyền, ghim hiển thị
+ * giữ nguyên. `boatMin` là phút cộng thêm cho đoạn đi thuyền; mia.vn (2023): thuyền của khu nghỉ khoảng 8-10 phút.
  */
-export const ROUTE_POINTS: Record<string, { lngLat: [number, number]; boatMin: number; reason: string }> = Object.fromEntries(
-  ['lak-tented-camp', 'y-lak-restaurant'].map((id) => [
-    id,
-    {
-      // Bờ hồ phía thị trấn Liên Sơn (đường Âu Cơ), ước chừng chỗ đón thuyền.
-      lngLat: [108.1785, 12.417] as [number, number],
-      // mia.vn (2023): đi thuyền của khu nghỉ khoảng 8-10 phút.
-      boatMin: 10,
-      reason: 'Bên kia hồ Lắk, khách vào bằng thuyền của khu nghỉ; đường đất vòng qua quốc lộ 27 mất hơn nửa giờ.',
-    },
-  ]),
+export const ROUTE_POINTS: Record<string, { lngLat: [number, number]; boatMin: number }> = Object.fromEntries(
+  (places as { id: string; board?: { lngLat: number[] } }[]).flatMap((p) =>
+    p.board ? [[p.id, { lngLat: p.board.lngLat as [number, number], boatMin: 10 }]] : [],
+  ),
 );

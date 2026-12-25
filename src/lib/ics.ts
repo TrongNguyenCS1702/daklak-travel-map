@@ -72,9 +72,11 @@ export function planToIcs(
       const title = custom?.title ?? place?.name;
       if (title === undefined) return [];
       const note = plan.notes[id];
+      // App lịch mở bản đồ theo LOCATION và GEO, nên nơi phải đi thuyền ghi chỗ lên thuyền.
+      const point = place?.board?.lngLat ?? (place?.coordPrecision === 'xa' ? undefined : place?.lngLat);
       const description = [
         note && `Ghi chú: ${note}`,
-        place && `Chỉ đường: ${placeUrl(place)}`,
+        place && `Chỉ đường${place.board ? ` tới ${place.board.label} (vị trí ước chừng)` : ''}: ${placeUrl(place)}`,
         place && !place.hidden && `Xem điểm này: ${site}#/kham-pha/${place.id}`,
       ]
         .filter(Boolean)
@@ -86,8 +88,10 @@ export function planToIcs(
         `DTSTART;TZID=${TZ}:${localTime(date, startMin)}`,
         `DTEND;TZID=${TZ}:${localTime(date, leaveMin)}`,
         `SUMMARY:${escapeText(title)}`,
-        ...(place ? [`LOCATION:${escapeText([place.name, place.address].filter(Boolean).join(', '))}`] : []),
-        ...(place && place.coordPrecision !== 'xa' ? [`GEO:${place.lngLat[1]};${place.lngLat[0]}`] : []),
+        ...(place
+          ? [`LOCATION:${escapeText(place.board ? `${point![1]},${point![0]}` : [place.name, place.address].filter(Boolean).join(', '))}`]
+          : []),
+        ...(point ? [`GEO:${point[1]};${point[0]}`] : []),
         ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
         'END:VEVENT',
       ];
