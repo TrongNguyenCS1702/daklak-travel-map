@@ -6,6 +6,8 @@ import { arrivalOf, capOf, openLine, type Going } from './wording';
 
 export interface ColumnProps {
   view: Going;
+  /** Khối trễ bên dưới đã nói đóng cửa. */
+  quietClosed?: boolean;
   preview: boolean;
   leftAt?: number;
   nameOf: (id: string) => string;
@@ -14,7 +16,7 @@ export interface ColumnProps {
   onOpenPlace: (id: string) => void;
 }
 
-export default function Column({ view, preview, leftAt, nameOf, placeOf, onOpenPlace }: ColumnProps) {
+export default function Column({ view, quietClosed, preview, leftAt, nameOf, placeOf, onOpenPlace }: ColumnProps) {
   const cap = capOf(view, preview, leftAt);
   const next = view.nextIndex === null ? null : view.stops[view.nextIndex];
   const place = next && placeOf(next.id);
@@ -44,7 +46,7 @@ export default function Column({ view, preview, leftAt, nameOf, placeOf, onOpenP
                 <b>Lái {fmtMinutes(next.driveMin)},</b> tới khoảng {fmtClock(arrivalOf(view))}
               </p>
             )}
-            {open && <p className={open.bad ? 'cot__xau' : undefined}>{open.text}</p>}
+            {open && !(open.bad && quietClosed) && <p className={open.bad ? 'cot__xau' : undefined}>{open.text}</p>}
             {(place?.coordPrecision || place?.unverified) && (
               <p className="cot__nhan">
                 {place.coordPrecision && <span className="nhan nhan--luu-y">Vị trí gần đúng</span>}

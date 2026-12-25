@@ -100,7 +100,7 @@ export default function TodayView(props: TodayViewProps) {
           </div>
         ) : (
           <div className="hn__luoi">
-            <div className="hn__o">
+            <div className={`hn__o${where ? '' : ' hn__o--trong'}`}>
               {circle && (
                 <button type="button" className="hn__tron" aria-label={circle.label} onClick={circle.act}>
                   <span>
@@ -118,7 +118,7 @@ export default function TodayView(props: TodayViewProps) {
               <span className="hn__so">Ngày {day}</span>
             </div>
             <div className="hn__trai">
-              <Column view={view} preview={preview} leftAt={log.leftAt} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
+              <Column view={view} quietClosed={!!late} preview={preview} leftAt={log.leftAt} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
               {!online && <p className="hn__mang">Đang mất sóng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
             </div>
             <div className="hn__phai">

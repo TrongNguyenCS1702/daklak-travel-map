@@ -122,6 +122,17 @@ describe('the column', () => {
     const box = document.querySelector('.hn__bao')!;
     expect(box.textContent).toContain('Tới Thác Dray lúc 9:45, đã đóng cửa.');
     expect(box).toHaveClass('hn__bao--nang');
+    // Không nói hai lần, và vẫn có lối ra.
+    expect(column()).not.toContain('đã đóng cửa');
+    expect(screen.getByRole('button', { name: /^Bỏ Thác Dray/ })).toBeInTheDocument();
+  });
+
+  it('closed with nothing to catch up on: offers to skip that place', () => {
+    localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: ['a', 'm', 'c'], leftAt: 1075 }));
+    setClock(18, 0);
+    render(<Screen />);
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ Thác Dray' }));
+    expect(changes).toHaveBeenCalledWith(expect.anything(), 'Đã bỏ Thác Dray khỏi Ngày 1.');
   });
 
   it('after Chỉ đường: on the road, undoable, then there', () => {

@@ -12,11 +12,18 @@ export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameO
         <b>{lead}</b>
         {rest && ` ${rest}`}
       </p>
-      {drop && (
+      {drop ? (
         <button type="button" onClick={() => onDrop(drop)}>
           Bỏ {nameOf(drop)}, kịp lại {fmtMinutes(dropGainMin!)}
           <small>để tới {nameOf(rescues!)} đúng giờ</small>
         </button>
+      ) : (
+        // Tới nơi đã đóng cửa thì không đi nữa là cách sửa duy nhất.
+        bad && (
+          <button type="button" onClick={() => onDrop(next.id)}>
+            Bỏ {nameOf(next.id)}
+          </button>
+        )
       )}
     </div>
   );

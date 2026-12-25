@@ -19,6 +19,8 @@
 .hn__o p { flex: 1; min-width: 0; line-height: 1.3; }
 .hn__o b { display: block; font-size: 18px; font-weight: 600; }
 .hn__so { flex: none; color: var(--muc-2); font-size: 15px; }
+/* Hết điểm: mũ cột đã ghi ngày. */
+.hn__o--trong { display: none; }
 .hn__tron { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; }
 .hn__tron span { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--vien); border-radius: 50%; background: var(--giay); color: var(--tat-chu); }
 
@@ -30,7 +32,7 @@
 .cot__than { padding: 12px 18px 16px; }
 .cot__than p { font-size: 18px; line-height: 1.45; }
 .cot__than p b { font-weight: 600; }
-.cot__ten { font: 700 30px/1.2 var(--bien); overflow-wrap: anywhere; }
+.cot__ten { font: 700 30px/1.2 var(--bien); overflow-wrap: anywhere; text-wrap: balance; }
 .cot__ten button { min-height: 44px; padding: 2px 4px; border: 0; background: none; font: inherit; }
 .cot__than .cot__xau { color: var(--canh-bao); font-weight: 700; }
 .cot__than .cot__nhan { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; font-size: 14px; }
@@ -75,13 +77,26 @@
 body:has(.hn__chan) .hoantac:not(.hoantac--an) { bottom: calc(154px + env(safe-area-inset-bottom)); }
 :where([data-cot]) body:has(.hn__chan) .hoantac:not(.hoantac--an) { bottom: 100px; }
 
+/* Màn thấp (360x740): cột gọn lại để còn thấy "Sau đó" và khối trễ. */
+@media (max-height: 760px) {
+  .hn__o { min-height: 52px; }
+  .cot__mu { padding-block: 16px 8px; }
+  .cot__gio { font-size: 64px; }
+  .cot__gio--dai { font-size: 48px; }
+  .cot__than { padding-block: 8px 10px; }
+  .cot__ten { font-size: 26px; }
+}
+
 /* Điện thoại nằm ngang: không có bản đồ, màn chiếm cả bề ngang, cột bên trái, phần còn lại bên phải. */
 [data-ngang] .khung__chinh:has(.hn) > .tam--page { grid-column: 1 / -1; border-right: 0; }
 [data-ngang] .khung__chinh:has(.hn) > .khung__bando { display: none; }
 [data-ngang] .hn__chon { width: min(420px, 100% - 32px); margin: 4px auto; }
 [data-ngang] .hn__cuon > * { max-width: 720px; }
+[data-ngang] .hn__thu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 4px; }
+[data-ngang] .hn__ngay { margin: 0; }
+[data-ngang] .cot__ten button { margin-block: -8px; }
 [data-ngang] .hn__luoi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: 'trai o' 'trai phai'; column-gap: 20px; }
-[data-ngang] .hn__o { grid-area: o; }
+[data-ngang] .hn__o { grid-area: o; min-height: 52px; }
 [data-ngang] .hn__trai { grid-area: trai; }
 [data-ngang] .hn__phai { grid-area: phai; }
 [data-ngang] .hn__bao, [data-ngang] .hn__sau { margin-top: 0; margin-bottom: 10px; }
