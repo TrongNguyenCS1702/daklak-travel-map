@@ -68,7 +68,7 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
     >
       {open ? (
         <div className="lap__than">
-          <p className="lap__dan">{rows.length === 0 ? empty : near ? 'Gần chỗ bạn đang đứng lúc đó:' : 'Vừa chỗ trống này, ít phải vòng:'}</p>
+          <p className="lap__dan">{rows.length === 0 ? empty : near ? 'Gần chỗ bạn đang đứng lúc đó:' : kind === 'quán' ? 'Quán cho bữa trưa, ưu tiên gần chỗ bạn:' : 'Vừa chỗ trống này, ít phải vòng:'}</p>
           {rows.length > 0 && <IdeaList rows={rows} />}
         </div>
       ) : collapsed ? (
