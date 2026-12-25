@@ -3,7 +3,7 @@ import { BMT_ORIGIN, type CultureSectionId, type Place } from '../../data/types'
 import { fmtMinutes } from '../../lib/format';
 import { stayText } from '../../lib/placeText';
 import { placeAt, type Plan } from '../../lib/itinerary';
-import { placeUrl } from '../../lib/mapsLink';
+import { photosUrl, placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
 import PlaceFacts from './PlaceFacts';
@@ -26,6 +26,7 @@ export interface PlaceDetailProps {
   onPickSlot: () => void;
   onRemove: () => void;
   onOpenCulture: (id: CultureSectionId) => void;
+  onOpenPlace?: (id: string) => void;
 }
 
 /** Ảnh vuốt ngang, mỗi ảnh một dòng ghi công. */
@@ -47,6 +48,7 @@ function Gallery({ place }: { place: Place }) {
           <figure key={ph.src}>
             <PlacePhoto place={place} photo={ph} variant="hero" onBroken={() => setBroken((b) => [...b, ph.src])} />
             <figcaption hidden={broken.includes(ph.src)}>
+              {ph.illustrative && <b>Ảnh món, không phải ảnh quán. </b>}
               Ảnh: {ph.credit},{' '}
               <a href={ph.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {ph.license}
@@ -78,16 +80,29 @@ export default function PlaceDetail(props: PlaceDetailProps) {
   }, [planned, showsMap, props.compact]);
 
   const stay = stayText(place);
+  // Ảnh đã cuộn qua hàng nút thì hàng nút cần nền riêng.
+  const [past, setPast] = useState(false);
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const photo = e.currentTarget.querySelector<HTMLElement>('.anh--hero');
+    setPast(!!photo && e.currentTarget.scrollTop > photo.offsetHeight - 56);
+  };
+  const solid = past && !props.compact;
   return (
     <article
       className={`ct${props.compact ? ' ct--gon' : ''}`}
       aria-label={place.name}
       onKeyDown={(e) => e.key === 'Escape' && props.onClose()}
     >
-      <div className="ct__tren">
+      <div className={`ct__tren${solid ? ' ct__tren--dac' : ''}`}>
         <button type="button" className="ct__noi ct__lui" aria-label={props.backLabel ?? 'Quay lại danh sách'} ref={back} onClick={props.onClose}>
           <Icon name="quay-lai" size={22} />
         </button>
+        {/* Tên đã có ở tiêu đề bên dưới: đây chỉ để nhìn. */}
+        {solid && (
+          <span className="ct__tren-ten" aria-hidden="true">
+            {place.name}
+          </span>
+        )}
         <span className="ct__phai">
           {props.onShowOnMap && !props.compact && (
             <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
@@ -98,14 +113,16 @@ export default function PlaceDetail(props: PlaceDetailProps) {
           <HeartButton id={place.id} name={place.name} className="ct__noi" />
         </span>
       </div>
-      <div className="ct__cuon khu__cuon">
+      <div className="ct__cuon khu__cuon" onScroll={onScroll}>
         {!props.compact && <Gallery place={place} />}
         <div className="ct__than">
           <h2 className="ct__ten">{place.name}</h2>
           <ul className="ct__gio">
             <li>
               <Icon name="o-to" size={18} />
-              <span>{fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột</span>
+              <span>
+                {fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột{place.board && ', gồm thuyền'}
+              </span>
             </li>
             {stay && (
               <li>
@@ -114,8 +131,19 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               </li>
             )}
           </ul>
+          <a className="ct__gmaps" href={photosUrl(place)} target="_blank" rel="noreferrer noopener">
+            <Icon name="kham-pha" size={20} />
+            Xem ảnh trên Google Maps
+          </a>
           <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
-          <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
+          <PlaceFacts
+            place={place}
+            plan={plan}
+            known={props.known}
+            drive={drive}
+            onOpenCulture={props.onOpenCulture}
+            onOpenPlace={props.onOpenPlace ?? (() => {})}
+          />
           {place.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
         </div>
       </div>

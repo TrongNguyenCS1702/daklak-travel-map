@@ -65,6 +65,7 @@ export function validatePlaces(
           if (!isStr(ph?.[k])) err(`photos[${j}] thiếu ${k}`);
         if (isStr(ph?.sourceUrl) && !isHttps(ph.sourceUrl)) err(`photos[${j}] sourceUrl phải là https`);
         if (ph?.alt !== undefined && !isStr(ph.alt)) err(`photos[${j}] alt sai`);
+        if (ph?.illustrative !== undefined && ph.illustrative !== true) err(`photos[${j}] illustrative sai`);
       });
     // Không ghi ở đây thì nằm ở placeDetails.json (placeDetails.test.ts đòi đủ cho mọi điểm).
     if (p.sources !== undefined) {

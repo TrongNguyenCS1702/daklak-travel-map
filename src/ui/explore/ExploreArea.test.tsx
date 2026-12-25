@@ -174,7 +174,7 @@ describe('detail', () => {
     expect(screen.getByText('Chưa có ảnh')).toBeInTheDocument();
     expect(screen.getByText('Vé: Khoảng 40.000đ')).toBeInTheDocument();
     expect(screen.getByText('Giờ mở cửa: Hỏi lại trước khi đi.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '0900 000 000' })).toHaveAttribute('href', 'tel:0900000000');
+    expect(screen.getByRole('link', { name: 'Gọi 0900 000 000' })).toHaveAttribute('href', 'tel:0900000000');
   });
 
   it('adds through the slot picker, preselecting the best slot', async () => {

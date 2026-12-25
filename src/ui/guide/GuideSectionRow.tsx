@@ -5,6 +5,7 @@ import GuideBlocks from './GuideBlocks';
 import { GuidePhotos, GuideSources } from './GuideExtras';
 import Highlight from './Highlight';
 import SectionIcon from './SectionIcon';
+import StayByPrice from './StayByPrice';
 
 export interface GuideSectionRowProps {
   section: GuideSection;
@@ -45,7 +46,8 @@ export default function GuideSectionRow({ section, open, query, line, onToggle, 
           <>
             {section.photos && <GuidePhotos photos={section.photos} />}
             {section.id === 'di-lai' && <DriveChart />}
-            <GuideBlocks blocks={section.blocks} onOpenPlace={onOpenPlace} />
+            {section.id === 'ngu-o-dau' && <StayByPrice onOpenPlace={onOpenPlace} />}
+            <GuideBlocks blocks={section.blocks} onOpenPlace={onOpenPlace} questions={section.id === 'hoi-nhanh'} query={query} />
             <GuideSources sources={section.sources} dated={section.blocks.some((b) => 'items' in b && b.items.some((i) => i.checkedAt))} />
           </>
         )}

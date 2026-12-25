@@ -189,12 +189,13 @@ describe('checklists', () => {
 });
 
 describe('budget', () => {
+  // Khoản vé vào vườn đã xoá từ trước, để tổng chỉ còn tour.
+  beforeEach(() => localStorage.setItem(PREP_KEY, JSON.stringify({ v: 1, done: [], items: [], rows: [], bo: ['yok-don-ve'] })));
   const add = 'Thêm Tour voi Yok Đôn (nửa ngày)';
   const amount = () => screen.getByLabelText('Số tiền: Tour voi Yok Đôn (nửa ngày)');
 
   it('recomputes the tour when the head count changes, until a value is typed', () => {
     show(planWith(undefined, 'yok-don-voi'));
-    click(add);
     click('Thêm một người');
     expect(amount()).toHaveValue('2.150.000đ');
     expect(screen.getByTestId('tong')).toHaveTextContent('2.150.000đ');
@@ -209,7 +210,6 @@ describe('budget', () => {
 
   it('leaves the amount empty when the source has no price for that many people', () => {
     show({ ...planWith(undefined, 'yok-don-voi'), people: 10 });
-    click(add);
     expect(amount()).toHaveValue('6.700.000đ');
     click('Thêm một người');
     expect(amount()).toHaveValue('');
@@ -241,12 +241,10 @@ describe('budget', () => {
     expect(screen.getByText('Chưa có giá: khoản 1')).toBeInTheDocument();
   });
 
-  it('adds a sourced suggestion only when tapped, and undoes a delete', () => {
+  it('fills in the tour of the plan, and undoes a delete', () => {
     show(planWith(undefined, 'yok-don-voi'));
-    expect(screen.getByTestId('tong')).toHaveTextContent('0đ');
-    click('Thêm Tour voi Yok Đôn (nửa ngày)');
     expect(screen.getByTestId('tong')).toHaveTextContent('1.500.000đ');
-    expect(screen.queryByRole('button', { name: 'Thêm Tour voi Yok Đôn (nửa ngày)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: add })).toBeNull();
     click('Xoá khoản Tour voi Yok Đôn (nửa ngày)');
     expect(screen.getByTestId('tong')).toHaveTextContent('0đ');
     click('Hoàn tác');
@@ -255,6 +253,8 @@ describe('budget', () => {
 });
 
 describe('rows: order and switching how an automatic price counts', () => {
+  // Khoản vé vào vườn đã xoá từ trước, để tổng chỉ còn tour.
+  beforeEach(() => localStorage.setItem(PREP_KEY, JSON.stringify({ v: 1, done: [], items: [], rows: [], bo: ['yok-don-ve'] })));
   const money = () => screen.getByLabelText(/^Số tiền: /);
   const per = () => screen.getByLabelText(/^Cách tính: /);
 
@@ -266,7 +266,6 @@ describe('rows: order and switching how an automatic price counts', () => {
   });
   it('keeps the group total when a tour goes to per person and stops following the head count', () => {
     show({ ...planWith(undefined, 'yok-don-voi'), people: 3 });
-    click('Thêm Tour voi Yok Đôn (nửa ngày)');
     expect(screen.getByTestId('tong')).toHaveTextContent('2.150.000đ');
     fireEvent.change(per(), { target: { value: 'moi' } });
     expect(money()).toHaveValue('717.000đ');
@@ -275,8 +274,8 @@ describe('rows: order and switching how an automatic price counts', () => {
     expect(money()).toHaveValue('717.000đ');
   });
   it('keeps the group total when an automatic per person price goes to the group', () => {
+    localStorage.setItem(PREP_KEY, JSON.stringify({ v: 1, done: [], items: [], rows: [], bo: ['yok-don-tour'] }));
     show({ ...planWith(undefined, 'yok-don-voi'), people: 3 });
-    click('Thêm Vé vào vườn Yok Đôn');
     fireEvent.change(per(), { target: { value: 'chia' } });
     expect(money()).toHaveValue('180.000đ');
     expect(screen.getByTestId('tong')).toHaveTextContent('180.000đ');
@@ -331,21 +330,6 @@ describe('price ranges', () => {
     expect(screen.getByText('Chưa có giá: vé máy bay')).toBeInTheDocument();
   });
 
-  it('adds the prices that match the plan once, and undoes it', () => {
-    show(planWith(undefined, 'yok-don-voi', 'bao-tang-dak-lak', 'dray-nur'));
-    click('Thêm Vé thác Dray Nur');
-    click('Thêm các khoản theo lịch');
-    const names = () => screen.queryAllByLabelText(/^Tên khoản/).map((x) => (x as HTMLInputElement).value);
-    expect(names()).toEqual(['Vé thác Dray Nur', 'Tour voi Yok Đôn (nửa ngày)', 'Vé vào vườn Yok Đôn', 'Bữa trưa ở Yok Đôn', 'Vé Bảo tàng Đắk Lắk']);
-    expect(screen.queryByRole('button', { name: 'Thêm các khoản theo lịch' })).toBeNull();
-    click('Hoàn tác');
-    expect(names()).toEqual(['Vé thác Dray Nur']);
-  });
-
-  it('has no such button when the plan matches no price', () => {
-    show();
-    expect(screen.queryByRole('button', { name: 'Thêm các khoản theo lịch' })).toBeNull();
-  });
 });
 
 describe('money field', () => {
@@ -416,14 +400,6 @@ describe('focus stays in the page', () => {
     expect(button('Thêm khoản')).toHaveFocus();
     press('Hoàn tác');
     expect(button('Xoá khoản 1')).toHaveFocus();
-  });
-
-  it('after adding the plan prices and undoing', () => {
-    show(planWith(undefined, 'dray-nur'));
-    press('Thêm các khoản theo lịch');
-    expect(button('Thêm khoản')).toHaveFocus();
-    press('Hoàn tác');
-    expect(button('Thêm các khoản theo lịch')).toHaveFocus();
   });
 
   it('when the head count reaches its limit', () => {

@@ -326,6 +326,20 @@
     ],
     "photos": [
       {
+        "src": "photos/ako-dhong-2.webp",
+        "credit": "Key2015",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ako_nha_san.JPG",
+        "alt": "Nhà dài mái ngói trong buôn Akô Dhông"
+      },
+      {
+        "src": "photos/ako-dhong-3.webp",
+        "credit": "Key2015",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ak%C3%B5_nha_san_yang_sun_2.JPG",
+        "alt": "Mặt trước một nhà dài ở buôn Akô Dhông"
+      },
+      {
         "src": "photos/ako-dhong-1.webp",
         "credit": "Key2015",
         "license": "CC BY-SA 4.0",
@@ -471,6 +485,13 @@
       "Ghé lúc đi ngang vì chỉ mất chừng 30 đến 40 phút."
     ],
     "photos": [
+      {
+        "src": "photos/chua-sac-tu-2.webp",
+        "credit": "DXLINH",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khai_doan_pagoda.jpg",
+        "alt": "Chính điện chùa Sắc tứ Khải Đoan và sân chùa"
+      },
       {
         "src": "photos/chua-sac-tu-1.webp",
         "credit": "DXLINH",
@@ -699,7 +720,15 @@
       "Đến trước hoàng hôn khoảng một giờ.",
       "Khu du lịch ở cuối đường Y Wang; hỏi giá thuê thuyền tại chỗ."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/ho-ea-kao-1.webp",
+        "credit": "Nambian47, đã cắt",
+        "license": "CC BY 2.0",
+        "sourceUrl": "https://www.flickr.com/photos/139784290@N06/44295696550",
+        "alt": "Đường đê bên hồ Ea Kao lúc nắng chiều"
+      }
+    ],
     "verifiedAt": "2026-12-24",
     "ticket": "Khu du lịch ven hồ: khoảng 30.000đ (theo nguồn 2024-2026).",
     "highlights": [
@@ -989,7 +1018,22 @@
       "Mang đủ nước, đèn pin và lều.",
       "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/chu-yang-lak-1.webp",
+        "credit": "Kỳ Vậy",
+        "license": "CC BY-NC-SA 2.0",
+        "sourceUrl": "https://www.flickr.com/photos/96202714@N06/53625987607",
+        "alt": "Nhìn xuống thung lũng và hồ từ đường lên đỉnh Chư Yang Lak"
+      },
+      {
+        "src": "photos/chu-yang-lak-2.webp",
+        "credit": "Kỳ Vậy",
+        "license": "CC BY-NC-SA 2.0",
+        "sourceUrl": "https://www.flickr.com/photos/96202714@N06/53625986477",
+        "alt": "Rừng già trên đường leo Chư Yang Lak"
+      }
+    ],
     "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô là thời điểm săn mây thuận lợi.",
     "unverified": true,
@@ -1012,7 +1056,16 @@
     "tips": [
       "Tìm đúng số 26 Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/bun-do-thu-1.webp",
+        "credit": "Nlam.94",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%9AN_%C4%90%E1%BB%8E_%C4%90%E1%BA%AEK_L%E1%BA%AEK.jpg",
+        "alt": "Tô bún đỏ Đắk Lắk (ảnh món, không phải ảnh quán)",
+        "illustrative": true
+      }
+    ],
     "verifiedAt": "2026-12-25",
     "hours": "06:00–22:30",
     "open": [
@@ -1413,7 +1466,15 @@
       "Ăn mặc kín đáo vì đây là nơi thờ tự.",
       "Gần chùa Sắc tứ Khải Đoan, nên đi liền một lượt."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/dinh-lac-giao-1.webp",
+        "credit": "Y Kpia Mlo",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Lac_giao_tabernacle.jpg",
+        "alt": "Sân và nhà thờ tự đình Lạc Giao"
+      }
+    ],
     "verifiedAt": "2026-12-26",
     "address": "67 Phan Bội Châu (góc Điện Biên Phủ), Buôn Ma Thuột",
     "highlights": [
@@ -1442,7 +1503,15 @@
       "Không vào tham quan giữa giờ lễ.",
       "Ăn mặc lịch sự, giữ yên lặng."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/nha-tho-chinh-toa-1.webp",
+        "credit": "Dinh Ngoc Binh",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%A1nh_t%C3%B2a_-_panoramio.jpg",
+        "alt": "Mặt trước Nhà thờ Chính toà Buôn Ma Thuột"
+      }
+    ],
     "verifiedAt": "2026-12-26",
     "address": "2 Phan Chu Trinh, Buôn Ma Thuột",
     "highlights": [
@@ -1536,7 +1605,22 @@
       "Thác thuộc phía Lâm Đồng (Đắk Nông cũ).",
       "Đá trơn, không lội xuống chỗ nước xiết."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/thac-dray-sap-1.webp",
+        "credit": "Bich Le",
+        "license": "CC BY 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_Dray_Sap-Dak_N%C3%B4ng_-_panoramio.jpg",
+        "alt": "Thác Dray Sáp nhìn từ bờ sông"
+      },
+      {
+        "src": "photos/thac-dray-sap-2.webp",
+        "credit": "Dotuanhungdaklak at Vietnamese Wikipedia",
+        "license": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Draysap02.JPG",
+        "alt": "Thác Dray Sáp mùa nước đục"
+      }
+    ],
     "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô nước ít và hiền hơn hẳn mùa mưa.",
     "ticket": "Khoảng 40.000-60.000đ (nguồn 2026 ghi chung cho cụm Dray Nur - Dray Sáp)",
@@ -2036,7 +2120,16 @@
       "Chỉ bán buổi sáng, nên tới trước 10 giờ.",
       "Chưa biết giá, hỏi tại quán."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/pho-kho-99-1.webp",
+        "credit": "Phương Huy",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ph%E1%BB%9F_kh%C3%B4_Hoa_P%C6%A1_lang_th%C3%A1ng_6_n%C4%83m_2018.jpg",
+        "alt": "Phở khô hai tô kiểu Gia Lai (ảnh món, không phải ảnh quán)",
+        "illustrative": true
+      }
+    ],
     "verifiedAt": "2026-12-25",
     "hours": "05:30–10:00",
     "open": [
@@ -2161,7 +2254,16 @@
     "tips": [
       "Chỉ mở từ khoảng 15 giờ 30."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/bun-do-thu-1.webp",
+        "credit": "Nlam.94",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%9AN_%C4%90%E1%BB%8E_%C4%90%E1%BA%AEK_L%E1%BA%AEK.jpg",
+        "alt": "Tô bún đỏ Đắk Lắk (ảnh món, không phải ảnh quán)",
+        "illustrative": true
+      }
+    ],
     "verifiedAt": "2026-12-25",
     "hours": "15:30–23:30",
     "open": [
@@ -2203,7 +2305,16 @@
       "Chỉ mở từ khoảng 17 giờ.",
       "Ghim bản đồ chỉ đúng tới đường."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/bun-do-thu-1.webp",
+        "credit": "Nlam.94",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%9AN_%C4%90%E1%BB%8E_%C4%90%E1%BA%AEK_L%E1%BA%AEK.jpg",
+        "alt": "Tô bún đỏ Đắk Lắk (ảnh món, không phải ảnh quán)",
+        "illustrative": true
+      }
+    ],
     "verifiedAt": "2026-12-25",
     "hours": "17:00–24:00",
     "open": [
@@ -2242,7 +2353,16 @@
     "tips": [
       "Chưa biết giá, hỏi tại quán."
     ],
-    "photos": [],
+    "photos": [
+      {
+        "src": "photos/nem-nuong-thanh-loan-1.webp",
+        "credit": "khelvan",
+        "license": "CC BY-SA 2.0",
+        "sourceUrl": "https://www.flickr.com/photos/34829264@N03/5576641772",
+        "alt": "Đĩa nem nướng cuốn kiểu Ninh Hòa (ảnh món, không phải ảnh quán)",
+        "illustrative": true
+      }
+    ],
     "verifiedAt": "2026-12-25",
     "hours": "10:30–21:30",
     "open": [

@@ -100,6 +100,22 @@
 .cn-nguon a span { color: var(--muc-2); }
 
 /* Cao đủ 44px và đẩy dòng giãn ra, để vùng chạm không đè lên chữ hay nút ở dòng kề. */
-.cn-goi-so { display: inline-block; line-height: 44px; font-weight: 600; white-space: nowrap; }
+.cn-goi-so { font-weight: 600; white-space: nowrap; }
 
 .cn-trong { display: grid; justify-items: start; gap: 12px; margin-top: 24px; }
+
+.cn ul.cn-tat { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cn-tat button {
+  min-height: 44px; padding: 6px 14px; border: 0; border-radius: var(--bo-nut); background: var(--xanh-nhat); color: var(--xanh);
+  font: 600 14px/20px var(--chu); cursor: pointer;
+}
+.cn-tat button:hover { background: var(--xanh-nhat-re); }
+.cn-muc__than .cn-khoi { scroll-margin-top: 8px; }
+.cn-hoi summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.cn-gia-ngu h6 { margin: 12px 0 0; font: 600 15px/22px var(--chu); color: var(--muc-2); }
+.cn-gia-ngu li + li { margin-top: 0; border-top: 1px solid var(--ke); }
+.cn-gia-ngu button {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; width: 100%; min-height: 44px; padding: 10px 0;
+  border: 0; background: none; color: var(--muc); text-align: left; font: 400 15px/22px var(--chu); cursor: pointer;
+}
+.cn-gia-ngu b { color: var(--xanh); font-weight: 600; }

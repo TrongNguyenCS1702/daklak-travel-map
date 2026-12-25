@@ -1,5 +1,18 @@
 import { useRef, useState } from 'react';
-import { formatMoney, formatTotal, suggestionsFor, totals, type BudgetRow, type Suggestion } from '../../lib/budget';
+import {
+  defOf,
+  formatMoney,
+  formatTotal,
+  planCosts,
+  resolveSuggestion,
+  RIDES,
+  shortList,
+  suggestionsFor,
+  totals,
+  type BudgetRow,
+  type Ride,
+  type Suggestion,
+} from '../../lib/budget';
 import type { Plan } from '../../lib/itinerary';
 import Icon from '../Icon';
 import BudgetRowItem, { type RowPatch } from './BudgetRowItem';
@@ -9,47 +22,83 @@ interface Props {
   plan: Plan;
   people: number;
   rows: BudgetRow[];
+  /** Trả lời "Đi bằng gì?" đã lưu. */
+  ride?: Ride;
+  /** Khoản theo lịch đã xoá. */
+  gone?: string[];
+  onRide: (ride: Ride, row?: Omit<BudgetRow, 'id'>) => void;
   onAdd: (row: Omit<BudgetRow, 'id'>) => void;
-  onAddPlan: (rows: Omit<BudgetRow, 'id'>[]) => void;
-  onEdit: (id: string, patch: RowPatch) => void;
-  onRemove: (id: string) => void;
+  onEdit: (id: string, patch: RowPatch, fromPlan?: BudgetRow) => void;
+  onRemove: (id: string, fromPlan?: BudgetRow) => void;
+  onOpenGuide: (sectionId: string) => void;
 }
 
-export default function Budget({ plan, people, rows, onAdd, onAddPlan, onEdit, onRemove }: Props) {
-  // Chưa có khoản nào thì mở sẵn gợi ý.
-  const [open] = useState(rows.length === 0);
+const toRow = (s: Suggestion): Omit<BudgetRow, 'id'> => ({
+  name: s.name,
+  amount: s.amount,
+  per: s.per,
+  goiY: s.id,
+  ...(s.auto && { auto: s.auto }),
+  ...(s.donVi && { donVi: s.donVi }),
+});
+
+export default function Budget({ plan, people, rows, ride, gone = [], onRide, onAdd, onEdit, onRemove, onOpenGuide }: Props) {
   const addButton = useRef<HTMLButtonElement>(null);
-  const sum = totals(rows, people, plan.days);
-  const offers = suggestionsFor(plan, people).filter((s) => !rows.some((r) => r.goiY === s.id));
-  // Giá gắn với điểm đang có trong lịch; giá chung (xe, phòng) thì tự chọn.
-  const planOffers = offers.filter((s) => s.placeId);
-  const toRow = (s: Suggestion): Omit<BudgetRow, 'id'> => ({
-    name: s.name,
-    amount: s.amount,
-    per: s.per,
-    goiY: s.id,
-    ...(s.auto && { auto: s.auto }),
-    ...(s.donVi && { donVi: s.donVi }),
+  const fromPlan = planCosts(plan, people);
+  // Theo thứ tự trong lịch: khoản đã lưu (đã sửa hay tự thêm) đứng thay khoản tự điền cùng loại.
+  const linked = fromPlan.rows.flatMap((auto) => {
+    const saved = rows.filter((r) => r.goiY === auto.goiY);
+    return saved.length ? saved : gone.includes(auto.goiY!) ? [] : [auto];
   });
+  const shown = [...new Set(linked), ...rows.filter((r) => !linked.includes(r))];
+  const unsaved = (id: string) => (rows.some((r) => r.id === id) ? undefined : shown.find((r) => r.id === id));
+  // Chưa có khoản nào thì mở sẵn gợi ý.
+  const [open] = useState(shown.length === 0);
+  const sum = totals(shown, people, plan.days);
+  const missing = [...sum.missing, ...fromPlan.missing];
+  const offers = suggestionsFor(plan, people).filter((s) => !shown.some((r) => r.goiY === s.id));
+  const pickRide = (id: Ride) => {
+    const goiY = RIDES.find((r) => r.id === id)!.goiY;
+    const def = defOf(goiY);
+    onRide(id, def && toRow(resolveSuggestion(def, people)));
+  };
 
   return (
     <section aria-labelledby="cbi-chi-phi">
       <div className="cbi-tieu">
         <h3 id="cbi-chi-phi">Chi phí</h3>
+        <span>Giá để tham khảo, có nguồn</span>
       </div>
-      {rows.length === 0 && <p className="cbi-phu">Chưa có khoản nào. Tự thêm hoặc chọn từ giá tham khảo bên dưới.</p>}
+      <div className="cbi-xe" role="group" aria-label="Đi bằng gì?">
+        <b>Đi bằng gì?</b>
+        {RIDES.map((r) => (
+          <button key={r.id} type="button" className="cbi-nut" aria-pressed={ride === r.id} onClick={() => pickRide(r.id)}>
+            {r.label}
+          </button>
+        ))}
+      </div>
+      {ride === 'xe-may' && people > 2 && <p className="cbi-phu">Một xe chở 2 người: đông hơn thì thêm khoản cho xe nữa.</p>}
+      {ride === 'rieng' && (
+        <p className="cbi-phu">
+          Chỉ còn tiền xăng, tự thêm một khoản nếu muốn.{' '}
+          <button type="button" className="cbi-lien" onClick={() => onOpenGuide('di-lai')}>
+            Xem giá xăng
+          </button>
+        </p>
+      )}
+      {shown.length === 0 && <p className="cbi-phu">Chưa có khoản nào. Tự thêm hoặc chọn từ giá tham khảo bên dưới.</p>}
       <ul className="cbi-ds">
-        {rows.map((row, i) => (
+        {shown.map((row, i) => (
           <BudgetRowItem
             key={row.id}
             row={row}
             index={i}
             people={people}
             days={plan.days}
-            onEdit={(patch) => onEdit(row.id, patch)}
+            onEdit={(patch) => onEdit(row.id, patch, unsaved(row.id))}
             onRemove={(button) => {
               focusNear(button, '.cbi-xoa', addButton.current);
-              onRemove(row.id);
+              onRemove(row.id, unsaved(row.id));
             }}
           />
         ))}
@@ -59,19 +108,6 @@ export default function Budget({ plan, people, rows, onAdd, onAddPlan, onEdit, o
           <Icon name="cong" size={18} />
           Thêm khoản
         </button>
-        {planOffers.length > 0 && (
-          <button
-            type="button"
-            className="cbi-nut"
-            data-them-lich
-            onClick={() => {
-              addButton.current?.focus({ preventScroll: true });
-              onAddPlan(planOffers.map(toRow));
-            }}
-          >
-            Thêm các khoản theo lịch
-          </button>
-        )}
       </div>
 
       <dl className="cbi-tong">
@@ -90,7 +126,7 @@ export default function Budget({ plan, people, rows, onAdd, onAddPlan, onEdit, o
           </dd>
         </div>
       </dl>
-      {sum.missing.length > 0 && <p className="cbi-phu">Chưa có giá: {sum.missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing)}</p>}
 
       {offers.length > 0 && (
         <details className="cbi-goi-y" open={open}>

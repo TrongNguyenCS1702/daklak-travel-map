@@ -16,6 +16,17 @@ describe('scenes', () => {
     expect(at('arul-coffee')).toBe('ca-phe');
   });
 
+  it('draws the food of a shop, a garden café and a room', () => {
+    expect(at('ga-nuong-linh')).toBe('ga-nuong');
+    expect(at('lak-leo')).toBe('lau');
+    expect(at('banh-uot-ban-me')).toBe('banh-uot');
+    expect(at('nem-nuong-thanh-loan')).toBe('nem-cuon');
+    expect(at('pai-rlam')).toBe('mam-ede');
+    expect(at('soul-roastery')).toBe('quan-vuon');
+    expect(at('ks-dam-san')).toBe('giuong-phong');
+    expect(at('com-camp')).toBe('leu');
+  });
+
   it('falls back to the category for a place added later', () => {
     const scene = (category: 'thien-nhien' | 'buon-lang' | 'an-uong' | 'ca-phe' | 'luu-tru') => sceneOf({ id: 'moi', category });
     expect([scene('thien-nhien'), scene('buon-lang'), scene('an-uong'), scene('ca-phe'), scene('luu-tru')]).toEqual([

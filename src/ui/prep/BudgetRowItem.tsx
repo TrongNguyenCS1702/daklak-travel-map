@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { formatMoney, formatRange, MAX_TIMES, parseMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, type BudgetRow } from '../../lib/budget';
+import { defOf, formatMoney, formatRange, MAX_TIMES, parseMoney, priceRow, resolveSuggestion, rowAmount, type BudgetRow } from '../../lib/budget';
 import type { DayLength } from '../../lib/itinerary';
 import { MAX_NAME } from '../../lib/prep';
 import Icon from '../Icon';
@@ -28,7 +28,7 @@ export default function BudgetRowItem({ row, index, people, days, onEdit, onRemo
     setWrong(false);
   }, [row.amount]);
   const label = row.name.trim() || `khoản ${index + 1}`;
-  const def = SUGGESTIONS.find((s) => s.id === row.goiY);
+  const def = defOf(row.goiY);
   const hint = def && resolveSuggestion(def, people);
   const errorId = useId();
   const { unit, times, heads, price, total } = priceRow(row, people, days);

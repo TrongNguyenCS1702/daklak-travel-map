@@ -19,6 +19,7 @@ describe('hasClosingTime', () => {
     expect(at('Bảo tàng Đắk Lắk', 'buon-lang')).toBe(true);
     expect(at('Chùa Sắc tứ Khải Đoan', 'buon-lang', 'Miễn phí', true)).toBe(true);
     expect(at('Thác Dray Nur', 'thien-nhien', 'Khoảng 30.000đ')).toBe(true);
+    expect(at('Hồ Ea Kao', 'thien-nhien', 'Khu du lịch ven hồ: khoảng 30.000đ')).toBe(true);
   });
   it('is false for villages, lakes and open streets', () => {
     expect(at('Buôn Jun', 'buon-lang')).toBe(false);

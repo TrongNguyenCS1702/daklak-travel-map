@@ -2,7 +2,7 @@
 import { GUIDE } from '../content/guide';
 import { PLACES } from '../data/places';
 import type { Place, Slot } from '../data/types';
-import { MAX_AMOUNT, MAX_TIMES, type BudgetRow } from './budget';
+import { MAX_AMOUNT, MAX_TIMES, RIDES, type BudgetRow, type Ride } from './budget';
 import { activeSlotKeys, placeAt, type DayNumber, type Plan } from './itinerary';
 import { dayLabel } from './tripDate';
 
@@ -16,6 +16,10 @@ export interface PrepState {
   done: string[];
   items: OwnItem[];
   rows: BudgetRow[];
+  /** Trả lời "Đi bằng gì?". */
+  xe?: Ride;
+  /** Khoản theo lịch người dùng đã xoá, không tự thêm lại. */
+  bo?: string[];
 }
 /** Việc sinh sẵn: từ lịch và từ Cẩm nang. */
 export interface Task {
@@ -162,6 +166,10 @@ export function readPrep(raw: string): { state: PrepState; damaged: boolean } {
     if (row.goiY && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_TIMES) row.times = n;
     state.rows.push(row);
   }
+  const ride = RIDES.find((r) => r.id === o.xe);
+  if (ride) state.xe = ride.id;
+  const gone = Array.isArray(o.bo) ? o.bo.filter((x): x is string => typeof x === 'string' && ID.test(x)) : [];
+  if (gone.length) state.bo = [...new Set(gone)].slice(0, MAX_DONE);
   return { state, damaged: canonical(state) !== canonical(o) };
 }
 

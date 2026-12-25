@@ -20,6 +20,14 @@ export function placeUrl(place: Place): string {
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
+/** Tìm theo tên để Google Maps mở trang của nơi đó (có ảnh), không chỉ một ghim toạ độ. */
+export function photosUrl(place: Place): string {
+  const name = place.name.split(':')[0].replace(/\s*\(.*?\)/g, '');
+  const where = place.address ?? '';
+  const province = /Đắk Lắk|Buôn Ma Thuột/.test(where) ? '' : 'Đắk Lắk';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([name, where, province].filter(Boolean).join(', '))}`;
+}
+
 export function dayRouteUrl(stops: Place[]): { url: string; omitted: number } {
   const used = stops.slice(0, MAX_WAYPOINTS);
   const bmt = ll(BMT_ORIGIN.lngLat);

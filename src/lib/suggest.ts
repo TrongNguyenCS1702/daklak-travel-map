@@ -221,8 +221,11 @@ export function insertIdea(plan: Plan, idea: FillIdea): Plan {
   return movePlace(plan, idea.placeId, idea.slot, idea.index);
 }
 
-/** Chỗ ăn mở lúc tới nơi, gần nhất trước, tính từ điểm ngay trước bữa đó. */
-export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = DEFAULT_LIMIT): { placeId: string; driveMin: number }[] {
+/**
+ * Chỗ ăn không đóng lúc tới nơi, gần nhất trước, tính từ điểm ngay trước bữa đó.
+ * `unsure`: không đủ giờ mở để biết chắc lúc đó quán có mở.
+ */
+export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = DEFAULT_LIMIT): { placeId: string; driveMin: number; unsure?: true }[] {
   if (!activeSlotKeys(plan.days).includes(slot)) return [];
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const day = dayOf(slot);
@@ -246,9 +249,9 @@ export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = D
       const driveMin = ctx.drive(from, p.id);
       const arrive = arrivalAt(name, first, leaveAt, driveMin);
       const open = openDuring(p, weekday, arrive, arrive + p.durationMin);
-      return open === false ? [] : [{ placeId: p.id, driveMin, unsure: open === null }];
+      return open === false ? [] : [{ placeId: p.id, driveMin, unsure: open === null ? (true as const) : undefined }];
     })
     .sort((a, b) => a.driveMin - b.driveMin || Number(a.unsure) - Number(b.unsure) || a.placeId.localeCompare(b.placeId))
     .slice(0, limit)
-    .map(({ placeId, driveMin }) => ({ placeId, driveMin }));
+    .map(({ placeId, driveMin, unsure }) => ({ placeId, driveMin, ...(unsure && { unsure }) }));
 }

@@ -16,5 +16,17 @@ export function hasClosingTime(place: Pick<Place, 'name' | 'category' | 'ticket'
   const free = !!place.goodFor?.includes('mien-phi');
   if (place.category === 'an-uong' || (place.category === 'ca-phe' && !free)) return true;
   if (/bảo tàng|chùa|đình|nhà thờ|nhà đày|biệt điện|làng cà phê/i.test(place.name)) return true;
-  return !!place.ticket && !/miễn phí/i.test(place.ticket) && !/^(Hồ|Buôn|Bến|Suối) /.test(place.name);
+  if (!place.ticket || /miễn phí/i.test(place.ticket)) return false;
+  // Hồ, suối có vé vào khu du lịch thì cũng đóng cổng.
+  return /khu du lịch/i.test(place.ticket) || !/^(Hồ|Buôn|Bến|Suối) /.test(place.name);
+}
+
+const money = new Intl.NumberFormat('vi-VN');
+
+/** "30.000–50.000đ một người", "từ 300.000đ một phòng một đêm"; chưa có số thì null. */
+export function priceText({ category, priceFrom: from, priceTo: to }: Pick<Place, 'category' | 'priceFrom' | 'priceTo'>): string | null {
+  if (from === undefined && to === undefined) return null;
+  const sum =
+    from === undefined ? `tới ${money.format(to!)}đ` : to === undefined ? `từ ${money.format(from)}đ` : from === to ? `${money.format(from)}đ` : `${money.format(from)}–${money.format(to)}đ`;
+  return `${sum[0].toUpperCase()}${sum.slice(1)} ${category === 'luu-tru' ? 'một phòng một đêm' : 'một người'}`;
 }

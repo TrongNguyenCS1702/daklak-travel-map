@@ -23,6 +23,14 @@ export interface GuideViewProps {
   onOpenPlace: (id: string) => void;
 }
 
+/** Lối tắt tới những phần hay cần; `block` là tên khối trong mục. */
+const JUMPS: { label: string; id: string; block?: string }[] = [
+  { label: 'Câu hay hỏi', id: 'hoi-nhanh' },
+  { label: 'Ngủ theo giá', id: 'ngu-o-dau' },
+  { label: 'Mua gì về', id: 'mua-gi-ve' },
+  { label: 'Tết, lễ hội', id: 'thoi-tiet', block: 'Tết' },
+];
+
 /** Chữ đang tìm được giữ trong phiên: rời khu rồi quay lại vẫn còn. */
 const QUERY_KEY = 'dl-guide-query';
 const savedQuery = (sections: GuideSection[], sectionId: string | null): string => {
@@ -48,6 +56,21 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const searching = query.trim() !== '';
+  const target = useRef<string | null>(null);
+  const toBlock = () => {
+    const title = target.current;
+    target.current = null;
+    if (!title) return;
+    const heading = [...(root.current?.querySelectorAll('.cn-muc__than h5') ?? [])].find((h) => h.textContent?.startsWith(title));
+    heading?.parentElement?.scrollIntoView?.({ block: 'start' });
+  };
+  const jump = ({ id, block }: (typeof JUMPS)[number]) => {
+    target.current = block ?? null;
+    if (id !== sectionId) return onSectionChange(id);
+    // Mục đã mở sẵn thì địa chỉ không đổi: tự cuộn.
+    if (block) toBlock();
+    else root.current?.querySelector(`[data-section="${id}"]`)?.scrollIntoView?.({ block: 'start' });
+  };
   const matches = searchGuide(sections.filter((s) => s.sources.length > 0), query);
   // Chỉ khi địa chỉ đổi (kể cả lần đầu), không phải khi dòng hiện lại sau lúc tìm: đưa đầu mục lên trên,
   // vì mục vừa đóng phía trên làm trang xê đi.
@@ -56,6 +79,7 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
     const row = rows.find((el) => el.dataset.section === sectionId);
     row?.querySelector<HTMLButtonElement>('h4 button')?.focus({ preventScroll: true });
     row?.scrollIntoView?.({ block: 'start' });
+    toBlock();
   }, [sectionId]);
 
   const clear = () => {
@@ -97,6 +121,18 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
       <p className="sr-only" role="status">
         {searching ? `${matches.length} mục khớp` : ''}
       </p>
+
+      {!searching && (
+        <ul className="cn-tat" aria-label="Xem nhanh">
+          {JUMPS.filter((j) => sections.some((s) => s.id === j.id)).map((j) => (
+            <li key={j.id}>
+              <button type="button" onClick={() => jump(j)}>
+                {j.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {GROUPS.map((group) => {
         const inGroup = matches.filter((m) => m.section.group === group.id);

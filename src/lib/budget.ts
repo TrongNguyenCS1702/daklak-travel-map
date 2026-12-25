@@ -1,6 +1,8 @@
 /** Chi phí: đọc số tiền, cộng và chia đầu người, gợi ý giá có nguồn. */
 import { GUIDE, GUIDE_VERIFIED_AT } from '../content/guide';
-import { placeAt, type DayLength, type Plan } from './itinerary';
+import { PLACES } from '../data/places';
+import type { Place } from '../data/types';
+import { activeSlotKeys, placeAt, type DayLength, type Plan } from './itinerary';
 
 export type Per = 'chia' | 'moi';
 export interface BudgetRow {
@@ -46,7 +48,7 @@ export const formatMoney = (n: number): string => `${number.format(n)}đ`;
 /** Số tiền đang tính của một dòng; dòng tự động đổi theo số người. */
 export function rowAmount(row: BudgetRow, people: number): number | null {
   if (!row.auto) return row.amount;
-  return SUGGESTIONS.find((s) => s.id === row.goiY)?.amount?.(people) ?? null;
+  return defOf(row.goiY)?.amount?.(people) ?? null;
 }
 
 export const formatRange = (low: number, high: number): string =>
@@ -78,7 +80,7 @@ function sourced(def: SuggestionDef, per: Per, people: number): Range {
 }
 
 export function priceRow(row: BudgetRow, people: number, days: DayLength): RowPrice {
-  const def = SUGGESTIONS.find((s) => s.id === row.goiY);
+  const def = defOf(row.goiY);
   const unit = def?.unit;
   const times = !unit ? 1 : (row.times ?? (row.amount !== null && !row.donVi ? 1 : defaultTimes(unit, days)));
   const heads = row.per === 'moi' ? people : 1;
@@ -151,9 +153,13 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'dray-nur', name: 'Vé thác Dray Nur', per: 'moi', placeId: 'dray-nur', sourceId: 'vexere-2026', numbers: [30_000, 40_000] },
   { id: 'cau-treo', name: 'Vé cổng cầu treo Buôn Đôn', per: 'moi', placeId: 'cau-treo-buon-don', sourceId: 'ticketgo-bandon', numbers: [40_000, 50_000], note: 'lễ Tết có thể cao hơn' },
   { id: 'ea-kao', name: 'Vé khu du lịch hồ Ea Kao', per: 'moi', placeId: 'ho-ea-kao', sourceId: 'vexere-eakao', numbers: [30_000], amount: () => 30_000 },
+  { id: 'dray-sap', name: 'Vé thác Dray Sáp', per: 'moi', placeId: 'thac-dray-sap', sourceId: 'chi-phi-n19', numbers: [40_000, 60_000], note: 'giá ghi chung cho cụm Dray Nur - Dray Sáp', checkedAt: '2026-12-26' },
+  { id: 'kotam', name: 'Vé khu du lịch KoTam', per: 'moi', placeId: 'kotam', sourceId: 'chi-phi-n20', numbers: [20_000, 40_000], note: 'người lớn, hai nguồn ghi khác nhau', checkedAt: '2026-12-26' },
+  { id: 'troh-bu', name: 'Vé vườn Troh Bư', per: 'moi', placeId: 'vuon-troh-bu', sourceId: 'chi-phi-n20', numbers: [30_000, 35_000], note: 'người lớn', checkedAt: '2026-12-26' },
+  { id: 'suoi-ong', name: 'Vé khu du lịch Suối Ong', per: 'moi', placeId: 'suoi-ong', sourceId: 'chi-phi-n20', numbers: [30_000], amount: () => 30_000, checkedAt: '2026-12-26' },
   { id: 'aeroco', name: 'Tour nông trại Aeroco', per: 'moi', placeId: 'aeroco-farm', sourceId: 'aeroco', numbers: [250_000], amount: () => 250_000 },
   { id: 'thue-o-to', name: 'Thuê ô tô tự lái', per: 'chia', unit: 'ngày', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
-  { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
+  { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'chi-phi-n18', numbers: [100_000, 180_000], note: 'tuỳ tiệm và loại xe', checkedAt: '2026-12-26' },
   { id: 'taxi', name: 'Taxi sân bay, một lượt', per: 'chia', sourceId: 'vna-san-bay', numbers: [150_000, 200_000], note: 'trang không ghi ngày' },
   { id: 'phong-pho-thong', name: 'Khách sạn phổ thông, trung tâm', per: 'chia', unit: 'đêm', sourceId: 'bmth-site', numbers: [470_000, 1_080_000], note: 'theo Khách sạn Buôn Ma Thuột', checkedAt: '2026-12-25' },
   { id: 'phong-kha', name: 'Khách sạn tầm trung khá', per: 'chia', unit: 'đêm', sourceId: 'sgbm-home', numbers: [1_050_000], note: 'phòng Superior, khách sạn Sài Gòn - Ban Mê', checkedAt: '2026-12-26' },
@@ -197,6 +203,7 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
     hint: beyond
       ? `Nguồn chỉ có giá tới ${def.maxPeople} người một nhóm. Hỏi lại rồi nhập tay. Xem ngày ${checked}.`
       : `Tham khảo ${price}${def.note ? `, ${def.note}` : ''}. Xem ngày ${checked}.`,
+    ...(!source && def.placeId && { note: `Theo giá ghi ở trang điểm. Xem ngày ${checked}.` }),
     url: source?.url,
     source: source && new URL(source.url).hostname.replace(/^www\./, ''),
   };
@@ -204,3 +211,66 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
 
 export const suggestionsFor = (plan: Plan, people: number): Suggestion[] =>
   SUGGESTIONS.filter((s) => !s.retired && (!s.placeId || placeAt(plan, s.placeId) !== null)).map((s) => resolveSuggestion(s, people));
+
+/** Giá ghi ngay ở điểm (không phải chỗ ngủ), dùng khi Cẩm nang chưa có khoản riêng. */
+function placeDef(place: Place): SuggestionDef | undefined {
+  const { priceFrom: from, priceTo: to } = place;
+  if (from === undefined || place.category === 'luu-tru') return undefined;
+  const numbers = to === undefined || to === from ? [from] : [from, to];
+  return {
+    id: `diem:${place.id}`,
+    name: `${place.category === 'an-uong' ? 'Ăn ở' : 'Chi ở'} ${place.name.split(':')[0]}`,
+    per: 'moi',
+    placeId: place.id,
+    sourceId: '',
+    numbers,
+    ...(numbers.length === 1 && { amount: () => from }),
+    checkedAt: place.verifiedAt,
+  };
+}
+
+/** Khoản gợi ý theo mã, kể cả khoản lấy từ giá của một điểm. */
+export function defOf(id: string | undefined, places: Place[] = PLACES): SuggestionDef | undefined {
+  if (!id?.startsWith('diem:')) return SUGGESTIONS.find((s) => s.id === id);
+  const place = places.find((p) => p.id === id.slice(5));
+  return place && placeDef(place);
+}
+
+/** Bữa ăn tại chỗ là tuỳ chọn: tự điền thì dễ tính hai lần với quán đã xếp. */
+const OPTIONAL = ['com-yok-don'];
+
+/** Chỉ coi là miễn phí khi dữ liệu nói vậy: nhãn, hoặc chữ vé ghi miễn phí mà không kèm số tiền. */
+const isFree = (p: Place) =>
+  p.priceTo === undefined && (!!p.goodFor?.includes('mien-phi') || (/miễn phí/i.test(p.ticket ?? '') && !/\d\.\d{3}/.test(p.ticket ?? '')));
+
+/** Vé và ăn của các điểm đã xếp buổi: khoản tự điền, và tên những nơi chưa có giá. */
+export function planCosts(plan: Plan, people: number, places: Place[] = PLACES): { rows: BudgetRow[]; missing: string[] } {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const rows: BudgetRow[] = [];
+  const missing: string[] = [];
+  for (const id of activeSlotKeys(plan.days).flatMap((k) => plan.slots[k] ?? [])) {
+    const place = byId.get(id);
+    if (!place || place.category === 'luu-tru') continue;
+    let defs = SUGGESTIONS.filter((s) => s.placeId === id && !s.retired && !OPTIONAL.includes(s.id));
+    const own = placeDef(place);
+    if (!defs.length && own) defs = [own];
+    if (!defs.length && !isFree(place)) missing.push(place.name.split(':')[0]);
+    for (const def of defs) {
+      const s = resolveSuggestion(def, people);
+      rows.push({ id: `lich:${s.id}`, name: s.name, amount: s.amount, per: s.per, goiY: s.id, ...(s.auto && { auto: s.auto }) });
+    }
+  }
+  return { rows, missing };
+}
+
+export type Ride = 'xe-may' | 'o-to' | 'rieng';
+export const RIDES: { id: Ride; label: string; goiY?: string }[] = [
+  { id: 'xe-may', label: 'Thuê xe máy', goiY: 'thue-xe-may' },
+  { id: 'o-to', label: 'Thuê ô tô', goiY: 'thue-o-to' },
+  { id: 'rieng', label: 'Có xe riêng' },
+];
+
+const MAX_NAMED = 4;
+/** "A, B, C, D và 3 nơi nữa". */
+export const shortList = (names: string[]): string =>
+  names.length <= MAX_NAMED ? names.join(', ') : `${names.slice(0, MAX_NAMED).join(', ')} và ${names.length - MAX_NAMED} nơi nữa`;

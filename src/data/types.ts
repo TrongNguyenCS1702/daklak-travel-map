@@ -28,6 +28,8 @@ export interface Photo {
   sourceUrl: string;
   /** Ảnh chụp gì, dùng cho thuộc tính alt. */
   alt?: string;
+  /** Ảnh món hay ảnh minh hoạ, không chụp tại nơi này. */
+  illustrative?: true;
 }
 
 export interface Place {

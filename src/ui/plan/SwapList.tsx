@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { placeAt, removeFromPlan, type SlotKey } from '../../lib/itinerary';
 import { ideasForSlot, insertIdea } from '../../lib/suggest';
 import { itemName, useBoard } from './board';
-import { ideaText } from './dayText';
+import { ideaText, placeBefore } from './dayText';
 import IdeaList, { type IdeaRow } from './IdeaList';
 
 export default function SwapList({ id }: { id: string }) {
@@ -22,7 +22,8 @@ export default function SwapList({ id }: { id: string }) {
     const place = byId.get(idea.placeId);
     if (!place) return [];
     const swap = () => add(place.id, insertIdea(removeFromPlan(plan, id), idea), `Đã đổi ${name} sang ${place.name}.`);
-    return [{ place, meta: ideaText(idea, place), onAdd: swap }];
+    const before = placeBefore(removeFromPlan(plan, id), idea.slot, idea.index, byId);
+    return [{ place, meta: ideaText(idea, place, before), onAdd: swap }];
   });
   return (
     <div
