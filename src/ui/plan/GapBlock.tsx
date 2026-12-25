@@ -1,5 +1,6 @@
 /** Chỗ trống của một buổi: một dòng thu gọn, hoặc khối gợi ý đang mở. */
 import { useEffect, useRef, type ReactNode } from 'react';
+import type { Place } from '../../data/types';
 import type { Gap } from '../../lib/dayView';
 import { fmtMinutes } from '../../lib/format';
 import { addToSlot } from '../../lib/itinerary';
@@ -14,7 +15,7 @@ export interface GapBlockProps {
   day: number;
   gap?: Gap;
   /** Đang bày quán gần thay cho gợi ý. */
-  near?: { placeId: string; driveMin: number }[];
+  near?: { placeId: string; driveMin: number; from?: Place }[];
   open: boolean;
   onOpen: (open: boolean) => void;
   /** Nút thêm việc riêng, hay ô nhập đang mở. */
@@ -38,7 +39,7 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
   const rows: IdeaRow[] = near
     ? near.flatMap((m) => {
         const place = byId.get(m.placeId);
-        return place ? [{ place, meta: nearText(m.driveMin, place), onAdd: go(place.id, addToSlot(plan, place.id, noonSlot), noonSlot) }] : [];
+        return place ? [{ place, meta: nearText(m.driveMin, place, m.from), onAdd: go(place.id, addToSlot(plan, place.id, noonSlot), noonSlot) }] : [];
       })
     : (gap?.ideas ?? []).flatMap((idea) => {
         const place = byId.get(idea.placeId);

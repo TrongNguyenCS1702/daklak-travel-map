@@ -16,7 +16,9 @@ export function hasClosingTime(place: Pick<Place, 'name' | 'category' | 'ticket'
   const free = !!place.goodFor?.includes('mien-phi');
   if (place.category === 'an-uong' || (place.category === 'ca-phe' && !free)) return true;
   if (/bảo tàng|chùa|đình|nhà thờ|nhà đày|biệt điện|làng cà phê/i.test(place.name)) return true;
-  return !!place.ticket && !/miễn phí/i.test(place.ticket) && !/^(Hồ|Buôn|Bến|Suối) /.test(place.name);
+  if (!place.ticket || /miễn phí/i.test(place.ticket)) return false;
+  // Hồ, suối có vé vào khu du lịch thì cũng đóng cổng.
+  return /khu du lịch/i.test(place.ticket) || !/^(Hồ|Buôn|Bến|Suối) /.test(place.name);
 }
 
 const money = new Intl.NumberFormat('vi-VN');

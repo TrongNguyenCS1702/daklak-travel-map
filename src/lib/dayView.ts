@@ -25,7 +25,7 @@ export interface DayView {
   /** Buổi trưa chưa có chỗ ăn. */
   hungry: SlotKey | null;
   /** Quán gần chỗ đang đứng trước bữa trưa, chưa có trong lịch. */
-  near: { placeId: string; driveMin: number }[];
+  near: { placeId: string; driveMin: number; from?: Place }[];
   reorder: Reorder | null;
   /** Chỗ thay được cho điểm đang gặp giờ đóng cửa, hay điểm nên bỏ của buổi quá giờ. */
   swaps: Map<string, FillIdea[]>;
@@ -59,10 +59,16 @@ export function dayView(plan: Plan, day: DayNumber, ctx: PlanContext): DayView {
   const blank = walk.find((w) => /-(sang|chieu)$/.test(w.key) && !w.line.length && gaps.get(w.key)?.ideas.length);
   const defaultGap = hungry && gaps.has(hungry) ? hungry : (blank?.key ?? null);
 
+  // Chỗ đứng ngay trước bữa trưa, để biết chặng tới quán có đi thuyền không.
+  const from = walk
+    .filter((w) => w.key.endsWith('-sang'))
+    .flatMap((w) => w.line.flatMap((t) => byId.get(t.id) ?? []))
+    .pop();
   const near = hungry
     ? mealsNear(plan, hungry, ctx, ctx.places.length)
         .filter((m) => placeAt(plan, m.placeId) === null)
         .slice(0, NEAR_LIMIT)
+        .map((m) => ({ ...m, ...(from && { from }) }))
     : [];
 
   const swaps = new Map<string, FillIdea[]>();

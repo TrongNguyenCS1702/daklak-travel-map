@@ -19,6 +19,8 @@ export function useWarningNews(plan: Plan, places: Place[], drive: (a: string, b
       if (!warnings.length) continue;
       const times = new Map(walkDay(plan, day, ctx).flatMap((w) => w.line.map((t) => [t.id, t] as const)));
       for (const w of warnings) {
+        // "Sát giờ" không phải cảnh báo; bỏ ở đây thì lúc thành quá giờ thật mới được đọc.
+        if (w.kind === 'qua-gio' && w.minor) continue;
         const id = w.kind === 'dong-cua' || w.kind === 'mat-hoang-hon' ? w.placeId : undefined;
         const { title, detail } = warningText(w, plan, day, id ? times.get(id) : undefined);
         const about = id ? `, ${itemName(plan, byId, id)}` : '';

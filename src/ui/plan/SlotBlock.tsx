@@ -118,7 +118,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
           ))}
       </div>
       {tooLong?.kind === 'qua-gio' && !tooLong.minor && (
-        <OverWarning warning={tooLong} day={day} swappable={!!(tooLong.dropId && view.swaps.get(tooLong.dropId)?.length)} detail={`Chơi và lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
+        <OverWarning warning={tooLong} day={day} swappable={!!(tooLong.dropId && view.swaps.get(tooLong.dropId)?.length)} detail={`Các điểm và đường lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
       )}
       <ul
         className={`buoi__ds buoi__ds--${day}${target !== null ? ' buoi__ds--tha' : ''}${target !== null && !before ? ' buoi__ds--cuoi' : ''}`}

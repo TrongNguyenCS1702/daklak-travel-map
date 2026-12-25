@@ -107,7 +107,9 @@ export default function PlaceDetail(props: PlaceDetailProps) {
           <ul className="ct__gio">
             <li>
               <Icon name="o-to" size={18} />
-              <span>{fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột</span>
+              <span>
+                {fmtMinutes(drive(BMT_ORIGIN.id, place.id))} từ Buôn Ma Thuột{place.board && ', gồm thuyền'}
+              </span>
             </li>
             {stay && (
               <li>

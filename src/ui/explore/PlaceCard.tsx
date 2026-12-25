@@ -52,7 +52,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
           </span>
           <span>
             <Icon name="o-to" size={16} />
-            <span className="sr-only">Lái từ Buôn Ma Thuột </span>
+            <span className="sr-only">{place.board ? 'Đi gồm thuyền từ Buôn Ma Thuột ' : 'Lái từ Buôn Ma Thuột '}</span>
             {fmtMinutes(drive(BMT_ORIGIN.id, place.id))}
           </span>
           {stay && (

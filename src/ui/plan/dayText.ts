@@ -2,6 +2,7 @@
 import type { DaySummary, DayWarning } from '../../lib/daySummary';
 import { fmtMinutes } from '../../lib/format';
 import { hasClosingTime, stayText } from '../../lib/placeText';
+import { byBoat } from '../../lib/travelText';
 import { activeSlotKeys, isCustom, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import type { FillIdea } from '../../lib/suggest';
 import { fmtClock, type TimelineEntry } from '../../lib/timeline';
@@ -57,12 +58,15 @@ const hoursNote = (place: Place) =>
 const stay = (place: Place) => stayText(place) ?? '';
 
 export function ideaText(idea: FillIdea, place: Place): string {
-  const detour = idea.addedDriveMin > 0 ? `Lái thêm ${fmtMinutes(idea.addedDriveMin)}` : 'Không phải vòng';
+  const way = place.board ? 'Đi' : 'Lái';
+  const detour = idea.addedDriveMin > 0 ? `${way} thêm ${fmtMinutes(idea.addedDriveMin)}` : 'Không phải vòng';
   return `${detour}, tới ${fmtClock(idea.startMin)}, ${stay(place)}.${hoursNote(place)}`;
 }
 
-export const nearText = (driveMin: number, place: Place) =>
-  `${place.board ? 'Đi' : 'Lái'} ${fmtMinutes(driveMin)}${place.board ? ' gồm thuyền' : ''}, ${stay(place)}.${hoursNote(place)}`;
+export const nearText = (driveMin: number, place: Place, from?: Place) => {
+  const boat = byBoat(from, place);
+  return `${boat || place.board ? 'Đi' : 'Lái'} ${fmtMinutes(driveMin)}${boat ? ' gồm thuyền' : ''}, ${stay(place)}.${hoursNote(place)}`;
+};
 
 /** Đổi gì khi sắp lại: thứ tự mới của từng buổi có đổi. */
 export function reorderText(before: Plan, after: Plan, day: DayNumber, name: (id: string) => string): string {
