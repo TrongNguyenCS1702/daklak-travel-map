@@ -229,9 +229,9 @@ describe('the search text', () => {
 describe('a named place', () => {
   it('shows address, price, the day seen, a call link and the site by name', () => {
     render(<Harness start="ngu-o-dau" />);
-    const hotel = screen.getByText('Khách sạn Sài Gòn - Ban Mê').closest('li')!;
+    const hotel = screen.getAllByText('Khách sạn Sài Gòn - Ban Mê')[0].closest('li')!;
     expect(hotel).toHaveTextContent('01-03 Phan Chu Trinh');
-    expect(hotel).toHaveTextContent('Xem ngày 25/12/2026');
+    expect(hotel).toHaveTextContent('Xem ngày 26/12/2026');
     expect(within(hotel).getByRole('link', { name: '0262 3685 666' })).toHaveAttribute('href', 'tel:02623685666');
     expect(within(hotel).getByRole('link', { name: 'saigonbanmehotel.com.vn' })).toHaveAttribute('href', 'https://saigonbanmehotel.com.vn/');
   });

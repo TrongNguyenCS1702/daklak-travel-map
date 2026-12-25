@@ -156,7 +156,7 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'thue-xe-may', name: 'Thuê 1 xe máy', per: 'chia', unit: 'ngày', sourceId: 'vexere-anh-hung', numbers: [120_000, 180_000] },
   { id: 'taxi', name: 'Taxi sân bay, một lượt', per: 'chia', sourceId: 'vna-san-bay', numbers: [150_000, 200_000], note: 'trang không ghi ngày' },
   { id: 'phong-pho-thong', name: 'Khách sạn phổ thông, trung tâm', per: 'chia', unit: 'đêm', sourceId: 'bmth-site', numbers: [470_000, 1_080_000], note: 'theo Khách sạn Buôn Ma Thuột', checkedAt: '2026-12-25' },
-  { id: 'phong-kha', name: 'Khách sạn tầm trung khá', per: 'chia', unit: 'đêm', sourceId: 'sgbm-home', numbers: [1_050_000, 1_350_000], note: 'theo khách sạn Sài Gòn - Ban Mê', checkedAt: '2026-12-25' },
+  { id: 'phong-kha', name: 'Khách sạn tầm trung khá', per: 'chia', unit: 'đêm', sourceId: 'sgbm-home', numbers: [1_050_000], note: 'phòng Superior, khách sạn Sài Gòn - Ban Mê', checkedAt: '2026-12-26' },
   { id: 'phong', name: 'Phòng khách sạn', per: 'chia', unit: 'đêm', sourceId: 'vne-cam-nang', numbers: [300_000, 900_000], note: 'số cũ, bài 1/2024', retired: true },
   { id: 'xe-khach', name: 'Xe giường nằm TP.HCM, một chiều', per: 'moi', sourceId: 'lv-mia', numbers: [320_000, 500_000], note: 'hai nhà xe', checkedAt: '2026-12-25' },
 ];

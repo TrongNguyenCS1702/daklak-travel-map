@@ -72,7 +72,7 @@ describe('print data', () => {
     p.slots['1-chieu'] = ['gia-long', 'banh-uot-ba-tui'];
     p.slots['2-sang'] = ['mo-vua-voi'];
     const [day1, day2] = printData(p, PLACES, BASE, drive).days;
-    expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', undefined, undefined, undefined]);
+    expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', '0983 593 779', undefined, undefined]);
     expect(day1.items.map((i) => i.flags)).toEqual([
       [],
       ['Nghỉ thứ Hai, đổi ngày'],

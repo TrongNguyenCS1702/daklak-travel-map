@@ -85,7 +85,7 @@ describe('suggestions', () => {
   const says = (text: string, n: number) =>
     new RegExp(`(?<![\\d.])${formatMoney(n).slice(0, -1).replace(/\./g, '\\.')}(?!\\.?\\d)`).test(text);
 
-  it.each(SUGGESTIONS)('quotes $id from its own guide fact', (s) => {
+  it.each(SUGGESTIONS.filter((s) => !s.retired))('quotes $id from its own guide fact', (s) => {
     const own = facts.filter((f) => f.sourceIds?.includes(s.sourceId) && (!s.placeId || f.placeIds?.includes(s.placeId)));
     expect(own.filter((f) => s.numbers.every((n) => says(`${f.price ?? ''} ${f.detail ?? ''}`, n)))).not.toHaveLength(0);
   });

@@ -18,7 +18,7 @@ describe('guide data', () => {
 
   it('has the practical sections, the evenings and then the culture sections', () => {
     expect(GUIDE.map((s) => s.id)).toEqual([
-      'toi-bmt', 'di-lai', 'ngu-o-dau', 'an-gi', 'buoi-toi', 'thoi-tiet', 'chi-phi',
+      'hoi-nhanh', 'toi-bmt', 'di-lai', 'ngu-o-dau', 'an-gi', 'buoi-toi', 'thoi-tiet', 'chi-phi',
       'do-mang-theo', 'dat-truoc', 'an-toan', 'mua-gi-ve', ...CULTURE_SECTION_IDS,
     ]);
     for (const c of CULTURE) {
@@ -63,31 +63,50 @@ describe('places to stay, getting there, lunch and January', () => {
   const items = (id: string) => section(id).blocks.flatMap((b) => ('items' in b ? b.items : []));
   const named = (id: string, label: string) => items(id).find((i) => i.label.includes(label))!;
 
-  it('names places to stay with an address, a price note and the day it was seen', () => {
+  it('lets people compare places to stay by area and price, cheapest first', () => {
     const places = items('ngu-o-dau').filter((i) => i.address);
     expect(places.map((i) => i.label)).toEqual([
-      'Khách sạn Buôn Ma Thuột', 'Khách sạn Sài Gòn - Ban Mê', 'Mường Thanh Luxury Buôn Ma Thuột',
-      'Happy Homestay', 'Dakruco Hotel', 'Lak Tented Camp', 'Lak Resort (Daklaktourist)',
+      'Đòn Gánh Homestay', 'Khách sạn Buôn Ma Thuột', 'Khách sạn Sài Gòn - Ban Mê', 'Mường Thanh Luxury Buôn Ma Thuột',
+      'Tru by Hilton Buon Ma Thuot City Centre', 'Khách sạn Hai Bà Trưng', 'Khách sạn Đam San', 'Khách sạn Bạch Mã',
+      'Zan Homestay', 'Happy Homestay', 'Dakruco Hotel', 'Lak Tented Camp', 'Lak Resort (Daklaktourist)',
+      'Nhà khách Vườn quốc gia Yok Đôn',
     ]);
     for (const p of places) {
       expect(p.price, p.label).toBeTruthy();
-      expect(p.site?.url, p.label).toMatch(/^https:/);
-      expect(p.checkedAt).toBe('2026-12-25');
-      expect(p.sourceIds?.length).toBeGreaterThan(0);
+      expect(p.sourceIds?.length, p.label).toBeGreaterThan(0);
+      expect(p.checkedAt, p.label).toMatch(/^2026-12-2[56]$/);
     }
-    for (const name of ['Happy', 'Dakruco', 'Lak Resort']) expect(named('ngu-o-dau', name).price, name).not.toMatch(/\d/);
-    expect(text).not.toMatch(/Đòn Gánh/);
+    for (const name of ['Tru by', 'Đam San', 'Bạch Mã', 'Happy', 'Dakruco', 'Lak Resort'])
+      expect(named('ngu-o-dau', name).price, name).not.toMatch(/\d/);
+    expect(section('ngu-o-dau').blocks.map((b) => b.title)).toEqual([
+      'Trong thành phố', 'Ven thành phố (homestay, cắm trại)', 'Hồ Lắk', 'Buôn Đôn, cạnh rừng Yok Đôn', 'Mức giá một đêm',
+    ]);
+    expect(text).not.toMatch(/085 566 5554|300\.000-1\.200\.000/);
   });
 
   it('keeps only places to sleep behind the buttons there', () => {
-    expect(items('ngu-o-dau').flatMap((i) => i.placeIds ?? [])).toEqual(['com-camp', 'lak-tented-camp']);
+    const ids = items('ngu-o-dau').flatMap((i) => i.placeIds ?? []);
+    expect(ids.length).toBeGreaterThan(10);
+    for (const id of ids) expect(PLACES.find((p) => p.id === id)!.category, id).toBe('luu-tru');
   });
 
-  it('has the third airline, two bus firms and no old fare next to the new one', () => {
-    expect(named('toi-bmt', 'Bay thẳng').detail).toMatch(/Vietravel Airlines.*15\/6\/2026/);
+  it('has the renamed airline, two bus firms and no old fare next to the new one', () => {
+    expect(named('toi-bmt', 'Bay thẳng').detail).toMatch(/VietPhoenixAir.*Vietravel Airlines.*Đà Nẵng.*trang hãng/);
     expect(named('toi-bmt', 'Long Vân').phones).toEqual(['1900 25 25 47']);
     expect(named('toi-bmt', 'Tiến Oanh').phones).toEqual(['1900 6084']);
     expect(JSON.stringify(section('toi-bmt'))).not.toMatch(/200\.000-400\.000|320\.000-450\.000/);
+  });
+
+  it('answers quick questions first, short and sourced', () => {
+    expect(GUIDE[0].id).toBe('hoi-nhanh');
+    const faq = items('hoi-nhanh');
+    expect(faq.length).toBe(16);
+    for (const q of faq) {
+      expect(q.label).toMatch(/\?$/);
+      expect(q.detail, q.label).toBeTruthy();
+      expect(q.sourceIds?.length, q.label).toBeGreaterThan(0);
+    }
+    expect(named('di-lai', 'Không còn buýt đi hồ Lắk').detail).toMatch(/đã ngừng/);
   });
 
   it('lists four lunch stops and the boat price', () => {

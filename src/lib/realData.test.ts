@@ -138,10 +138,16 @@ describe('real data: places', () => {
   const where = (f: (p: Place) => unknown) => PLACES.filter(f).map((p) => p.id).sort();
 
   it('flags unverified, hidden and roughly located places', () => {
-    expect(where((p) => p.unverified)).toEqual(['com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
+    expect(where((p) => p.unverified)).toEqual(['chu-yang-lak', 'com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
     expect(where((p) => p.hidden)).toEqual(['banh-uot-ba-tui', 'cho-dem-bmt']);
-    expect(where((p) => p.coordPrecision === 'xa')).toEqual(['com-camp', 'mo-vua-voi']);
-    expect(where((p) => p.coordPrecision === 'duong')).toEqual(['kbin-camp', 'ma-thien', 'nha-day-buon-ma-thuot']);
+    expect(where((p) => p.coordPrecision === 'xa')).toEqual([
+      'ben-nuoc-kli-a', 'buon-tong-ju', 'chu-yang-lak', 'com-camp', 'dien-gio-ea-nam', 'gom-yang-tao', 'mo-vua-voi',
+      'nha-san-co-vua-voi', 'vuon-troh-bu',
+    ]);
+    expect(where((p) => p.coordPrecision === 'duong')).toEqual([
+      'don-ganh-homestay', 'kbin-camp', 'ks-buon-ma-thuot', 'lak-resort', 'ma-thien', 'nha-day-buon-ma-thuot',
+      'suoi-ong', 'zan-homestay',
+    ]);
   });
 
   it('keeps hidden places readable but out of VISIBLE_PLACES', () => {
@@ -161,7 +167,8 @@ describe('real data: places', () => {
     const dray = byId.get('dray-nur')!;
     expect(dray.why).not.toMatch(/cầu/i);
     expect(dray.tips.join(' ')).toMatch(/cầu treo.*cuốn/i);
-    expect(byId.get('ho-lak')!.ticket).toBeUndefined();
+    // Giá thuyền đã được kiểm lại ngày 26/12/2026.
+    expect(byId.get('ho-lak')!.ticket).toMatch(/150\.000đ/);
     expect(byId.get('mo-vua-voi')!.ticket).toBeUndefined();
     expect(byId.get('com-camp')!.hours).toBeUndefined();
     expect(byId.get('cau-treo-buon-don')!.tips.join(' ')).toMatch(/Mộ Vua Voi/);

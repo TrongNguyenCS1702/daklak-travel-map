@@ -10,9 +10,9 @@ describe('place dataset', () => {
     expect(PLACES.length).toBeGreaterThan(0);
   });
 
-  it('has at least 12 goi-y, 10 them, 2 lan-sau', () => {
+  it('has at least 11 goi-y, 10 them, 2 lan-sau', () => {
     const n = (t: string) => PLACES.filter((p) => p.tier === t).length;
-    expect(n('goi-y')).toBeGreaterThanOrEqual(12);
+    expect(n('goi-y')).toBeGreaterThanOrEqual(11);
     expect(n('them')).toBeGreaterThanOrEqual(10);
     expect(n('lan-sau')).toBeGreaterThanOrEqual(2);
   });
