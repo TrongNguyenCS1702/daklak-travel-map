@@ -27,7 +27,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
   const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
   const [noPhoto, setNoPhoto] = useState(false);
   const photo = noPhoto ? undefined : place.photos[0];
-  const credit = photo && `Ảnh: ${photo.credit}, ${photo.license}`;
+  const credit = photo && `${photo.illustrative ? 'Ảnh món. ' : 'Ảnh: '}${photo.credit}, ${photo.license}`;
   const stay = stayText(place);
   return (
     <li

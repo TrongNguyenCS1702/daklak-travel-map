@@ -5,6 +5,7 @@ import { PLACES } from '../../data/places';
 import { driveMinutes } from '../../lib/driveTime';
 import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
 import videos from '../../data/videos.json';
+import PlaceCard from './PlaceCard';
 import PlaceDetail from './PlaceDetail';
 
 const place = (id: string) => PLACES.find((p) => p.id === id)!;
@@ -33,6 +34,12 @@ describe('photos on the detail page', () => {
   it('says a dish photo is not of the shop, next to the credit', () => {
     show('bun-do-thu');
     expect(screen.getByText(/Ảnh món, không phải ảnh quán/).closest('figcaption')).toHaveTextContent('Nlam.94');
+  });
+
+  it('says so on the card too', () => {
+    const nothing = () => {};
+    render(<PlaceCard place={place('bun-do-hong')} at={null} marked={false} drive={driveMinutes} onOpen={nothing} onAdd={nothing} onHover={nothing} />);
+    expect(screen.getByText(/^Ảnh món\. Nlam/)).toBeInTheDocument();
   });
 
   it('does not say so under a photo of the place', () => {
