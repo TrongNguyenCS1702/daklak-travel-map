@@ -262,7 +262,7 @@ describe('plan and Chuẩn bị', () => {
     storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '2-sang': ['bao-tang-dak-lak'] } });
     openLink('#/lich-trinh');
     render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'Chọn ngày đi' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Chuẩn bị' }));
     expect(window.location.hash).toBe('#/chuan-bi');
     fireEvent.change(screen.getByLabelText('Ngày đi'), { target: { value: '2027-01-17' } });
     fireEvent.click(screen.getByRole('button', { name: 'Xem lịch ngày 2' }));
@@ -521,7 +521,7 @@ describe('focus never falls to the page body', () => {
     storePlan(emptyPlan(2));
     openLink('#/lich-trinh');
     render(<App />);
-    const add = () => screen.getAllByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' })[0];
+    const add = () => screen.getAllByRole('button', { name: /^Thêm (quán|việc)/ })[0];
     add().focus();
     fireEvent.click(add());
     click('Huỷ');
@@ -529,7 +529,7 @@ describe('focus never falls to the page body', () => {
     fireEvent.click(add());
     fireEvent.change(screen.getByLabelText('Tên việc'), { target: { value: 'Ăn trưa' } });
     click('Thêm');
-    await focused(() => screen.getByRole('button', { name: 'Thêm việc riêng' }));
+    await focused(() => document.querySelector('[data-drop="1-sang"] .buoi__them')!);
   });
   it('after "Hoàn tác" in the toast', async () => {
     storePlan(emptyPlan(2));
@@ -547,14 +547,14 @@ describe('focus never falls to the page body', () => {
     click('Xoá tìm kiếm');
     await focused(() => screen.getByRole('searchbox'));
   });
-  it('after "Chọn ngày đi"', async () => {
+  it('after closing the date panel of the board', async () => {
     storePlan(planned());
     openLink('#/lich-trinh');
     render(<App />);
-    const link = screen.getByRole('link', { name: 'Chọn ngày đi' });
-    link.focus();
-    fireEvent.click(link);
-    await focused(() => screen.getByLabelText('Ngày đi'));
+    click(/^Ngày đi và số ngày/);
+    screen.getByLabelText('Ngày đi').focus();
+    fireEvent.keyDown(screen.getByLabelText('Ngày đi'), { key: 'Escape' });
+    await focused(() => screen.getByRole('button', { name: /^Ngày đi và số ngày/ }));
   });
   it('after removing the chip of a map cluster', async () => {
     render(<App />);
@@ -870,5 +870,30 @@ describe('photo credits on the board', () => {
     openLink('#/lich-trinh');
     render(<App />);
     expect(document.querySelector('.ngay__anh')).toBeNull();
+  });
+});
+
+describe('the board during the trip', () => {
+  const trip = (startDate: string): Plan => ({ ...emptyPlan(2), startDate, slots: { ...emptyPlan(2).slots, '2-sang': ['ho-lak'] } });
+  const iso = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const shown = () => screen.getByRole('heading', { level: 3, name: /^Ngày \d/ });
+
+  it("opens on today's day", () => {
+    storePlan(trip(iso(-1)));
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(shown()).toHaveTextContent('Ngày 2');
+  });
+  it('outside the trip keeps the day looked at last', () => {
+    storePlan(trip(iso(30)));
+    openLink('#/lich-trinh/ngay-2');
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Cẩm nang' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Lịch trình' }));
+    expect(shown()).toHaveTextContent('Ngày 2');
   });
 });

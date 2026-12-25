@@ -8,6 +8,7 @@ import { focusSoon } from './lib/focusSoon';
 import { closeIntro, introClosed } from './lib/intro';
 import { isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
+import { tripDayOf } from './lib/tripDate';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
@@ -67,8 +68,11 @@ export default function App() {
   };
   /** Điện thoại: ô tìm nổi che mép trên bản đồ. */
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
-  /** Ngày đang xem ở Lịch trình; địa chỉ không ghi thì là ngày 1. */
-  const activeDay: DayNumber = (route.area === 'lich-trinh' && route.day && route.day <= dayCount(plan) && route.day) || 1;
+  /** Ngày đang xem ở Lịch trình. Địa chỉ không ghi thì: hôm nay nếu đang đi, không thì ngày xem lần trước. */
+  const viewedDay = useRef<DayNumber>(1);
+  const asked = (route.area === 'lich-trinh' && route.day) || tripDayOf(plan, new Date()) || viewedDay.current;
+  const activeDay: DayNumber = asked <= dayCount(plan) ? asked : 1;
+  if (route.area === 'lich-trinh') viewedDay.current = activeDay;
 
   useEffect(preloadWhenIdle, []);
   useStaleLayerGuard();
@@ -221,10 +225,7 @@ export default function App() {
           }}
           onWide={setAllDays}
           onFocusPlace={(id) => !ROUGH.has(id) && setFocusedId(id)}
-          onPickDate={() => {
-            nav.navigate({ area: 'chuan-bi' });
-            focusSoon('.cbi input[type="date"]');
-          }}
+          readOnly={session.viewingShared}
           onChange={session.change}
           onAccept={session.accept}
           onStartEmpty={session.startEmpty}

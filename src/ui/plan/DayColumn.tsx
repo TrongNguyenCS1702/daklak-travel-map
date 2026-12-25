@@ -1,18 +1,25 @@
-import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber } from '../../lib/itinerary';
+import { useState } from 'react';
+import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber, type SlotKey } from '../../lib/itinerary';
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
 import { fmtClock } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
 import Icon from '../Icon';
 import { useBoard } from './board';
+import DayTop from './DayTop';
 import SlotBlock from './SlotBlock';
 import ThumbCredits from './ThumbCredits';
+import { useDayView } from './useDayView';
 
 /** 5:00 tới 10:00, cách nhau nửa tiếng. */
 const STARTS = Array.from({ length: 11 }, (_, i) => 300 + i * 30);
 
 export default function DayColumn({ day }: { day: DayNumber }) {
   const { plan, places: all, byId, drive, edit } = useBoard();
+  const view = useDayView(day);
+  /** undefined: khối mở sẵn; null: đã đóng hết. Mỗi ngày nhiều nhất một khối. */
+  const [opened, setOpened] = useState<{ slot: SlotKey; near: boolean } | null>();
+  const shown = opened === undefined ? (view.defaultGap && { slot: view.defaultGap, near: false }) : opened;
   const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
   const stops = planStops(plan, all).filter((s) => s.day === day);
   const orders = new Map(stops.map((s) => [s.id, s.order]));
@@ -26,7 +33,7 @@ export default function DayColumn({ day }: { day: DayNumber }) {
   return (
     <section className={`ngay ngay--${day}`}>
       <div className="ngay__dau">
-        <h3>
+        <h3 tabIndex={-1}>
           Ngày {day}
           {/* "Ngày 1, thứ Bảy 16/1": phần ngày thật chữ nhỏ hơn. */}
           {plan.startDate && <small>{dayLabel(plan, day).slice(`Ngày ${day}`.length)}</small>}
@@ -48,8 +55,17 @@ export default function DayColumn({ day }: { day: DayNumber }) {
           ))}
         </select>
       </div>
+      <DayTop day={day} view={view} />
       {keys.map((k) => (
-        <SlotBlock key={k} slotKey={k} orders={orders} />
+        <SlotBlock
+          key={k}
+          slotKey={k}
+          orders={orders}
+          view={view}
+          open={shown?.slot === k}
+          near={shown?.slot === k && shown.near}
+          onOpen={(open, near = false) => setOpened(open ? { slot: k, near } : null)}
+        />
       ))}
       <ThumbCredits ids={keys.flatMap((k) => plan.slots[k] ?? [])} />
       {route && (

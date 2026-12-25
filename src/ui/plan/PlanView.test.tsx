@@ -53,6 +53,15 @@ const show = (initial: Plan, rest: Partial<PlanViewProps> = {}) => {
   return render(<Harness initial={initial} {...rest} />);
 };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const pickDays = (days: number) => {
+  if (!screen.queryByRole('group', { name: 'Độ dài chuyến đi' })) click(/^Ngày đi và số ngày/);
+  fireEvent.click(within(screen.getByRole('group', { name: 'Độ dài chuyến đi' })).getByRole('button', { name: `${days} ngày` }));
+};
+const sendLink = () => {
+  click('Chia sẻ');
+  click('Gửi link');
+};
+const addOwn = (key: string) => fireEvent.click(within(slot(key)).getByRole('button', { name: /^Thêm (quán|việc)/ }));
 const handle = (name: string) => screen.getByRole('button', { name: `Sắp xếp ${name}` });
 const slot = (key: string) => document.querySelector<HTMLElement>(`[data-drop="${key}"]`)!;
 const names = (key: string) => [...slot(key).querySelectorAll('.dong__ten')].map((e) => e.textContent);
@@ -72,11 +81,11 @@ describe('board', () => {
     expect([...slot('1-sang').querySelectorAll('.moc')].map((e) => e.textContent)).toEqual(['1', '2']);
     // Cả ngày chỉ có buổi sáng nên tính luôn 20 phút về.
     expect(screen.getByText('còn 45 phút')).toBeInTheDocument();
-    expect(screen.queryByText(/Buổi này hơi dày/)).toBeNull();
+    expect(screen.queryByText(/^Quá /)).toBeNull();
   });
   it('explains an overloaded slot in words with how much is over', () => {
     show(planOf({ '1-sang': ['c', 'a'] }));
-    expect(screen.getByText(/Buổi này hơi dày: quá 2 giờ 5\./).closest('p')).toHaveTextContent('Chơi và lái hết 6 giờ 5, buổi sáng chỉ có 4 giờ.');
+    expect(screen.getByText('Quá 2 giờ 5.').closest('p')).toHaveTextContent('Chơi và lái hết 6 giờ 5, buổi sáng chỉ có 4 giờ.');
   });
   it('shows one day at a time on a phone and switches with the day strips', () => {
     show(planOf({ '1-sang': ['a'], '2-sang': ['b'] }));
@@ -95,7 +104,7 @@ describe('board', () => {
   });
   it('changing the number of days keeps pushed places under "Chưa xếp"', () => {
     show({ ...emptyPlan(3), slots: { '3-chieu': ['d'] } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '2' } });
+    pickDays(2);
     const section = screen.getByRole('heading', { name: 'Chưa xếp' }).closest('section')!;
     expect(within(section).getByText('Điểm D')).toBeInTheDocument();
     expect(labels).toEqual(['Đã đổi sang 2 ngày. 1 mục chuyển vào Chưa xếp.']);
@@ -222,7 +231,7 @@ describe('own activity limit and undo button', () => {
   it('keeps the form and its text when no more own items fit', () => {
     const custom = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`c_${i}`, { title: `v${i}`, durationMin: 5 }]));
     show(planOf({ '1-sang': Object.keys(custom) }, { custom }));
-    fireEvent.click(within(slot('1-toi')).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' }));
+    addOwn('1-toi');
     fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Việc thứ 31' } });
     click('Thêm');
     expect(screen.getByRole('textbox', { name: 'Tên việc' })).toHaveValue('Việc thứ 31');
@@ -293,7 +302,7 @@ describe('dragging', () => {
 describe('own activities and notes', () => {
   it('adds, notes, edits, moves and removes an own activity', () => {
     show(planOf({ '1-sang': ['a'] }));
-    fireEvent.click(within(slot('1-chieu').closest('.buoi')! as HTMLElement).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' }));
+    addOwn('1-chieu');
     fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ăn trưa' } });
     fireEvent.change(screen.getByRole('combobox', { name: 'Thời gian' }), { target: { value: '45' } });
     click('Thêm');
@@ -351,7 +360,7 @@ describe('suggestion, trial and sharing', () => {
     expect(screen.queryByRole('button', { name: 'Dùng lịch gợi ý' })).toBeNull();
     click('Dùng lịch này');
     click('Tự xếp từ đầu');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '3' } });
+    pickDays(3);
     expect(onAccept).toHaveBeenCalled();
     expect(onStartEmpty).toHaveBeenCalled();
     expect(onPreviewDays).toHaveBeenCalledWith(3);
@@ -363,7 +372,7 @@ describe('suggestion, trial and sharing', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     show(planOf({ '1-sang': ['a'] }));
     const regions = screen.getAllByRole('status');
-    click('Chia sẻ');
+    sendLink();
     const msg = await screen.findByText(/Đã sao chép/);
     expect(regions).toContain(msg.closest('[role="status"]'));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('#p='));
@@ -372,7 +381,7 @@ describe('suggestion, trial and sharing', () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });
     show(planOf({ '1-sang': ['a'] }));
-    click('Chia sẻ');
+    sendLink();
     await screen.findByText(/Đã mở chia sẻ/);
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('#p=') }));
   });
@@ -383,18 +392,16 @@ describe('share link left over', () => {
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('no')) }, configurable: true });
     show(planOf({ '1-sang': ['a'] }));
-    click('Chia sẻ');
+    sendLink();
     await screen.findByText(/Không tự sao chép được/);
     expect(screen.getByRole('textbox', { name: 'Link chia sẻ' })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Độ dài chuyến đi' }), { target: { value: '3' } });
+    pickDays(3);
     expect(screen.queryByText(/Không tự sao chép được/)).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Link chia sẻ' })).toBeNull();
   });
 });
 
 describe('real dates on the board', () => {
-  const list = [...places, mk('bao-tang-dak-lak', 'Bảo tàng Đắk Lắk')];
-
   it('names days with their date in headings and day strips', () => {
     show(planOf({ '1-sang': ['a'] }, { startDate: '2027-01-16' }));
     expect(screen.getByRole('heading', { level: 3, name: 'Ngày 1, thứ Bảy 16/1' })).toBeInTheDocument();
@@ -402,18 +409,23 @@ describe('real dates on the board', () => {
     expect(screen.getByRole('button', { name: 'Ngày 2, Chủ nhật 17/1, trống' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Chọn ngày đi' })).toBeNull();
   });
-  it('offers to choose a date while there is none', () => {
-    const onPickDate = vi.fn();
-    show(planOf({ '1-sang': ['a'] }), { onPickDate });
+  it('chooses the date from the header while there is none', () => {
+    show(planOf({ '1-sang': ['a'] }));
     expect(screen.getByRole('heading', { level: 3, name: 'Ngày 1' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Chọn ngày đi' }));
-    expect(onPickDate).toHaveBeenCalled();
+    click('Ngày đi và số ngày: 2 ngày');
+    fireEvent.change(screen.getByLabelText('Ngày đi'), { target: { value: '2027-01-16' } });
+    expect(latest.startDate).toBe('2027-01-16');
+    expect(labels).toEqual(['Đã chọn ngày đi 16/1.']);
+    expect(screen.getByRole('button', { name: 'Ngày đi và số ngày: 16–17/1' })).toBeInTheDocument();
   });
   it('flags a visit that falls on a closing day on the item itself', () => {
-    show(planOf({ '1-sang': ['bao-tang-dak-lak', 'a'] }, { startDate: '2027-01-18' }), { places: list });
+    const open = [{ days: [2, 3, 4, 5, 6, 0], from: '07:00', to: '17:00' }];
+    show(planOf({ '1-sang': ['bao-tang-dak-lak', 'a'] }, { startDate: '2027-01-18' }), {
+      places: [...places, mk('bao-tang-dak-lak', 'Bảo tàng Đắk Lắk', 60, { open })],
+    });
     const item = document.querySelector('[data-item="bao-tang-dak-lak"]')!;
-    expect(item).toHaveTextContent('Nghỉ thứ Hai, đổi ngày');
-    expect(screen.getAllByText('Nghỉ thứ Hai, đổi ngày')).toHaveLength(1);
+    expect(item).toHaveTextContent('Nghỉ thứ Hai. Đổi sang ngày khác mới vào được.');
+    expect(screen.getAllByText('Nghỉ thứ Hai.')).toHaveLength(1);
   });
 });
 
@@ -479,27 +491,23 @@ describe('fixed start time on the board', () => {
 describe('noon slot', () => {
   const noon = (day = 1) => document.querySelector(`[data-drop="${day}-trua"]`) as HTMLElement;
 
-  it('says how long it is free, with a link to what to eat, while empty', () => {
+  it('says that noon is empty, with a link to what to eat when nothing is near', () => {
     const onOpenGuide = vi.fn();
     show(planOf({ '1-sang': ['a', 'b'] }), { onOpenGuide });
     expect(within(noon()).getByRole('heading', { name: 'Trưa' })).toBeInTheDocument();
-    expect(noon()).toHaveTextContent('trống từ 11:00 đến 13:30');
+    expect(noon()).toHaveTextContent('từ 11:00trống');
+    expect(noon()).toHaveTextContent('Chưa có quán đã xác minh trên đường này.');
     const link = within(noon()).getByRole('link', { name: 'Ăn gì gần đây' });
     expect(link).toHaveAttribute('href', '#/cam-nang/an-gi');
     fireEvent.click(link);
     expect(onOpenGuide).toHaveBeenCalledWith('an-gi');
-    expect(within(noon()).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' })).toBeInTheDocument();
+    expect(within(noon()).getByRole('button', { name: 'Thêm quán hoặc việc riêng' })).toBeInTheDocument();
   });
   it('is a normal slot once something is in it', () => {
-    show(planOf({ '1-trua': ['a'] }));
+    show(planOf({ '1-trua': ['q'] }), { places: [...places, mk('q', 'Quán Cơm', 45, { category: 'an-uong' })] });
     expect(noon()).toHaveTextContent('từ 11:00');
-    expect(noon()).not.toHaveTextContent('đến 13:30');
+    expect(noon()).not.toHaveTextContent('trống');
     expect(within(noon()).queryByRole('link', { name: 'Ăn gì gần đây' })).toBeNull();
-  });
-  it('gives no end time when the morning runs past 13:30', () => {
-    show(planOf({ '1-sang': ['c', 'a', 'b'] }));
-    expect(noon()).not.toHaveTextContent('đến 13:30');
-    expect(noon()).toHaveTextContent('trống');
   });
   it('shows the drive back under a morning-only day, with no missing-way-back note', () => {
     show(planOf({ '1-sang': ['a'] }));

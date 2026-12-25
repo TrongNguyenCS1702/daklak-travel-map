@@ -19,7 +19,7 @@ let typing = 0;
 
 /** Các nút của một mục: thay cho kéo thả, và là chỗ viết ghi chú. */
 export default function ItemActions({ id }: { id: string }) {
-  const { plan, byId, edit, move, remove, pickSlot } = useBoard();
+  const { plan, byId, edit, move, remove, pickSlot, setSwapId, setOpenId, readOnly } = useBoard();
   const [editing, setEditing] = useState(false);
   const session = useRef(++typing);
   const rename = useRef<HTMLButtonElement>(null);
@@ -87,6 +87,18 @@ export default function ItemActions({ id }: { id: string }) {
         {isCustom(plan, id) && !editing && (
           <button type="button" className="nut-nho" ref={rename} onClick={() => setEditing(true)}>
             Sửa tên, thời gian
+          </button>
+        )}
+        {place && !isCustom(plan, id) && at !== 'unscheduled' && !readOnly && (
+          <button
+            type="button"
+            className="nut-nho"
+            onClick={() => {
+              setSwapId(id);
+              setOpenId(null);
+            }}
+          >
+            Đổi chỗ tương tự
           </button>
         )}
         <button type="button" className="nut-nho nut-nho--bo" onClick={() => remove(id)}>
