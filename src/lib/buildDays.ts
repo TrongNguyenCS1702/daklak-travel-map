@@ -19,13 +19,15 @@ export function chooseDays(x: {
   /** Điểm chơi hợp sở thích. */
   sights: Place[];
   must: Place[];
+  /** Những chỗ đáng đi nhất hợp sở thích, hay nhất đứng đầu: hướng của chúng được chọn trước. */
+  core: Place[];
   value: (p: Place) => number;
   liked: (p: Place) => boolean;
   fromTown: (id: string) => number;
 }): DayPlan[] {
   const fullDays = x.length === 3 ? 3 : 2;
   // Trừ nửa ngày cuối đã ở quanh phố, giữ một ngày cho thành phố nếu phố đủ điểm cho một ngày.
-  const townDays = x.length !== 2.5 && x.sights.filter(isTown).length >= x.townQuota ? 1 : 0;
+  let townDays = x.length !== 2.5 && x.sights.filter(isTown).length >= x.townQuota ? 1 : 0;
   const needed = [...FAR, 'xa' as const].filter((c) => x.must.some((p) => p.cluster === c));
   // Đáng đi như nhau thì chọn hướng gần hơn.
   const rest = FAR.filter((c) => !needed.includes(c))
@@ -38,11 +40,22 @@ export function chooseDays(x: {
     .sort((a, b) => b.v - a.v || a.near - b.near);
 
   let dirs: Cluster[][] = needed.map((c) => [c]);
-  if (dirs.length > fullDays && LOOP.every((c) => needed.includes(c))) {
-    dirs = [...dirs.filter(([c]) => !LOOP.includes(c)), [...LOOP]];
-  }
+  // Hướng có điểm thả tim đứng trước hướng của những chỗ đáng đi nhất.
+  const hearted = rest.map((r) => r.c).filter((c) => x.sights.some((p) => p.cluster === c && x.liked(p)));
+  const core = x.core.map((p) => p.cluster).filter((c) => FAR.includes(c));
+  const wanted = [...new Set([...needed, ...hearted, ...core])];
+  const looped = LOOP.every((c) => wanted.includes(c));
+  // Thiếu ngày cho các hướng đáng đi: hai cụm cùng phía đi chung một ngày, vẫn thiếu thì bỏ ngày ở phố.
+  const join = looped && wanted.length > fullDays - townDays;
+  if (wanted.length - (join ? 1 : 0) > fullDays - townDays && core.length) townDays = 0;
+  const add = (c: Cluster) => {
+    if (dirs.some((d) => d.includes(c))) return;
+    dirs.push(join && LOOP.includes(c) ? [...LOOP] : [c]);
+  };
+  if (join) dirs = [];
+  for (const c of wanted) add(c);
   dirs = dirs.slice(0, fullDays);
-  for (const { c } of rest) if (dirs.length < fullDays - townDays) dirs.push([c]);
+  for (const { c } of rest) if (dirs.length < fullDays - townDays) add(c);
   // Bên còn lại của vòng có điểm thả tim thì đi cả hai.
   for (const d of dirs) {
     const other = d.length === 1 && LOOP.includes(d[0]) ? LOOP.find((c) => c !== d[0])! : null;

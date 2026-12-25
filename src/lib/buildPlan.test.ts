@@ -288,3 +288,48 @@ describe('buildPlan reads like a day someone would take', () => {
     }
   });
 });
+
+describe('buildPlan sends people to the places worth the trip', () => {
+  const byId = new Map(PLACES.map((p) => [p.id, p]));
+  const BIG = ['ho-lak', 'dray-nur', 'yok-don-voi', 'ako-dhong'];
+  const ids = (plan: Plan) => Object.values(plan.slots).flat();
+  const got = (plan: Plan, want: string[]) => want.filter((id) => ids(plan).includes(id));
+
+  it('has all four in the default 2,5 and 3 day plans at every pace, three of them in 2 days', () => {
+    for (const pace of PACES) {
+      for (const days of [2.5, 3] as DayLength[]) expect(got(buildPlan(input({ days, pace }), real).plan, BIG), `${days} ${pace}`).toEqual(BIG);
+      expect(got(buildPlan(input({ days: 2, pace }), real).plan, BIG).length, `2 ${pace}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps the three big sights of nature for someone who only asks for nature', () => {
+    const want = ['ho-lak', 'dray-nur', 'yok-don-voi'];
+    for (const days of LENGTHS)
+      for (const pace of PACES) {
+        const got3 = got(buildPlan(input({ days, pace, tastes: ['thien-nhien'] }), real).plan, want);
+        expect(got3, `${days} ${pace}`).toEqual(want);
+      }
+  });
+
+  it('puts what the traveller asked for and hearted ahead of the editor’s list', () => {
+    const must = ['thac-dray-sap', 'ho-ea-kao'].filter((id) => byId.has(id));
+    for (const days of LENGTHS) {
+      const asked = buildPlan(input({ days, pace: 'thong-tha', must }), real);
+      expect(got(asked.plan, must), `must ${days}`).toEqual(must);
+      const hearted = buildPlan(input({ days, pace: 'thong-tha' }), { ...real, liked: new Set(must) });
+      expect(got(hearted.plan, must), `liked ${days}`).toEqual(must);
+    }
+  });
+
+  it('never serves the same dish twice in a trip', () => {
+    const key = (id: string) => (byId.get(id)!.dishes?.[0] ?? byId.get(id)!.name).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const word = (id: string) => ['bun do', 'banh uot', 'ga nuong', 'bun gio', 'e de'].find((w) => key(id).includes(w)) ?? key(id);
+    for (const days of LENGTHS)
+      for (const pace of PACES)
+        for (const tastes of [[], ['thien-nhien'], ['an-uong']] as Taste[][]) {
+          const { plan } = buildPlan(input({ days, pace, tastes }), real);
+          const meals = ids(plan).filter((id) => byId.get(id)!.category === 'an-uong');
+          expect(new Set(meals.map(word)).size, `${days} ${pace} ${tastes} ${meals}`).toBe(meals.length);
+        }
+  });
+});

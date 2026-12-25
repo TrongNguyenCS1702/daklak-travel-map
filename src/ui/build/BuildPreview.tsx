@@ -50,12 +50,13 @@ export default function BuildPreview({ built, liked }: { built: BuildResult; lik
   const stops = days.map((day) => dayStops(plan, day).map((s) => s.id));
   const ids = stops.flat();
   const drive = days.reduce((sum, day) => sum + daySummary(plan, day, { places: PLACES, drive: driveMinutes }).driveMin, 0);
+  const meals = ids.filter((id) => PLACES.find((p) => p.id === id)?.category === 'an-uong').length;
   const hearted = ids.filter((id) => liked.has(id)).length;
   return (
     <div className="xl__xem">
       <p className="xl__tong" aria-live="polite" data-testid="xl-tong">
         <b>
-          {ids.length} điểm, lái {fmtMinutes(drive)} cả chuyến.
+          {sights} chỗ chơi, {meals} chỗ ăn, lái {fmtMinutes(drive)} cả chuyến.
         </b>
         {hearted > 0 && ` Có ${hearted} điểm bạn đã thả tim.`}
       </p>

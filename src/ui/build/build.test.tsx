@@ -50,7 +50,8 @@ describe('Xếp lịch giúp mình', () => {
     expect(radio('Vừa')).toBeChecked();
     for (const name of ['Thiên nhiên', 'Buôn làng, văn hoá', 'Ăn uống', 'Cà phê']) expect(chip(name)).toHaveAttribute('aria-pressed', 'false');
     expect(lastInput(spy)).toMatchObject({ days: 3, pace: 'vua', tastes: [], must: [], startDate: '2027-01-15' });
-    expect(summary()).toMatch(/^\d+ điểm, lái .+ cả chuyến\./);
+    expect(summary()).toMatch(/^\d+ chỗ chơi, \d+ chỗ ăn, lái .+ cả chuyến\./);
+    expect(screen.getByText('Vừa: khoảng 3 chỗ chơi mỗi ngày')).toBeInTheDocument();
     expect(screen.getByTestId('xl-tong')).toHaveAttribute('aria-live', 'polite');
     for (const d of [1, 2, 3]) expect(screen.getByText(`Ngày ${d}`)).toBeInTheDocument();
   });
@@ -65,7 +66,7 @@ describe('Xếp lịch giúp mình', () => {
     fireEvent.click(chip('Cà phê'));
     fireEvent.click(radio('Dày'));
     expect(lastInput(spy)).toMatchObject({ days: 2, tastes: ['ca-phe'], pace: 'day' });
-    expect(screen.getByText('Dày: tới 5 điểm chơi một ngày')).toBeInTheDocument();
+    expect(screen.getByText('Dày: khoảng 5 chỗ chơi mỗi ngày')).toBeInTheDocument();
     expect(stored()).toEqual(mine);
   });
 

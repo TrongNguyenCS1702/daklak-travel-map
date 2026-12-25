@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { PLACES } from '../../data/places';
 import type { Category } from '../../data/types';
-import { buildPlan, type Pace, type Taste } from '../../lib/buildPlan';
+import { buildPlan, PACE, type Pace, type Taste } from '../../lib/buildPlan';
 import { driveMinutes } from '../../lib/driveTime';
 import { applySuggested, setDays, type DayLength, type Plan } from '../../lib/itinerary';
 import Icon from '../Icon';
@@ -21,10 +21,10 @@ const TASTES: [Taste & Category, string][] = [
   ['an-uong', 'Ăn uống'],
   ['ca-phe', 'Cà phê'],
 ];
-const PACES: { value: Pace; label: string; hint: string }[] = [
-  { value: 'thong-tha', label: 'Thong thả', hint: 'Thong thả: 2 điểm chơi một ngày' },
-  { value: 'vua', label: 'Vừa', hint: 'Vừa: 3 tới 4 điểm một ngày' },
-  { value: 'day', label: 'Dày', hint: 'Dày: tới 5 điểm chơi một ngày' },
+const PACES: { value: Pace; label: string }[] = [
+  { value: 'thong-tha', label: 'Thong thả' },
+  { value: 'vua', label: 'Vừa' },
+  { value: 'day', label: 'Dày' },
 ];
 
 export interface BuildViewProps {
@@ -99,7 +99,7 @@ export default function BuildView({ plan, answers, onAnswers, must, shared, like
               <span className="xl__hoi-ten" id="xl-nhip">
                 Nhịp đi?
               </span>{' '}
-              <span>{PACES.find((p) => p.value === pace)!.hint}</span>
+              <span>{`${PACES.find((p) => p.value === pace)!.label}: khoảng ${PACE[pace]} chỗ chơi mỗi ngày`}</span>
             </p>
             <Segmented labelledBy="xl-nhip" value={pace} options={PACES} onChange={(value) => onAnswers({ ...answers, pace: value })} />
           </div>
