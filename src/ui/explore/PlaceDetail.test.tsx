@@ -214,6 +214,21 @@ describe('the top buttons on a scrolled page', () => {
   });
 });
 
+describe('the map button on the solid bar', () => {
+  it('shrinks to "Bản đồ" so the name has room, and keeps its full name', () => {
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={driveMinutes} onClose={() => {}}
+        onPickSlot={() => {}} onRemove={() => {}} onOpenCulture={() => {}} onShowOnMap={() => {}} />,
+    );
+    const button = screen.getByRole('button', { name: 'Xem trên bản đồ' });
+    expect(button).toHaveTextContent('Xem trên bản đồ');
+    Object.defineProperty(document.querySelector('.anh--hero'), 'offsetHeight', { value: 286 });
+    fireEvent.scroll(document.querySelector('.ct__cuon')!, { target: { scrollTop: 260 } });
+    expect(button.textContent).toBe('Bản đồ');
+    expect(screen.getByRole('button', { name: 'Xem trên bản đồ' })).toBe(button);
+  });
+});
+
 describe('compact list', () => {
   it('says a small dish photo is a dish photo', () => {
     render(<PlaceRow place={place('bun-do-hong')} drive={driveMinutes} onOpen={() => {}} />);

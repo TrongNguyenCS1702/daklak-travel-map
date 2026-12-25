@@ -109,9 +109,10 @@ export default function PlaceDetail(props: PlaceDetailProps) {
         )}
         <span className="ct__phai">
           {props.onShowOnMap && !props.compact && (
-            <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
+            <button type="button" className="ct__noi" aria-label="Xem trên bản đồ" onClick={props.onShowOnMap}>
               <Icon name="kham-pha" size={20} />
-              Xem trên bản đồ
+              {/* Hàng nút đã đặc thì chỗ đó dành cho tên điểm. */}
+              {solid ? 'Bản đồ' : 'Xem trên bản đồ'}
             </button>
           )}
           <HeartButton id={place.id} name={place.name} className="ct__noi" />
