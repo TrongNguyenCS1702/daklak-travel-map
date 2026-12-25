@@ -1,4 +1,4 @@
-import type { Place, Slot } from '../data/types';
+import { SLOTS, type Place, type Slot } from '../data/types';
 
 export type DayLength = 2 | 2.5 | 3;
 export type SlotKey = `${1 | 2 | 3}-${Slot}`;
@@ -19,14 +19,13 @@ export interface Plan {
   dayStart?: Partial<Record<DayNumber, number>>;
 }
 
-export const SLOT_CAPACITY: Record<Slot, number> = { sang: 240, chieu: 240, toi: 210 };
+export const SLOT_CAPACITY: Record<Slot, number> = { sang: 240, trua: 150, chieu: 240, toi: 210 };
 
 export const DEFAULT_DAY_START = 450;
 const MIN_DAY_START = 300;
 const MAX_DAY_START = 600;
 const DAY_NUMBERS: DayNumber[] = [1, 2, 3];
 
-const DAY_SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
 export const MAX_CUSTOM = 30;
 const MAX_TITLE = 80;
 const MAX_NOTE = 300;
@@ -39,9 +38,9 @@ export function activeSlotKeys(days: DayLength): SlotKey[] {
   const keys: SlotKey[] = [];
   const fullDays = days === 2 ? 2 : days === 2.5 ? 2 : 3;
   for (let d = 1; d <= fullDays; d++) {
-    for (const s of DAY_SLOTS) keys.push(`${d as 1 | 2 | 3}-${s}`);
+    for (const s of SLOTS) keys.push(`${d as 1 | 2 | 3}-${s}`);
   }
-  if (days === 2.5) keys.push('3-sang');
+  if (days === 2.5) keys.push('3-sang', '3-trua');
   return keys;
 }
 
@@ -312,7 +311,8 @@ export function slotLoad(
   const { stops, legs, end } = slotRoute(plan, key, places, drive);
   if (stops.length === 0) return { usedMin: 0, capacityMin, overloaded: false, legs: [] };
 
-  const lastOfDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(key)).pop();
+  // Đường về tính vào buổi cuối cùng có điểm của ngày, không phải buổi cuối trên lý thuyết.
+  const lastOfDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(key) && plan.slots[k]?.length).pop();
   if (key === lastOfDay && end !== 'bmt') legs.push({ from: end, to: 'bmt', minutes: drive(end, 'bmt') });
 
   const usedMin =

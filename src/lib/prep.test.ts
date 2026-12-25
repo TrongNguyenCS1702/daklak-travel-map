@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLACES } from '../data/places';
+import { openAt, openDuring } from './openHours';
 import { addToSlot, emptyPlan, removeFromPlan, type Plan } from './itinerary';
 import {
   BACKUP_KEY,
   bookingTasks,
-  CLOSED,
   closedVisits,
   emptyPrep,
   loadPrep,
@@ -63,14 +63,18 @@ describe('closing days', () => {
     expect(closedVisits({ ...plan, startDate: undefined })).toEqual([]);
   });
 
-  it('matches the opening hours in the place data', () => {
-    for (const [id, c] of Object.entries(CLOSED)) {
+  it('takes the closing day from the opening hours of the two museums', () => {
+    const source = 'https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua';
+    for (const id of ['bao-tang-dak-lak', 'nha-day-buon-ma-thuot']) {
       const place = PLACES.find((p) => p.id === id)!;
       expect(place.hours).toMatch(/thứ Hai nghỉ|Thứ Ba-Chủ nhật/);
-      expect(c.weekdays).toEqual([1]);
-      expect(place.sources).toContain(c.source);
+      expect(place.sources).toContain(source);
+      expect([0, 1, 2, 3, 4, 5, 6].filter((d) => openAt(place, d, 720).state === 'dong' && !place.open!.some((o) => o.days!.includes(d)))).toEqual([1]);
     }
-    expect(PLACES.filter((p) => /nghỉ|Thứ Ba-/.test(p.hours ?? '')).map((p) => p.id).sort()).toEqual(Object.keys(CLOSED).sort());
+    expect(openDuring(PLACES.find((p) => p.id === 'bao-tang-dak-lak')!, 6, 960, 990)).toBe(false);
+    expect(openDuring(PLACES.find((p) => p.id === 'bao-tang-dak-lak')!, 5, 960, 990)).toBe(true);
+    // Điểm nào ghi ngày nghỉ bằng chữ thì cũng phải có dạng máy đọc được.
+    for (const p of PLACES.filter((p) => /nghỉ|Thứ Ba-/.test(p.hours ?? ''))) expect(p.open, p.id).toBeDefined();
   });
 });
 

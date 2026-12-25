@@ -12,10 +12,10 @@ const drive = (a: string, b: string) => (a === b ? 0 : 30);
 
 describe('itinerary', () => {
   it('activeSlotKeys counts', () => {
-    expect(activeSlotKeys(2)).toHaveLength(6);
-    expect(activeSlotKeys(2.5)).toHaveLength(7);
+    expect(activeSlotKeys(2)).toHaveLength(8);
+    expect(activeSlotKeys(2.5)).toHaveLength(10);
     expect(activeSlotKeys(2.5)).toContain('3-sang');
-    expect(activeSlotKeys(3)).toHaveLength(9);
+    expect(activeSlotKeys(3)).toHaveLength(12);
   });
 
   it('addToPlan uses bestSlot', () => {
@@ -72,8 +72,8 @@ describe('itinerary', () => {
     const places = [mk('a', 60)];
     const plan: Plan = { ...emptyPlan(2), slots: { '1-sang': ['a'] } };
     const l = slotLoad(plan, '1-sang', places, drive);
-    expect(l.legs).toEqual([{ from: 'bmt', to: 'a', minutes: 30 }]);
-    expect(l.usedMin).toBe(90);
+    expect(l.legs).toEqual([{ from: 'bmt', to: 'a', minutes: 30 }, { from: 'a', to: 'bmt', minutes: 30 }]);
+    expect(l.usedMin).toBe(120);
     expect(l.capacityMin).toBe(240);
   });
 
@@ -161,6 +161,7 @@ describe('custom items and notes', () => {
     const places = [mk('a', 60), mk('b', 60)];
     let p = addToSlot(emptyPlan(2), 'a', '1-sang');
     p = addToSlot(addCustom(p, '1-sang', lunch), 'b', '1-sang');
+    p = addCustom(p, '1-toi', lunch);
     const l = slotLoad(p, '1-sang', places, drive);
     expect(l.legs.map((x) => [x.from, x.to])).toEqual([['bmt', 'a'], ['a', 'b']]);
     expect(l.usedMin).toBe(240);

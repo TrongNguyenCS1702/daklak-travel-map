@@ -2,7 +2,7 @@
 import type { Slot } from '../../data/types';
 import type { DayNumber, SlotKey } from '../../lib/itinerary';
 
-export const SLOT_NAME: Record<Slot, string> = { sang: 'sáng', chieu: 'chiều', toi: 'tối' };
+export const SLOT_NAME: Record<Slot, string> = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' };
 export type Where = SlotKey | 'unscheduled';
 
 export const dayOf = (key: SlotKey) => Number(key[0]) as DayNumber;

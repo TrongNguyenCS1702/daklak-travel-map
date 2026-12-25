@@ -35,12 +35,19 @@ export function slotOptions(
 
 /**
  * Ô chọn sẵn: buổi hợp nhất còn đủ giờ, rồi tới ô bất kỳ còn đủ giờ; bỏ qua ô đang đứng. Cả lái xe
- * thì không ô nào đủ: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã kín.
+ * thì không ô nào đủ: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã kín. Buổi trưa
+ * để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác.
  */
 export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0): SlotKey {
   const others = options.filter((o) => !o.current);
-  const matches = best === 'bat-ky' ? others : others.filter((o) => o.key.endsWith(`-${best}`));
+  const day = best === 'trua' ? others : others.filter((o) => !o.key.endsWith('-trua'));
+  const matches = best === 'bat-ky' ? day : day.filter((o) => o.key.endsWith(`-${best}`));
   const roomy = (o: SlotOption) => o.freeMin >= need;
-  const pick = matches.find((o) => o.fits) ?? others.find((o) => o.fits) ?? matches.find(roomy) ?? others.find(roomy);
+  const pick =
+    matches.find((o) => o.fits) ??
+    day.find((o) => o.fits) ??
+    matches.find(roomy) ??
+    day.find(roomy) ??
+    others.find((o) => o.fits);
   return (pick ?? matches[0] ?? others[0]).key;
 }

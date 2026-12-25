@@ -4,9 +4,11 @@ import type { DayLength, Plan } from './itinerary';
 // Dray Nur, ngày 3 ở quanh thành phố. Chỉ dùng điểm đã xác minh và rõ vị trí.
 const days12: Plan['slots'] = {
   '1-sang': ['yok-don-voi'],
+  '1-trua': [],
   '1-chieu': ['cau-treo-buon-don'],
   '1-toi': ['ca-te-quan'],
   '2-sang': ['ho-lak', 'buon-jun'],
+  '2-trua': [],
   '2-chieu': ['dray-nur'],
   '2-toi': ['arul-coffee'],
 };
@@ -24,11 +26,12 @@ const make = (days: DayLength, extra: Plan['slots'], notes: Plan['notes'] = {}):
 
 export const DEFAULT_PLANS: Record<DayLength, Plan> = {
   2: make(2, {}),
-  2.5: make(2.5, { '3-sang': ['bao-tang-the-gioi-ca-phe', 'ako-dhong'] }),
+  2.5: make(2.5, { '3-sang': ['bao-tang-the-gioi-ca-phe', 'ako-dhong'], '3-trua': [] }),
   3: make(
     3,
     {
       '3-sang': ['bao-tang-the-gioi-ca-phe', 'ako-dhong'],
+      '3-trua': [],
       '3-chieu': ['bao-tang-dak-lak', 'ho-ea-kao'],
       '3-toi': ['bun-do-thu'],
     },

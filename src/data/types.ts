@@ -1,7 +1,18 @@
 export type Category = 'thien-nhien' | 'buon-lang' | 'an-uong' | 'ca-phe' | 'luu-tru';
 export type Tier = 'goi-y' | 'them' | 'lan-sau';
 export type Cluster = 'trung-tam' | 'ven-bmt' | 'nam-serepok' | 'tay-bac-buon-don' | 'ho-lak' | 'xa';
-export type Slot = 'sang' | 'chieu' | 'toi';
+export type Slot = 'sang' | 'trua' | 'chieu' | 'toi';
+export type GoodFor =
+  | 'mua-nang'
+  | 'mua-mua'
+  | 'binh-minh'
+  | 'hoang-hon'
+  | 'chup-anh'
+  | 'it-di-bo'
+  | 'mien-phi'
+  | 'tre-em'
+  | 'chay';
+export type Meal = 'sang' | 'trua' | 'chieu' | 'toi' | 'khuya';
 export type CultureSectionId =
   | 'nha-dai'
   | 'nguoi-mnong-ho-lak'
@@ -48,12 +59,35 @@ export interface Place {
   /** Toạ độ chỉ đúng tới đường hoặc xã; không ghi nghĩa là đúng điểm. */
   coordPrecision?: 'duong' | 'xa';
   phone?: string;
+  /** Giờ mở máy đọc được; nhiều khoảng một ngày thì nhiều phần tử. days: 0 là Chủ nhật; bỏ trống là mọi ngày. `to` nhỏ hơn hoặc bằng `from` là qua nửa đêm. */
+  open?: { days?: number[]; from: string; to: string }[];
+  highlights?: string[];
+  goodFor?: GoodFor[];
+  dishes?: string[];
+  meals?: Meal[];
+  /** Đồng, một người; chỗ ngủ là một phòng một đêm. */
+  priceFrom?: number;
+  priceTo?: number;
+  priceNote?: string;
+  singleSource?: true;
 }
 
 export const CATEGORIES: Category[] = ['thien-nhien', 'buon-lang', 'an-uong', 'ca-phe', 'luu-tru'];
 export const TIERS: Tier[] = ['goi-y', 'them', 'lan-sau'];
 export const CLUSTERS: Cluster[] = ['trung-tam', 'ven-bmt', 'nam-serepok', 'tay-bac-buon-don', 'ho-lak', 'xa'];
-export const SLOTS: Slot[] = ['sang', 'chieu', 'toi'];
+export const SLOTS: Slot[] = ['sang', 'trua', 'chieu', 'toi'];
+export const GOOD_FOR: GoodFor[] = [
+  'mua-nang',
+  'mua-mua',
+  'binh-minh',
+  'hoang-hon',
+  'chup-anh',
+  'it-di-bo',
+  'mien-phi',
+  'tre-em',
+  'chay',
+];
+export const MEALS: Meal[] = ['sang', 'trua', 'chieu', 'toi', 'khuya'];
 export const CULTURE_SECTION_IDS: CultureSectionId[] = [
   'nha-dai',
   'nguoi-mnong-ho-lak',

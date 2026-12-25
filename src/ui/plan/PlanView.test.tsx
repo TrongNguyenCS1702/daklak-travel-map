@@ -70,17 +70,18 @@ describe('board', () => {
     expect(screen.getByText('20 phút lái từ Buôn Ma Thuột')).toBeInTheDocument();
     expect(screen.getByText('20 phút lái từ Điểm A')).toBeInTheDocument();
     expect([...slot('1-sang').querySelectorAll('.moc')].map((e) => e.textContent)).toEqual(['1', '2']);
-    expect(screen.getByText('còn 1 giờ 5')).toBeInTheDocument();
+    // Cả ngày chỉ có buổi sáng nên tính luôn 20 phút về.
+    expect(screen.getByText('còn 45 phút')).toBeInTheDocument();
     expect(screen.queryByText(/Buổi này hơi dày/)).toBeNull();
   });
   it('explains an overloaded slot in words with how much is over', () => {
     show(planOf({ '1-sang': ['c', 'a'] }));
-    expect(screen.getByText(/Buổi này hơi dày: quá 1 giờ 45\./).closest('p')).toHaveTextContent('Chơi và lái hết 5 giờ 45, buổi sáng chỉ có 4 giờ.');
+    expect(screen.getByText(/Buổi này hơi dày: quá 2 giờ 5\./).closest('p')).toHaveTextContent('Chơi và lái hết 6 giờ 5, buổi sáng chỉ có 4 giờ.');
   });
   it('shows one day at a time on a phone and switches with the day strips', () => {
     show(planOf({ '1-sang': ['a'], '2-sang': ['b'] }));
     expect(screen.queryByRole('button', { name: 'Điểm B' })).toBeNull();
-    click(/^Ngày 2, 1 điểm, từ 7:30 tới 8:50/);
+    click(/^Ngày 2, 1 điểm, từ 7:30 tới 9:10/);
     expect(screen.getByRole('button', { name: 'Điểm B' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Điểm A' })).toBeNull();
   });
@@ -160,8 +161,10 @@ describe('editing with buttons and keyboard', () => {
     show(planOf({ '1-sang': ['a', 'b'] }));
     handle('Điểm B').focus();
     fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowDown' });
-    expect(names('1-chieu')).toEqual(['Điểm B']);
+    expect(names('1-trua')).toEqual(['Điểm B']);
     expect(document.activeElement).toBe(handle('Điểm B'));
+    fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowDown' });
+    expect(names('1-chieu')).toEqual(['Điểm B']);
     fireEvent.keyDown(handle('Điểm B'), { key: 'ArrowRight' });
     expect(latest.slots['2-chieu']).toEqual(['b']);
     expect(document.activeElement).toBe(handle('Điểm B'));
@@ -473,25 +476,35 @@ describe('fixed start time on the board', () => {
   });
 });
 
-describe('lunch break', () => {
-  const lunch = () => document.querySelector('.nghitrua');
+describe('noon slot', () => {
+  const noon = (day = 1) => document.querySelector(`[data-drop="${day}-trua"]`) as HTMLElement;
 
-  it('shows the real gap between morning and afternoon, with a link to what to eat', () => {
+  it('says how long it is free, with a link to what to eat, while empty', () => {
     const onOpenGuide = vi.fn();
     show(planOf({ '1-sang': ['a', 'b'] }), { onOpenGuide });
-    expect(lunch()).toHaveTextContent('Nghỉ trưa10:25–13:30');
-    const link = screen.getByRole('link', { name: 'Ăn gì gần đây' });
+    expect(within(noon()).getByRole('heading', { name: 'Trưa' })).toBeInTheDocument();
+    expect(noon()).toHaveTextContent('trống từ 11:00 đến 13:30');
+    const link = within(noon()).getByRole('link', { name: 'Ăn gì gần đây' });
     expect(link).toHaveAttribute('href', '#/cam-nang/an-gi');
     fireEvent.click(link);
     expect(onOpenGuide).toHaveBeenCalledWith('an-gi');
-    expect(lunch()!.closest('[data-item], [data-drop]')).toBeNull();
+    expect(within(noon()).getByRole('button', { name: 'Thêm quán ăn hoặc việc riêng' })).toBeInTheDocument();
   });
-  it('is hidden when the gap is under half an hour, or there is no morning', () => {
-    show(planOf({ '1-sang': ['c', 'a'] }));
-    expect(lunch()).toBeNull();
-    cleanup();
-    show(planOf({ '1-chieu': ['a'] }));
-    expect(lunch()).toBeNull();
+  it('is a normal slot once something is in it', () => {
+    show(planOf({ '1-trua': ['a'] }));
+    expect(noon()).toHaveTextContent('từ 11:00');
+    expect(noon()).not.toHaveTextContent('đến 13:30');
+    expect(within(noon()).queryByRole('link', { name: 'Ăn gì gần đây' })).toBeNull();
+  });
+  it('gives no end time when the morning runs past 13:30', () => {
+    show(planOf({ '1-sang': ['c', 'a', 'b'] }));
+    expect(noon()).not.toHaveTextContent('đến 13:30');
+    expect(noon()).toHaveTextContent('trống');
+  });
+  it('shows the drive back under a morning-only day, with no missing-way-back note', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    expect(screen.getByText('20 phút lái về Buôn Ma Thuột')).toBeInTheDocument();
+    expect(screen.queryByText('Chưa tính đường về.')).toBeNull();
   });
 });
 

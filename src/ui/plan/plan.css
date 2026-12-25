@@ -98,9 +98,8 @@
   border-radius: var(--bo-nut); background: none; color: var(--xanh); font-weight: 600; font-size: 15px; text-align: left; cursor: pointer;
 }
 
-.nghitrua { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 6px 0 0; color: var(--muc-2); font-size: 15px; }
-.nghitrua b { font-weight: 600; }
-.nghitrua a { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 600; }
+.buoi__dau--trong { flex-wrap: wrap; align-items: center; row-gap: 0; }
+.buoi__an { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; font-weight: 600; }
 
 .dong { position: relative; }
 .dong--truoc::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: var(--xanh); }

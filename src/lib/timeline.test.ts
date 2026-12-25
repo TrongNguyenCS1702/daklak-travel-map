@@ -99,14 +99,14 @@ describe('fixed start time', () => {
     const [t] = slotTimeline(morning(420), '1-sang', all, toTour);
     expect(t).toMatchObject({ arriveMin: 470, startMin: 480, leaveMin: 660 });
     expect(startNote(tour, '1-sang', t)).toEqual({ text: 'đến 7:50, chờ 10 phút', warn: false });
-    // 50 đi + 10 chờ + 180 chơi + 50 về (buổi tối trống nên chưa tính đường về).
-    expect(slotLoad(morning(420), '1-sang', all, toTour).usedMin).toBe(240);
+    // 50 đi + 10 chờ + 180 chơi + 50 về (cả ngày chỉ có buổi sáng).
+    expect(slotLoad(morning(420), '1-sang', all, toTour).usedMin).toBe(290);
   });
   it('warns when arriving after the start', () => {
     const [t] = slotTimeline(morning(450), '1-sang', all, toTour);
     expect(t).toMatchObject({ arriveMin: 500, startMin: 500, leaveMin: 680 });
     expect(startNote(tour, '1-sang', t)).toEqual({ text: 'Tour bắt đầu 8:00, đến 8:20 là trễ', warn: true });
-    expect(slotLoad(morning(450), '1-sang', all, toTour).usedMin).toBe(230);
+    expect(slotLoad(morning(450), '1-sang', all, toTour).usedMin).toBe(280);
   });
   it('says the tour runs in the morning when it sits in another slot', () => {
     const plan = addToSlot(emptyPlan(2), 't', '1-chieu');

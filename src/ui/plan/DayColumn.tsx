@@ -1,11 +1,9 @@
-import { Fragment } from 'react';
 import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber } from '../../lib/itinerary';
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
-import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
+import { fmtClock } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
 import Icon from '../Icon';
-import LunchBreak from './LunchBreak';
 import { useBoard } from './board';
 import SlotBlock from './SlotBlock';
 import ThumbCredits from './ThumbCredits';
@@ -25,13 +23,6 @@ export default function DayColumn({ day }: { day: DayNumber }) {
   const route = sure.length ? dayRouteUrl(sure) : null;
   const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
   const starts = STARTS.includes(start) ? STARTS : [...STARTS, start].sort((a, b) => a - b);
-  // Đường về chỉ được tính khi buổi cuối ngày có điểm.
-  const noWayBack = places.length > 0 && !plan.slots[keys[keys.length - 1]]?.length;
-
-  // Khoảng thật giữa lúc xong buổi sáng và lúc buổi chiều bắt đầu; dưới nửa tiếng thì thôi.
-  const lunchFrom = keys.includes(`${day}-chieu`) ? slotTimeline(plan, `${day}-sang`, all, drive).at(-1)?.leaveMin : undefined;
-  const lunchTo = lunchFrom === undefined ? 0 : slotStart(plan, `${day}-chieu`, all, drive);
-
   return (
     <section className={`ngay ngay--${day}`}>
       <div className="ngay__dau">
@@ -39,7 +30,7 @@ export default function DayColumn({ day }: { day: DayNumber }) {
           Ngày {day}
           {/* "Ngày 1, thứ Bảy 16/1": phần ngày thật chữ nhỏ hơn. */}
           {plan.startDate && <small>{dayLabel(plan, day).slice(`Ngày ${day}`.length)}</small>}
-          {keys.length === 1 && <small className="ngay__nua"> nửa ngày</small>}
+          {!keys.includes(`${day}-chieu`) && <small className="ngay__nua"> nửa ngày</small>}
         </h3>
         <select
           className="ngay__gio"
@@ -58,13 +49,9 @@ export default function DayColumn({ day }: { day: DayNumber }) {
         </select>
       </div>
       {keys.map((k) => (
-        <Fragment key={k}>
-          {k === `${day}-chieu` && lunchFrom !== undefined && lunchTo - lunchFrom >= 30 && <LunchBreak from={lunchFrom} to={lunchTo} />}
-          <SlotBlock slotKey={k} orders={orders} />
-        </Fragment>
+        <SlotBlock key={k} slotKey={k} orders={orders} />
       ))}
       <ThumbCredits ids={keys.flatMap((k) => plan.slots[k] ?? [])} />
-      {noWayBack && <p className="ngay__ghi">Chưa tính đường về.</p>}
       {route && (
         <a className="btn ngay__map" href={route.url} target="_blank" rel="noreferrer noopener">
           <Icon name="chi-duong" size={20} />

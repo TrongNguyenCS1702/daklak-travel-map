@@ -27,9 +27,10 @@ describe('stepPlace', () => {
     expect(stepPlace(plan, 'a', 1).slots['1-sang']).toEqual(['b', 'a']);
     const down = stepPlace(plan, 'b', 1);
     expect(down.slots['1-sang']).toEqual(['a']);
-    expect(down.slots['1-chieu']).toEqual(['b']);
+    expect(down.slots['1-trua']).toEqual(['b']);
     const up = stepPlace(plan, 'c', -1);
     expect(up.slots['1-chieu']).toEqual(['c']);
+    expect(stepPlace(down, 'b', 1).slots['1-chieu']).toEqual(['b']);
   });
   it('stops at the ends of the day and reorders the unscheduled list', () => {
     expect(stepPlace(plan, 'a', -1)).toBe(plan);

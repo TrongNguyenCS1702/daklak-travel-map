@@ -191,7 +191,7 @@ describe('detail', () => {
     const busy = addToSlot(addToSlot(emptyPlan(2), 'leu', '1-sang'), 'x', '1-chieu');
     render(<Harness open="ho" initial={{ ...busy, custom: { c_1: { title: 'Bận', durationMin: 300 } }, slots: { ...busy.slots, '1-chieu': ['c_1'] } }} />);
     fireEvent.click(chip('Thêm vào lịch'));
-    const full = screen.getByRole('button', { name: /^Ngày 1, buổi chiều: quá 1 giờ, 1 điểm, không đủ giờ/ });
+    const full = screen.getByRole('button', { name: /^Ngày 1, buổi chiều: quá 1 giờ 30, 1 điểm, không đủ giờ/ });
     expect(full).toBeEnabled();
     fireEvent.click(full);
     expect(chip('Thêm vào Ngày 1, buổi chiều')).toBeInTheDocument();

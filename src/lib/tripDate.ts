@@ -22,7 +22,7 @@ export const daysBetween = (from: Date, to: Date): number => serial(to) - serial
 /** "16/1" */
 export const shortDate = (d: Date): string => `${d.getDate()}/${d.getMonth() + 1}`;
 
-/** Lịch 2,5 ngày có đủ ba ngày, ngày cuối chỉ buổi sáng. */
+/** Lịch 2,5 ngày có đủ ba ngày, ngày cuối chỉ có sáng và trưa. */
 export const tripDays = (plan: Plan): DayNumber[] => (plan.days === 2 ? [1, 2] : [1, 2, 3]);
 
 export function dayDate(plan: Plan, day: DayNumber): Date | null {

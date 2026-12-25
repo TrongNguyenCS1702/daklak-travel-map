@@ -34,14 +34,14 @@ describe('slotOptions', () => {
   it('counts free time with driving, and whether the place fits once added', () => {
     const plan = addToSlot(emptyPlan(2), 'b', '1-sang');
     const options = slotOptions(plan, a, known, drive);
-    expect(options).toHaveLength(6);
-    // 240 - (30 lái + 200 chơi)
-    expect(options[0]).toMatchObject({ key: '1-sang', freeMin: 10, count: 1, fits: false, current: false });
-    expect(options[1]).toMatchObject({ key: '1-chieu', freeMin: 240, count: 0, fits: true });
+    expect(options).toHaveLength(8);
+    // 240 - (30 lái + 200 chơi + 30 về, vì cả ngày mới có buổi sáng)
+    expect(options[0]).toMatchObject({ key: '1-sang', freeMin: -20, count: 1, fits: false, current: false });
+    expect(options[2]).toMatchObject({ key: '1-chieu', freeMin: 240, count: 0, fits: true });
     // Buổi cuối ngày cộng cả đường về: 30 + 100 + 30 = 160 <= 210.
-    expect(options[2]).toMatchObject({ key: '1-toi', fits: true });
+    expect(options[3]).toMatchObject({ key: '1-toi', fits: true });
     const d = place('d', { durationMin: 160 });
-    expect(slotOptions(plan, d, [...known, d], drive)[2].fits).toBe(false);
+    expect(slotOptions(plan, d, [...known, d], drive)[3].fits).toBe(false);
   });
 
   it('when nothing fits with the drive, does not preselect a full slot while another has the time', () => {
@@ -59,8 +59,18 @@ describe('slotOptions', () => {
     expect(suggestSlot(slotOptions(plan, a, known, drive), 'bat-ky')).toBe('1-chieu');
     const moved = addToSlot(plan, 'a', '2-sang');
     expect(suggestSlot(slotOptions(moved, a, known, drive), 'sang')).toBe('1-chieu');
-    expect(slotOptions(moved, a, known, drive)[3]).toMatchObject({ current: true, count: 0 });
+    expect(slotOptions(moved, a, known, drive)[4]).toMatchObject({ current: true, count: 0 });
     const long = place('e', { durationMin: 700 });
     expect(suggestSlot(slotOptions(emptyPlan(2), long, [long], drive), 'toi')).toBe('1-toi');
+  });
+});
+
+describe('suggestSlot and noon', () => {
+  const option = (key: string, fits = true) => ({ key, freeMin: fits ? 200 : 0, count: 0, fits, current: false }) as SlotOption;
+  const options = [option('1-sang', false), option('1-trua'), option('1-chieu', false)];
+  it('keeps noon for meals unless nothing else fits', () => {
+    expect(suggestSlot([option('1-trua'), option('1-chieu')], 'bat-ky', 60)).toBe('1-chieu');
+    expect(suggestSlot(options, 'sang', 60)).toBe('1-trua');
+    expect(suggestSlot([option('1-sang'), option('1-trua')], 'trua', 60)).toBe('1-trua');
   });
 });
