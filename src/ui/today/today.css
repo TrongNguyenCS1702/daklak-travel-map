@@ -99,7 +99,7 @@ body:has(.hn__chan) .hoantac:not(.hoantac--an) { bottom: calc(154px + env(safe-a
 [data-ngang] .hn__o { grid-area: o; min-height: 52px; }
 [data-ngang] .hn__trai { grid-area: trai; }
 [data-ngang] .hn__phai { grid-area: phai; }
-[data-ngang] .hn__bao, [data-ngang] .hn__nhe, [data-ngang] .hn__sau { margin-top: 0; margin-bottom: 10px; }
+[data-ngang] .hn__bao, [data-ngang] .hn__nhe, [data-ngang] .hn__ranh, [data-ngang] .hn__sau { margin-top: 0; margin-bottom: 10px; }
 [data-ngang] .cot { border-radius: 60px 60px 12px 12px; }
 [data-ngang] .cot__mu { padding: 6px 40px; }
 [data-ngang] .cot__mu p { font-size: 16px; }
@@ -120,3 +120,9 @@ body:has(.hn__chan) .hoantac:not(.hoantac--an) { bottom: calc(154px + env(safe-a
 /* "Đã xong" sau vài phút: một dòng ở cuối "Sau đó". */
 .hn .hn__vua { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; margin-top: 6px; border-top: 1px solid var(--ke); color: var(--muc-2); font-size: 14px; }
 .hn .hn__vua button { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--xanh); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Còn trống: khối nhạt, gợi ý là phụ. */
+.hn__ranh { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--ke); border-radius: var(--bo-nut); background: var(--suong); font-size: 16px; line-height: 1.45; }
+.hn__ranh .gy-ds { margin: 6px 0 0; padding: 0; list-style: none; }
+.hn__ranh .gy__them--chu { width: auto; min-width: 64px; padding: 0 12px; font-size: 16px; font-weight: 600; }
+.hn__ranh .nut-chu { min-height: 44px; padding: 0; }

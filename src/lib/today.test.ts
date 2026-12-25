@@ -274,6 +274,38 @@ describe('the next place opens after I would get there', () => {
   });
 });
 
+describe('bốn chỗ nhỏ sau soát lại', () => {
+  const start = { startDate: '2027-01-16', dayStart: { 1: 420 } };
+  // x mở 8:30 nên tour 9:00 phía sau không kịp.
+  const list = [mk('x', { open: [{ from: '08:30', to: '17:00' }] }), mk('t', { startsAt: '09:00' })];
+  const tourCtx = { ...ctx, places: list };
+  const tourPlan = planOf({ '1-sang': ['x', 't'] }, 2, start);
+
+  it('waiting for an opening hour never moves a tour, and says it will be missed', () => {
+    const s = at(420, [], tourPlan, tourCtx);
+    expect(s.stops[1].startMin).toBe(540);
+    expect(s.stops[1].projectedStartMin).toBe(590);
+    expect(s.tourMissed).toEqual({ id: 't', at: 540 });
+    expect([s.dropToCatchUp, s.rescues, s.savesFromClosing, s.closesAt]).toEqual(['x', 't', true, 540]);
+  });
+
+  it('says nothing about a tour that is still reachable', () => {
+    expect(at(420, [], planOf({ '1-sang': ['t'] }, 2, start), tourCtx).tourMissed).toBeUndefined();
+  });
+
+  it('tells tomorrow\'s leave time the same way as today\'s', () => {
+    const c = { ...ctx, places: [mk('a'), mk('y', { open: [{ from: '08:03', to: '17:00' }] })] };
+    const p = planOf({ '1-sang': ['a'], '2-sang': ['y'] }, 2, { startDate: '2027-01-16' });
+    expect(at(500, [], p, c, { at: 'a' }).tomorrow?.leaveMin).toBe(460);
+  });
+
+  it('keeps no arrival time for a stop it only assumed I reached', () => {
+    const state = going(todayState(plan, { date: '2027-01-16', min: 520 }, { done: [], to: 'a', leftAt: 450 }, ctx));
+    expect(state.inferred).toBe(true);
+    expect(departFor({ date: '2027-01-16', done: [], to: 'a', leftAt: 450 }, state, 520).was).toBeUndefined();
+  });
+});
+
 describe('after midnight', () => {
   // Ngày 1 kéo tới hơn 23:00: a 21:40, b sau đó, mỗi chặng 20 phút.
   const late = planOf({ '1-toi': ['x', 'a', 'b'] }, 2, { startDate: '2027-01-16' });

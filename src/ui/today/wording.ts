@@ -69,8 +69,8 @@ export function arrivalOf(view: Going): number {
 export function needsWarning(view: Going): boolean {
   const open = view.nextOpen;
   const shut = open?.state === 'dong' && open.opensAt === undefined;
-  if (view.lateMin < LATE_FROM && !shut && !view.savesFromClosing) return false;
-  if (view.dropToCatchUp) return true;
+  if (view.lateMin < LATE_FROM && !shut && !view.savesFromClosing && !view.tourMissed) return false;
+  if (view.dropToCatchUp || view.tourMissed) return true;
   // Đang lái thì chỉ xen vào khi có chuyện về giờ mở cửa.
   return view.onRoadEta === null || tightAt(view, arrivalOf(view));
 }
@@ -104,11 +104,19 @@ export function consequence(view: Going, nameOf: (id: string) => string): { lead
   const open = view.nextOpen;
   const arrive = arrivalOf(view);
   const at = `${nameOf(view.stops[view.nextIndex!].id)} lúc ${fmtClock(arrive)}`;
-  // Nơi phía sau sắp đóng thì nói về nơi đó, trừ khi chính điểm kế đã đóng.
-  if (view.savesFromClosing && open?.state !== 'dong') {
-    const saved = view.stops.find((s) => s.id === view.rescues)!;
+  // Tour hay nơi phía sau sắp đóng thì nói về nó, trừ khi chính điểm kế đã đóng hẳn.
+  // Câu nói đúng thứ mà nút cứu; có cả tour lẫn nơi đóng cửa thì cái xảy ra trước đứng trước.
+  if (!(open?.state === 'dong' && open.opensAt === undefined)) {
+    const { tourMissed: tour, rescues } = view;
+    const index = (id: string) => view.stops.findIndex((s) => s.id === id);
+    const saved = view.savesFromClosing && !view.tour ? view.stops[index(rescues!)] : undefined;
+    const shut = saved && `tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}`;
     const why = view.closesAt === undefined ? 'đã đóng cửa' : `đã đóng cửa ${fmtClock(view.closesAt)}`;
-    return { lead: `Cứ đi tiếp thì tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}, ${why}.`, rest: '', bad: false };
+    if (tour && (!saved || index(tour.id) < index(saved.id))) {
+      const rest = shut ? `Còn ${shut} thì ${why}.` : view.dropToCatchUp && !view.tour ? 'Các điểm sau cũng trễ theo.' : '';
+      return { lead: `Cứ đi tiếp thì trễ tour lúc ${fmtClock(tour.at)}.`, rest, bad: false };
+    }
+    if (shut) return { lead: `Cứ đi tiếp thì ${shut}, ${why}.`, rest: '', bad: false };
   }
   if (open?.state === 'dong') {
     const why = open.closedAllDay ? 'hôm nay đóng cửa' : open.opensAt !== undefined ? 'chưa mở cửa' : 'đã đóng cửa';

@@ -7,6 +7,7 @@ import { directionsUrl } from '../../lib/mapsLink';
 import { driveOf, mk, planOf } from '../../lib/planFixtures';
 import { TODAY_KEY } from '../../lib/storage';
 import TodayView from './TodayView';
+import { consequence, type Going } from './wording';
 
 // Mọi chặng 20 phút, xuất phát 7:30: a 7:50–8:50, b 9:10–10:10, m 11:00–12:00, c 13:30–14:30, về 14:50.
 const open = (to: string) => [{ from: '07:00', to }];
@@ -482,6 +483,143 @@ describe('vòng sửa 2', () => {
     expect(screen.getByRole('list').textContent).toMatch(/^11:20Quán trưa/);
     expect(box()).toBeNull();
     none(/^Bỏ /);
+  });
+});
+
+describe('consequence', () => {
+  const view = (next: object) =>
+    ({
+      stops: [{ id: 'b' }, { id: 'z', projectedStartMin: 780 }],
+      nextIndex: 0,
+      onRoadEta: 560,
+      nowMin: 540,
+      nextOpen: next,
+      savesFromClosing: true,
+      rescues: 'z',
+      closesAt: 780,
+    }) as unknown as Going;
+
+  it('on the road to a place not open yet, still names the later place that will shut', () => {
+    const early = view({ state: 'dong', opensAt: 600, closedAllDay: false });
+    expect(consequence(early, (id) => id).lead).toBe('Cứ đi tiếp thì tới z lúc 13:00, đã đóng cửa 13:00.');
+  });
+
+  it('a next place already shut comes first', () => {
+    expect(consequence(view({ state: 'dong', closedAllDay: false }), (id) => id).lead).toBe('Tới b lúc 9:20, đã đóng cửa.');
+  });
+});
+
+describe('the sentence and the button tell the same story', () => {
+  const view = (more: object) =>
+    ({
+      stops: [{ id: 'b' }, { id: 'z', projectedStartMin: 780 }, { id: 't', projectedStartMin: 800 }],
+      nextIndex: 0,
+      onRoadEta: null,
+      arriveMin: 560,
+      nowMin: 540,
+      nextOpen: null,
+      ...more,
+    }) as unknown as Going;
+  const said = (more: object) => {
+    const c = consequence(view({ nextIndex: 0, ...more }), (id) => id);
+    return `${c.lead} ${c.rest}`.trim();
+  };
+  const shutting = { savesFromClosing: true, rescues: 'z', closesAt: 770, dropToCatchUp: 'b' };
+
+  it('saving a place about to shut: names the place, even with a tour missed later', () => {
+    expect(said({ ...shutting, tourMissed: { id: 't', at: 790 } })).toBe('Cứ đi tiếp thì tới z lúc 13:00, đã đóng cửa 12:50.');
+  });
+
+  it('a tour missed first is said first, then what the button saves', () => {
+    expect(said({ ...shutting, tourMissed: { id: 'b', at: 540 } })).toBe('Cứ đi tiếp thì trễ tour lúc 9:00. Còn tới z lúc 13:00 thì đã đóng cửa 12:50.');
+  });
+
+  it('a drop made only for lateness does not claim to save the tour', () => {
+    expect(said({ dropToCatchUp: 'z', rescues: 't', tourMissed: { id: 'b', at: 540 } })).toBe('Cứ đi tiếp thì trễ tour lúc 9:00. Các điểm sau cũng trễ theo.');
+  });
+});
+
+describe('a missed tour', () => {
+  it('is said in so many words', () => {
+    const list = [mk('x', { name: 'Vườn', open: open('08:30') }), mk('t', { name: 'Voi', startsAt: '09:00' })];
+    list[0].open = [{ from: '08:30', to: '17:00' }];
+    setClock(7, 0);
+    render(<Screen start={planOf({ '1-sang': ['x', 't'] }, 2, { startDate: '2027-01-16', dayStart: { 1: 420 } })} list={list} />);
+    expect(document.querySelector('.hn__bao b')!.textContent).toBe('Cứ đi tiếp thì trễ tour lúc 9:00.');
+    expect(button(/^Bỏ Vườn/).textContent).toContain('để kịp tour lúc 9:00');
+  });
+});
+
+describe('còn trống', () => {
+  const list = [
+    mk('a', { name: 'Cầu treo', durationMin: 90 }),
+    mk('n', { name: 'Cà Te', category: 'an-uong', meals: ['toi'], open: open('22:00') }),
+    mk('g', { name: 'Vườn cà phê', open: open('22:00') }),
+    mk('h', { name: 'Đã đóng', open: open('13:00') }),
+  ];
+  const start = planOf({ '1-chieu': ['a'], '1-toi': ['n'] }, 2, { startDate: '2027-01-16' });
+  const free = () => document.querySelector('.hn__ranh');
+  const atStop = () => {
+    seed({ at: 'a', leftAt: 730 }); // tới 12:30
+    setClock(12, 40);
+  };
+
+  it('says when the visit ends, how long is free, and what fits', () => {
+    atStop();
+    render(<Screen start={start} list={list} />);
+    expect(free()!.querySelector('p')!.textContent).toBe('Chơi xong khoảng 14:00, còn trống 3 giờ 40 trước Cà Te.');
+    expect(free()!.textContent).toContain('Vườn cà phê');
+    expect(free()!.textContent).toContain('Lái thêm 20 phút, mở tới 22:00');
+    expect(free()!.textContent).not.toContain('Đã đóng');
+    // Dưới cột, cùng phía với "Sau đó".
+    expect(free()!.closest('.hn__phai')).not.toBeNull();
+    fireEvent.click(button(/^Vườn cà phê/));
+    expect(openPlace).toHaveBeenCalledWith('g');
+  });
+
+  it('"Thêm" makes it the next stop, keeps the log, and moves focus to the column', () => {
+    atStop();
+    render(<Screen start={start} list={list} />);
+    const before = localStorage.getItem(TODAY_KEY);
+    fireEvent.click(button('Thêm Vườn cà phê vào lịch'));
+    expect(changes).toHaveBeenCalledWith(expect.anything(), 'Đã thêm Vườn cà phê vào Ngày 1, buổi chiều.');
+    expect(column()).toContain('Vườn cà phê');
+    expect(localStorage.getItem(TODAY_KEY)).toBe(before);
+    expect(document.activeElement).toBe(document.querySelector('.cot'));
+  });
+
+  it('just the free line when nothing fits', () => {
+    atStop();
+    render(<Screen start={start} list={list.filter((p) => p.id !== 'g')} />);
+    expect(free()!.textContent).toBe('Chơi xong khoảng 14:00, còn trống 3 giờ 40 trước Cà Te.');
+  });
+
+  it('is not there on a received plan or in the preview', () => {
+    atStop();
+    render(<Screen start={start} list={list} readOnly />);
+    expect(free()).toBeNull();
+    cleanup();
+    setClock(12, 40, 10);
+    render(<Screen start={start} list={list} />);
+    expect(free()).toBeNull();
+  });
+
+  it('says that going early is fine', () => {
+    atStop();
+    const open2 = list.map((p) => (p.id === 'n' ? { ...p, category: 'thien-nhien' as const, meals: undefined } : p));
+    render(<Screen start={start} list={open2} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, Cà Te mở tới 22:00.');
+    cleanup();
+    render(<Screen start={start} list={open2.map((p) => (p.id === 'n' ? { ...p, open: undefined } : p))} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, nhưng chưa rõ giờ mở của Cà Te.');
+  });
+
+  it('offers the whole list of that slot', () => {
+    atStop();
+    const more = vi.fn();
+    render(<TodayView plan={start} places={list} drive={drive} clock={clock} onMore={more} onChange={changes} onOpenPlace={openPlace} onAllTrip={allTrip} />);
+    fireEvent.click(button('Xem thêm gợi ý'));
+    expect(more).toHaveBeenCalledWith('1-chieu');
   });
 });
 

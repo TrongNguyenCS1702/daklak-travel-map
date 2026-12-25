@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber, type SlotKey } from '../../lib/itinerary';
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
@@ -14,11 +14,21 @@ import { useDayView } from './useDayView';
 /** 5:00 tới 10:00, cách nhau nửa tiếng. */
 const STARTS = Array.from({ length: 11 }, (_, i) => 300 + i * 30);
 
-export default function DayColumn({ day }: { day: DayNumber }) {
+export default function DayColumn({ day, openGap, onGapOpened }: { day: DayNumber; openGap?: SlotKey; onGapOpened?: () => void }) {
   const { plan, places: all, byId, drive, edit } = useBoard();
   const view = useDayView(day);
   /** undefined: khối mở sẵn; null: đã đóng hết. Mỗi ngày nhiều nhất một khối. */
-  const [opened, setOpened] = useState<{ slot: SlotKey; near: boolean } | null>();
+  const asked = openGap && Number(openGap[0]) === day ? openGap : undefined;
+  const [opened, setOpened] = useState<{ slot: SlotKey; near: boolean } | null | undefined>(asked && { slot: asked, near: false });
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!asked) return;
+    onGapOpened?.();
+    const block = root.current?.querySelector<HTMLElement>(`[data-drop="${asked}"]`);
+    if (!block) return;
+    block.scrollIntoView?.({ block: 'start' });
+    block.querySelector<HTMLElement>('.lap button')?.focus({ preventScroll: true });
+  }, []);
   const shown = opened === undefined ? (view.defaultGap && { slot: view.defaultGap, near: false }) : opened;
   const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
   const stops = planStops(plan, all).filter((s) => s.day === day);
@@ -32,7 +42,7 @@ export default function DayColumn({ day }: { day: DayNumber }) {
   const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
   const starts = STARTS.includes(start) ? STARTS : [...STARTS, start].sort((a, b) => a - b);
   return (
-    <section className={`ngay ngay--${day}`}>
+    <section ref={root} className={`ngay ngay--${day}`}>
       <div className="ngay__dau">
         <h3 tabIndex={-1}>
           Ngày {day}

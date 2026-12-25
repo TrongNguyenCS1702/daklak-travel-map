@@ -70,6 +70,10 @@ export interface PlanViewProps {
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
+  /** Buổi mở sẵn khối gợi ý và cuộn tới (đến từ màn Hôm nay). */
+  openGap?: SlotKey;
+  /** Đã mở xong: lần sau đừng tự mở, cuộn hay lấy tiêu điểm nữa. */
+  onGapOpened?: () => void;
   /** Nằm cuối bảng lịch. */
   footer?: React.ReactNode;
 }
@@ -85,6 +89,7 @@ export default function PlanView(props: PlanViewProps) {
   const [swap, setSwap] = useState<{ id: string; at: string | null } | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const [picking, setPicking] = useState<Place | null>(null);
+  const [gapToOpen, setGapToOpen] = useState(props.openGap);
   const [expanded, setExpanded] = useState(() => window.innerWidth >= WIDE_FROM);
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(plan);
@@ -231,7 +236,15 @@ export default function PlanView(props: PlanViewProps) {
         {!wide && !drag && <WarmDays days={days} />}
         <div className="plan__cot" data-so={wide ? count : 1}>
           {(wide ? days : [day]).map((d) => (
-            <DayColumn key={d} day={d} />
+            <DayColumn
+              key={d}
+              day={d}
+              openGap={gapToOpen}
+              onGapOpened={() => {
+                setGapToOpen(undefined);
+                props.onGapOpened?.();
+              }}
+            />
           ))}
         </div>
         <Unscheduled />

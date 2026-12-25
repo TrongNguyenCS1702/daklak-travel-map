@@ -1,8 +1,9 @@
 /** Màn "Hôm nay": đang ở đâu, mấy giờ đi, đi đâu. Ngoài ngày đi thì xem thử từng ngày. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
-import { isCustom, removeFromPlan, type DayNumber, type Plan } from '../../lib/itinerary';
+import { freeTime, type FreeIdea } from '../../lib/freeTime';
+import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { readTodayRaw, storeToday } from '../../lib/storage';
 import { arrived, cancelTrip, departFor, markDone, notYet, previewState, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
@@ -10,11 +11,13 @@ import Actions from './Actions';
 import Circle, { useSettling } from './Circle';
 import Column from './Column';
 import { needsWarning } from './wording';
+import FreeBlock from './FreeBlock';
 import LateBlock from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
 import Preview from './Preview';
 import ShortStayNote from './ShortStayNote';
 import StopList from './StopList';
+import { addedText } from '../plan/board';
 import './today.css';
 
 const FRESH_MIN = 5;
@@ -31,6 +34,8 @@ export interface TodayViewProps {
   onOpenPlace: (id: string) => void;
   /** Mở một ngày trong Cả chuyến. */
   onAllTrip: (day: DayNumber) => void;
+  /** Mở gợi ý của một buổi trong Cả chuyến. */
+  onMore?: (slot: SlotKey) => void;
   /** Ngày đang bày, để bản đồ vẽ đúng tuyến. */
   onDay?: (day: DayNumber) => void;
 }
@@ -53,12 +58,19 @@ export default function TodayView(props: TodayViewProps) {
     refresh();
   };
   // Nút vừa bấm biến mất theo: đưa tiêu điểm bàn phím về ô tròn, không có thì dòng đang ở.
+  const added = useRef(false);
   const top = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   const takeBack = (next: TodayLog) => {
     refocus.current = true;
     save(next);
   };
+  // Vừa thêm một chỗ: nó thành điểm kế, đưa tiêu điểm về cột.
+  useLayoutEffect(() => {
+    if (!added.current) return;
+    added.current = false;
+    top.current?.parentElement?.querySelector<HTMLElement>('.cot')?.focus();
+  }, [plan]);
   useLayoutEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
@@ -81,6 +93,11 @@ export default function TodayView(props: TodayViewProps) {
   const missed = preview ? [] : view.missed.map((i) => stops[i]);
   const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
   const late = !preview && next && needsWarning(view);
+  // Mỗi phút tính lại một lần là đủ; thử gợi ý vào lịch là phần tốn.
+  const free = useMemo(
+    () => (writes && !late ? freeTime(plan, view, ctx) : undefined),
+    [writes, late, plan, places, liked, day, view.idle?.from, view.idle?.finishMin ?? view.nowMin, view.nextIndex, view.leaveByMin, view.lateMin],
+  );
   /** Điểm vừa đánh dấu xong, còn mời hoàn tác suốt ngày. */
   const finished = writes ? [...log.done].reverse().find((id) => stops.some((s) => s.id === id)) : undefined;
   // Mới xong và chưa làm gì khác thì là dải nổi bật, sau đó thu thành một dòng.
@@ -110,6 +127,10 @@ export default function TodayView(props: TodayViewProps) {
   // Nút lui đổi nghĩa ngay tại chỗ ("Chưa tới" thành "Chưa đi"): chạm đúp không được huỷ luôn chuyến.
   const settling = useSettling(notThere?.label);
 
+  const add = (idea: FreeIdea) => {
+    added.current = true;
+    props.onChange(idea.plan, addedText(nameOf(idea.id), free!.slot));
+  };
   const drop = (id: string) => props.onChange(removeFromPlan(plan, id), `Đã bỏ ${nameOf(id)} khỏi Ngày ${day}.`);
 
   return (
@@ -163,6 +184,16 @@ export default function TodayView(props: TodayViewProps) {
                 <ShortStayNote stay={view.shortStay} next={nameOf(next.id)} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />
               )}
               {late && <LateBlock view={view} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />}
+              {free && next && (
+                <FreeBlock
+                  free={free}
+                  next={nameOf(next.id)}
+                  placeOf={placeOf}
+                  onAdd={add}
+                  onOpenPlace={onOpenPlace}
+                  onMore={props.onMore && (() => props.onMore!(free.slot))}
+                />
+              )}
               <StopList title="Sau đó" stops={later} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
               {finished && !fresh && (
                 <p className="hn__vua">
