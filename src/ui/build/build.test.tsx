@@ -56,6 +56,9 @@ describe('Xếp lịch giúp mình', () => {
     expect(screen.getByText('Vừa: khoảng 3 chỗ chơi mỗi ngày')).toBeInTheDocument();
     expect(screen.getByTestId('xl-tong')).toHaveAttribute('aria-live', 'polite');
     for (const d of [1, 2, 3]) expect(screen.getByText(`Ngày ${d}`)).toBeInTheDocument();
+    // Màn rộng: tên điểm chia theo buổi.
+    const slots = [...document.querySelectorAll('.xl__buoi')].map((dl) => [...dl.querySelectorAll('dt')].map((dt) => dt.textContent));
+    expect(slots).toEqual(Array(3).fill(['Sáng', 'Trưa', 'Chiều', 'Tối']));
   });
 
   it('redraws the preview when an answer changes, without touching the saved plan', () => {

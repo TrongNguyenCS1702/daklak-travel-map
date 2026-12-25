@@ -85,29 +85,35 @@ export default function BuildView({ plan, answers, onAnswers, must, shared, like
         </div>
         {must.length > 0 && <p className="xl__tu">{shared ? `Xếp từ ${must.length} điểm chung của hai bạn` : `Xếp từ ${must.length} điểm bạn đã thả tim`}</p>}
         <div className="xl__than">
-          <div>
-            <p className="xl__hoi" id="xl-ngay">
-              Đi mấy ngày?
-            </p>
-            <Segmented labelledBy="xl-ngay" value={days} options={LENGTHS.map((n) => ({ value: n, label: daysText(n) }))} onChange={(n) => onAnswers({ ...answers, days: n })} />
-            <p className="xl__hoi" id="xl-thich">
-              Thích gì? <span>Chọn bao nhiêu cũng được</span>
-            </p>
-            <div className="xl__chip" role="group" aria-labelledby="xl-thich">
-              {TASTES.map(([taste, label]) => (
-                <button key={taste} type="button" className="chip" data-loai={taste} aria-pressed={tastes.includes(taste)} onClick={() => toggle(taste)}>
-                  <Icon name={taste} size={20} />
-                  {label}
-                </button>
-              ))}
+          <div className="xl__cac">
+            <div className="xl__cau xl__cau--ngay">
+              <p className="xl__hoi" id="xl-ngay">
+                Đi mấy ngày?
+              </p>
+              <Segmented labelledBy="xl-ngay" value={days} options={LENGTHS.map((n) => ({ value: n, label: daysText(n) }))} onChange={(n) => onAnswers({ ...answers, days: n })} />
             </div>
-            <p className="xl__hoi">
-              <span className="xl__hoi-ten" id="xl-nhip">
-                Nhịp đi?
-              </span>{' '}
-              <span>{`${PACES.find((p) => p.value === pace)!.label}: khoảng ${PACE[pace]} chỗ chơi mỗi ngày`}</span>
-            </p>
-            <Segmented labelledBy="xl-nhip" value={pace} options={PACES} onChange={(value) => onAnswers({ ...answers, pace: value })} />
+            <div className="xl__cau xl__cau--thich">
+              <p className="xl__hoi" id="xl-thich">
+                Thích gì? <span>Chọn bao nhiêu cũng được</span>
+              </p>
+              <div className="xl__chip" role="group" aria-labelledby="xl-thich">
+                {TASTES.map(([taste, label]) => (
+                  <button key={taste} type="button" className="chip" data-loai={taste} aria-pressed={tastes.includes(taste)} onClick={() => toggle(taste)}>
+                    <Icon name={taste} size={20} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="xl__cau xl__cau--nhip">
+              <p className="xl__hoi">
+                <span className="xl__hoi-ten" id="xl-nhip">
+                  Nhịp đi?
+                </span>{' '}
+                <span>{`${PACES.find((p) => p.value === pace)!.label}: khoảng ${PACE[pace]} chỗ chơi mỗi ngày`}</span>
+              </p>
+              <Segmented labelledBy="xl-nhip" value={pace} options={PACES} onChange={(value) => onAnswers({ ...answers, pace: value })} />
+            </div>
           </div>
           <BuildPreview built={built} liked={liked} kept={kept.join(' và ')} />
         </div>

@@ -1,15 +1,17 @@
 /** Lịch xem trước: câu tổng, rồi mỗi ngày một dải vải và tên các điểm. */
 import { PLACES } from '../../data/places';
+import type { Slot } from '../../data/types';
 import type { BuildResult, LeftWhy } from '../../lib/buildPlan';
 import { daySummary } from '../../lib/daySummary';
 import { driveMinutes } from '../../lib/driveTime';
 import { fmtMinutes } from '../../lib/format';
-import { activeSlotKeys, DEFAULT_DAY_START, slotLoad, type DayNumber, type Plan } from '../../lib/itinerary';
+import { activeSlotKeys, DEFAULT_DAY_START, isCustom, slotLoad, type DayNumber, type Plan } from '../../lib/itinerary';
 import { dayStops, slotTimeline } from '../../lib/timeline';
 import { tripDays } from '../../lib/tripDate';
 import { shortName } from '../../map/clusters';
 
 const AXIS_END = 1290;
+const SLOTS: [Slot, string][] = [['sang', 'Sáng'], ['trua', 'Trưa'], ['chieu', 'Chiều'], ['toi', 'Tối']];
 /** Ngày nửa buổi hết sau buổi trưa. */
 const HALF_END = 810;
 
@@ -41,6 +43,24 @@ function Strip({ plan, day }: { plan: Plan; day: DayNumber }) {
       {home > 0 && <i key="ve" className="di" style={box(end - home, end)} />}
       {half && <em style={{ left: `${pct(HALF_END) + 4}%` }}>Hết chuyến</em>}
     </span>
+  );
+}
+
+/** Màn rộng: tên điểm chia theo buổi, thay cho một dòng tên. CSS chỉ hiện một trong hai. */
+function BySlot({ plan, day }: { plan: Plan; day: DayNumber }) {
+  const keys = activeSlotKeys(plan.days);
+  return (
+    <dl className="xl__buoi">
+      {SLOTS.filter(([slot]) => keys.includes(`${day}-${slot}`)).map(([slot, label]) => {
+        const names = (plan.slots[`${day}-${slot}`] ?? []).filter((id) => !isCustom(plan, id)).map(nameOf);
+        return (
+          <div key={slot}>
+            <dt>{label}</dt>
+            {names.length ? names.map((name) => <dd key={name}>{name}</dd>) : <dd className="xl__chua">Chưa có điểm</dd>}
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
@@ -85,6 +105,7 @@ export default function BuildPreview({ built, liked, kept }: BuildPreviewProps) 
           <b>Ngày {day}</b>
           <Strip plan={plan} day={day} />
           <p>{stops[i].length ? stops[i].map(nameOf).join(', ') : 'Chưa có điểm nào'}</p>
+          <BySlot plan={plan} day={day} />
         </div>
       ))}
     </div>
