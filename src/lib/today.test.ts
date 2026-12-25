@@ -114,7 +114,7 @@ describe('todayState: on the road', () => {
     const c = { ...ctx, places: list.map((x) => (x.id === 'c' ? { ...x, open: [{ from: '07:00', to: '13:00' }] } : x)) };
     expect(at(560, [], p, c, { at: 'a' }).dropToCatchUp).toBeUndefined();
     const s = at(570, [], p, c, { at: 'a' });
-    expect([s.dropToCatchUp !== undefined, s.rescues, s.savesFromClosing]).toEqual([true, 'c', true]);
+    expect([s.dropToCatchUp !== undefined, s.rescues, s.savesFromClosing, s.closesAt]).toEqual([true, 'c', true, 780]);
   });
 
   it('drops an optional place before a recommended one', () => {
@@ -182,6 +182,43 @@ describe('todayState: on the road', () => {
   });
 });
 
+describe('vòng sửa 2', () => {
+  const day = '2027-01-16';
+
+  it('says nothing about arriving late when the arrival was only inferred', () => {
+    const list = { ...ctx, places: [mk('a', { durationMin: 90 }), mk('b')] };
+    // Đi lúc 8:00, tới 8:20: a theo lịch 7:50 nên trễ 30.
+    const tight = planOf({ '1-sang': ['a', 'b'] }, 2, { startDate: day });
+    const told = at(510, [], tight, list, { at: 'a', leftAt: 480 });
+    expect(told.shortStay).toBeDefined();
+    const guessed = at(530, [], tight, list, { to: 'a', leftAt: 480 });
+    expect([guessed.inferred, guessed.shortStay]).toEqual([true, undefined]);
+  });
+
+  it('"Chưa đi" keeps when I reached the stop I am back at', () => {
+    const log = { date: day, done: [], at: 'a', leftAt: 480 };
+    const gone = departFor(log, at(520, [], plan, ctx, { at: 'a', leftAt: 480 }), 520);
+    expect(gone).toEqual({ date: day, done: ['a'], from: 'a', was: 480, to: 'b', leftAt: 520 });
+    expect(readTodayLog(gone, day)).toEqual(gone);
+    expect(cancelTrip(gone)).toEqual(log);
+    expect(undoDone(gone, 'a')).toEqual(log);
+  });
+
+  describe('a stop already done that now sits last', () => {
+    const p = planOf({ '1-sang': ['a', 'b'], '1-trua': ['m'], '1-chieu': ['c'] }, 2, { startDate: day });
+    const ids = (s: Going) => [s.nextIndex === null ? null : s.stops[s.nextIndex].id, s.missed.map((i) => s.stops[i].id)];
+
+    it('does not turn the stops still ahead into missed ones', () => {
+      expect(ids(at(480, ['c'], p))).toEqual(['b', ['a']]);
+      expect(ids(at(420, ['c'], p))).toEqual(['a', []]);
+    });
+
+    it('still calls missed what is behind the place I am at or heading to', () => {
+      expect(ids(at(420, ['c'], p, ctx, { to: 'b', leftAt: 420 }))).toEqual(['b', ['a']]);
+    });
+  });
+});
+
 describe('after midnight', () => {
   // Ngày 1 kéo tới hơn 23:00: a 21:40, b sau đó, mỗi chặng 20 phút.
   const late = planOf({ '1-toi': ['x', 'a', 'b'] }, 2, { startDate: '2027-01-16' });
@@ -233,10 +270,10 @@ describe('at a stop, the time to leave is what counts', () => {
   const far: PlanContext = { places: [mk('a', { durationMin: 90 }), mk('m', { category: 'an-uong' }), mk('c')], drive: driveOf({}, 55) };
   const see = (min: number, more: Progress) => at(min, [], walk, far, more);
 
-  it('9:20, taken to be there since 8:55: not late, says how long is left', () => {
+  it('9:20, taken to be there since 8:55: not late, and nothing claimed about arriving late', () => {
     const s = see(560, { to: 'a', leftAt: 480 });
     expect([s.currentIndex, s.leaveByMin, s.lateMin, s.stops[1].projectedStartMin]).toEqual([0, 605, 0, 660]);
-    expect(s.shortStay).toEqual({ lateBy: 30, left: 45, stayMin: 90, fullArrive: 680 });
+    expect(s.shortStay).toBeUndefined();
   });
 
   it('9:30 "Đã tới": still not late, though a full stay would be', () => {

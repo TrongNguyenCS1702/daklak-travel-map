@@ -187,6 +187,7 @@ describe('the column', () => {
     setClock(8, 10);
     tick();
     expect(here()).toContain('Đang ở');
+    settle();
     fireEvent.click(button('Chưa tới'));
     expect(here()).toContain('Đang tới');
     expect(column()).toContain('Tới nơi khoảng8:20đang trên đường');
@@ -227,6 +228,7 @@ describe('the column', () => {
     expect(log()).toEqual({ date: '2027-01-16', done: ['a'], from: 'a', to: 'b', leftAt: 500 });
     expect(screen.getByText('Đã xong Cầu treo.')).toBeInTheDocument();
 
+    settle();
     fireEvent.click(button('Chưa đi'));
     expect(log()).toEqual({ date: '2027-01-16', done: [], at: 'a' });
     expect(here()).toContain('Đang ở');
@@ -389,6 +391,93 @@ describe('the column', () => {
     render(<Screen />);
     fireEvent.click(screen.getByRole('button', { name: 'Thác Dray' }));
     expect(openPlace).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('vòng sửa 2', () => {
+  const withB = (more: object) => places.map((p) => (p.id === 'b' ? { ...p, ...more } : p));
+  const box = () => document.querySelector('.hn__bao');
+  const focused = () => document.activeElement;
+
+  it('on the road and overdue with nothing wrong: no yellow block, one arrival time', () => {
+    seed({ done: ['a'], from: 'a', to: 'b', leftAt: 530 }); // tới 9:10
+    setClock(9, 25);
+    render(<Screen />);
+    expect(column()).toContain('Tới nơi khoảng9:10');
+    expect(column()).toContain('tới khoảng 9:10');
+    expect(box()).toBeNull();
+  });
+
+  it('on the road with the place about to shut: the block and the column say the same time', () => {
+    seed({ done: ['a'], from: 'a', to: 'b', leftAt: 540 }); // tới 9:20
+    setClock(9, 35);
+    render(<Screen list={withB({ open: open('10:00') })} />);
+    expect(box()!.textContent).toContain('Cứ đi tiếp thì tới Thác Dray lúc 9:35, chỉ còn 25 phút trước giờ đóng cửa 10:00.');
+    expect(column()).toContain('Tới nơi khoảng9:35');
+    expect(column()).toContain('tới khoảng 9:35');
+  });
+
+  it('a double tap on "Chưa tới" does not also cancel the drive', () => {
+    seed({ to: 'a', leftAt: 450 });
+    setClock(8, 15);
+    render(<Screen />);
+    fireEvent.click(button('Chưa tới'));
+    fireEvent.click(button('Chưa đi'));
+    expect(log().to).toBe('a');
+    settle();
+    fireEvent.click(button('Chưa đi'));
+    expect(log().to).toBeUndefined();
+  });
+
+  it('a later place that will shut is named in the bold line', () => {
+    const list = [...places, mk('e', { name: 'Vườn', open: open('13:00') })].map((p) => (p.id === 'b' ? { ...p, durationMin: 90 } : p));
+    const start = planOf({ '1-sang': ['a', 'b', 'd', 'e'] }, 2, { startDate: '2027-01-16' });
+    atA();
+    setClock(9, 30);
+    render(<Screen start={start} list={list} />);
+    expect(box()!.querySelector('b')!.textContent).toBe('Cứ đi tiếp thì tới Vườn lúc 13:00, đã đóng cửa 13:00.');
+    expect(box()!.textContent).not.toContain('vẫn kịp');
+    expect(box()!.textContent).toContain('để tới Vườn trước giờ đóng cửa');
+  });
+
+  it('"Chưa đi" brings back how long there is left at the stop', () => {
+    seed({ at: 'a', leftAt: 480 });
+    render(<Screen />);
+    press(directions());
+    settle();
+    fireEvent.click(button('Chưa đi'));
+    expect(document.querySelector('.hn__nhe')!.textContent).toContain('ở đây còn 30 phút là kịp lịch');
+    expect(focused()).toBe(button('Đã xong Cầu treo'));
+  });
+
+  it('after "Hoàn tác" the keyboard focus lands on the circle', () => {
+    atA();
+    render(<Screen />);
+    press(directions());
+    fireEvent.click(button('Hoàn tác'));
+    expect(focused()).toBe(button('Đã xong Cầu treo'));
+    cleanup();
+    seed({ done: ['a'], leftAt: 495 });
+    setClock(20, 0);
+    render(<Screen />);
+    fireEvent.click(button('Hoàn tác'));
+    expect(focused()).toBe(button('Đã xong Cầu treo'));
+  });
+
+  it('rounds the way home to 5 minutes', () => {
+    seed({ done: ['a', 'b', 'm', 'c'], leftAt: 872 });
+    setClock(14, 35);
+    render(<Screen />);
+    expect(column()).toContain('14:50về tới Buôn Ma Thuột');
+  });
+
+  it('not gone yet and early for the opening hour: says when to leave, nothing to drop', () => {
+    atA();
+    setClock(8, 30);
+    render(<Screen list={withB({ open: [{ from: '10:00', to: '17:00' }] })} />);
+    expect(column()).toContain('Mở lúc 10:00, rời lúc 9:40 là vừa');
+    expect(box()).toBeNull();
+    none(/^Bỏ /);
   });
 });
 

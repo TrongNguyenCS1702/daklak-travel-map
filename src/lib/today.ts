@@ -2,16 +2,16 @@
 import type { Slot } from '../data/types';
 import { daySummary, weekdayOf, type PlanContext } from './daySummary';
 import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from './itinerary';
-import { openAt, type OpenState } from './openHours';
+import { closedSince, openAt, type OpenState } from './openHours';
 import { arrivalAt, slotTimeline } from './timeline';
 import { addDays, daysBetween, parseDate, toISO, tripDays } from './tripDate';
 
 /**
  * Khoá bộ nhớ `dl-hom-nay-v1`. Nơi đang ở chỉ đến từ thao tác của người dùng, không bao giờ từ đồng hồ một mình.
  * `leftAt`: phút rời đi (bấm Chỉ đường, hoặc đánh dấu xong). `to`: điểm đang đi tới. `at`: điểm đã bấm "Đã tới".
- * `from`: điểm được đánh dấu xong bởi lần bấm Chỉ đường đó, để "Chưa đi" trả lại.
+ * `from`: điểm được đánh dấu xong bởi lần bấm Chỉ đường đó, để "Chưa đi" trả lại; `was`: `leftAt` lúc còn ở đó.
  */
-export interface TodayLog { date: string; done: string[]; leftAt?: number; to?: string; at?: string; from?: string }
+export interface TodayLog { date: string; done: string[]; leftAt?: number; to?: string; at?: string; from?: string; was?: number }
 type Progress = Omit<TodayLog, 'date'>;
 
 function parseLog(raw: unknown): Partial<Record<keyof TodayLog, unknown>> {
@@ -29,7 +29,10 @@ export function readTodayLog(raw: unknown, today: string): TodayLog {
   if (o.date !== today || !Array.isArray(o.done)) return { date: today, done: [] };
   const done = [...new Set(o.done.filter((id): id is string => typeof id === 'string'))];
   const log: TodayLog = { date: today, done };
-  if (typeof o.leftAt === 'number' && Number.isFinite(o.leftAt)) log.leftAt = o.leftAt;
+  for (const key of ['leftAt', 'was'] as const) {
+    const min = o[key];
+    if (typeof min === 'number' && Number.isFinite(min)) log[key] = min;
+  }
   for (const key of ['to', 'at', 'from'] as const) {
     const id = o[key];
     if (typeof id === 'string') log[key] = id;
@@ -42,8 +45,12 @@ const minus = (done: string[], id?: string) => done.filter((x) => x !== id);
 
 export const markDone = (log: TodayLog, id: string, now: number): TodayLog => ({ date: log.date, done: plus(log.done, id), leftAt: now });
 
-/** "Chưa đi": bỏ chuyến đang chạy và trả lại điểm mà lần bấm đó đánh dấu xong. */
-export const cancelTrip = ({ date, done, from }: TodayLog): TodayLog => ({ date, done: minus(done, from), ...(from && { at: from }) });
+/** "Chưa đi": bỏ chuyến đang chạy, trả lại điểm mà lần bấm đó đánh dấu xong cùng giờ đã tới đó. */
+export const cancelTrip = ({ date, done, from, was }: TodayLog): TodayLog => ({
+  date,
+  done: minus(done, from),
+  ...(from && { at: from, ...(was !== undefined && { leftAt: was }) }),
+});
 
 /** Hoàn tác "Đã xong": lại đang ở đúng điểm đó. */
 export const undoDone = (log: TodayLog, id: string): TodayLog =>
@@ -74,7 +81,8 @@ export function departFor(log: TodayLog, state: Extract<TodayState, { phase: 'da
   // Đã ở đâu đó thì đi sớm mấy cũng là đi: chơi xong sớm là chuyện thường.
   if (!here && (!next || (!log.done.length && nowMin < leaveByMin! - EARLY_DEPART))) return log;
   const done = here ? plus(log.done, here.id) : log.done;
-  return { date: log.date, done, ...(here && { from: here.id }), ...(next && { to: next.id }), leftAt: now };
+  const back = here && { from: here.id, ...(log.leftAt !== undefined && { was: log.leftAt }) };
+  return { date: log.date, done, ...back, ...(next && { to: next.id }), leftAt: now };
 }
 
 export interface TodayStop {
@@ -94,6 +102,8 @@ export interface Drop {
   rescues: string;
   dropGainMin: number;
   savesFromClosing?: true;
+  /** Khi cứu khỏi giờ đóng cửa: giờ `rescues` đóng. */
+  closesAt?: number;
 }
 export interface ShortStay {
   /** Tới trễ so với giờ theo lịch của điểm này. */
@@ -196,8 +206,10 @@ function project(list: Entry[], log: Progress, now: number, fullStay = false): W
   // Chỗ đã đi tới: nơi đang ở, không thì điểm vừa đánh dấu xong.
   const passed = [...log.done].reverse().map((id) => list.findIndex((e) => e.id === id)).find((i) => i >= 0) ?? -1;
   const anchor = current ?? road ?? passed;
-  const todo = road !== null ? [road, ...open.filter((i) => i > road)] : open.filter((i) => i > anchor);
-  const missed = open.filter((i) => i < anchor);
+  // Chỉ mới đánh dấu xong (chưa ở hay tới đâu): điểm trước đó còn giờ phía trước thì vẫn đi được, vì lịch có thể đã xếp lại.
+  const behind = (i: number) => i < anchor && (current !== null || road !== null || list[i].startMin < now);
+  const missed = open.filter(behind);
+  const todo = road !== null ? [road, ...open.filter((i) => i > road)] : open.filter((i) => i !== current && !behind(i));
 
   // Giờ rảnh chân để đi tiếp.
   let free = now;
@@ -346,7 +358,8 @@ function shortStay(
   log: Progress,
   now: number,
 ): { shortStay: ShortStay } | undefined {
-  if (at.current === null || at.next === null || at.arrivedAt === undefined) return;
+  // Chỉ suy ra là đã tới thì không nói chuyện tới trễ: chưa ai báo.
+  if (at.current === null || at.next === null || at.arrivedAt === undefined || at.inferred) return;
   const here = list[at.current];
   const next = list[at.next];
   const leave = next.startMin - next.driveMin;
@@ -408,7 +421,11 @@ function catchUp(
       return [{ id: e.id, rescues: target.id, later: i !== next, gain, rank: rank[place.tier], duration: place.durationMin, i }];
     });
     const best = options.sort((a, b) => a.rank - b.rank || Number(a.later) - Number(b.later) || a.duration - b.duration || a.i - b.i)[0];
-    return best && { dropToCatchUp: best.id, rescues: best.rescues, dropGainMin: best.gain, ...(saved !== undefined && { savesFromClosing: true }) };
+    const why = saved !== undefined && {
+      savesFromClosing: true as const,
+      closesAt: closedSince(byId.get(list[saved].id)!, weekdayOf(plan, day) ?? 0, at.projected[saved]),
+    };
+    return best && { dropToCatchUp: best.id, rescues: best.rescues, dropGainMin: best.gain, ...why };
   };
 
   return (closing >= 0 ? pick(closing) : undefined) ?? (lateMin >= DROP_FROM ? pick() : undefined);

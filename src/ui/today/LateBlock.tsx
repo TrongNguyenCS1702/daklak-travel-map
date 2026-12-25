@@ -5,10 +5,10 @@ import DropButton from './DropButton';
 
 export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameOf: (id: string) => string; onDrop?: (id: string) => void }) {
   const next = view.stops[view.nextIndex!];
-  const { lead, rest, bad } = consequence(view, nameOf(next.id));
+  const { lead, rest, bad } = consequence(view, nameOf);
   const { dropToCatchUp: drop, rescues, dropGainMin, savesFromClosing } = view;
-  // Đang lái tới thì chỉ bỏ khi tới nơi đã đóng, không vì chưa mở.
-  const skip = bad && !(view.onRoadEta !== null && view.nextOpen?.state === 'dong' && view.nextOpen.opensAt !== undefined);
+  // Chưa mở cửa thì đợi được, không phải lý do để bỏ.
+  const skip = bad && view.nextOpen?.state === 'dong' && view.nextOpen.opensAt === undefined;
   return (
     <div className={`hn__bao${bad ? ' hn__bao--nang' : ''}`}>
       <p>

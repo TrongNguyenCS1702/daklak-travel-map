@@ -1,5 +1,5 @@
 /** Màn "Hôm nay": đang ở đâu, mấy giờ đi, đi đâu. Ngoài ngày đi thì xem thử từng ngày. */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
 import { isCustom, removeFromPlan, type DayNumber, type Plan } from '../../lib/itinerary';
@@ -7,9 +7,9 @@ import { readTodayRaw, storeToday } from '../../lib/storage';
 import { arrived, cancelTrip, departFor, markDone, notYet, previewState, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
 import Actions from './Actions';
-import Circle from './Circle';
+import Circle, { useSettling } from './Circle';
 import Column from './Column';
-import { LATE_FROM } from './wording';
+import { needsWarning } from './wording';
 import LateBlock from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
 import Preview from './Preview';
@@ -52,6 +52,18 @@ export default function TodayView(props: TodayViewProps) {
     storeToday(next);
     refresh();
   };
+  // Nút vừa bấm biến mất theo: đưa tiêu điểm bàn phím về ô tròn, không có thì dòng đang ở.
+  const top = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const takeBack = (next: TodayLog) => {
+    refocus.current = true;
+    save(next);
+  };
+  useLayoutEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    (top.current?.querySelector<HTMLElement>('.hn__tron') ?? top.current?.querySelector('p'))?.focus();
+  });
   useEffect(() => onDay?.(view.day), [view.day, onDay]);
 
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -68,15 +80,13 @@ export default function TodayView(props: TodayViewProps) {
   const road = !preview && view.onRoadEta !== null;
   const missed = preview ? [] : view.missed.map((i) => stops[i]);
   const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
-  // Điểm kế đóng cửa thì phải nói ra cả khi chưa trễ.
-  const shut = view.nextOpen?.state === 'dong' && view.nextOpen.opensAt === undefined;
-  const late = !preview && next && (view.lateMin >= LATE_FROM || shut || view.savesFromClosing);
+  const late = !preview && next && needsWarning(view);
   /** Điểm vừa đánh dấu xong, còn mời hoàn tác suốt ngày. */
   const finished = writes ? [...log.done].reverse().find((id) => stops.some((s) => s.id === id)) : undefined;
   // Mới xong và chưa làm gì khác thì là dải nổi bật, sau đó thu thành một dòng.
   const since = log.leftAt === undefined ? null : (((view.nowMin - log.leftAt) % 1440) + 1440) % 1440;
   const fresh = since !== null && since < FRESH_MIN && !log.at && (!log.to || log.from === finished);
-  const undo = () => save(undoDone(log, finished!));
+  const undo = () => takeBack(undoDone(log, finished!));
 
   const circle = current
     ? { label: `Đã xong ${nameOf(current.id)}`, act: () => save(markDone(log, current.id, clockMin())) }
@@ -95,8 +105,10 @@ export default function TodayView(props: TodayViewProps) {
     current && view.inferred
       ? { label: 'Chưa tới', act: () => save(notYet(log, clockMin(), current.driveMin)) }
       : road
-        ? { label: 'Chưa đi', act: () => save(cancelTrip(log)) }
+        ? { label: 'Chưa đi', act: () => takeBack(cancelTrip(log)) }
         : null;
+  // Nút lui đổi nghĩa ngay tại chỗ ("Chưa tới" thành "Chưa đi"): chạm đúp không được huỷ luôn chuyến.
+  const settling = useSettling(notThere?.label);
 
   const drop = (id: string) => props.onChange(removeFromPlan(plan, id), `Đã bỏ ${nameOf(id)} khỏi Ngày ${day}.`);
 
@@ -126,9 +138,9 @@ export default function TodayView(props: TodayViewProps) {
           </div>
         ) : (
           <div className="hn__luoi">
-            <div className={`hn__o${where ? '' : ' hn__o--trong'}`}>
+            <div ref={top} className={`hn__o${where ? '' : ' hn__o--trong'}`}>
               {writes && circle && <Circle label={circle.label} onTap={circle.act} />}
-              <p>
+              <p tabIndex={-1}>
                 {where && (
                   <>
                     {where[0]} <b>{where[1]}</b>
@@ -136,7 +148,7 @@ export default function TodayView(props: TodayViewProps) {
                 )}
               </p>
               {writes && notThere && (
-                <button type="button" className="hn__lui" onClick={notThere.act}>
+                <button type="button" className="hn__lui" onClick={() => !settling.current && notThere.act()}>
                   {notThere.label}
                 </button>
               )}
