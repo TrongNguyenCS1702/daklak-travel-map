@@ -1,8 +1,9 @@
-/** Lớp "Gộp hai lịch": mỗi chỗ khác nhau một ô tích; mặc định chỉ lấy những điểm được thêm. */
+/** Lớp "Gộp hai lịch": mỗi chỗ khác nhau một ô tích; mặc định chỉ lấy những gì được thêm (điểm, ghi chú). */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { Plan } from '../../lib/itinerary';
-import { planDiff } from '../../lib/mergePlans';
+import { changeKey, planDiff } from '../../lib/mergePlans';
+import { samePlan } from '../../lib/planLink';
 import { useBackLayer } from '../explore/useBackLayer';
 import { changeText } from './mergeText';
 import '../explore/picker.css';
@@ -11,7 +12,7 @@ import './merge.css';
 export interface MergePanelProps {
   mine: Plan;
   theirs: Plan;
-  /** Gọi ngay trước khi đóng, với id các dòng đã tích. */
+  /** Gọi ngay trước khi đóng, với khoá (`changeKey`) các dòng đã tích. */
   onMerge: (accept: ReadonlySet<string>) => void;
   onClose: () => void;
 }
@@ -20,7 +21,7 @@ const FOCUSABLE = 'button:not(:disabled), input';
 
 export default function MergePanel({ mine, theirs, onMerge, onClose }: MergePanelProps) {
   const [changes] = useState(() => planDiff(mine, theirs));
-  const [ticked, setTicked] = useState(() => new Set(changes.filter((c) => c.kind === 'them').map((c) => c.id)));
+  const [ticked, setTicked] = useState(() => new Set(changes.filter((c) => c.kind === 'them' || c.kind === 'ghi').map(changeKey)));
   const close = useBackLayer(onClose);
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -60,16 +61,16 @@ export default function MergePanel({ mine, theirs, onMerge, onClose }: MergePane
           </button>
         </div>
         {changes.length === 0 ? (
-          <p className="chon__mo">Hai lịch giống nhau, không có gì để gộp.</p>
+          <p className="chon__mo">{samePlan(mine, theirs) ? 'Hai lịch giống nhau, không có gì để gộp.' : 'Không có điểm nào khác để gộp.'}</p>
         ) : (
           <>
             <p className="chon__mo">Tích chỗ nào muốn lấy vào lịch của mình.</p>
             <ul className="gop">
               {changes.map((c) => (
-                <li key={c.id}>
+                <li key={changeKey(c)}>
                   <label>
-                    <input type="checkbox" checked={ticked.has(c.id)} onChange={() => toggle(c.id)} />
-                    {changeText(c)}
+                    <input type="checkbox" checked={ticked.has(changeKey(c))} onChange={() => toggle(changeKey(c))} />
+                    {changeText(c, mine.days)}
                   </label>
                 </li>
               ))}

@@ -101,11 +101,34 @@ describe('Gộp hai lịch', () => {
     expect(screen.getByText('Đã gộp 1 thay đổi. Buôn Jun vào Chưa xếp vì buổi đã đầy.')).toBeInTheDocument();
   });
 
-  it('says so when there is nothing to merge', () => {
-    open(mine, { ...mine, startDate: '2027-01-15' });
+  it.each([
+    ['the date', { ...mine, startDate: '2027-01-15' }],
+    ['the length', { ...mine, days: 3 as const }],
+    ['the order inside a part of the day', plan({ '1-sang': ['nha-day-buon-ma-thuot'], '1-chieu': ['dray-nur'], '1-toi': [] })],
+  ])('says there is no other place to merge when only %s differs', (what, other) => {
+    const base = what.startsWith('the order') ? plan({ '1-sang': ['nha-day-buon-ma-thuot', 'ako-dhong'] }) : mine;
+    open(base, what.startsWith('the order') ? plan({ '1-sang': ['ako-dhong', 'nha-day-buon-ma-thuot'] }) : other);
     openMerge();
-    expect(within(dialog()).getByText('Hai lịch giống nhau, không có gì để gộp.')).toBeInTheDocument();
+    expect(within(dialog()).getByText('Không có điểm nào khác để gộp.')).toBeInTheDocument();
     expect(within(dialog()).queryByRole('button', { name: /^Gộp \d/ })).not.toBeInTheDocument();
+  });
+
+  it('lists their note as its own ticked line and copies it only when ticked', async () => {
+    const note = 'Bạn kia ghi ở Thác Dray Nur: "mang dép"';
+    open(mine, { ...theirs, notes: { 'dray-nur': 'mang dép' } });
+    openMerge();
+    expect(box(note)).toBeChecked();
+    fireEvent.click(box(note));
+    fireEvent.click(box(MOVE));
+    merge(2);
+    await gone();
+    expect(stored()!.notes).toEqual({});
+  });
+
+  it('says a place from a day my trip does not have will be unscheduled', () => {
+    open(mine, { ...emptyPlan(3), slots: { ...emptyPlan(3).slots, '1-sang': mine.slots['1-sang'], '1-chieu': ['dray-nur'], '3-sang': ['buon-jun'] } });
+    openMerge();
+    expect(box('Bạn kia thêm Buôn Jun ở Ngày 3 (chuyến của bạn không có), sẽ vào Chưa xếp')).toBeChecked();
   });
 
   it.each(['back', 'escape', 'button'])('closes with %s and leaves the choice open', async (how) => {

@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as build from '../../lib/buildPlan';
 import { emptyPlan, type Plan } from '../../lib/itinerary';
 import { LIKES_KEY } from '../../lib/likes';
+import { encodeLikes } from '../../lib/likesLink';
+import { encodePlan } from '../../lib/shareCodec';
 import { STORAGE_KEY, storePlan } from '../../lib/storage';
 import { preloadAreas } from '../areas/lazyAreas';
 
@@ -188,5 +190,99 @@ describe('Xếp lịch giúp mình', () => {
     expect(map.props.activeDay).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
     await waitFor(() => expect(map.props.stops.map((s: any) => s.id)).toEqual(['ho-lak']));
+  });
+
+  it('does not claim a taste ran short when the gaps are about time', () => {
+    const real = build.buildPlan;
+    vi.spyOn(build, 'buildPlan').mockImplementation((input, ctx) => ({ ...real(input, ctx), short: true, sights: 5, matched: 5 }));
+    open();
+    expect(screen.getByText('Lịch này còn chỗ trống, mình không xếp thêm được cho vừa giờ.')).toBeInTheDocument();
+    expect(screen.queryByText(/Loại này/)).not.toBeInTheDocument();
+  });
+
+  it('keeps my own items, unscheduled places and start times, and undo brings everything back', async () => {
+    const full: Plan = {
+      ...mine,
+      startDate: '2027-01-15',
+      custom: { c_1: { title: 'Trả phòng', durationMin: 30 }, c_2: { title: 'Mua quà', durationMin: 30 } },
+      unscheduled: ['c_2', 'quan-son-phuong'],
+      notes: { 'ho-lak': 'mang áo mưa' },
+      dayStart: { 1: 420 },
+    };
+    full.slots = { ...full.slots, '1-trua': ['c_1'] };
+    const spy = vi.spyOn(build, 'buildPlan');
+    open(full);
+    expect(lastInput(spy).dayStart).toEqual({ 1: 420 });
+    expect(screen.getByText('Giữ lại 2 việc riêng và 1 mục Chưa xếp của bạn.')).toBeInTheDocument();
+    const before = stored();
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng lịch này' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/lich-trinh'));
+    expect(stored()!.custom).toEqual(full.custom);
+    expect(stored()!.notes['ho-lak']).toBe('mang áo mưa');
+    expect(stored()!.startDate).toBe('2027-01-15');
+    expect(stored()!.dayStart![1]).toBe(420);
+    expect(stored()!.unscheduled).toContain('quan-son-phuong');
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
+    await waitFor(() => expect(stored()).toEqual(before));
+  });
+
+  it('does not pass the start times of a suggestion nobody has taken', () => {
+    const spy = vi.spyOn(build, 'buildPlan');
+    open(null);
+    expect(lastInput(spy).dayStart).toBeUndefined();
+  });
+
+  const heart = (ids: string[]) => localStorage.setItem(LIKES_KEY, JSON.stringify({ v: 1, ids }));
+
+  it('builds from the places both hearted, and hands focus back to that button', async () => {
+    heart(['ho-lak', 'bao-tang-dak-lak']);
+    storePlan(mine);
+    at('#t=' + encodeLikes({ v: 1, ids: ['ho-lak'] }));
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Xếp lịch từ 1 điểm chung' }));
+    expect(screen.getByText('Xếp từ 1 điểm chung của hai bạn')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/hop-y'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Xếp lịch từ 1 điểm chung' })).toHaveFocus());
+  });
+
+  describe('while looking at a plan someone sent', () => {
+    const theirs: Plan = { ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['dray-nur'] } };
+    const shared = () => {
+      storePlan(mine);
+      at(`#p=${encodePlan(theirs)}`);
+      render(<App />);
+    };
+    const go = (hash: string) => {
+      window.location.hash = hash;
+    };
+
+    it('offers no building from the hearted list', async () => {
+      heart(['ho-lak', 'bao-tang-dak-lak']);
+      shared();
+      go('#/kham-pha');
+      fireEvent.click(await screen.findByRole('button', { name: /Đã thả tim/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Mở rộng danh sách' }));
+      expect(screen.getByRole('button', { name: 'Gửi cho bạn' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Xếp lịch từ/ })).not.toBeInTheDocument();
+    });
+
+    it('offers no building from Hợp ý', async () => {
+      heart(['ho-lak']);
+      localStorage.setItem('dl-tim-ban', JSON.stringify({ v: 1, ids: ['ho-lak'] }));
+      shared();
+      go('#/hop-y');
+      expect(await screen.findByRole('heading', { name: /Hợp ý/ })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Xếp lịch từ/ })).not.toBeInTheDocument();
+    });
+
+    it('shows the itinerary instead of the screen when its address is opened', async () => {
+      shared();
+      go('#/lich-trinh/xep-giup');
+      await waitFor(() => expect(window.location.hash).toBe('#/lich-trinh'));
+      expect(title()).not.toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Dùng lịch này' })).toHaveLength(1);
+      expect(stored()).toEqual(mine);
+    });
   });
 });

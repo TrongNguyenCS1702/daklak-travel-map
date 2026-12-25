@@ -79,7 +79,7 @@ export default function LikesActions({ label = 'Gửi cho bạn', className = ''
             </button>
           )}
           {canBuild && (
-            <button type="button" className={`btn ${className === 'gui--day' ? 'btn--primary' : 'btn--phu'}`} onClick={() => onBuildFrom(buildIds)}>
+            <button type="button" className={`btn ${className === 'gui--day' ? 'btn--primary' : 'btn--phu'}`} data-xep onClick={() => onBuildFrom(buildIds)}>
               {buildLabel}
             </button>
           )}

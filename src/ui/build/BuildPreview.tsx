@@ -44,7 +44,14 @@ function Strip({ plan, day }: { plan: Plan; day: DayNumber }) {
   );
 }
 
-export default function BuildPreview({ built, liked }: { built: BuildResult; liked: ReadonlySet<string> }) {
+export interface BuildPreviewProps {
+  built: BuildResult;
+  liked: ReadonlySet<string>;
+  /** Những gì của mình còn giữ lại sau khi nhận, rỗng là không có gì. */
+  kept: string;
+}
+
+export default function BuildPreview({ built, liked, kept }: BuildPreviewProps) {
   const { plan, left, sights, matched, short } = built;
   const days = tripDays(plan);
   const stops = days.map((day) => dayStops(plan, day).map((s) => s.id));
@@ -64,9 +71,10 @@ export default function BuildPreview({ built, liked }: { built: BuildResult; lik
         <p className="xl__ghi">
           {matched < sights
             ? `Lịch này có ${matched} chỗ đúng ý bạn, còn lại là chỗ khác gần đường.`
-            : `Loại này chỉ đủ ${matched} điểm. Chọn thêm loại để kín lịch.`}
+            : 'Lịch này còn chỗ trống, mình không xếp thêm được cho vừa giờ.'}
         </p>
       )}
+      {kept && <p className="xl__ghi">Giữ lại {kept} của bạn.</p>}
       {left.length > 0 && (
         <p className="xl__ghi">
           {left.length} điểm không vừa lịch: {left.map((l) => `${nameOf(l.id)} (${WHY[l.why]})`).join(', ')}.

@@ -18,7 +18,7 @@ import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
 import { BuildArea, GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
 import { FIRST_ANSWERS } from './ui/build/answers';
-import { mergePlan, planDiff } from './lib/mergePlans';
+import { changeKey, mergePlan, planDiff } from './lib/mergePlans';
 import MergePanel from './ui/merge/MergePanel';
 import { mergedText } from './ui/merge/mergeText';
 import PrintPlan from './ui/print/PrintPlan';
@@ -131,12 +131,24 @@ export default function App() {
   }, [session.linkResolved, nav.replace]);
 
   // Xếp lịch giúp mình: câu trả lời và danh sách điểm chỉ nhớ trong phiên.
-  const building = isBuild(route);
+  // Đang xem lịch được gửi thì chưa xếp được: lịch đó chưa phải của mình.
+  const building = isBuild(route) && !session.viewingShared;
+  useEffect(() => {
+    if (isBuild(route) && session.viewingShared) nav.replace({ area: 'lich-trinh' });
+  }, [route, session.viewingShared, nav.replace]);
+  /** Màn được mở từ một danh sách tim: đóng lại thì focus về nút đó. */
+  const fromList = useRef(false);
+  useEffect(() => {
+    if (building || !fromList.current) return;
+    fromList.current = false;
+    if (route.area === 'kham-pha') focusSoon('[data-xep]', { preventScroll: true });
+  }, [building, route.area]);
   const [answers, setAnswers] = useState(FIRST_ANSWERS);
   const [must, setMust] = useState<string[]>([]);
   const [preview, setPreview] = useState<Plan | null>(null);
   const openBuild = (ids: string[] = []) => {
     setMust(ids);
+    fromList.current = route.area === 'kham-pha';
     nav.navigate({ area: 'lich-trinh', build: true });
   };
 
@@ -194,7 +206,7 @@ export default function App() {
   };
   const closeBuild = () => {
     nav.close();
-    focusSoon(nav.from?.startsWith('#/lich-trinh') || !nav.from ? '.plan__dau h2' : '#noi-dung', { preventScroll: true });
+    if (!fromList.current) focusSoon('.plan__dau h2', { preventScroll: true });
   };
   const useBuilt = (next: Plan) => {
     const label = 'Đã thay bằng lịch mới.';
@@ -222,7 +234,7 @@ export default function App() {
     if (!accept || !merging) return;
     session.mergeShared((mine) => {
       const next = mergePlan(mine, merging.theirs, accept, { places: PLACES, drive: driveMinutes });
-      return { plan: next, text: mergedText(planDiff(mine, merging.theirs).filter((c) => accept.has(c.id)), next) };
+      return { plan: next, text: mergedText(planDiff(mine, merging.theirs).filter((c) => accept.has(changeKey(c))), next) };
     });
     nav.replace({ area: 'lich-trinh' });
     focusSoon('.plan__dau h2', { preventScroll: true });
@@ -315,7 +327,7 @@ export default function App() {
             setBrokenLink(false);
             nav.close();
           }}
-          onBuildFrom={openBuild}
+          onBuildFrom={session.viewingShared ? undefined : openBuild}
           onNotice={session.notify}
           selected={selected}
           level={sheet.level}
@@ -336,6 +348,7 @@ export default function App() {
       {building && (
         <BuildArea
           plan={plan}
+          dayStart={session.trial ? undefined : plan.dayStart}
           answers={answers}
           onAnswers={setAnswers}
           must={must}

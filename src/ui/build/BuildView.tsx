@@ -4,7 +4,7 @@ import { PLACES } from '../../data/places';
 import type { Category } from '../../data/types';
 import { buildPlan, PACE, type Pace, type Taste } from '../../lib/buildPlan';
 import { driveMinutes } from '../../lib/driveTime';
-import { applySuggested, setDays, type DayLength, type Plan } from '../../lib/itinerary';
+import { applySuggested, isCustom, setDays, type DayLength, type Plan } from '../../lib/itinerary';
 import Icon from '../Icon';
 import { daysText } from '../plan/board';
 import type { Answers } from './answers';
@@ -30,6 +30,8 @@ const PACES: { value: Pace; label: string }[] = [
 export interface BuildViewProps {
   /** Lịch đang có: cho số ngày mặc định, ngày đi, và những gì phải giữ lại. */
   plan: Plan;
+  /** Giờ xuất phát người dùng tự đặt; lịch gợi ý chưa nhận thì không có. */
+  dayStart?: Plan['dayStart'];
   answers: Answers;
   onAnswers: (answers: Answers) => void;
   /** Điểm bắt buộc, khi vào từ một danh sách tim; `shared` là điểm chung ở Hợp ý. */
@@ -42,13 +44,19 @@ export interface BuildViewProps {
   onPreview: (plan: Plan | null) => void;
 }
 
-export default function BuildView({ plan, answers, onAnswers, must, shared, liked, onUse, onClose, onPreview }: BuildViewProps) {
+export default function BuildView({ plan, dayStart, answers, onAnswers, must, shared, liked, onUse, onClose, onPreview }: BuildViewProps) {
   const days = answers.days ?? plan.days;
   const { tastes, pace } = answers;
   const built = useMemo(
-    () => buildPlan({ days, tastes, pace, must, startDate: plan.startDate }, { places: PLACES, drive: driveMinutes, liked }),
-    [days, tastes, pace, must, plan.startDate, liked],
+    () => buildPlan({ days, tastes, pace, must, startDate: plan.startDate, dayStart }, { places: PLACES, drive: driveMinutes, liked }),
+    [days, tastes, pace, must, plan.startDate, dayStart, liked],
   );
+  /** Lịch sẽ có sau khi nhận: lịch xem trước cộng những gì của mình được giữ lại. */
+  const next = useMemo(() => applySuggested(setDays(plan, built.plan.days), built.plan, PLACES, driveMinutes), [plan, built]);
+  const kept = [
+    [Object.keys(next.custom).length, 'việc riêng'],
+    [next.unscheduled.filter((id) => !isCustom(next, id)).length, 'mục Chưa xếp'],
+  ].flatMap(([n, what]) => (n ? [`${n} ${what}`] : []));
   const title = useRef<HTMLHeadingElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -103,11 +111,11 @@ export default function BuildView({ plan, answers, onAnswers, must, shared, like
             </p>
             <Segmented labelledBy="xl-nhip" value={pace} options={PACES} onChange={(value) => onAnswers({ ...answers, pace: value })} />
           </div>
-          <BuildPreview built={built} liked={liked} />
+          <BuildPreview built={built} liked={liked} kept={kept.join(' và ')} />
         </div>
       </div>
       <div className="xl__chan">
-        <button type="button" className="btn btn--primary" onClick={() => onUse(applySuggested(setDays(plan, built.plan.days), built.plan, PLACES, driveMinutes))}>
+        <button type="button" className="btn btn--primary" onClick={() => onUse(next)}>
           Dùng lịch này
         </button>
       </div>
