@@ -3,7 +3,7 @@ import type { Place } from '../data/types';
 import { BMT_ORIGIN } from '../data/types';
 import { PLACES } from '../data/places';
 import routeLines from '../data/routeLines.json';
-import { encodeLine } from './polyline';
+import { packRoutes, routeLookup, type PackedRoutes } from './routePack';
 import { dayLegs, routeFeatures } from './routes';
 
 const place = (id: string, x: number, over: Partial<Place> = {}): Place =>
@@ -31,7 +31,7 @@ describe('day legs', () => {
 
 describe('route features', () => {
   const via: [number, number] = [108.15, 12.5];
-  const lines = { 'a|bmt': encodeLine([[108.1, 12], via, BMT_ORIGIN.lngLat]) };
+  const lines = routeLookup(packRoutes({ 'a|bmt': [[108.1, 12], via, BMT_ORIGIN.lngLat] }));
 
   it('uses the stored road, reversed when travelling the other way', () => {
     const [out, back] = routeFeatures([stop(1, 'a', 1)], places, lines).features;
@@ -55,11 +55,31 @@ describe('route features', () => {
 });
 
 describe('shipped route data', () => {
-  const lines: Record<string, string> = routeLines.lines;
+  const road = routeLookup(routeLines as PackedRoutes);
+  const shown = PLACES.filter((p) => !p.hidden && p.coordPrecision !== 'xa');
+
   it('has a road from Buôn Ma Thuột to every place with a usable position', () => {
-    const missing = PLACES.filter((p) => !p.hidden && p.coordPrecision !== 'xa')
-      .filter((p) => !lines[['bmt', p.id].sort().join('|')])
-      .map((p) => p.id);
-    expect(missing).toEqual([]);
+    expect(shown.filter((p) => !road('bmt', p.id)).map((p) => p.id)).toEqual([]);
+  });
+
+  it('draws every road from one pin to the other', () => {
+    const at = new Map([[BMT_ORIGIN.id as string, BMT_ORIGIN.lngLat], ...shown.map((p) => [p.id, p.lngLat] as const)]);
+    let roads = 0;
+    for (const from of at.keys()) {
+      for (const to of at.keys()) {
+        const line = from < to && road(from, to);
+        if (!line) continue;
+        roads++;
+        for (const [end, id] of [[line[0], from], [line.at(-1)!, to]] as const) {
+          expect(Math.abs(end[0] - at.get(id)![0]), `${from}|${to}`).toBeLessThan(2e-5);
+          expect(Math.abs(end[1] - at.get(id)![1]), `${from}|${to}`).toBeLessThan(2e-5);
+        }
+      }
+    }
+    expect(roads).toBeGreaterThan(1800);
+  });
+
+  it('stays small enough to keep on the phone', () => {
+    expect(JSON.stringify(routeLines).length).toBeLessThan(200_000);
   });
 });

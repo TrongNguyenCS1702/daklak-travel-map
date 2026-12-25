@@ -1,6 +1,7 @@
 // Chạy: npm run build:routes  (node --experimental-strip-types). Chạy lại được: cặp đã có thì bỏ qua.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { encodeLine, simplify } from '../src/map/polyline.ts';
+import { simplify } from '../src/map/polyline.ts';
+import { packRoutes, routeLookup } from '../src/map/routePack.ts';
 import { ROUTE_POINTS } from './route-points.ts';
 
 type LngLat = [number, number];
@@ -33,11 +34,17 @@ const pairs = nodes.flatMap((a, i) =>
   nodes.slice(i + 1).filter((b) => a.id === 'bmt' || b.id === 'bmt' || near(a.cluster, b.cluster)).map((b) => [a, b] as const),
 );
 
-const lines: Record<string, string> = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).lines : {};
-const save = () => {
-  const sorted = Object.fromEntries(Object.entries(lines).sort(([a], [b]) => (a < b ? -1 : 1)));
-  writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString().slice(0, 10), lines: sorted }) + '\n');
-};
+// Đọc lại những đường đã có; cặp app không còn vẽ (điểm bị xoá, ẩn, đổi cụm) thì bỏ luôn ở đây.
+const lines: Record<string, LngLat[]> = {};
+if (existsSync(OUT)) {
+  const road = routeLookup(JSON.parse(readFileSync(OUT, 'utf8')));
+  for (const [a, b] of pairs) {
+    const line = road(a.id, b.id);
+    if (line) lines[`${a.id}|${b.id}`] = line;
+  }
+}
+const save = () =>
+  writeFileSync(OUT, JSON.stringify({ generatedAt: new Date().toISOString().slice(0, 10), ...packRoutes(lines) }) + '\n');
 const todo = pairs.filter(([a, b]) => !lines[`${a.id}|${b.id}`]);
 console.log(`${pairs.length} cặp, còn ${todo.length}`);
 
@@ -54,12 +61,12 @@ for (const [n, [a, b]] of todo.entries()) {
     // Đường càng dài càng rút mạnh: 12 m trong phố, tối đa 35 m trên đường tỉnh (dưới 2 px ở mức zoom 13).
     const tolerance = Math.min(35, Math.max(12, route.distance / 1500));
     // Nối hai đầu vào đúng toạ độ điểm, vì OSRM bắt về mép đường gần nhất.
-    lines[`${a.id}|${b.id}`] = encodeLine([a.lngLat, ...simplify(route.geometry.coordinates, tolerance), b.lngLat]);
+    lines[`${a.id}|${b.id}`] = [a.lngLat, ...simplify(route.geometry.coordinates, tolerance), b.lngLat];
   } catch (e) {
     failed++;
     console.log(`lỗi ${a.id}|${b.id}: ${(e as Error).message}`);
   }
-  if (n % 20 === 19) {
+  if (n % 100 === 99) {
     save();
     console.log(`${n + 1}/${todo.length}`);
   }

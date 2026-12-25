@@ -4,6 +4,7 @@ import type { GeoJSONSource, Map as MLMap } from 'maplibre-gl';
 import type { Place } from '../data/types';
 import type { Day, MapMode, Stop } from './clusters';
 import { ROUTE_SOURCE, routeLayerIds } from './mapTheme';
+import { routeLookup, type PackedRoutes } from './routePack';
 import { routeFeatures, type RouteCollection } from './routes';
 
 const DIMMED = 0.28;
@@ -27,11 +28,11 @@ export function useRouteLines(
     let cancelled = false;
     import('../data/routeLines.json').then(
       ({ default: data }) => {
-        if (!cancelled) source?.setData(routeFeatures(stops, places, data.lines));
+        if (!cancelled) source?.setData(routeFeatures(stops, places, routeLookup(data as PackedRoutes)));
       },
       // Không tải được dữ liệu đường thì vẫn nối thẳng.
       () => {
-        if (!cancelled) source?.setData(routeFeatures(stops, places, {}));
+        if (!cancelled) source?.setData(routeFeatures(stops, places, () => undefined));
       },
     );
     return () => {
