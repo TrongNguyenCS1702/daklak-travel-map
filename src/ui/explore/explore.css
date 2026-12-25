@@ -34,7 +34,7 @@
   font: 500 15px var(--chu); white-space: nowrap; cursor: pointer;
 }
 .chip .ic { color: var(--loai); }
-.chip--cum { padding: 0 10px 0 14px; background: var(--xanh-dam); border-color: var(--xanh-dam); color: var(--tren-dam); }
+.chip--cum { padding: 0 10px 0 14px; background: var(--dat); border-color: var(--dat); color: var(--tren-dam); }
 .chip--cum .ic { color: var(--tren-dam); }
 .chip[aria-pressed='true'] { background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
 .chip[aria-pressed='true'] .ic { color: var(--giay); }
@@ -69,15 +69,16 @@
 .the__y { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; color: var(--muc-2); font-size: 14px; line-height: 1.4; }
 .the__y > span { display: inline-flex; align-items: center; gap: 5px; }
 .the__loai .ic { color: var(--loai); }
+/* Góc phải trên của ảnh để trống cho nút thả tim. */
 .the__nhan { position: absolute; top: 8px; left: 8px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; }
+.the--them :is(.the__ten, .the__y) { padding-right: 52px; }
+.the__phu { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
 .the__them {
-  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: var(--bo-nut); background: var(--giay); color: var(--xanh); box-shadow: var(--noi); cursor: pointer;
+  display: grid; place-items: center; width: 44px; height: 44px; margin: 9px 0 0 auto; padding: 0;
+  border: 0; border-radius: var(--bo-nut); background: var(--xanh-nhat); color: var(--xanh); cursor: pointer; pointer-events: auto;
 }
-.the__gc {
-  position: absolute; top: 0; left: 0; right: 0; height: 174px; display: flex; align-items: flex-end;
-  overflow: hidden; border-radius: var(--bo-anh); pointer-events: none;
-}
+.the__them:hover { background: var(--xanh-nhat-re); }
+.the__gc { height: 174px; display: flex; align-items: flex-end; overflow: hidden; border-radius: var(--bo-anh); }
 .kp__luoi .the__gc { height: auto; aspect-ratio: 290 / 174; }
 .kp__dai .the__gc { height: 156px; }
 /* Nền tối đủ đậm để chữ trắng đọc được cả trên ảnh trắng. */
@@ -85,7 +86,7 @@
   /* Thẻ hẹp thì xuống hai dòng để còn thấy tên giấy phép. Đệm bằng viền để dòng thứ ba không ló ra. */
   flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   overflow-wrap: anywhere; border: solid transparent; border-width: 2px 10px 3px;
-  background: rgba(42, 29, 24, 0.78); color: var(--tren-dam); font-size: 12px; line-height: 17px;
+  background: rgba(27, 15, 12, 0.8); color: var(--tren-dam); font-size: 12px; line-height: 17px;
 }
 .the__mo:focus-visible { outline: 0; }
 .the__mo:focus-visible .the__o, .the--chon .the__o { outline: 3px solid var(--xanh); outline-offset: 3px; }
@@ -95,10 +96,8 @@
 .anh { display: block; width: 100%; object-fit: cover; background: var(--ke); }
 .anh--card { height: 174px; border-radius: var(--bo-anh); }
 .kp__luoi .anh--card { height: auto; aspect-ratio: 290 / 174; }
-.anh--thay { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--loai); color: var(--giay); }
-[data-nen='toi'] .anh--thay { background: color-mix(in srgb, var(--loai) 32%, var(--giay)); color: var(--loai); }
-.anh--thay > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
-.anh--thay > .ic { position: relative; }
+.anh--thay { overflow: hidden; }
+.anh--thay > svg { display: block; width: 100%; height: 100%; }
 
 .nhan { display: inline-flex; align-items: center; min-height: 30px; padding: 2px 10px; border-radius: 7px; background: var(--giay); color: var(--muc); font: 600 14px/1.2 var(--chu); }
 .nhan--1 { background: var(--n1); color: var(--tren-dam); }

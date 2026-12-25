@@ -43,3 +43,18 @@ describe('small photos', () => {
     expect(img()).toHaveAttribute('sizes', '58px');
   });
 });
+
+describe('drawing instead of a photo', () => {
+  const bare = { ...PLACES.find((p) => p.id === 'bun-do-thu')!, photos: [] };
+
+  it('is decorative on a card and keeps the words on the detail page', () => {
+    render(<PlacePhoto place={bare} variant="card" />);
+    const drawing = document.querySelector('.anh--thay svg')!;
+    expect(drawing.getAttribute('aria-hidden')).toBe('true');
+    expect(drawing.querySelector('use')!.getAttribute('href')).toBe('#hinh-mam-an');
+    expect(document.body.textContent).toBe('');
+    cleanup();
+    render(<PlacePhoto place={bare} variant="hero" />);
+    expect(document.body.textContent).toBe('Hình vẽ minh hoạ. Chưa có ảnh');
+  });
+});

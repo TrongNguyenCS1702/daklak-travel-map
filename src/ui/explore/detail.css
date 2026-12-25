@@ -18,10 +18,9 @@
 .ct__dai figcaption a { display: inline-block; min-width: 44px; margin: -14px 0; padding: 14px 0; }
 .ct__dem { position: absolute; right: 12px; bottom: 37px; padding: 2px 8px; border-radius: 7px; background: var(--giay); font-size: 14px; }
 .anh--hero { height: 286px; }
-.anh__chu { position: absolute; left: 16px; bottom: 10px; font-size: 14px; font-weight: 600; }
-.anh--thay.anh--hero { height: 200px; }
+.anh__gc { display: block; padding: 6px 16px 4px; color: var(--muc-2); font-size: 12px; line-height: 17px; }
+.anh--thay.anh--hero { height: 240px; }
 .tam--vua .anh--hero { height: 190px; }
-.tam--vua .anh--thay.anh--hero { height: 140px; }
 
 .ct__than { padding: 8px 16px 24px; max-width: 65ch; }
 .ct--gon .ct__than { padding-top: 0; }

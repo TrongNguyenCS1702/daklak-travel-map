@@ -113,6 +113,30 @@ describe('which places get a pin', () => {
   });
 });
 
+describe('low-tier dots', () => {
+  const filler = Array.from({ length: 14 }, (_, i) => place(`f${i}`, 100 + i * 60, 600));
+  const low = place('low', 100, 100, { tier: 'them' });
+  const find = (pins: ReturnType<typeof run>) => pins.find((p) => p.ids.includes('low'))!;
+
+  it('shows "them" and "lan-sau" places as unlabelled dots below zoom 10.5', () => {
+    expect(find(run([low, ...filler]))).toMatchObject({ dot: true, label: null, offsetX: 0 });
+    expect(find(run([{ ...low, tier: 'lan-sau' }, ...filler])).dot).toBe(true);
+    expect(find(run([low, ...filler], { zoom: 10.5 })).dot).toBe(false);
+  });
+
+  it('keeps a pin when selected, planned, merged or in a short filtered list', () => {
+    expect(find(run([low, ...filler], { selectedId: 'low' })).dot).toBe(false);
+    expect(find(run([low, ...filler], { stops: [{ day: 1, id: 'low', order: 1 }] })).dot).toBe(false);
+    expect(find(run([low, place('near', 110, 100), ...filler])).dot).toBe(false);
+    expect(find(run([low, ...filler.slice(1)])).dot).toBe(false);
+  });
+
+  it('does not push a suggested pin aside', () => {
+    const pins = run([low, place('goi', 135, 100), ...filler], { zoom: 9, mode: 'kham-pha' });
+    expect(pins.find((p) => p.ids[0] === 'goi')?.offsetX ?? 0).toBe(0);
+  });
+});
+
 describe('labels', () => {
   it('puts the name on the right, or on the left near the right edge', () => {
     const pins = run([place('a', 100, 100), place('b', 950, 300)]);

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification } from 'maplibre-gl';
-import { applyTheme, COLORS, DAY_COLORS, recolor } from './mapTheme';
+import { applyTheme, COLORS, DAY_COLORS, ELEVATION_STOPS, ELEVATION_STOPS_DARK, recolor } from './mapTheme';
 
 const fill = (id: string, extra: object = {}) => ({ id, type: 'fill', source: 'om', 'source-layer': 'x', ...extra });
 const line = (id: string, extra: object = {}) => ({ id, type: 'line', source: 'om', 'source-layer': 'x', ...extra });
@@ -49,17 +49,17 @@ describe('applyTheme', () => {
   });
 
   it('colours the land by elevation and shades it', () => {
-    expect(layer('background').paint['background-color']).toBe('#CEDAAC');
+    expect(layer('background').paint['background-color']).toBe('#C3D3A0');
     expect(layer('do-cao').type).toBe('color-relief');
-    expect(layer('do-cao').paint['color-relief-color'].slice(0, 5)).toEqual(['interpolate', ['linear'], ['elevation'], 150, '#EBDFA9']);
-    expect(layer('bong-nui').paint).toMatchObject({ 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#1F4740' });
+    expect(layer('do-cao').paint['color-relief-color'].slice(0, 5)).toEqual(['interpolate', ['linear'], ['elevation'], 150, '#EBD49C']);
+    expect(layer('bong-nui').paint).toMatchObject({ 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': '#2B4438' });
   });
 
   it('paints water, town and roads, and drops covers that would hide the terrain', () => {
     expect(layer('water').paint['fill-color']).toBe(COLORS.nuoc);
-    expect(layer('landuse_residential').paint).toMatchObject({ 'fill-color': '#DDA78E', 'fill-opacity': 0.7 });
-    expect(layer('road_trunk_primary').paint['line-color']).toBe('#FFFDF6');
-    expect(layer('road_trunk_primary_casing').paint['line-color']).toBe('#A9B79B');
+    expect(layer('landuse_residential').paint).toMatchObject({ 'fill-color': '#D4866B', 'fill-opacity': 0.7 });
+    expect(layer('road_trunk_primary').paint['line-color']).toBe('#FFFFFF');
+    expect(layer('road_trunk_primary_casing').paint['line-color']).toBe('#A98F7C');
     expect(layer('road_minor').minzoom).toBe(11);
     expect(layer('landcover_grass').layout.visibility).toBe('none');
     expect(layer('natural_earth').layout.visibility).toBe('none');
@@ -70,7 +70,7 @@ describe('applyTheme', () => {
   it('labels places in Latin script only and holds hamlets back until zoom 12', () => {
     expect(layer('label_town').layout['text-field']).toEqual(['coalesce', ['get', 'name:vi'], ['get', 'name:latin']]);
     expect(layer('label_town').paint['text-color']).toBe(COLORS.muc);
-    expect(layer('water_name_point_label').paint['text-color']).toBe('#0B384C');
+    expect(layer('water_name_point_label').paint['text-color']).toBe('#08364B');
     expect(layer('label_other').minzoom).toBe(12);
     expect(JSON.stringify(layer('label_other').filter)).toContain('Tổ dân phố');
     expect(layer('label_village').minzoom).toBe(12);
@@ -89,6 +89,18 @@ describe('applyTheme', () => {
 
 describe('dark theme', () => {
   const dark = applyTheme(base, true);
+  const paint = (id: string) => (dark.layers.find((l) => l.id === id) as unknown as Record<string, any>).paint;
+
+  it('uses the night palette of the design', () => {
+    expect(paint('background')['background-color']).toBe('#495841');
+    expect(paint('water')['fill-color']).toBe('#3389AB');
+    expect(paint('road_trunk_primary')['line-color']).toBe('#CDBFAE');
+    expect(paint('di-1')['line-color']).toBe('#F27F57');
+    expect(paint('di-3-vien')['line-color']).toBe('#1A100D');
+    expect(dark.sky).toMatchObject({ 'sky-color': '#1E2B33', 'horizon-color': '#33403C', 'fog-color': '#2C352F' });
+    expect(ELEVATION_STOPS_DARK[0]).toEqual([150, '#75583B']);
+    expect(ELEVATION_STOPS[4]).toEqual([550, '#A5C892']);
+  });
   it('is a valid style with the same layers in the same order', () => {
     expect(validateStyleMin(dark as never)).toEqual([]);
     expect(dark.layers.map((l) => l.id)).toEqual(ids);
@@ -100,6 +112,6 @@ describe('dark theme', () => {
     const keys = map.setPaintProperty.mock.calls.map((c) => c[1] as string);
     expect(keys.length).toBeGreaterThan(8);
     expect(keys.every((k) => /color$/.test(k))).toBe(true);
-    expect(map.setPaintProperty).toHaveBeenCalledWith('label_town', 'text-color', '#ECF2EC');
+    expect(map.setPaintProperty).toHaveBeenCalledWith('label_town', 'text-color', '#F8EFEA');
   });
 });

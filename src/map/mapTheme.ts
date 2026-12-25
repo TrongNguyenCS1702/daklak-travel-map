@@ -1,5 +1,5 @@
 /**
- * Đổi style OpenFreeMap liberty sang bản đồ địa hình của thiết kế (mục 3): màu theo độ cao, bóng núi,
+ * Đổi style OpenFreeMap liberty sang bản đồ địa hình của thiết kế (đợt 2, mục 3): màu theo độ cao, bóng núi,
  * thành phố là mảng đất đỏ, đường đi trong ngày nằm giữa đường xá và nhãn.
  */
 import type { LayerSpecification, Map as MLMap, SourceSpecification, StyleSpecification } from 'maplibre-gl';
@@ -8,43 +8,42 @@ import type { Day } from './clusters';
 export const TERRARIUM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
 export const COLORS = {
-  nen: '#CEDAAC',
-  nuoc: '#5BA6C2',
-  chuNuoc: '#0B384C',
-  dan: '#DDA78E',
-  rung: '#7CA885',
-  duong: '#FFFDF6',
-  vien: '#A9B79B',
-  muc: '#2A1D18',
-  muc2: '#5F534C',
+  nen: '#C3D3A0',
+  nuoc: '#3E97BC',
+  chuNuoc: '#08364B',
+  dan: '#D4866B',
+  rung: '#4F8A5C',
+  duong: '#FFFFFF',
+  vien: '#A98F7C',
+  muc: '#25140F',
+  muc2: '#65493F',
 } as const;
 
 type Palette = Record<keyof typeof COLORS | 'vienChu' | 'vienChuNuoc' | 'nha' | 'vienNha' | 'sanBay' | 'duongBang', string>;
 const LIGHT: Palette = {
-  ...COLORS, vienChu: 'rgba(255, 255, 255, 0.8)', vienChuNuoc: '#FFFFFF', nha: '#D29A80', vienNha: '#C58C73', sanBay: '#D9DDC6', duongBang: '#F1F0E2',
+  ...COLORS, vienChu: 'rgba(255, 255, 255, 0.85)', vienChuNuoc: '#FFFFFF', nha: '#C97C62', vienNha: '#B56A51', sanBay: '#E2D6C8', duongBang: '#F7F1EC',
 };
-/** Bản tối: cùng thứ tự đậm nhạt, đường sáng hơn đất, chữ sáng viền tối. */
+/** Bản tối: bản đồ sáng hơn mặt bảng một bậc và ngả lam lục, đường sáng hơn đất, chữ sáng viền tối. */
 const DARK: Palette = {
-  nen: '#2A3B30', nuoc: '#1D5468', chuNuoc: '#A9D8E8', dan: '#5C4438', rung: '#1F4A33', duong: '#76877A', vien: '#1E2B24',
-  muc: '#ECF2EC', muc2: '#B4C1B8', vienChu: 'rgba(15, 24, 20, 0.85)', vienChuNuoc: '#0F1814', nha: '#6B4F41', vienNha: '#7D5D4C',
-  sanBay: '#3A473D', duongBang: '#8A988C',
+  nen: '#495841', nuoc: '#3389AB', chuNuoc: '#E8F7FC', dan: '#8F5642', rung: '#2E5A40', duong: '#CDBFAE', vien: '#2B2A22',
+  muc: '#F8EFEA', muc2: '#D2BDB3', vienChu: 'rgba(26, 16, 13, 0.85)', vienChuNuoc: '#1A100D', nha: '#9E6450', vienNha: '#B27762',
+  sanBay: '#5D5A4B', duongBang: '#B9AC9B',
 };
 
-export const DAY_COLORS: Record<Day, string> = { 1: '#A63A1B', 2: '#3447A8', 3: '#E9AE1C' };
+export const DAY_COLORS: Record<Day, string> = { 1: '#B5381A', 2: '#3346B0', 3: '#F0B31E' };
 
 /** Màu theo đất thật tháng 1: rừng khộp ngả vàng rơm, cao nguyên xanh nhạt, núi lam đậm, đỉnh phủ sương. */
 export const ELEVATION_STOPS: [number, string][] = [
-  // Mốc 350 tới 700 đậm hơn bản thiết kế một nấc: trên tile thật cao nguyên bị phẳng.
-  [150, '#EBDFA9'], [250, '#E5DCA8'], [350, '#DCDBA8'], [450, '#CCD9A6'], [550, '#B9CF9C'], [700, '#A3C292'],
-  [900, '#97BA8E'], [1200, '#7CA885'], [1600, '#63957F'], [2000, '#5E8D86'], [2400, '#C4D6D3'],
+  [150, '#EBD49C'], [250, '#E6D49C'], [350, '#D9D59B'], [450, '#C3D3A0'], [550, '#A5C892'], [700, '#8DBB88'],
+  [900, '#7CAE82'], [1200, '#69A07E'], [1600, '#5C9583'], [2000, '#62949A'], [2400, '#D3E1E4'],
 ];
 
 export const ELEVATION_STOPS_DARK: [number, string][] = [
-  [150, '#3E3D2A'], [250, '#3A3D2B'], [350, '#35402D'], [450, '#304030'], [550, '#2B3E31'], [700, '#273B32'],
-  [900, '#243833'], [1200, '#223734'], [1600, '#263E3D'], [2000, '#2F4A4B'], [2400, '#5A7373'],
+  [150, '#75583B'], [250, '#6C563B'], [350, '#5C563C'], [450, '#495841'], [550, '#3A5446'], [700, '#304D47'],
+  [900, '#2D4644'], [1200, '#2B4548'], [1600, '#325055'], [2000, '#43666B'], [2400, '#8CA9AB'],
 ];
 /** Màu đường đi trên nền tối: sáng hơn cột mốc cùng ngày. */
-const DAY_COLORS_DARK: Record<Day, string> = { 1: '#EE8A63', 2: '#93A3F5', 3: '#E9AE1C' };
+const DAY_COLORS_DARK: Record<Day, string> = { 1: '#F27F57', 2: '#9AA9FA', 3: '#F0B31E' };
 
 /** DEM chi tiết hơn mức 12 không thấy khác trên bản đồ này mà tốn tile. */
 const dem: SourceSpecification = {
@@ -141,9 +140,9 @@ const relief = (dark: boolean): Layer[] => [
     source: 'dem-mau',
     paint: {
       'hillshade-exaggeration': 0.45,
-      'hillshade-shadow-color': dark ? '#0B1613' : '#1F4740',
-      'hillshade-highlight-color': dark ? '#5F7568' : '#FFFDF0',
-      'hillshade-accent-color': dark ? '#15241F' : '#3C6B5E',
+      'hillshade-shadow-color': dark ? '#141F1B' : '#2B4438',
+      'hillshade-highlight-color': dark ? '#A3AB8C' : '#FFFDF2',
+      'hillshade-accent-color': dark ? '#24342C' : '#4A6F58',
       'hillshade-illumination-direction': 315,
     },
   } as Layer,
@@ -173,7 +172,7 @@ function routeLayers(day: Day, dark: boolean): Layer[] {
       paint: { 'line-color': color, 'line-width': width, ...(dash ? { 'line-dasharray': dash } : {}) },
     }) as Layer;
   return [
-    make(casingId, false, dark ? '#0F1814' : s.casingColor, s.casing, s.casingDash),
+    make(casingId, false, dark ? '#1A100D' : s.casingColor, s.casing, s.casingDash),
     make(lineId, false, color, s.line, s.dash),
     // Chưa có đường thật: nét đứt mảnh, không giả làm đường xe chạy.
     make(straightId, true, day === 3 && !dark ? '#8A6410' : color, 2, [2, 2]),
@@ -202,9 +201,9 @@ export function applyTheme(style: StyleSpecification, dark = false): StyleSpecif
       },
     },
     sky: {
-      'sky-color': dark ? '#16262B' : '#9CC4CF',
-      'horizon-color': dark ? '#2B3B38' : '#EDF2EE',
-      'fog-color': dark ? '#22302A' : '#DCE6D2',
+      'sky-color': dark ? '#1E2B33' : '#9CC4CF',
+      'horizon-color': dark ? '#33403C' : '#F6EFEC',
+      'fog-color': dark ? '#2C352F' : '#DCE6D2',
       'sky-horizon-blend': 0.6,
       'horizon-fog-blend': 0.7,
       'fog-ground-blend': 0.6,

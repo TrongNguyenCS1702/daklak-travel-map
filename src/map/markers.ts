@@ -63,6 +63,7 @@ export function updatePin(el: HTMLElement, pin: Pin): void {
   el.classList.toggle('pin--chon', pin.selected);
   el.classList.toggle('pin--xem', pin.focused);
   el.classList.toggle('pin--chua', pin.unverified);
+  el.classList.toggle('pin--cham', pin.dot);
 
   const [coc, label] = el.children as unknown as HTMLElement[];
   if (pin.text) coc.textContent = pin.text;
@@ -73,5 +74,5 @@ export function updatePin(el: HTMLElement, pin: Pin): void {
     small.textContent = pin.sub;
     label.append(small);
   }
-  el.style.zIndex = pin.selected ? '6' : pin.focused ? '5' : pin.kind === 'cluster' ? '3' : pin.day !== null ? '2' : '1';
+  el.style.zIndex = pin.selected ? '6' : pin.focused ? '5' : pin.dot ? '0' : pin.kind === 'cluster' ? '3' : pin.day !== null ? '2' : '1';
 }
