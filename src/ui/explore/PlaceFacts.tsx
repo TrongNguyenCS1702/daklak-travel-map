@@ -11,7 +11,6 @@ export const CULTURE_LABEL: Record<CultureSectionId, string> = {
 };
 
 const ASK = 'Hỏi lại trước khi đi.';
-const viDate = (iso: string) => iso.split('-').reverse().join('/');
 
 /** Phần chữ của trang chi tiết, theo đúng thứ tự trong bản thiết kế. */
 export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onOpenCulture: (id: CultureSectionId) => void }) {
@@ -72,8 +71,6 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
           Đọc về {CULTURE_LABEL[place.cultureSection]}
         </button>
       )}
-      <h3>Nguồn</h3>
-      <p className="ct__phu">Kiểm tra ngày {viDate(place.verifiedAt)}</p>
       <PlaceSources place={place} />
     </>
   );

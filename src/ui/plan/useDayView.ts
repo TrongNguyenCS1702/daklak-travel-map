@@ -1,15 +1,13 @@
 import { useEffect, useMemo } from 'react';
-import { cachedDayView } from '../../lib/dayViewCache';
+import { cachedDayView, dayViewInputs } from '../../lib/dayViewCache';
 import type { DayNumber } from '../../lib/itinerary';
 import { useBoard } from './board';
 
 /** Chỉ tính cho ngày đang bày; gõ ghi chú hay đang kéo thì không tính lại. */
 export function useDayView(day: DayNumber) {
   const { plan, places, drive, liked } = useBoard();
-  return useMemo(
-    () => cachedDayView(plan, day, { places, drive, liked }),
-    [plan.slots, plan.unscheduled, plan.days, plan.dayStart, plan.startDate, plan.custom, day, places, drive, liked],
-  );
+  const ctx = { places, drive, liked };
+  return useMemo(() => cachedDayView(plan, day, ctx), [day, ...dayViewInputs(plan, ctx)]);
 }
 
 /**
@@ -31,5 +29,5 @@ export function useWarmDays(days: DayNumber[]) {
     };
     id = idle(next);
     return () => cancel(id);
-  }, [plan.slots, plan.unscheduled, plan.days, plan.dayStart, plan.startDate, plan.custom, days.length, places, drive, liked]);
+  }, [days.length, ...dayViewInputs(plan, { places, drive, liked })]);
 }

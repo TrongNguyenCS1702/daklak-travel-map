@@ -6,7 +6,7 @@ describe('the detail-only data of places', () => {
   const byId = details as Record<string, { sources: string[] }>;
 
   it('has at least one https source for every place, and nothing for places that do not exist', () => {
-    expect(Object.keys(byId)).toEqual(PLACES.map((p) => p.id));
+    expect(Object.keys(byId).sort()).toEqual(PLACES.map((p) => p.id).sort());
     for (const [id, { sources }] of Object.entries(byId)) {
       expect(sources.length, id).toBeGreaterThan(0);
       for (const url of sources) expect(url, id).toMatch(/^https:\/\//);

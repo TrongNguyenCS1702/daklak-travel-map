@@ -33,7 +33,22 @@ describe('the sources on a place page', () => {
     fail = false;
     vi.resetModules();
     vi.doUnmock('../../data/placeDetails.json');
-    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    const retry = screen.getByRole('button', { name: 'Thử lại' });
+    retry.focus();
+    fireEvent.click(retry);
+    // Nút vừa bấm biến mất: tiêu điểm phải ở tiêu đề của khối, không rơi về body.
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Nguồn' }));
     expect(await screen.findAllByRole('link')).toHaveLength(details['ho-lak'].sources.length);
+  });
+
+  it('are fetched along with the other areas, before a place is opened', async () => {
+    let asked = false;
+    vi.doMock('../../data/placeDetails.json', () => {
+      asked = true;
+      return { default: details };
+    });
+    const { preloadAreas } = await import('../areas/lazyAreas');
+    await preloadAreas();
+    expect(asked).toBe(true);
   });
 });

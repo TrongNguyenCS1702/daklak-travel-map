@@ -2,7 +2,7 @@
  * Nguồn của một điểm. Dữ liệu chỉ trang chi tiết cần (placeDetails.json) tải khi mở trang đó; service worker
  * giữ sẵn file nên mất sóng vẫn có.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
 
 type Details = Record<string, { sources: string[] }>;
@@ -17,10 +17,13 @@ const host = (url: string) => {
   }
 };
 
+const viDate = (iso: string) => iso.split('-').reverse().join('/');
+
 export default function PlaceSources({ place }: { place: Place }) {
   const [data, setData] = useState(loaded);
   const [failed, setFailed] = useState(false);
   const [retried, setRetried] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const sources = place.sources ?? data?.[place.id]?.sources;
   useEffect(() => {
     if (sources || failed) return;
@@ -37,8 +40,9 @@ export default function PlaceSources({ place }: { place: Place }) {
     };
   }, [!!sources, failed]);
 
+  let body;
   if (!sources) {
-    return failed ? (
+    body = failed ? (
       <>
         <p role="alert" className="ct__phu">
           Chưa tải được nguồn.
@@ -47,6 +51,7 @@ export default function PlaceSources({ place }: { place: Place }) {
           type="button"
           className="btn btn--ghost"
           onClick={() => {
+            heading.current?.focus({ preventScroll: true });
             setRetried(true);
             setFailed(false);
           }}
@@ -65,16 +70,26 @@ export default function PlaceSources({ place }: { place: Place }) {
         Đang mở…
       </p>
     );
+  } else {
+    body = (
+      <ul className="ct__nguon">
+        {sources.map((s) => (
+          <li key={s}>
+            <a className="ct__lien" href={s} target="_blank" rel="noreferrer noopener">
+              {host(s)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
   }
   return (
-    <ul className="ct__nguon">
-      {sources.map((s) => (
-        <li key={s}>
-          <a className="ct__lien" href={s} target="_blank" rel="noreferrer noopener">
-            {host(s)}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      <h3 ref={heading} tabIndex={-1}>
+        Nguồn
+      </h3>
+      <p className="ct__phu">Kiểm tra ngày {viDate(place.verifiedAt)}</p>
+      {body}
+    </>
   );
 }
