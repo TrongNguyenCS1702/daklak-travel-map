@@ -7,6 +7,7 @@ const cases: [string, Route][] = [
   ['#/lich-trinh', { area: 'lich-trinh' }],
   ['#/lich-trinh/ngay-1', { area: 'lich-trinh', day: 1 }],
   ['#/lich-trinh/ngay-3', { area: 'lich-trinh', day: 3 }],
+  ['#/lich-trinh/xep-giup', { area: 'lich-trinh', build: true }],
   ['#/cam-nang', { area: 'cam-nang' }],
   ['#/cam-nang/nha-dai', { area: 'cam-nang', sectionId: 'nha-dai' }],
   ['#/cam-nang/di-lai', { area: 'cam-nang', sectionId: 'di-lai' }],

@@ -5,13 +5,15 @@ export const ItineraryArea = lazyPanel(() => import('./ItineraryArea'), 'Lịch 
 export const GuideArea = lazyPanel(() => import('./GuideArea'), 'Cẩm nang');
 export const PrepareArea = lazyPanel(() => import('./PrepareArea'), 'Chuẩn bị');
 
+export const BuildArea = lazyPanel(() => import('../build/BuildView'), 'Xếp lịch giúp mình');
+
 const BY_AREA: Partial<Record<Area, { preload: () => Promise<void> }>> = {
   'lich-trinh': ItineraryArea,
   'cam-nang': GuideArea,
   'chuan-bi': PrepareArea,
 };
 export const preloadArea = (area: Area) => void BY_AREA[area]?.preload();
-export const preloadAreas = () => Promise.all(Object.values(BY_AREA).map((p) => p.preload()));
+export const preloadAreas = () => Promise.all([...Object.values(BY_AREA), BuildArea].map((p) => p.preload()));
 
 /** Sau khi trang tải xong và máy rảnh thì lấy nốt các khu còn lại. */
 export function preloadWhenIdle(): () => void {

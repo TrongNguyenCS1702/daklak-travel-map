@@ -3,7 +3,7 @@
  * Có hai loại lớp: trang chi tiết điểm và tấm kéo ở mức cao.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatRoute, isDetail, missingText, isShareHash, parseRoute, type Route } from './route';
+import { formatRoute, isBuild, isDetail, missingText, isShareHash, parseRoute, type Route } from './route';
 import { isLikesHash } from './likesLink';
 
 interface Entry {
@@ -94,8 +94,9 @@ export function useRoute() {
       const opensDetail = isDetail(target) && !isDetail(current);
       // Hợp ý là một màn riêng trong Khám phá: Back từ đó phải về danh sách, không rời trang.
       const opensMatch = isMatch(target) && !isMatch(current);
-      const layered = isDetail(current) || isMatch(current);
-      if (current.area !== target.area || opensDetail || opensMatch) {
+      const opensBuild = isBuild(target) && !isBuild(current);
+      const layered = isDetail(current) || isMatch(current) || isBuild(current);
+      if (current.area !== target.area || opensDetail || opensMatch || opensBuild) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
       } else if (layered && !isDetail(target) && from === there && i >= (cao ? 2 : 1)) {
@@ -107,13 +108,13 @@ export function useRoute() {
     [go, replace, sync],
   );
 
-  /** Nút đóng của trang chi tiết và Hợp ý: lùi về chỗ đã mở nó; mở thẳng bằng link thì về danh sách. */
+  /** Nút đóng của trang chi tiết, Hợp ý, Xếp lịch: lùi về chỗ đã mở nó; mở thẳng bằng link thì về khu của nó. */
   const close = useCallback(() => {
     const current = parseRoute(window.location.hash);
-    if (leaving.current || !(isDetail(current) || isMatch(current))) return;
+    if (leaving.current || !(isDetail(current) || isMatch(current) || isBuild(current))) return;
     const { i, cao } = entry();
     const layers = cao ? 2 : 1;
-    const toList = () => replace({ area: 'kham-pha' });
+    const toList = () => replace({ area: isBuild(current) ? 'lich-trinh' : 'kham-pha' });
     if (i >= layers) go(layers);
     else if (i > 0) go(i, toList);
     else toList();

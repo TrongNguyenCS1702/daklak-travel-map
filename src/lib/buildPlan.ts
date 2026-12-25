@@ -217,17 +217,24 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
         kind(p, slot) &&
         allowed(d, slot, p) &&
         extra(p) &&
+        // Quà chiều một quán là đủ, không nối ba bốn quán liền nhau.
+        (p.category !== 'an-uong' || !plan.slots[slotKey(d.day, 'chieu')]?.some((id) => byId.get(id)!.category === 'an-uong')) &&
         (p.category !== 'ca-phe' || cafesIn(d.day, slot) < cafeCap),
     );
   const addSight = (d: DayPlan, slot: Slot, extra: (p: Place) => boolean = () => true, kind?: Kind) =>
     sightCount(d.day) < target(d) && addBest(d.day, slot, sightPool(d, slot, extra, kind));
+  /** Buổi đang ít điểm chơi đứng trước, để không dồn hết vào sáng rồi bỏ trống chiều. */
+  const emptiestFirst = (day: DayNumber, slots: Slot[]) => {
+    const count = (s: Slot) => (plan.slots[slotKey(day, s)] ?? []).filter((id) => isSightKind(byId.get(id)!)).length;
+    return [...slots].sort((a, b) => count(a) - count(b));
+  };
   /** Sáng, chiều lần lượt mỗi buổi một điểm cho tới khi đủ hoặc không thêm được. */
   const rounds = (d: DayPlan, extra: (slot: Slot) => (p: Place) => boolean) => {
     const slots: Slot[] = d.half ? ['sang'] : ['sang', 'chieu'];
     let added = true;
     while (added) {
       added = false;
-      for (const slot of slots) added = addSight(d, slot, extra(slot)) || added;
+      for (const slot of emptiestFirst(d.day, slots)) added = addSight(d, slot, extra(slot)) || added;
     }
   };
 
@@ -278,7 +285,7 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
   let grew = true;
   while (grew) {
     grew = false;
-    for (const d of days) for (const slot of slotsOf(d)) grew = addOther(d, slot) || grew;
+    for (const d of days) for (const slot of emptiestFirst(d.day, slotsOf(d))) grew = addOther(d, slot) || grew;
   }
   const matchedOn = (day: DayNumber) => idsOn(day).filter((id) => wanted(byId.get(id)!)).length;
   for (const d of days) {

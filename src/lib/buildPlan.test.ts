@@ -266,3 +266,25 @@ describe('buildPlan rules', () => {
     expect(daySummary(plan, 1 as DayNumber, ctx).driveMin).toBeGreaterThan(0);
   });
 });
+
+describe('buildPlan reads like a day someone would take', () => {
+  const byId = new Map(PLACES.map((p) => [p.id, p]));
+  const inSlot = (plan: Plan, key: string, category: Category) =>
+    (plan.slots[key as '1-sang'] ?? []).filter((id) => byId.get(id)!.category === category);
+
+  it('asked for food only, puts at most one snack stop in an afternoon', () => {
+    for (const days of LENGTHS)
+      for (const pace of PACES) {
+        const { plan } = buildPlan(input({ days, pace, tastes: ['an-uong'] }), real);
+        for (const d of tripDays(plan)) expect(inSlot(plan, `${d}-chieu`, 'an-uong').length, `${days} ${pace} day ${d}`).toBeLessThan(2);
+      }
+  });
+
+  it('does not stack two visits in the morning and leave the afternoon of a full day empty', () => {
+    const { plan } = buildPlan(input({ tastes: ['ca-phe'], pace: 'thong-tha' }), real);
+    for (const d of [1, 2]) {
+      const afternoon = (plan.slots[`${d}-chieu` as '1-chieu'] ?? []).filter((id) => byId.get(id)!.category !== 'an-uong');
+      expect(afternoon.length, `day ${d}`).toBeGreaterThan(0);
+    }
+  });
+});

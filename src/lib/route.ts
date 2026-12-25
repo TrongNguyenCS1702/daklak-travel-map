@@ -6,7 +6,7 @@ export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
 export type DayNumber = 1 | 2 | 3;
 export type Route =
   | { area: 'kham-pha'; placeId?: string; hopY?: true }
-  | { area: 'lich-trinh'; day?: DayNumber }
+  | { area: 'lich-trinh'; day?: DayNumber; build?: true }
   | { area: 'cam-nang'; sectionId?: string }
   | { area: 'chuan-bi' };
 
@@ -38,6 +38,7 @@ export function parseRoute(hash: string): Route {
   if (area === 'kham-pha') return sub && PLACE_IDS.has(sub) ? { area, placeId: sub } : HOME;
   if (area === 'lich-trinh') {
     if (!sub) return { area };
+    if (sub === 'xep-giup') return { area, build: true };
     const day = /^ngay-([123])$/.exec(sub);
     return day ? { area, day: Number(day[1]) as DayNumber } : HOME;
   }
@@ -55,12 +56,16 @@ export function formatRoute(route: Route): string {
     route.area === 'kham-pha'
       ? route.placeId
       : route.area === 'lich-trinh'
-        ? route.day && `ngay-${route.day}`
+        ? route.build
+          ? 'xep-giup'
+          : route.day && `ngay-${route.day}`
         : route.area === 'cam-nang'
           ? route.sectionId
           : undefined;
   return `#/${route.area}${sub ? `/${sub}` : ''}`;
 }
+
+export const isBuild = (route: Route): boolean => route.area === 'lich-trinh' && !!route.build;
 
 /** Trang chi tiết là một lớp nằm trên danh sách. */
 export const isDetail = (route: Route): boolean => route.area === 'kham-pha' && !!route.placeId;

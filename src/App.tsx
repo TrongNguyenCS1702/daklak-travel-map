@@ -10,13 +10,14 @@ import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
 import { focusSoon } from './lib/focusSoon';
 import { closeIntro, introClosed } from './lib/intro';
-import { isDetail } from './lib/route';
+import { isBuild, isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import { tripDayOf } from './lib/tripDate';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
-import { GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
+import { BuildArea, GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
+import { FIRST_ANSWERS } from './ui/build/answers';
 import PrintPlan from './ui/print/PrintPlan';
 import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
@@ -29,8 +30,6 @@ import { useShellSheet } from './ui/shell/useShellSheet';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
 const VISIBLE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
-/** Mở "Xếp lịch giúp mình" từ một danh sách điểm: màn đó chưa có ở đây, nối vào thì nút tự hiện. */
-const onBuildFrom: ((ids: string[]) => void) | undefined = undefined;
 /** Vị trí chỉ đoán được tới xã: bản đồ không có cột, không vẽ đường tới đó. */
 const ROUGH = new Set(PLACES.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
 
@@ -128,9 +127,21 @@ export default function App() {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);
 
+  // Xếp lịch giúp mình: câu trả lời và danh sách điểm chỉ nhớ trong phiên.
+  const building = isBuild(route);
+  const [answers, setAnswers] = useState(FIRST_ANSWERS);
+  const [must, setMust] = useState<string[]>([]);
+  const [preview, setPreview] = useState<Plan | null>(null);
+  const openBuild = (ids: string[] = []) => {
+    setMust(ids);
+    nav.navigate({ area: 'lich-trinh', build: true });
+  };
+
   const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
   // Ở Khám phá, lịch gợi ý chưa nhận thì cột mốc không đeo số ngày.
-  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(plan).filter((s) => !ROUGH.has(s.id));
+  // Trên màn rộng, bản đồ vẽ luôn lịch đang xem thử.
+  const drawn = (desktop && preview) || plan;
+  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(drawn).filter((s) => !ROUGH.has(s.id));
   /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
   const [allDays, setAllDays] = useState(false);
   /** Dòng lịch đã mở trang chi tiết: đóng lại thì focus về đúng dòng đó. */
@@ -141,8 +152,8 @@ export default function App() {
     setIntro(false);
   };
   useEffect(() => {
-    document.title = `${selected?.name ?? AREA_LABEL[route.area]} · Đắk Lắk`;
-  }, [route.area, selected]);
+    document.title = `${selected?.name ?? (building ? 'Xếp lịch giúp mình' : AREA_LABEL[route.area])} · Đắk Lắk`;
+  }, [route.area, selected, building]);
   // Báo "không có địa điểm" chỉ cho tới khi đi chỗ khác.
   const arrived = useRef<string | null>(null);
   useEffect(() => {
@@ -177,6 +188,20 @@ export default function App() {
   const changeFromExplore = (next: Plan, message: string) => {
     const added = PLACES.find((p) => placeAt(plan, p.id) === null && placeAt(next, p.id) !== null);
     session.change(next, message, undefined, added && `Đã thêm ${added.name} vào lịch gợi ý và lưu lại.`);
+  };
+  const closeBuild = () => {
+    nav.close();
+    focusSoon(nav.from?.startsWith('#/lich-trinh') || !nav.from ? '.plan__dau h2' : '#noi-dung', { preventScroll: true });
+  };
+  const useBuilt = (next: Plan) => {
+    const label = 'Đã thay bằng lịch mới.';
+    if (!session.change(next, label, undefined, label)) {
+      if (session.viewingShared) return;
+      if (session.trial) session.accept();
+    }
+    if (nav.from?.startsWith('#/lich-trinh')) nav.close();
+    else nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
   };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
@@ -262,7 +287,7 @@ export default function App() {
             setBrokenLink(false);
             nav.close();
           }}
-          onBuildFrom={onBuildFrom}
+          onBuildFrom={openBuild}
           onNotice={session.notify}
           selected={selected}
           level={sheet.level}
@@ -280,8 +305,22 @@ export default function App() {
           onShowOnMap={() => sheet.setLevel('thap')}
         />
       )}
-      {route.area === 'lich-trinh' && (
+      {building && (
+        <BuildArea
+          plan={plan}
+          answers={answers}
+          onAnswers={setAnswers}
+          must={must}
+          shared={!!nav.from?.startsWith('#/hop-y')}
+          liked={liked}
+          onUse={useBuilt}
+          onClose={closeBuild}
+          onPreview={setPreview}
+        />
+      )}
+      {route.area === 'lich-trinh' && !building && (
         <ItineraryArea
+          onBuild={openBuild}
           plan={plan}
           places={PLACES}
           trial={session.trial}
@@ -339,7 +378,7 @@ export default function App() {
             dots={matchPins?.dots}
             mode={mapMode}
             stops={stops}
-            activeDay={route.area === 'lich-trinh' && !allDays ? activeDay : null}
+            activeDay={route.area === 'lich-trinh' && !allDays && !building ? activeDay : null}
             selectedId={selected?.id ?? null}
             hoveredId={desktop && exploring ? hoveredId : null}
             onHover={desktop ? setHoveredId : undefined}
