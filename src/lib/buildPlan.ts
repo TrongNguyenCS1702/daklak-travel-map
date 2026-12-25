@@ -200,9 +200,20 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
 
   /** Quán không trùng món với bữa nào đã xếp. */
   const fresh = (p: Place) => p.category !== 'an-uong' || !plannedPlaces().some((q) => q.category === 'an-uong' && sameDish(p, q));
-  /** Bữa đành lặp món thì được, nhưng không thêm bữa lẩu thứ hai: thà để trống. */
   const hotpot = (p: Place) => dishOf(p).includes('lau');
+  /** Đành lặp món thì được, nhưng nồi lẩu thứ hai còn đứng sau nữa. */
   const bearable = (p: Place) => !hotpot(p) || !plannedPlaces().some(hotpot);
+  const mainDish = (p: Place) => plain(p.dishes?.[0] ?? '');
+  /**
+   * Hết quán khác, thà ăn lẩu lần nữa hơn để trống bữa: ngày chưa có lẩu, khác món đứng đầu.
+   * Trả hai lượt thử: quán còn món khác để gọi, rồi mọi quán còn lại.
+   */
+  const lastResort = (day: DayNumber, pool: Place[]) => {
+    if (idsOn(day).some((id) => hotpot(byId.get(id)!))) return [];
+    const had = new Set(plannedPlaces().filter(hotpot).map(mainDish));
+    const ok = pool.filter((p) => hotpot(p) && !had.has(mainDish(p)));
+    return [ok.filter((p) => p.dishes?.some((d) => !/^lau\b/.test(plain(d)))), ok];
+  };
 
   // ---- Điểm bắt buộc và bữa tối ----
   const placeMust = (p: Place) => {
@@ -235,7 +246,7 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
   for (const d of days) {
     if (d.half || plan.slots[slotKey(d.day, 'toi')]?.some((id) => byId.get(id)!.category === 'an-uong')) continue;
     // Chỉ lặp món khi không còn quán nào khác hợp đường và giờ.
-    if (!addBest(d.day, 'toi', dinners.filter(fresh))) addBest(d.day, 'toi', dinners.filter(bearable));
+    [dinners.filter(fresh), dinners.filter(bearable), ...lastResort(d.day, dinners)].some((pool) => addBest(d.day, 'toi', pool));
   }
   const order = (p: Place) => (p.startsAt ? 0 : isTown(p) ? 2 : 1);
   for (const p of mustPlaces.filter(todo).sort((a, b) => order(a) - order(b))) placeMust(p);
@@ -282,7 +293,12 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
     const around = eats.filter((p) => !!last && !isTown(last) && p.cluster === last.cluster);
     const restaurants = (list: Place[]) => list.filter((p) => p.category === 'an-uong');
     const pools = [restaurants(around), restaurants(eats), eats];
-    return [...pools.map((pool) => pool.filter(fresh)), ...pools.map((pool) => pool.filter(bearable))].some((pool) => addBest(d.day, 'trua', pool, nearby));
+    const tries = [
+      ...pools.map((pool) => pool.filter(fresh)),
+      ...pools.map((pool) => pool.filter(bearable)),
+      ...pools.flatMap((pool) => lastResort(d.day, pool)),
+    ];
+    return tries.some((pool) => addBest(d.day, 'trua', pool, nearby));
   };
   /** Buổi đang ít điểm chơi đứng trước, để không dồn hết vào sáng rồi bỏ trống chiều. */
   const emptiestFirst = (day: DayNumber, slots: Slot[]) => {

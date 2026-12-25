@@ -218,6 +218,51 @@ describe('buildPlan rules', () => {
     expect(got(['lak1'], ['boat-see'])).toContain('boat-see');
   });
 
+  describe('a second hotpot', () => {
+    // Bảng giờ lái giả chỉ biết cụm của `world`: phải ghi thêm, kẻo quán mới bị coi là ở phố.
+    const pot = (id: string, cluster: Cluster, dishes: string[]) => (clusterOf.set(id, cluster), spot(id, cluster, 'an-uong', { meals: ['trua'], dishes }));
+    // Hai hướng xa, mỗi hướng chỉ có quán lẩu để ăn trưa.
+    const noons = (extra: Place[]) => {
+      const ctx = fake(extra);
+      ctx.places = ctx.places.filter((p) => p.id !== 'don-trua' && p.id !== 'trua1');
+      const { plan } = buildPlan(input({ must: ['don1', 'lak1'] }), ctx);
+      return tripDays(plan).flatMap((d) => plan.slots[`${d}-trua` as '1-trua'] ?? []).sort();
+    };
+
+    it('beats an empty noon, on another day and with another main dish', () => {
+      expect(noons([pot('lau-don', 'tay-bac-buon-don', ['Lẩu gà']), pot('lau-lak', 'ho-lak', ['Lẩu cá'])])).toEqual(['lau-don', 'lau-lak']);
+    });
+
+    it('is not the same main dish again', () => {
+      expect(noons([pot('lau-don', 'tay-bac-buon-don', ['Lẩu cá']), pot('lau-lak', 'ho-lak', ['Lẩu cá'])])).toHaveLength(1);
+    });
+
+    it('is taken where there is something else to order', () => {
+      const got = noons([
+        pot('lau-don', 'tay-bac-buon-don', ['Lẩu gà']),
+        pot('lau-lak-a', 'ho-lak', ['Lẩu cá']),
+        pot('lau-lak-b', 'ho-lak', ['Lẩu ếch', 'Cơm lam']),
+      ]);
+      expect(got).toContain('lau-lak-b');
+    });
+
+    it('waits until there is no other place at all', () => {
+      const got = noons([
+        pot('lau-don', 'tay-bac-buon-don', ['Lẩu gà']),
+        pot('lau-lak', 'ho-lak', ['Lẩu cá']),
+        pot('com-lak', 'ho-lak', ['Cơm lam']),
+      ]);
+      expect(got).toEqual(['com-lak', 'lau-don']);
+    });
+
+    it('never follows a hotpot on the same day', () => {
+      const ctx = fake([pot('lau-trua', 'trung-tam', ['Lẩu gà']), spot('lau-toi', 'trung-tam', 'an-uong', { meals: ['toi'], dishes: ['Lẩu cá'] })]);
+      ctx.places = ctx.places.filter((p) => !/^(trua1|don-trua|toi\d)$/.test(p.id));
+      const { plan } = buildPlan(input(), ctx);
+      for (const d of tripDays(plan)) expect(ids(plan).length && placedIn(plan, d).filter((x) => x.id.startsWith('lau')).length, `day ${d}`).toBeLessThan(2);
+    });
+  });
+
   it('never drops a must-have silently', () => {
     const extra = [
       spot('unsure', 'trung-tam', 'buon-lang', { unverified: true }),
@@ -340,15 +385,17 @@ describe('buildPlan sends people to the places worth the trip', () => {
 
   it('never serves the same dish twice in a trip', () => {
     const key = (id: string) => (byId.get(id)!.dishes?.[0] ?? byId.get(id)!.name).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-    // Hai nồi lẩu khác tên vẫn là hai bữa lẩu.
-    const word = (id: string) =>
-      key(id).startsWith('lau ') ? 'lau' : (['bun do', 'banh uot', 'ga nuong', 'bun gio', 'e de'].find((w) => key(id).includes(w)) ?? key(id));
+    const word = (id: string) => ['bun do', 'banh uot', 'ga nuong', 'bun gio', 'e de'].find((w) => key(id).includes(w)) ?? key(id);
     for (const days of LENGTHS)
       for (const pace of PACES)
         for (const tastes of [[], ['thien-nhien'], ['an-uong']] as Taste[][]) {
           const { plan } = buildPlan(input({ days, pace, tastes }), real);
           const meals = ids(plan).filter((id) => byId.get(id)!.category === 'an-uong');
           expect(new Set(meals.map(word)).size, `${days} ${pace} ${tastes} ${meals}`).toBe(meals.length);
+          for (const d of tripDays(plan)) {
+            const pots = placedIn(plan, d).filter((x) => key(x.id).startsWith('lau '));
+            expect(pots.length, `${days} ${pace} ${tastes} day ${d}`).toBeLessThan(2);
+          }
         }
   }, 20_000);
 });
