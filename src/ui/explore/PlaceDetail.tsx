@@ -26,6 +26,7 @@ export interface PlaceDetailProps {
   onPickSlot: () => void;
   onRemove: () => void;
   onOpenCulture: (id: CultureSectionId) => void;
+  onOpenPlace?: (id: string) => void;
 }
 
 /** Ảnh vuốt ngang, mỗi ảnh một dòng ghi công. */
@@ -47,6 +48,7 @@ function Gallery({ place }: { place: Place }) {
           <figure key={ph.src}>
             <PlacePhoto place={place} photo={ph} variant="hero" onBroken={() => setBroken((b) => [...b, ph.src])} />
             <figcaption hidden={broken.includes(ph.src)}>
+              {ph.illustrative && <b>Ảnh món, không phải ảnh quán. </b>}
               Ảnh: {ph.credit},{' '}
               <a href={ph.sourceUrl} target="_blank" rel="noreferrer noopener">
                 {ph.license}

@@ -65,6 +65,7 @@ export function validatePlaces(
           if (!isStr(ph?.[k])) err(`photos[${j}] thiếu ${k}`);
         if (isStr(ph?.sourceUrl) && !isHttps(ph.sourceUrl)) err(`photos[${j}] sourceUrl phải là https`);
         if (ph?.alt !== undefined && !isStr(ph.alt)) err(`photos[${j}] alt sai`);
+        if (ph?.illustrative !== undefined && ph.illustrative !== true) err(`photos[${j}] illustrative sai`);
       });
     if (!Array.isArray(p.sources) || p.sources.length === 0 || p.sources.some((s) => !isStr(s))) err('thiếu sources');
     else if (!p.sources.every(isHttps)) err('sources phải là URL https');

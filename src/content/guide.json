@@ -26,6 +26,13 @@
         "license": "Public domain",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_coffee_beans_VOA.jpg",
         "alt": "Quả cà phê đang chín ở một rẫy tại Buôn Ma Thuột"
+      },
+      {
+        "src": "photos/topic-hai-phin.webp",
+        "credit": "Frank Fox",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_Coffee_in_Da_Lat.jpg",
+        "alt": "Hai phin cà phê đang nhỏ giọt (ảnh minh hoạ, không phải ảnh quán)"
       }
     ]
   },
@@ -2129,6 +2136,13 @@
           "license": "CC BY 2.0",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_coffee_brewing_with_metal_filter.jpg",
           "alt": "Ly cà phê phin đang nhỏ giọt (ảnh minh hoạ, không chụp tại Đắk Lắk)"
+        },
+        {
+          "src": "photos/topic-com-lam.webp",
+          "credit": "Lam Nguyen from Ho Chi Minh City, Vietnam",
+          "license": "CC BY 2.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_lam_T%C3%A2y_Nguy%C3%AAn.jpg",
+          "alt": "Cơm lam và thịt nướng Tây Nguyên (ảnh món, không phải ảnh quán)"
         }
       ]
     },
