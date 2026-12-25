@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import type { Category, Cluster, Place } from '../data/types';
+import { PLACES } from '../data/places';
+import { buildPlan, type BuildInput, type Pace, type Taste } from './buildPlan';
+import { dayWarnings, daySummary, type PlanContext } from './daySummary';
+import { driveMinutes } from './driveTime';
+import { activeSlotKeys, addCustom, applySuggested, setDays, setNote, type DayLength, type DayNumber, type Plan } from './itinerary';
+import { driveOf, mk, planOf } from './planFixtures';
+import { slotTimeline } from './timeline';
+import { tripDays } from './tripDate';
+
+const real: PlanContext = { places: PLACES, drive: driveMinutes };
+const TASTES: Taste[] = ['thien-nhien', 'buon-lang', 'an-uong', 'ca-phe'];
+const LENGTHS: DayLength[] = [2, 2.5, 3];
+const PACES: Pace[] = ['thong-tha', 'vua', 'day'];
+const input = (patch: Partial<BuildInput> = {}): BuildInput => ({ days: 2, tastes: [], pace: 'vua', must: [], ...patch });
+
+const placedIn = (plan: Plan, day: number) =>
+  activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`)).flatMap((k) => (plan.slots[k] ?? []).map((id) => ({ id, slot: k.split('-')[1] })));
+const isTown = (c: Cluster) => c === 'trung-tam' || c === 'ven-bmt';
+
+/** Những điều một người địa phương sẽ soi: không cảnh báo, không ngày trống, quán đúng bữa, mỗi ngày một hướng. */
+function check(plan: Plan, ctx: PlanContext, label: string) {
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  for (const day of tripDays(plan)) {
+    expect(dayWarnings(plan, day, ctx), `${label} day ${day}`).toEqual([]);
+    const items = placedIn(plan, day);
+    expect(items.length, `${label} day ${day} empty`).toBeGreaterThan(0);
+    const far = new Set<Cluster>();
+    for (const { id, slot } of items) {
+      const p = byId.get(id)!;
+      expect(p.unverified || p.hidden, `${label} ${id}`).toBeFalsy();
+      if (p.category === 'an-uong') expect(p.meals ? p.meals.includes(slot as 'trua') : slot !== 'sang', `${label} ${id} at ${slot}`).toBe(true);
+      if (slot === 'toi') expect(isTown(p.cluster), `${label} ${id} in the evening`).toBe(true);
+      if (!isTown(p.cluster)) far.add(p.cluster);
+    }
+    if (plan.days === 2.5 && day === 3) expect([...far], `${label} half day`).toEqual([]);
+    if (far.size > 1) expect([...far].sort(), `${label} day ${day}`).toEqual(['ho-lak', 'nam-serepok']);
+  }
+}
+
+describe('buildPlan on the real data', () => {
+  it('every length, pace and taste gives a plan without warnings or empty days', () => {
+    for (const days of LENGTHS)
+      for (const pace of PACES)
+        for (const tastes of [...TASTES.map((t) => [t]), TASTES, []])
+          for (const startDate of [undefined, '2027-01-18']) {
+            const { plan, left } = buildPlan(input({ days, pace, tastes, startDate }), real);
+            expect(left).toEqual([]);
+            expect(plan.days).toBe(days);
+            check(plan, real, `${days}/${pace}/${tastes.join('+')}/${startDate}`);
+          }
+  }, 30_000);
+
+  it('every visible place asked for alone is placed or explained', () => {
+    for (const p of PLACES.filter((x) => !x.hidden)) {
+      const { plan, left } = buildPlan(input({ days: 3, must: [p.id] }), real);
+      const placed = tripDays(plan).some((d) => placedIn(plan, d).some((x) => x.id === p.id));
+      expect(placed !== left.some((l) => l.id === p.id), p.id).toBe(true);
+      if (placed) for (const d of tripDays(plan)) expect(dayWarnings(plan, d, real), p.id).toEqual([]);
+    }
+  }, 30_000);
+});
+
+// Thế giới dựng tay: phố 5 phút, mỗi hướng xa cách phố 50, hồ Lắk và thác cách nhau 40.
+const spot = (id: string, cluster: Cluster, category: Category = 'buon-lang', patch: Partial<Place> = {}) =>
+  mk(id, { cluster, category, tier: 'goi-y', ...patch });
+const world: Place[] = [
+  ...[1, 2, 3, 4, 5, 6].map((i) => spot(`t${i}`, 'trung-tam')),
+  ...[1, 2, 3, 4].map((i) => spot(`ca${i}`, 'trung-tam', 'ca-phe')),
+  ...[1, 2, 3, 4].map((i) => spot(`toi${i}`, 'trung-tam', 'an-uong', { meals: ['toi'] })),
+  spot('trua1', 'trung-tam', 'an-uong', { meals: ['trua'] }),
+  spot('don1', 'tay-bac-buon-don'), spot('don2', 'tay-bac-buon-don'),
+  spot('tour', 'tay-bac-buon-don', 'thien-nhien', { durationMin: 180, startsAt: '08:00', bestSlot: 'sang' }),
+  spot('don-trua', 'tay-bac-buon-don', 'an-uong', { meals: ['trua'] }),
+  spot('lak1', 'ho-lak'), spot('lak2', 'ho-lak'), spot('thac1', 'nam-serepok'), spot('thac2', 'nam-serepok'),
+];
+const clusterOf = new Map(world.map((p) => [p.id, p.cluster]));
+const minutes = (a: string, b: string) => {
+  if (a === b) return 0;
+  const [x, y] = [a, b].map((id) => clusterOf.get(id) ?? 'trung-tam');
+  if (x === y) return x === 'trung-tam' ? 5 : 10;
+  if (x === 'trung-tam' || y === 'trung-tam') return 50;
+  if ([x, y].sort().join() === 'ho-lak,nam-serepok') return 40;
+  return 90;
+};
+const fake = (extra: Place[] = [], liked: string[] = []): PlanContext => ({ places: [...world, ...extra], drive: minutes, liked: new Set(liked) });
+const ids = (plan: Plan) => tripDays(plan).flatMap((d) => placedIn(plan, d).map((x) => x.id));
+
+describe('buildPlan rules', () => {
+  it('counts sights by pace, not meals', () => {
+    for (const [pace, n] of [['thong-tha', 2], ['vua', 3], ['day', 5]] as const) {
+      const ctx = fake();
+      const { plan } = buildPlan(input({ pace }), ctx);
+      check(plan, ctx, pace);
+      for (const d of tripDays(plan)) {
+        const sights = placedIn(plan, d).filter((x) => ctx.places.find((p) => p.id === x.id)!.category !== 'an-uong').length;
+        expect(sights).toBeLessThanOrEqual(n);
+        // Tour 3 tiếng chiếm cả buổi sáng nên ngày có tour không nhét đủ 5 điểm.
+        const tour = placedIn(plan, d).some((x) => x.id === 'tour');
+        if (pace === 'day') expect(sights).toBeGreaterThanOrEqual(tour ? 3 : 4);
+        else expect(sights).toBe(n);
+      }
+    }
+  });
+
+  it('leaves early enough for a tour with a fixed start', () => {
+    const { plan } = buildPlan(input({ tastes: ['thien-nhien'] }), fake());
+    const day = tripDays(plan).find((d) => placedIn(plan, d).some((x) => x.id === 'tour'))!;
+    expect(plan.dayStart?.[day]).toBe(480 - 50);
+    expect(slotTimeline(plan, `${day}-sang` as '1-sang', world, minutes)[0]).toMatchObject({ id: 'tour', startMin: 480 });
+  });
+
+  it('eats on the way, and leaves noon empty rather than drive far for lunch', () => {
+    const noon = (ctx: PlanContext, must = ['don1', 'don2']) => {
+      const { plan } = buildPlan(input({ must }), ctx);
+      const day = tripDays(plan).find((d) => placedIn(plan, d).some((x) => x.id === 'don1'))!;
+      return plan.slots[`${day}-trua` as '1-trua'];
+    };
+    expect(noon(fake())).toEqual(['don-trua']);
+    // Chỉ còn quán trong phố: cả ngày đi Buôn Đôn thì không vòng 100 phút về ăn trưa.
+    const far = fake();
+    far.places = far.places.filter((p) => p.id !== 'don-trua');
+    expect(noon(far, ['tour', 'don1', 'don2'])).toEqual([]);
+  });
+
+  it('puts hearted places first', () => {
+    const ctx = fake([spot('z-liked', 'trung-tam', 'buon-lang', { tier: 'them' })], ['z-liked']);
+    expect(ids(buildPlan(input({ pace: 'thong-tha' }), ctx).plan)).toContain('z-liked');
+  });
+
+  it('keeps one café per half day unless coffee is asked for', () => {
+    const cafes = (tastes: Taste[]) => {
+      const { plan } = buildPlan(input({ pace: 'day', tastes }), fake());
+      return tripDays(plan).map((d) => placedIn(plan, d).filter((x) => x.id.startsWith('ca')).length);
+    };
+    for (const n of cafes([])) expect(n).toBeLessThanOrEqual(2);
+    expect(Math.max(...cafes(['ca-phe']))).toBeGreaterThan(2);
+  });
+
+  it('says when the chosen tastes cannot fill the trip', () => {
+    expect(buildPlan(input({ tastes: ['ca-phe'], pace: 'day', days: 3 }), fake()).short).toBe(true);
+    const full = buildPlan(input(), fake());
+    expect([full.short, full.sights]).toEqual([false, 6]);
+  });
+
+  it('never leaves a day with nothing before the evening', () => {
+    for (const days of [2.5, 3] as const) {
+      // Quán cà phê tối không được tính thay cho ban ngày.
+      const late = [1, 2, 3].map((i) => spot(`z-toi${i}`, 'trung-tam', 'ca-phe', { bestSlot: 'toi' }));
+      const { plan } = buildPlan(input({ days, pace: 'day', tastes: ['ca-phe', 'an-uong'] }), fake(late));
+      for (const d of tripDays(plan)) {
+        const daytime = placedIn(plan, d).filter((x) => x.slot === 'sang' || x.slot === 'chieu');
+        expect(daytime.length, `${days} day ${d}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('takes the nearer of two directions that are worth the same', () => {
+    const ctx = fake();
+    ctx.drive = (a, b) => (a !== b && [a, b].includes('bmt') && /^thac/.test(a === 'bmt' ? b : a) ? 35 : minutes(a, b));
+    const { plan } = buildPlan(input({ days: 2.5, pace: 'thong-tha' }), ctx);
+    expect(ids(plan).some((id) => id.startsWith('thac'))).toBe(true);
+    expect(ids(plan).some((id) => id.startsWith('lak'))).toBe(false);
+  });
+
+  it('places must-haves, joining the lake and the waterfalls when days are short', () => {
+    const { plan, left } = buildPlan(input({ must: ['don1', 'lak1', 'thac1'] }), fake());
+    expect(left).toEqual([]);
+    expect(ids(plan)).toEqual(expect.arrayContaining(['don1', 'lak1', 'thac1']));
+    check(plan, fake(), 'loop');
+  });
+
+  it('never drops a must-have silently', () => {
+    const extra = [
+      spot('unsure', 'trung-tam', 'buon-lang', { unverified: true }),
+      spot('shut', 'trung-tam', 'buon-lang', { open: [{ days: [0], from: '08:00', to: '17:00' }] }),
+      spot('long', 'trung-tam', 'thien-nhien', { durationMin: 600 }),
+      spot('peak', 'xa', 'thien-nhien'),
+    ];
+    const ctx = fake(extra);
+    ctx.drive = (a, b) => (a !== b && (a === 'peak' || b === 'peak') ? 150 : minutes(a, b));
+    // 2027-01-18 là thứ Hai: ngày 1, 2 không có Chủ nhật.
+    const { left, plan } = buildPlan(input({ startDate: '2027-01-18', must: ['unsure', 'shut', 'long', 'peak', 'gone', 'unsure'] }), ctx);
+    expect(left).toEqual([
+      { id: 'unsure', why: 'chua-chac' },
+      { id: 'shut', why: 'dong-cua' },
+      { id: 'long', why: 'het-gio' },
+      { id: 'peak', why: 'qua-xa' },
+      { id: 'gone', why: 'chua-chac' },
+    ]);
+    expect(ids(plan)).not.toContain('unsure');
+  });
+
+  it('is deterministic and does not change its input', () => {
+    const ctx = fake([], ['lak1']);
+    const q = input({ days: 3, must: ['t2'], dayStart: { 2: 420 } });
+    const copy = structuredClone([q, ctx.places]);
+    expect(buildPlan(q, ctx)).toEqual(buildPlan(q, ctx));
+    expect([q, ctx.places]).toEqual(copy);
+    expect(buildPlan(q, ctx).plan.dayStart?.[2]).toBe(420);
+  });
+
+  it('can replace the current plan through applySuggested, keeping own items and notes', () => {
+    const ctx = fake();
+    let current = setNote(planOf({ '1-sang': ['t6'] }, 2, { people: 3 }), 't1', 'nhớ mang nón');
+    current = addCustom(current, '1-toi', { title: 'Gọi về nhà', durationMin: 10 });
+    const built = buildPlan(input({ days: 3 }), ctx).plan;
+    const next = applySuggested(setDays(current, built.days), built, ctx.places, ctx.drive);
+    for (const k of activeSlotKeys(3)) expect(next.slots[k]!.filter((id) => !id.startsWith('c_'))).toEqual(built.slots[k]);
+    expect([next.people, next.notes.t1, next.custom.c_1?.title]).toEqual([3, 'nhớ mang nón', 'Gọi về nhà']);
+  });
+
+  it('is quick enough to rebuild on every tap with 80 places', () => {
+    const many: Place[] = Array.from({ length: 80 }, (_, i) => {
+      const base = world[i % world.length];
+      return { ...base, id: `${base.id}-${i}`, startsAt: undefined, durationMin: 45 + (i % 4) * 15 };
+    });
+    const cluster = new Map(many.map((p) => [p.id, p.cluster]));
+    const ctx: PlanContext = {
+      places: many,
+      drive: (a, b) => (a === b ? 0 : cluster.get(a) === cluster.get(b) ? 10 : 45),
+    };
+    buildPlan(input({ days: 3, pace: 'day' }), ctx);
+    const start = performance.now();
+    const { plan } = buildPlan(input({ days: 3, pace: 'day' }), ctx);
+    expect(performance.now() - start).toBeLessThan(600);
+    expect(daySummary(plan, 1 as DayNumber, ctx).driveMin).toBeGreaterThan(0);
+  });
+});

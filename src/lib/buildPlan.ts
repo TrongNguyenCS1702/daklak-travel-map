@@ -1,0 +1,277 @@
+/**
+ * Xếp lịch giúp mình: ba câu trả lời thành một lịch trọn vẹn, không sinh cảnh báo nào.
+ *
+ * Thứ tự làm: chọn hướng đi cho từng ngày (`buildDays.ts`), đặt bữa tối trong phố trước
+ * (để đường về không bị tính vào buổi sáng), đặt điểm bắt buộc, rồi lấp từng ngày bằng `ideasForSlot`:
+ * điểm ở hướng xa trước, bữa trưa hợp đường, điểm trong phố sau, cuối cùng `reorderDay`.
+ */
+import { BMT_ORIGIN, SLOTS, type Place, type Slot } from '../data/types';
+import { chooseDays, isTown, type DayPlan } from './buildDays';
+import { addsProblem, dayHealth, dayKeys, sunsetOf, type PlanContext } from './daySummary';
+import { emptyPlan, movePlace, placeAt, type DayLength, type DayNumber, type Plan, type SlotKey } from './itinerary';
+import { servesMeal } from './meals';
+import { openAt, openDuring } from './openHours';
+import { reorderDay } from './optimize';
+import { ideasForSlot, insertIdea, type FillIdea } from './suggest';
+import { slotTimeline } from './timeline';
+import { parseDate, tripDays } from './tripDate';
+
+export type Taste = 'thien-nhien' | 'buon-lang' | 'an-uong' | 'ca-phe';
+export type Pace = 'thong-tha' | 'vua' | 'day';
+export interface BuildInput { days: DayLength; tastes: Taste[]; pace: Pace; must: string[]; startDate?: string; dayStart?: Plan['dayStart'] }
+export type LeftWhy = 'het-gio' | 'dong-cua' | 'qua-xa' | 'chua-chac';
+export interface BuildResult {
+  plan: Plan;
+  /** Điểm bắt buộc không xếp được. */
+  left: { id: string; why: LeftWhy }[];
+  /** Số điểm chơi đã xếp (không tính quán ăn, chỗ ngủ). */
+  sights: number;
+  /** Còn ngày chưa đủ điểm theo nhịp đã chọn. */
+  short: boolean;
+}
+
+/** Số điểm chơi một ngày trọn; nửa ngày cuối được một nửa, làm tròn lên. */
+const PACE: Record<Pace, number> = { 'thong-tha': 2, vua: 3, day: 5 };
+/** Đi vòng quá mức này để ăn thì thà để trống, người đi tự tìm dọc đường. */
+const MAX_MEAL_DETOUR = 25;
+/** Chơi ở thiên nhiên, buôn làng không kéo quá sau giờ mặt trời lặn chừng này. */
+const AFTER_SUNSET = 15;
+const isSightKind = (p: Place) => p.category !== 'an-uong' && p.category !== 'luu-tru';
+const slotKey = (day: DayNumber, slot: Slot) => `${day}-${slot}` as SlotKey;
+
+/** Các buổi hợp với một điểm, buổi hợp nhất đứng đầu. */
+function slotsFor(p: Place): Slot[] {
+  const list = ((): Slot[] => {
+    if (p.startsAt) return ['sang'];
+    if (p.category === 'luu-tru') return ['toi'];
+    // Quán chưa ghi bữa thì chỉ xếp vào trưa, tối, hoặc đúng buổi hợp nhất của nó.
+    if (p.category === 'an-uong') return SLOTS.filter((s) => servesMeal(p, s) && (p.meals || s === 'trua' || s === 'toi' || s === p.bestSlot));
+    if (p.bestSlot === 'toi') return ['toi'];
+    if (p.category !== 'ca-phe') return ['sang', 'chieu'];
+    return SLOTS.filter((s) => s === 'sang' || s === 'chieu' || servesMeal(p, s));
+  })();
+  return [...list].sort((a, b) => Number(b === p.bestSlot) - Number(a === p.bestSlot));
+}
+
+/** Chưa chọn ngày đi: không xếp vào giờ mà có ngày mở cửa nhưng lúc đó đã đóng. */
+function openEveryDay(p: Place, from: number, to: number): boolean {
+  return [0, 1, 2, 3, 4, 5, 6].every((day) => {
+    const at = openAt(p, day, from);
+    return (at.state === 'dong' && at.closedAllDay) || openDuring(p, day, from, to) !== false;
+  });
+}
+
+export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const liked = (p: Place) => ctx.liked?.has(p.id) ?? false;
+  const chosen = new Set(input.tastes);
+  const wants = (t: Taste) => chosen.size === 0 || chosen.has(t);
+  // Chỉ thích ăn uống: xen giữa các bữa là cà phê và quà chiều.
+  const foodOnly = !wants('thien-nhien') && !wants('buon-lang') && !wants('ca-phe');
+  const cafeCap = chosen.has('ca-phe') && chosen.size < 4 ? 2 : 1;
+  const wanted = (p: Place) => isSightKind(p) && (foodOnly ? p.category === 'ca-phe' : wants(p.category as Taste));
+  const usable = ctx.places.filter(
+    (p) => !p.hidden && !p.unverified && p.tier !== 'lan-sau' && p.coordPrecision !== 'xa' && p.category !== 'luu-tru',
+  );
+
+  let plan: Plan = emptyPlan(input.days);
+  if (parseDate(input.startDate)) plan.startDate = input.startDate;
+  if (input.dayStart && Object.keys(input.dayStart).length) plan.dayStart = { ...input.dayStart };
+
+  const placed = (id: string) => placeAt(plan, id) !== null;
+  const plannedPlaces = () => ctx.places.filter((p) => placed(p.id));
+
+  /** Thiên nhiên, buôn làng không rơi vào lúc trời tối; chưa chọn ngày thì tránh cả giờ có ngày đóng cửa. */
+  const fine = (next: Plan, day: DayNumber): boolean =>
+    dayKeys(next, day).every((key) =>
+      slotTimeline(next, key, ctx.places, ctx.drive).every((t) => {
+        const p = byId.get(t.id);
+        if (!p) return true;
+        if (!next.startDate && !openEveryDay(p, t.startMin, t.leaveMin)) return false;
+        const daylight = (p.category === 'thien-nhien' || p.category === 'buon-lang') && p.bestSlot !== 'toi';
+        return !daylight || t.leaveMin <= sunsetOf(next, day, p.lngLat) + AFTER_SUNSET;
+      }),
+    );
+
+  /** Gợi ý đầu tiên hợp lệ cho một buổi, trong số `pool`. */
+  const addBest = (day: DayNumber, slot: Slot, pool: Place[], accept: (idea: FillIdea) => boolean = () => true): boolean => {
+    const here = pool.filter((p) => !placed(p.id) && slotsFor(p).includes(slot));
+    if (!here.length) return false;
+    const ideas = ideasForSlot(plan, slotKey(day, slot), { ...ctx, places: [...plannedPlaces(), ...here] }, { limit: 8 });
+    for (const idea of ideas) {
+      if (!accept(idea)) continue;
+      const next = insertIdea(plan, idea);
+      if (!fine(next, day)) continue;
+      plan = next;
+      return true;
+    }
+    return false;
+  };
+
+  /** Đặt đúng điểm này vào một buổi, ở vị trí ít lái nhất mà không sinh cảnh báo. */
+  const tryPlace = (day: DayNumber, slot: Slot, p: Place): { plan: Plan | null; closed: boolean } => {
+    const before = dayHealth(plan, day, ctx);
+    const key = slotKey(day, slot);
+    const length = plan.slots[key]?.length ?? 0;
+    let best: { plan: Plan; drive: number } | null = null;
+    let closed = true;
+    for (let index = 0; index <= length; index++) {
+      const next = movePlace(plan, p.id, key, index);
+      const after = dayHealth(next, day, ctx);
+      if (!after.closed.has(p.id)) closed = false;
+      if (addsProblem(before, after) || !fine(next, day)) continue;
+      if (!best || after.drive < best.drive) best = { plan: next, drive: after.drive };
+    }
+    return { plan: best?.plan ?? null, closed };
+  };
+
+  /** Điểm có giờ tour: lùi giờ xuất phát vừa đủ để kịp, trừ khi người dùng đã tự đặt giờ. */
+  const place = (day: DayNumber, slot: Slot, p: Place): { done: boolean; closed: boolean } => {
+    const before = plan;
+    if (p.startsAt && slot === 'sang' && input.dayStart?.[day] === undefined && !plan.slots[slotKey(day, 'sang')]?.length) {
+      const [h, m] = p.startsAt.split(':').map(Number);
+      const leave = h * 60 + m - ctx.drive(BMT_ORIGIN.id, p.id);
+      if (leave >= 300 && leave < (plan.dayStart?.[day] ?? 450)) plan = { ...plan, dayStart: { ...plan.dayStart, [day]: leave } };
+    }
+    const r = tryPlace(day, slot, p);
+    plan = r.plan ?? before;
+    return { done: !!r.plan, closed: r.closed };
+  };
+
+  // ---- Hướng đi từng ngày ----
+  const must = [...new Set(input.must)];
+  const reasons = new Map<string, LeftWhy>();
+  const mustPlaces = must.flatMap((id) => {
+    const p = byId.get(id);
+    if (p && !p.hidden && !p.unverified) return [p];
+    reasons.set(id, 'chua-chac');
+    return [];
+  });
+
+  const value = (p: Place) => (liked(p) ? 100 : 0) + (p.tier === 'goi-y' ? 30 : 15);
+  const days = chooseDays({
+    length: input.days,
+    townQuota: PACE[input.pace],
+    sights: usable.filter((p) => wanted(p) && p.durationMin <= 240),
+    must: mustPlaces,
+    value,
+    liked,
+    fromTown: (id) => ctx.drive(BMT_ORIGIN.id, id),
+  });
+
+  const allowed = (d: DayPlan, slot: Slot, p: Place) => isTown(p) || (slot !== 'toi' && d.far.includes(p.cluster));
+
+  const idsOn = (day: DayNumber) => dayKeys(plan, day).flatMap((k) => plan.slots[k] ?? []);
+  const sightCount = (day: DayNumber) => idsOn(day).filter((id) => isSightKind(byId.get(id)!)).length;
+  const cafesIn = (day: DayNumber, slot: Slot) =>
+    (slot === 'sang' || slot === 'trua' ? (['sang', 'trua'] as const) : (['chieu', 'toi'] as const))
+      .flatMap((s) => plan.slots[slotKey(day, s)] ?? [])
+      .filter((id) => byId.get(id)!.category === 'ca-phe').length;
+
+  // ---- Điểm bắt buộc và bữa tối ----
+  const placeMust = (p: Place) => {
+    const candidates = days
+      .filter((d) => isTown(p) || d.far.includes(p.cluster))
+      // Điểm trong phố ưu tiên ngày ở phố; trong số bằng nhau, ngày đang ít điểm hơn.
+      .sort((a, b) => (isTown(p) ? a.far.length - b.far.length : 0) || sightCount(a.day) - sightCount(b.day) || a.day - b.day);
+    let tried = 0;
+    let allClosed = true;
+    for (const d of candidates) {
+      for (const slot of slotsFor(p)) {
+        if (!dayKeys(plan, d.day).includes(slotKey(d.day, slot)) || !allowed(d, slot, p)) continue;
+        const r = place(d.day, slot, p);
+        if (r.done) return;
+        tried++;
+        allClosed &&= r.closed;
+      }
+    }
+    const tooFar = !candidates.length || ctx.drive(BMT_ORIGIN.id, p.id) * 2 >= 240;
+    reasons.set(p.id, tried && allClosed ? 'dong-cua' : tooFar ? 'qua-xa' : 'het-gio');
+  };
+
+  const todo = (p: Place) => !placed(p.id) && !reasons.has(p.id);
+  for (const p of mustPlaces.filter((x) => slotsFor(x).join() === 'toi')) placeMust(p);
+  // Quán bắt buộc hợp buổi tối nhất thì chính nó là bữa tối.
+  for (const p of mustPlaces.filter((x) => x.category === 'an-uong' && slotsFor(x)[0] === 'toi' && todo(x))) placeMust(p);
+  const dinners = usable.filter((p) => p.category === 'an-uong' && isTown(p) && !must.includes(p.id));
+  for (const d of days) {
+    if (d.half || plan.slots[slotKey(d.day, 'toi')]?.some((id) => byId.get(id)!.category === 'an-uong')) continue;
+    addBest(d.day, 'toi', dinners);
+  }
+  const order = (p: Place) => (p.startsAt ? 0 : isTown(p) ? 2 : 1);
+  for (const p of mustPlaces.filter(todo).sort((a, b) => order(a) - order(b))) placeMust(p);
+
+  // ---- Lấp từng ngày ----
+  const target = (d: DayPlan) => (d.half ? Math.ceil(PACE[input.pace] / 2) : PACE[input.pace]);
+  const snack = (p: Place, slot: Slot) => foodOnly && slot === 'chieu' && p.category === 'an-uong' && !!p.meals && servesMeal(p, slot);
+  const sightPool = (d: DayPlan, slot: Slot, extra: (p: Place) => boolean) =>
+    usable.filter(
+      (p) =>
+        (wanted(p) || snack(p, slot)) &&
+        allowed(d, slot, p) &&
+        extra(p) &&
+        (p.category !== 'ca-phe' || cafesIn(d.day, slot) < cafeCap),
+    );
+  const addSight = (d: DayPlan, slot: Slot, extra: (p: Place) => boolean = () => true) =>
+    sightCount(d.day) < target(d) && addBest(d.day, slot, sightPool(d, slot, extra));
+  /** Sáng, chiều lần lượt mỗi buổi một điểm cho tới khi đủ hoặc không thêm được. */
+  const rounds = (d: DayPlan, extra: (slot: Slot) => (p: Place) => boolean) => {
+    const slots: Slot[] = d.half ? ['sang'] : ['sang', 'chieu'];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const slot of slots) added = addSight(d, slot, extra(slot)) || added;
+    }
+  };
+
+  const inDaytime = (day: DayNumber) =>
+    (['sang', 'chieu'] as const).some((s) => plan.slots[slotKey(day, s)]?.some((id) => isSightKind(byId.get(id)!)));
+  // Mỗi ngày ở phố giữ sẵn một điểm ban ngày, để ngày trước không lấy hết điểm của ngày sau.
+  for (const d of days.filter((x) => !x.far.length && !inDaytime(x.day))) {
+    if (!addSight(d, 'sang') && !d.half) addSight(d, 'chieu');
+  }
+
+  for (const d of days) {
+    const farOnly = (p: Place) => d.far.includes(p.cluster);
+    // Ngày đi xa: buổi sáng không ghé phố, để khỏi vòng đi vòng lại.
+    const onWay = (slot: Slot) => (slot === 'sang' && d.far.length ? farOnly : () => true);
+    if (d.far.length) {
+      const tours = sightPool(d, 'sang', (p) => farOnly(p) && !!p.startsAt && !placed(p.id));
+      for (const p of tours.sort((a, b) => value(b) - value(a) || a.id.localeCompare(b.id))) {
+        if (sightCount(d.day) >= target(d) || place(d.day, 'sang', p).done) break;
+      }
+      rounds(d, () => farOnly);
+    }
+    rounds(d, onWay);
+
+    if (!plan.slots[slotKey(d.day, 'trua')]?.length) {
+      const eats = usable.filter(
+        (p) => allowed(d, 'trua', p) && servesMeal(p, 'trua') && (p.category === 'an-uong' || wants('ca-phe')),
+      );
+      const nearby = (idea: FillIdea) => idea.addedDriveMin <= MAX_MEAL_DETOUR;
+      // Ưu tiên quán ngay vùng vừa chơi buổi sáng, rồi quán khác; không có quán nào hợp đường mới tới cà phê.
+      const last = byId.get(plan.slots[slotKey(d.day, 'sang')]?.at(-1) ?? '');
+      const around = eats.filter((p) => !!last && !isTown(last) && p.cluster === last.cluster);
+      const restaurants = (list: Place[]) => list.filter((p) => p.category === 'an-uong');
+      [restaurants(around), restaurants(eats), eats].some((pool) => addBest(d.day, 'trua', pool, nearby));
+      rounds(d, onWay);
+    }
+    if (!d.half) addSight(d, 'toi');
+
+    // Loại đã chọn không còn gì cho ban ngày: thà có một điểm khác loại còn hơn để trống tới tối.
+    if (!inDaytime(d.day)) {
+      const any = usable.filter((p) => isSightKind(p) && isTown(p));
+      if (!addBest(d.day, 'sang', any)) addBest(d.day, 'chieu', any);
+    }
+
+    const shorter = reorderDay(plan, d.day, ctx);
+    if (shorter && fine(shorter.plan, d.day)) plan = shorter.plan;
+  }
+
+  return {
+    plan,
+    left: must.flatMap((id) => (reasons.has(id) ? [{ id, why: reasons.get(id)! }] : [])),
+    sights: days.reduce((s, d) => s + sightCount(d.day), 0),
+    short: tripDays(plan).some((day) => sightCount(day) < target(days[day - 1])),
+  };
+}

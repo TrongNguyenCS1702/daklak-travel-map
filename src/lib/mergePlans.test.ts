@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { addCustom, setNote } from './itinerary';
+import { mergePlan, planDiff } from './mergePlans';
+import type { PlanContext } from './daySummary';
+import { driveOf, mk, planOf } from './planFixtures';
+
+const places = ['a', 'b', 'c', 'd', 'e'].map((id) => mk(id)).concat(mk('big', { durationMin: 220 }));
+const ctx: PlanContext = { places, drive: driveOf({}) };
+const mine = planOf({ '1-sang': ['a', 'b'], '1-chieu': ['c'] });
+const theirs = planOf({ '1-sang': ['b', 'a'], '2-sang': ['c'], '1-chieu': ['d'] });
+
+describe('planDiff', () => {
+  it('lists added, removed and moved places, not a change of order', () => {
+    expect(planDiff(mine, theirs)).toEqual([
+      { kind: 'them', id: 'd', from: null, to: '1-chieu' },
+      { kind: 'doi', id: 'c', from: '1-chieu', to: '2-sang' },
+    ]);
+    expect(planDiff(mine, planOf({ '1-sang': ['a'], '1-chieu': ['c'] }))).toEqual([{ kind: 'bo', id: 'b', from: '1-sang', to: null }]);
+    expect(planDiff(mine, mine)).toEqual([]);
+  });
+
+  it('measures against my trip length: their later days count as unscheduled', () => {
+    const long = planOf({ '1-sang': ['a', 'b'], '3-sang': ['c', 'e'] }, 3);
+    expect(planDiff(mine, long)).toEqual([
+      { kind: 'them', id: 'e', from: null, to: null },
+      { kind: 'doi', id: 'c', from: '1-chieu', to: null },
+    ]);
+    expect(mergePlan(mine, long, new Set(['c', 'e']), ctx).unscheduled).toEqual(['e', 'c']);
+  });
+
+  it('matches custom items by what they are, and renames theirs when the id is taken', () => {
+    const m = addCustom(mine, '1-trua', { title: 'Trả phòng', durationMin: 30 });
+    const t = addCustom(addCustom(mine, '1-trua', { title: 'Ăn trưa', durationMin: 60 }), '2-sang', { title: 'Trả phòng', durationMin: 30 });
+    expect(planDiff(m, t)).toEqual([
+      { kind: 'them', id: 'c_2', from: null, to: '1-trua', title: 'Ăn trưa' },
+      { kind: 'doi', id: 'c_1', from: '1-trua', to: '2-sang', title: 'Trả phòng' },
+    ]);
+    const merged = mergePlan(m, t, new Set(['c_2']), ctx);
+    expect(merged.custom.c_2).toEqual({ title: 'Ăn trưa', durationMin: 60 });
+    expect(merged.slots['1-trua']).toEqual(['c_1', 'c_2']);
+  });
+});
+
+describe('mergePlan', () => {
+  it('applies only the ticked lines, keeping their order inside a slot', () => {
+    expect(mergePlan(mine, theirs, new Set(['d']), ctx).slots['1-chieu']).toEqual(['c', 'd']);
+    const all = mergePlan(mine, theirs, new Set(['c', 'd']), ctx);
+    expect([all.slots['1-chieu'], all.slots['2-sang']]).toEqual([['d'], ['c']]);
+    expect(mergePlan(mine, planOf({ '1-sang': ['d', 'a', 'b'] }), new Set(['d']), ctx).slots['1-sang']).toEqual(['d', 'a', 'b']);
+    expect(mergePlan(mine, planOf({ '1-sang': ['a'] }), new Set(['b', 'c']), ctx).slots['1-sang']).toEqual(['a']);
+    expect(mergePlan(mine, theirs, new Set(), ctx).slots).toEqual(mine.slots);
+  });
+
+  it('sends what does not fit to unscheduled', () => {
+    const t = planOf({ '1-sang': ['a', 'b', 'big'], '1-chieu': ['c'] });
+    const merged = mergePlan(mine, t, new Set(['big']), ctx);
+    expect([merged.slots['1-sang'], merged.unscheduled]).toEqual([['a', 'b'], ['big']]);
+  });
+
+  it('keeps my notes, takes theirs where I have none, and changes neither input', () => {
+    const m = setNote(mine, 'a', 'của mình');
+    const t = setNote(setNote(setNote(theirs, 'a', 'của bạn'), 'd', 'mang áo'), 'e', 'không có trong lịch');
+    const copies = [structuredClone(m), structuredClone(t)];
+    expect(mergePlan(m, t, new Set(['d']), ctx).notes).toEqual({ a: 'của mình', d: 'mang áo' });
+    expect([m, t]).toEqual(copies);
+  });
+});
