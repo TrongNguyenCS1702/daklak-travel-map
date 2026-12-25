@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addCustom } from './itinerary';
-import { markDone, readTodayLog, todayState, unmarkDone, type TodayState } from './today';
+import { arrived, departFor, markDone, previewState, readTodayLog, todayNow, todayState, unmarkDone, type TodayState } from './today';
 import type { PlanContext } from './daySummary';
 import { driveOf, mk, planOf } from './planFixtures';
 
@@ -32,7 +32,7 @@ describe('todayState: which phase', () => {
     const night = going(todayState(late, { date: '2027-01-17', min: 30 }, [], ctx));
     expect([night.day, night.currentIndex]).toEqual([1, 0]);
     expect(going(todayState(plan, { date: '2027-01-17', min: 30 }, [], ctx)).day).toBe(2);
-    expect(going(todayState(late, { date: '2027-01-17', min: 200 }, [], ctx)).day).toBe(2);
+    expect(going(todayState(late, { date: '2027-01-17', min: 250 }, [], ctx)).day).toBe(2);
     const last = planOf({ '2-toi': ['x'] }, 2, { startDate: '2027-01-16' });
     expect(going(todayState(last, { date: '2027-01-18', min: 30 }, [], ctx)).day).toBe(2);
   });
@@ -144,5 +144,78 @@ describe('todayState: on the road', () => {
     const copy = structuredClone(plan);
     at(570, ['a']);
     expect(plan).toEqual(copy);
+  });
+});
+
+describe('after midnight', () => {
+  // Ngày 1 kéo tới hơn 23:00: a 21:40, b sau đó, mỗi chặng 20 phút.
+  const late = planOf({ '1-toi': ['x', 'a', 'b'] }, 2, { startDate: '2027-01-16' });
+  const prev = '2027-01-16';
+  const night = (min: number, raw: unknown) => todayNow(late, { date: '2027-01-17', min }, raw, ctx);
+
+  it('a stop marked done at 0:10 does not put me at the next one already', () => {
+    const log = markDone({ date: prev, done: ['x'] }, 'a', 10);
+    const s = going(todayState(late, { date: '2027-01-17', min: 10 }, log.done, ctx, log.leftAt));
+    expect([s.day, s.currentIndex, s.nextIndex, s.nowMin, s.onRoadEta]).toEqual([1, null, 2, 1450, 1470]);
+  });
+
+  it('keeps the previous day until 4:00 while its last stop is not done, and reads that day of the log', () => {
+    const saved = JSON.stringify({ date: prev, done: ['x'], leftAt: 1430 });
+    const a = night(239, saved);
+    expect([going(a.state).day, a.log.date, a.log.done]).toEqual([1, prev, ['x']]);
+    expect([going(night(240, saved).state).day, night(240, saved).log.date]).toEqual([2, '2027-01-17']);
+  });
+
+  it('an ordinary day that was started and not finished stays too, an untouched one does not', () => {
+    const at30 = (raw: unknown) => going(todayNow(plan, { date: '2027-01-17', min: 30 }, raw, ctx).state).day;
+    expect(at30({ date: prev, done: ['a'], leftAt: 1400 })).toBe(1);
+    expect(at30(null)).toBe(2);
+    expect(at30({ date: prev, done: ['a', 'b', 'm', 'c'] })).toBe(2);
+  });
+
+  it('moves on once the last stop is done or the new day has its own log', () => {
+    expect(going(night(30, { date: prev, done: ['x', 'a', 'b'] }).state).day).toBe(2);
+    expect(going(night(30, { date: '2027-01-17', done: [] }).state).day).toBe(2);
+  });
+
+  it('hands back an empty log of today outside the night window', () => {
+    const r = todayNow(plan, { date: '2027-01-16', min: 600 }, '{', ctx);
+    expect(r.log).toEqual({ date: '2027-01-16', done: [] });
+  });
+});
+
+describe('leaving and arriving', () => {
+  const day = '2027-01-16';
+  const empty = { date: day, done: [] };
+  const view = (min: number, log: { done: string[]; leftAt?: number }) => at(min, log.done, plan, ctx, log.leftAt);
+
+  it('pressing directions at a stop marks it done and puts me on the road until the drive is over', () => {
+    const log = departFor(empty, view(500, empty), 500);
+    expect(log).toEqual({ date: day, done: ['a'], leftAt: 500 });
+    const road = view(505, log);
+    expect([road.currentIndex, road.nextIndex, road.onRoadEta]).toEqual([null, 1, 520]);
+    expect(view(520, log).currentIndex).toBe(1);
+    expect(view(520, log).onRoadEta).toBeNull();
+    // Bấm lại khi đang trên đường: không dời giờ rời.
+    expect(departFor(log, road, 505)).toBe(log);
+  });
+
+  it('records leaving for the first stop only near the time to go', () => {
+    expect(departFor(empty, view(300, empty), 300)).toBe(empty);
+    const log = departFor(empty, view(460, empty), 460);
+    expect(log).toEqual({ ...empty, leftAt: 460 });
+    expect([view(470, log).currentIndex, view(470, log).onRoadEta]).toEqual([null, 480]);
+    expect(view(480, log).currentIndex).toBe(0);
+    expect(view(480, log).stops[0].projectedStartMin).toBe(480);
+  });
+
+  it('"Đã tới" on the road makes the stop I am heading to the one I am at', () => {
+    const log = arrived({ date: day, done: ['a'], leftAt: 500 }, 505, 20);
+    expect(view(505, log).currentIndex).toBe(1);
+  });
+
+  it('previews a day at its departure time, with or without a date', () => {
+    const s = previewState(planOf({ '1-sang': ['a', 'b'] }), 1, ctx);
+    expect([s.day, s.currentIndex, s.nextIndex, s.leaveByMin, s.nowMin, s.lateMin]).toEqual([1, null, 0, 450, 450, 0]);
   });
 });

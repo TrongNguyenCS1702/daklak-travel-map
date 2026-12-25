@@ -65,6 +65,8 @@ export interface PlanViewProps {
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
+  /** Nằm cuối bảng lịch. */
+  footer?: React.ReactNode;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -226,6 +228,7 @@ export default function PlanView(props: PlanViewProps) {
         </div>
         <Unscheduled />
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
+        {props.footer}
         <p className="sr-only" role="status" data-testid="keo-bao">
           {dragText}
         </p>

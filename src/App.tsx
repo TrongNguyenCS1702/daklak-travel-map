@@ -26,6 +26,7 @@ import { dayCount } from './ui/plan/board';
 import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
+import { systemClock, tripToday, type Clock } from './ui/today/now';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
 const VISIBLE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
@@ -34,10 +35,12 @@ const onBuildFrom: ((ids: string[]) => void) | undefined = undefined;
 /** Vị trí chỉ đoán được tới xã: bản đồ không có cột, không vẽ đường tới đó. */
 const ROUGH = new Set(PLACES.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
 
-export default function App() {
+export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
   const session = usePlanSession(KNOWN_IDS);
   const { plan } = session;
-  const nav = useRoute();
+  /** Ngày đang đi của chuyến; ngoài chuyến thì null. */
+  const tripNow = () => tripToday(plan, PLACES, driveMinutes, clock());
+  const nav = useRoute(() => (tripNow() ? { area: 'lich-trinh', today: true } : null));
   const { route } = nav;
   const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
@@ -103,9 +106,15 @@ export default function App() {
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   /** Ngày đang xem ở Lịch trình. Địa chỉ không ghi thì: hôm nay nếu đang đi, không thì ngày xem lần trước. */
   const viewedDay = useRef<DayNumber>(1);
-  const asked = (route.area === 'lich-trinh' && route.day) || tripDayOf(plan, new Date()) || viewedDay.current;
+  const asked = (route.area === 'lich-trinh' && route.day) || tripDayOf(plan, clock()) || viewedDay.current;
   const activeDay: DayNumber = asked <= dayCount(plan) ? asked : 1;
-  if (route.area === 'lich-trinh') viewedDay.current = activeDay;
+  const today = route.area === 'lich-trinh' && !!route.today;
+  if (route.area === 'lich-trinh' && !today) viewedDay.current = activeDay;
+  /** Ngày màn Hôm nay đang bày. */
+  const [todayDay, setTodayDay] = useState<DayNumber>(1);
+  // Màn Hôm nay trên điện thoại không tải bản đồ; bản đồ đã dựng rồi thì giữ.
+  const mapUsed = useRef(false);
+  if (!today || sheet.layout === 'cot') mapUsed.current = true;
 
   // Link `#t=`: cất danh sách người kia gửi rồi sang Hợp ý. Tim của mình giữ nguyên.
   useEffect(() => {
@@ -304,6 +313,12 @@ export default function App() {
           onNotice={session.notify}
           undoLabel={session.undoLabel}
           onUndo={session.undo}
+          today={today}
+          clock={clock}
+          todayLiked={liked}
+          onToday={(on) => nav.navigate(on ? { area: 'lich-trinh', today: true } : { area: 'lich-trinh' })}
+          onAllTrip={(day) => nav.navigate({ area: 'lich-trinh', day })}
+          onTodayDay={setTodayDay}
         />
       )}
       {route.area === 'cam-nang' && (
@@ -329,18 +344,19 @@ export default function App() {
     <>
       <AppShell
         area={route.area}
-        onArea={(area) => nav.navigate({ area })}
+        // Trong ngày đi, tab Lịch trình mở thẳng Hôm nay.
+        onArea={(area) => nav.navigate(area === 'lich-trinh' && tripNow() ? { area, today: true } : { area })}
         onIntent={preloadArea}
         notice={notice}
         panel={panel}
         stage={
-          <MapStage
+          mapUsed.current && <MapStage
             places={mapPlaces}
             liked={matchPins ? matchPins.liked : likes.ids}
             dots={matchPins?.dots}
             mode={mapMode}
             stops={stops}
-            activeDay={route.area === 'lich-trinh' && !allDays ? activeDay : null}
+            activeDay={today ? todayDay : route.area === 'lich-trinh' && !allDays ? activeDay : null}
             selectedId={selected?.id ?? null}
             hoveredId={desktop && exploring ? hoveredId : null}
             onHover={desktop ? setHoveredId : undefined}

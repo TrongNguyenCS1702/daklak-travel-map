@@ -6,7 +6,7 @@ export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
 export type DayNumber = 1 | 2 | 3;
 export type Route =
   | { area: 'kham-pha'; placeId?: string; hopY?: true }
-  | { area: 'lich-trinh'; day?: DayNumber }
+  | { area: 'lich-trinh'; day?: DayNumber; today?: true }
   | { area: 'cam-nang'; sectionId?: string }
   | { area: 'chuan-bi' };
 
@@ -38,6 +38,7 @@ export function parseRoute(hash: string): Route {
   if (area === 'kham-pha') return sub && PLACE_IDS.has(sub) ? { area, placeId: sub } : HOME;
   if (area === 'lich-trinh') {
     if (!sub) return { area };
+    if (sub === 'hom-nay') return { area, today: true };
     const day = /^ngay-([123])$/.exec(sub);
     return day ? { area, day: Number(day[1]) as DayNumber } : HOME;
   }
@@ -55,7 +56,9 @@ export function formatRoute(route: Route): string {
     route.area === 'kham-pha'
       ? route.placeId
       : route.area === 'lich-trinh'
-        ? route.day && `ngay-${route.day}`
+        ? route.today
+          ? 'hom-nay'
+          : route.day && `ngay-${route.day}`
         : route.area === 'cam-nang'
           ? route.sectionId
           : undefined;
