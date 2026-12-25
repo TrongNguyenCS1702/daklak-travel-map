@@ -154,8 +154,8 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'cau-treo', name: 'Vé cổng cầu treo Buôn Đôn', per: 'moi', placeId: 'cau-treo-buon-don', sourceId: 'ticketgo-bandon', numbers: [40_000, 50_000], note: 'lễ Tết có thể cao hơn' },
   { id: 'ea-kao', name: 'Vé khu du lịch hồ Ea Kao', per: 'moi', placeId: 'ho-ea-kao', sourceId: 'vexere-eakao', numbers: [30_000], amount: () => 30_000 },
   { id: 'dray-sap', name: 'Vé thác Dray Sáp', per: 'moi', placeId: 'thac-dray-sap', sourceId: 'chi-phi-n19', numbers: [40_000, 60_000], note: 'giá ghi chung cho cụm Dray Nur - Dray Sáp', checkedAt: '2026-12-26' },
-  { id: 'kotam', name: 'Vé khu du lịch KoTam', per: 'moi', placeId: 'kotam', sourceId: 'chi-phi-n20', numbers: [20_000, 40_000], note: 'người lớn, hai nguồn ghi khác nhau', checkedAt: '2026-12-26' },
-  { id: 'troh-bu', name: 'Vé vườn Troh Bư', per: 'moi', placeId: 'vuon-troh-bu', sourceId: 'chi-phi-n20', numbers: [30_000, 35_000], note: 'người lớn', checkedAt: '2026-12-26' },
+  { id: 'kotam', name: 'Vé khu du lịch KoTam', per: 'moi', placeId: 'kotam', sourceId: 'chi-phi-n20', numbers: [20_000, 40_000], note: 'người lớn, các nguồn ghi khác nhau', checkedAt: '2026-12-26' },
+  { id: 'troh-bu', name: 'Vé vườn Troh Bư', per: 'moi', placeId: 'vuon-troh-bu', sourceId: 'chi-phi-n20', numbers: [30_000, 35_000], note: 'người lớn, các nguồn ghi khác nhau', checkedAt: '2026-12-26' },
   { id: 'suoi-ong', name: 'Vé khu du lịch Suối Ong', per: 'moi', placeId: 'suoi-ong', sourceId: 'chi-phi-n20', numbers: [30_000], amount: () => 30_000, checkedAt: '2026-12-26' },
   { id: 'aeroco', name: 'Tour nông trại Aeroco', per: 'moi', placeId: 'aeroco-farm', sourceId: 'aeroco', numbers: [250_000], amount: () => 250_000 },
   { id: 'thue-o-to', name: 'Thuê ô tô tự lái', per: 'chia', unit: 'ngày', sourceId: 'thue-bmt', numbers: [600_000, 1_100_000], note: 'tuỳ xe 5 hay 7 chỗ' },
@@ -270,7 +270,13 @@ export const RIDES: { id: Ride; label: string; goiY?: string }[] = [
   { id: 'rieng', label: 'Có xe riêng' },
 ];
 
+/** Giá thác Dray Sáp ghi chung cho cả cụm: đi cả hai thác thì nhắc hỏi lại, không tự bỏ dòng nào. */
+export function ticketWarning(goiY: string | undefined, fromPlan: BudgetRow[]): string | undefined {
+  if (goiY !== 'dray-sap' || !fromPlan.some((r) => r.goiY === 'dray-nur')) return;
+  return 'Nguồn ghi vé này cho cụm Dray Nur, Dray Sáp. Hỏi tại quầy xem có phải mua hai lần.';
+}
+
 const MAX_NAMED = 4;
-/** "A, B, C, D và 3 nơi nữa". */
-export const shortList = (names: string[]): string =>
-  names.length <= MAX_NAMED ? names.join(', ') : `${names.slice(0, MAX_NAMED).join(', ')} và ${names.length - MAX_NAMED} nơi nữa`;
+/** "A, B, C, D và 3 nơi nữa"; danh sách có cả khoản tự thêm thì đếm bằng "khoản". */
+export const shortList = (names: string[], unit: 'nơi' | 'khoản' = 'nơi'): string =>
+  names.length <= MAX_NAMED ? names.join(', ') : `${names.slice(0, MAX_NAMED).join(', ')} và ${names.length - MAX_NAMED} ${unit} nữa`;

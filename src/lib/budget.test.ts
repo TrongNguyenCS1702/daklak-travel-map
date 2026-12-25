@@ -201,4 +201,9 @@ describe('rental prices', () => {
     expect(def.numbers).toEqual([stated[1], stated[2]].filter(Boolean).map((n) => Number(n!.replace(/\./g, ''))));
     expect(fact.sourceIds).toContain(def.sourceId);
   });
+
+  it.each([['kotam', 'Khu du lịch KoTam'], ['troh-bu', 'Vườn Troh Bư']])('%s says its sources disagree, in the costs and in the guide', (id, label) => {
+    expect(resolveSuggestion(SUGGESTIONS.find((s) => s.id === id)!, 2).hint).toContain('các nguồn ghi khác nhau');
+    expect(costs.find((f) => f.label === label)!.detail).toContain('các nguồn ghi khác nhau');
+  });
 });

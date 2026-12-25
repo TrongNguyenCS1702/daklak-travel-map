@@ -2605,7 +2605,7 @@
             },
             {
               "label": "Khu du lịch KoTam",
-              "detail": "Người lớn khoảng 20.000-40.000đ, trẻ em khoảng 20.000đ; hai nguồn ghi khác nhau.",
+              "detail": "Người lớn khoảng 20.000-40.000đ, trẻ em khoảng 20.000đ; các nguồn ghi khác nhau.",
               "placeIds": [
                 "kotam"
               ],
@@ -2617,7 +2617,7 @@
             },
             {
               "label": "Vườn Troh Bư",
-              "detail": "Người lớn khoảng 30.000-35.000đ.",
+              "detail": "Người lớn khoảng 30.000-35.000đ; các nguồn ghi khác nhau.",
               "placeIds": [
                 "vuon-troh-bu"
               ],

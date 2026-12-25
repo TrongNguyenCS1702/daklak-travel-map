@@ -141,5 +141,18 @@ describe('costs filled from the plan', () => {
     expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent(
       'Chưa có giá: Bún đỏ Thu, Bún đỏ Hồng, Phở khô 99, Bún chìa Bà Mô và 3 nơi nữa',
     );
+    // Trong số còn lại có khoản tự thêm thì không gọi là "nơi".
+    click('Thêm khoản');
+    expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent('Chưa có giá: khoản 1, Bún đỏ Thu, Bún đỏ Hồng, Phở khô 99 và 4 khoản nữa');
+  });
+
+  it('warns that the Dray Sáp ticket may be the Dray Nur one, only when both falls are planned', () => {
+    const warning = 'Nguồn ghi vé này cho cụm Dray Nur, Dray Sáp. Hỏi tại quầy xem có phải mua hai lần.';
+    const both = planWith(undefined, 'dray-nur', 'thac-dray-sap');
+    show(both);
+    expect(names()).toEqual(['Vé thác Dray Nur', 'Vé thác Dray Sáp']);
+    expect(screen.getByText(warning).closest('li')).toContainElement(screen.getByLabelText('Số tiền: Vé thác Dray Sáp'));
+    act(() => setPlan(removeFromPlan(both, 'dray-nur')));
+    expect(screen.queryByText(warning)).toBeNull();
   });
 });
