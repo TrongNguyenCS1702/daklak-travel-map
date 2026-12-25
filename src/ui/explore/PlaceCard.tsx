@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { BMT_ORIGIN, type Place } from '../../data/types';
-import { durationLabel, fmtMinutes } from '../../lib/format';
+import { fmtMinutes } from '../../lib/format';
+import { stayText } from '../../lib/placeText';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
 import PlacePhoto from './PlacePhoto';
 import { badgeText, dayOf, type Where } from './planText';
 import { CATEGORY_LABEL } from './SearchFilter';
-
-export const playTime = (min: number) => durationLabel(min).replace('~', '');
 
 export interface PlaceCardProps {
   place: Place;
@@ -29,6 +28,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
   const [noPhoto, setNoPhoto] = useState(false);
   const photo = noPhoto ? undefined : place.photos[0];
   const credit = photo && `Ảnh: ${photo.credit}, ${photo.license}`;
+  const stay = stayText(place);
   return (
     <li
       className={`the${marked ? ' the--chon' : ''}${at ? '' : ' the--them'}`}
@@ -55,10 +55,12 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
             <span className="sr-only">Lái từ Buôn Ma Thuột </span>
             {fmtMinutes(drive(BMT_ORIGIN.id, place.id))}
           </span>
-          <span>
-            <Icon name="dong-ho" size={16} />
-            chơi {playTime(place.durationMin)}
-          </span>
+          {stay && (
+            <span>
+              <Icon name="dong-ho" size={16} />
+              {stay}
+            </span>
+          )}
         </span>
         <span className="the__o">
           <PlacePhoto place={place} variant="card" eager={eager} onBroken={() => setNoPhoto(true)} />

@@ -13,6 +13,11 @@ export default function SwapList({ id }: { id: string }) {
   const ideas = useMemo(() => ideasForSlot(plan, at, { places, drive, liked }, { sameAs: id }), [plan.slots, plan.unscheduled, plan.days, plan.dayStart, plan.startDate, plan.custom, places, drive, liked, id, at]);
   useEffect(() => box.current?.focus(), []);
   const name = itemName(plan, byId, id);
+  /** Đóng lại thì focus về tay nắm của mục. */
+  const keep = () => {
+    setSwapId(null);
+    document.querySelector<HTMLElement>(`[data-handle="${id}"]`)?.focus();
+  };
   const rows = ideas.flatMap((idea): IdeaRow[] => {
     const place = byId.get(idea.placeId);
     if (!place) return [];
@@ -30,13 +35,12 @@ export default function SwapList({ id }: { id: string }) {
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return;
         e.preventDefault();
-        setSwapId(null);
-        document.querySelector<HTMLElement>(`[data-handle="${id}"]`)?.focus();
+        keep();
       }}
     >
       <p className="lap__dan">{rows.length ? `Thay ${name} bằng:` : 'Không có chỗ cùng loại nào vừa buổi này.'}</p>
       {rows.length > 0 && <IdeaList rows={rows} />}
-      <button type="button" className="nut-chu" onClick={() => setSwapId(null)}>
+      <button type="button" className="nut-chu" onClick={keep}>
         Giữ {name}
       </button>
     </div>

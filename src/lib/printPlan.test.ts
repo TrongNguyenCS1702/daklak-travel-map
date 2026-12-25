@@ -55,7 +55,7 @@ describe('print data', () => {
     expect(first.time).toMatch(/^7:50–/);
     expect(first.address).toBe('Bến buôn Jun, xã Liên Sơn Lắk');
     expect(first.phone).toBeUndefined();
-    expect(first.duration).toBe('1 giờ 15');
+    expect(first.duration).toBe('chơi 1 giờ 15');
     expect(first.flags).toEqual([]);
     expect(first.drive).toBe('Lái khoảng 20 phút từ Ngã Sáu Buôn Ma Thuột (ước tính)');
     expect(first.note).toBe('Mang áo khoác');

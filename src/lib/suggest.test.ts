@@ -330,3 +330,18 @@ describe('meals and driving limits', () => {
     expect(mealsNear(addCustom(plan, '1-sang', { title: 'Nghỉ', durationMin: 240 }), '1-trua', ctx(places, table))).toEqual([]);
   });
 });
+
+describe('lunch where the traveller is', () => {
+  const c: PlanContext = { places: PLACES, drive: driveMinutes };
+  const first = (slots: Plan['slots'], slot: '1-trua' | '2-trua') =>
+    ids(ideasForSlot({ ...planOf({}), startDate: '2027-01-16', slots: { ...planOf({}).slots, ...slots } }, slot, c));
+
+  it('offers lake places after a morning at Lak lake, before town places on the way home', () => {
+    const found = first({ '2-sang': ['ho-lak', 'buon-jun'] }, '2-trua');
+    for (const id of found) expect(PLACES.find((p) => p.id === id)!.cluster).toBe('ho-lak');
+  });
+  it('offers Buon Don places after a morning in Yok Don', () => {
+    const found = first({ '1-sang': ['yok-don-voi'] }, '1-trua');
+    expect(found.slice(0, 2).sort()).toEqual(['nha-hang-san-si', 'quan-son-phuong']);
+  });
+});

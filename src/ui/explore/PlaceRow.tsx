@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { BMT_ORIGIN, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
+import { stayText } from '../../lib/placeText';
 import HeartButton from './HeartButton';
 import Icon from '../Icon';
-import { playTime } from './PlaceCard';
 import PlacePhoto from './PlacePhoto';
 import { badgeText, dayOf, type Where } from './planText';
 
@@ -42,7 +42,7 @@ export default function PlaceRow({ place, drive, onOpen, at, marked, eager, onHo
             <span>
               <Icon name={place.category} size={15} />
               <span className="sr-only">Lái từ Buôn Ma Thuột </span>
-              {fmtMinutes(drive(BMT_ORIGIN.id, place.id))} lái, chơi {playTime(place.durationMin)}
+              {[`${fmtMinutes(drive(BMT_ORIGIN.id, place.id))} lái`, stayText(place)].filter(Boolean).join(', ')}
             </span>
             {place.unverified && <span>Chưa xác minh còn mở</span>}
           </span>

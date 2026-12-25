@@ -13,10 +13,10 @@ export default function DayTop({ day, view }: { day: DayNumber; view: DayView })
   const { plan, byId, edit, drag, readOnly, focusAfter } = useBoard();
   const box = useRef<HTMLDivElement>(null);
   const { summary, warnings, reorder, sunsetMin, times } = view;
-  const problems = warnings.filter((w) => !(w.kind === 'qua-gio' && w.minor));
+  const problems = warnings.filter((w) => w.kind === 'dong-cua' || (w.kind === 'qua-gio' && !w.minor));
   const long = warnings.find((w) => w.kind === 'lai-nhieu');
   const first = () => {
-    const found = box.current?.closest('.ngay')?.querySelector<HTMLElement>('[data-bao]');
+    const found = box.current?.closest('.ngay')?.querySelector<HTMLElement>('.bao--nang');
     found?.scrollIntoView?.({ block: 'center' });
     found?.focus({ preventScroll: true });
   };
@@ -36,7 +36,7 @@ export default function DayTop({ day, view }: { day: DayNumber; view: DayView })
           )}
         </p>
       )}
-      {problems.length > 1 && (
+      {problems.length > 0 && (
         <button type="button" className="nut-chu tom__sua" onClick={first}>
           <Icon name="canh-bao" size={20} />
           Xem {problems.length} chỗ cần sửa

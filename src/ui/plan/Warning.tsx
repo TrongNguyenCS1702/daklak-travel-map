@@ -20,14 +20,19 @@ export function WarningBox({ heavy, icon, text, children }: { heavy?: boolean; i
 
 type Over = Extract<DayWarning, { kind: 'qua-gio' }>;
 
-export function OverWarning({ warning, day, detail }: { warning: Over; day: DayNumber; detail: string }) {
-  const { plan, byId, canFix, remove } = useBoard();
+export function OverWarning({ warning, day, detail, swappable }: { warning: Over; day: DayNumber; detail: string; swappable: boolean }) {
+  const { plan, byId, canFix, remove, swapId, setSwapId } = useBoard();
   const { dropId } = warning;
   return (
     <WarningBox heavy icon="canh-bao" text={{ ...warningText(warning, plan, day), detail }}>
       {canFix && dropId && removeFromPlan(plan, dropId) !== plan && (
         <button type="button" className="nut-nho bao__sua" onClick={() => remove(dropId)}>
           Bỏ {itemName(plan, byId, dropId)}
+        </button>
+      )}
+      {canFix && dropId && swappable && (
+        <button type="button" className="nut-nho bao__sua" aria-expanded={swapId === dropId} onClick={() => setSwapId(swapId === dropId ? null : dropId)}>
+          Đổi chỗ tương tự
         </button>
       )}
     </WarningBox>

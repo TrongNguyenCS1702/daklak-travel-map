@@ -1,6 +1,7 @@
 /** Câu chữ của một ngày: tóm tắt, cảnh báo, gợi ý, sắp lại. Chỉ nói số đã tính, không đoán. */
 import type { DaySummary, DayWarning } from '../../lib/daySummary';
 import { fmtMinutes } from '../../lib/format';
+import { hasClosingTime, stayText } from '../../lib/placeText';
 import { activeSlotKeys, isCustom, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import type { FillIdea } from '../../lib/suggest';
 import { fmtClock, type TimelineEntry } from '../../lib/timeline';
@@ -9,16 +10,14 @@ import type { Place } from '../../data/types';
 import { SLOT_NAME } from '../explore/planText';
 
 const slotWord = (key: SlotKey) => SLOT_NAME[key.slice(2) as keyof typeof SLOT_NAME];
-const thousands = (n: number) => (n / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+const dong = (n: number) => n.toLocaleString('vi-VN');
 
-/** "40–50 nghìn". */
-export const moneyRange = (from: number, to: number) =>
-  from === to ? `${thousands(to)} nghìn` : `${thousands(from)}–${thousands(to)} nghìn`;
-
+/** Không mục nào có giá thì không nói gì về tiền. */
 export function costText(cost: DaySummary['cost']): string {
-  if (!cost) return 'Chưa có giá cho mục nào.';
-  const missing = cost.missing.length ? `, ${cost.missing.length} mục chưa có giá` : '';
-  return cost.to === 0 ? `Vé và ăn: miễn phí${missing}.` : `Vé và ăn khoảng ${moneyRange(cost.from, cost.to)} một người${missing}.`;
+  if (!cost) return '';
+  const missing = cost.missing.length ? `, ${cost.missing.length} chỗ chưa có giá` : '';
+  const range = cost.from === cost.to ? dong(cost.to) : `${dong(cost.from)}–${dong(cost.to)}`;
+  return cost.to === 0 ? `Vé và món: miễn phí${missing}.` : `Vé và món khoảng ${range} đ một người${missing}.`;
 }
 
 export interface WarningText { title: string; detail?: string }
@@ -51,10 +50,11 @@ export function warningText(w: DayWarning, plan: Plan, day: DayNumber, time?: Ti
 export const fixLabel = (from: SlotKey, to: SlotKey) =>
   from[0] === to[0] ? `Chuyển sang ${slotWord(to)}` : `Chuyển sang Ngày ${to[0]}, ${slotWord(to)}`;
 
-const stay = (place: Place) =>
-  `${place.category === 'an-uong' ? 'ăn' : place.category === 'ca-phe' ? 'ngồi' : 'chơi'} ${fmtMinutes(place.durationMin)}`;
+const hoursNote = (place: Place) =>
+  place.open ? (place.singleSource ? ' Giờ mở: một nguồn.' : '') : hasClosingTime(place) ? ' Chưa rõ giờ mở.' : '';
 
-const hoursNote = (place: Place) => (!place.open ? ' Chưa rõ giờ mở.' : place.singleSource ? ' Giờ mở: một nguồn.' : '');
+/** "ăn 45 phút"; chỗ ngủ không bao giờ được gợi ý nên luôn có chữ. */
+const stay = (place: Place) => stayText(place) ?? '';
 
 export function ideaText(idea: FillIdea, place: Place): string {
   const detour = idea.addedDriveMin > 0 ? `Lái thêm ${fmtMinutes(idea.addedDriveMin)}` : 'Không phải vòng';

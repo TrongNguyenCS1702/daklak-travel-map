@@ -37,6 +37,8 @@ export interface ScoreInput {
   /** Buổi đã có chỗ ăn (`servesMeal`). */
   hasRestaurant: boolean;
   addedDriveMin: number;
+  /** Chỉ cho bữa trưa: phút lái từ chỗ đang đứng tới quán. */
+  awayMin?: number;
   /** Loại của điểm ngay trước và ngay sau trong ngày. */
   neighbours: Category[];
   startMin: number;
@@ -66,7 +68,8 @@ export function scoreIdea(x: ScoreInput): number {
   if (x.neighbours.includes(place.category)) score -= 15; // đổi không khí
   if (!x.knownOpen) score -= 20; // chưa rõ giờ mở: tới nơi có thể đóng cửa
   if (place.singleSource) score -= 8;
-  return score - x.addedDriveMin; // mỗi phút đi vòng trừ 1 điểm
+  // Đang đói thì quán gần chỗ đang đứng hơn quán "tiện đường về" cách cả tiếng.
+  return score - x.addedDriveMin - (x.awayMin ?? 0); // mỗi phút đi vòng trừ 1 điểm
 }
 
 export function ideasForSlot(
@@ -101,7 +104,8 @@ export function ideasForSlot(
     if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || p.category === 'luu-tru') return false;
     if (category !== undefined && p.category !== category) return false;
     if (name === 'trua' && !servesMeal(p, 'trua')) return false;
-    if (name === 'toi' && p.category === 'an-uong' && !servesMeal(p, 'toi')) return false;
+    // Quán ghi rõ bán bữa nào thì chỉ gợi ý đúng buổi đó.
+    if (p.category === 'an-uong' && !servesMeal(p, name)) return false;
     if (p.startsAt && name !== 'sang') return false;
     return p.durationMin <= room;
   };
@@ -117,6 +121,12 @@ export function ideasForSlot(
     // Ngày chưa có điểm nào thì chưa có chặng để bỏ đi.
     return ctx.drive(prev, id) + ctx.drive(id, next) - (path.length ? ctx.drive(prev, next) : 0);
   };
+
+  /** Phút lái từ điểm ngay trước vị trí `index` (chưa có điểm nào thì từ Buôn Ma Thuột) tới quán trưa. */
+  const away = (id: string, index: number): number | undefined =>
+    name === 'trua'
+      ? ctx.drive(path[earlier + items.slice(0, index).filter((x) => !isCustom(base, x)).length - 1] ?? BMT_ORIGIN.id, id)
+      : undefined;
 
   /** Vị trí ít đi vòng nhất mà không sinh cảnh báo mới. Bằng nhau: quán ăn đứng đầu buổi, chỗ khác xếp sau cùng. */
   const bestSpot = (place: Place) => {
@@ -152,6 +162,8 @@ export function ideasForSlot(
         liked: ctx.liked?.has(place.id) ?? false,
         hasRestaurant,
         addedDriveMin: Math.min(...Array.from({ length: items.length + 1 }, (_, i) => detour(place.id, i))),
+        // Mức nhỏ nhất qua mọi vị trí, để điểm trần không thấp hơn điểm thật.
+        awayMin: name === 'trua' ? Math.min(...Array.from({ length: items.length + 1 }, (_, i) => away(place.id, i)!)) : undefined,
         neighbours: [],
         startMin: sunsetMin,
         leaveMin: sunsetMin,
@@ -176,6 +188,7 @@ export function ideasForSlot(
     const score = scoreIdea({
       ...input,
       addedDriveMin: best.added,
+      awayMin: away(place.id, best.index),
       neighbours: [order[at - 1], order[at + 1]].flatMap((p) => p?.category ?? []),
       startMin: best.start,
       leaveMin: best.leave,
