@@ -22,10 +22,10 @@ describe('slotTimeline', () => {
   it('starts each slot at its own hour, driving from the previous slot', () => {
     const plan = fill(emptyPlan(2), ['b', '1-sang'], ['c', '1-toi']);
     expect(slotTimeline(plan, '1-toi', places, drive)).toEqual([
-      { id: 'c', arriveMin: 1090, startMin: 1090, leaveMin: 1120, driveMin: 10 },
+      { id: 'c', arriveMin: 1080, startMin: 1080, leaveMin: 1110, driveMin: 10 },
     ]);
     const afternoon = fill(emptyPlan(2), ['a', '1-chieu']);
-    expect(slotTimeline(afternoon, '1-chieu', places, drive)[0].arriveMin).toBe(830);
+    expect(slotTimeline(afternoon, '1-chieu', places, drive)[0].arriveMin).toBe(810);
   });
 
   it('spends time on a custom item between two places without extra driving', () => {
@@ -65,8 +65,8 @@ describe('slotTimeline with a day start', () => {
 
   it('moves only the morning of that day', () => {
     expect(slotTimeline(plan, '1-sang', places, drive)[0].arriveMin).toBe(440);
-    expect(slotTimeline(plan, '1-chieu', places, drive)[0].arriveMin).toBe(825);
-    expect(slotTimeline(plan, '1-toi', places, drive)[0].arriveMin).toBe(1090);
+    expect(slotTimeline(plan, '1-chieu', places, drive)[0].arriveMin).toBe(810);
+    expect(slotTimeline(plan, '1-toi', places, drive)[0].arriveMin).toBe(1080);
     const day2 = addToSlot(plan, 'a', '2-sang');
     expect(slotTimeline(day2, '2-sang', places, drive)[0].arriveMin).toBe(470);
     expect(slotLoad(plan, '1-sang', places, drive)).toEqual(slotLoad({ ...plan, dayStart: undefined }, '1-sang', places, drive));
@@ -86,6 +86,27 @@ describe('evening after a long afternoon', () => {
     const afternoon = slotTimeline(plan, '1-chieu', places, () => 0);
     expect(afternoon[0].leaveMin).toBe(1110);
     expect(slotTimeline(plan, '1-toi', places, () => 0)[0].arriveMin).toBe(1110);
+  });
+});
+
+describe('slot hours are when the first stop starts, not when we set off', () => {
+  const places = [mk('bridge', 100), mk('eat', 75), mk('next', 30)];
+  const drive = () => 55;
+  it('has dinner at 18:00 after leaving at 15:10, not an hour of driving later', () => {
+    // 13:30 + 100 = 15:10; 15:10 + 55 = 16:05, sớm hơn 18:00.
+    const plan = fill(emptyPlan(2), ['bridge', '1-chieu'], ['eat', '1-toi']);
+    expect(slotTimeline(plan, '1-toi', places, drive)[0]).toEqual({ id: 'eat', arriveMin: 1080, startMin: 1080, leaveMin: 1155, driveMin: 55 });
+  });
+  it('arrives after the drive when that is later than the slot hour', () => {
+    const late = fill(emptyPlan(2), ['bridge', '1-chieu'], ['eat', '1-toi']);
+    const long = [mk('bridge', 250), ...places.slice(1)]; // 13:30 + 250 = 17:40
+    expect(slotTimeline(late, '1-toi', long, drive)[0].arriveMin).toBe(1115);
+  });
+  it('drives on normally after the first stop, and after a custom item that opens a slot', () => {
+    const two = fill(emptyPlan(2), ['eat', '1-toi'], ['next', '1-toi']);
+    expect(slotTimeline(two, '1-toi', places, drive)[1].arriveMin).toBe(1080 + 75 + 55);
+    const own = fill(addCustom(emptyPlan(2), '1-chieu', { title: 'Nghỉ', durationMin: 30 }), ['bridge', '1-chieu']);
+    expect(slotTimeline(own, '1-chieu', places, drive).map((t) => t.arriveMin)).toEqual([810, 895]);
   });
 });
 

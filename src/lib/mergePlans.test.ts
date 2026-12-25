@@ -19,6 +19,17 @@ describe('planDiff', () => {
     expect(planDiff(mine, mine)).toEqual([]);
   });
 
+  it('lists what the other person keeps unscheduled and I do not have at all', () => {
+    const t = { ...addCustom(mine, 'unscheduled', { title: 'Mua quà', durationMin: 30 }), unscheduled: ['e', 'a', 'c_1'] };
+    expect(planDiff(mine, t)).toEqual([
+      { kind: 'them', id: 'e', from: null, to: null },
+      { kind: 'them', id: 'c_1', from: null, to: null, title: 'Mua quà' },
+    ]);
+    const merged = mergePlan(mine, t, new Set(['e', 'c_1']), ctx);
+    expect([merged.unscheduled, merged.custom.c_1?.title]).toEqual([['e', 'c_1'], 'Mua quà']);
+    expect(planDiff({ ...mine, unscheduled: ['e'] }, { ...mine, unscheduled: ['e'] })).toEqual([]);
+  });
+
   it('measures against my trip length: their later days count as unscheduled', () => {
     const long = planOf({ '1-sang': ['a', 'b'], '3-sang': ['c', 'e'] }, 3);
     expect(planDiff(mine, long)).toEqual([

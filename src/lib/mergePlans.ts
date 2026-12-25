@@ -83,6 +83,10 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
     // Mình đang để ở "Chưa xếp" và bên kia cũng không có buổi nào cho nó thì không có gì khác.
     .filter(({ id }) => theirAt.get(id) !== null || placeAt(mine, id) === null)
     .map(({ id }) => change('them', id, null, theirAt.get(id)!));
+  // Mục bạn kia chỉ để ở "Chưa xếp" mà mình chưa hề có.
+  for (const id of theirs.unscheduled.map(rename)) {
+    if (!theirAt.has(id) && placeAt(mine, id) === null) added.push(change('them', id, null, null));
+  }
   const moved: PlanChange[] = [];
   const removed: PlanChange[] = [];
   for (const [id, from] of mineAt) {

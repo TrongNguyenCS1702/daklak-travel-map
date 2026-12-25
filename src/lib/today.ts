@@ -3,11 +3,36 @@ import type { Slot } from '../data/types';
 import { daySummary, weekdayOf, type PlanContext } from './daySummary';
 import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from './itinerary';
 import { openAt, type OpenState } from './openHours';
-import { SLOT_START, slotTimeline } from './timeline';
+import { arrivalAt, slotTimeline } from './timeline';
 import { daysBetween, parseDate, tripDays } from './tripDate';
 
-/** Khoá bộ nhớ `dl-hom-nay-v1`. */
-export interface TodayLog { date: string; done: string[] }
+/** Khoá bộ nhớ `dl-hom-nay-v1`. `leftAt`: phút đánh dấu xong điểm vừa rồi, hoặc lúc bấm Chỉ đường. */
+export interface TodayLog { date: string; done: string[]; leftAt?: number }
+
+/** Đọc bộ nhớ (chuỗi JSON hoặc đã giải); hỏng hay của ngày khác thì bắt đầu lại. */
+export function readTodayLog(raw: unknown, today: string): TodayLog {
+  let value = raw;
+  if (typeof raw === 'string') {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+  }
+  const o = (value ?? {}) as Partial<Record<keyof TodayLog, unknown>>;
+  if (o.date !== today || !Array.isArray(o.done)) return { date: today, done: [] };
+  const done = [...new Set(o.done.filter((id): id is string => typeof id === 'string'))];
+  return { date: today, done, ...(typeof o.leftAt === 'number' && Number.isFinite(o.leftAt) && { leftAt: o.leftAt }) };
+}
+
+export function markDone(log: TodayLog, id: string, now: number): TodayLog {
+  return { date: log.date, done: log.done.includes(id) ? log.done : [...log.done, id], leftAt: now };
+}
+
+/** Bỏ đánh dấu; giờ rời đi không còn đúng nên bỏ theo. */
+export function unmarkDone(log: TodayLog, id: string): TodayLog {
+  return log.done.includes(id) ? { date: log.date, done: log.done.filter((x) => x !== id) } : log;
+}
 export interface TodayStop {
   id: string;
   slot: SlotKey;
@@ -41,8 +66,9 @@ export type TodayState =
       /** Giờ về tới Buôn Ma Thuột theo lịch. */
       homeMin: number | null;
       tomorrow?: { day: DayNumber; leaveMin: number; firstId: string };
-      /** Bỏ điểm này thì hết trễ, sớm được `dropGainMin` phút. */
+      /** Bỏ điểm này thì điểm `rescues` kịp giờ, sớm được `dropGainMin` phút. Ưu tiên cứu được điểm kế. */
       dropToCatchUp?: string;
+      rescues?: string;
       dropGainMin?: number;
     };
 
@@ -65,7 +91,7 @@ function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
 
 interface Where { current: number | null; next: number | null; arrive: number | null; projected: number[] }
 
-/** Đi tiếp theo đúng nhịp của lịch: buổi mới không bắt đầu sớm hơn giờ sàn, tour chờ đúng giờ. */
+/** Đi tiếp theo đúng phép tính của lịch (`arrivalAt`), tour chờ đúng giờ. */
 function project(list: Entry[], done: ReadonlySet<string>, now: number, leftAt: number | undefined): Where {
   const projected = list.map((e) => e.startMin);
   const open = list.map((_, i) => i).filter((i) => !done.has(list[i].id));
@@ -73,7 +99,8 @@ function project(list: Entry[], done: ReadonlySet<string>, now: number, leftAt: 
 
   const head = list[open[0]];
   const started = list.some((e) => done.has(e.id));
-  const reached = started && leftAt !== undefined ? now >= leftAt + head.driveMin : now >= head.startMin;
+  // Đã đi rồi mà không biết rời lúc nào thì không đoán là đã tới: đoán sai sẽ che mất chuyện đang trễ.
+  const reached = started ? leftAt !== undefined && now >= leftAt + head.driveMin : now >= head.startMin;
   const todo = reached ? open.slice(1) : open;
 
   if (reached && started && leftAt !== undefined) projected[open[0]] = Math.max(head.startMin, leftAt + head.driveMin);
@@ -87,8 +114,7 @@ function project(list: Entry[], done: ReadonlySet<string>, now: number, leftAt: 
     const slot = e.slot.split('-')[1] as Slot;
     // Chưa đi đâu thì không đi sớm hơn lịch.
     if (!started && !reached && i === todo[0]) free = Math.max(free, e.arriveMin - e.driveMin);
-    else if (e.first && slot !== 'sang') free = Math.max(free, SLOT_START[slot]);
-    const at = free + e.driveMin;
+    const at = arrivalAt(slot, e.first, free, e.driveMin);
     arrive ??= at;
     projected[i] = Math.max(at, e.fixedMin ?? 0);
     free = projected[i] + (e.leaveMin - e.startMin);
@@ -101,7 +127,7 @@ export function todayState(
   now: { date: string; min: number },
   done: string[],
   ctx: PlanContext,
-  /** Phút rời điểm vừa xong, nếu biết (bấm Chỉ đường): để không coi là đã tới khi đang trên đường. */
+  /** `TodayLog.leftAt`. Không có thì sau khi đã xong một điểm, điểm kế chỉ được coi là "đang tới". */
   leftAt?: number,
 ): TodayState {
   const start = parseDate(plan.startDate);
@@ -154,7 +180,7 @@ export function todayState(
   };
 }
 
-/** Điểm mà bỏ riêng nó là hết trễ từ đó trở đi: hạng thấp trước, rồi thời gian chơi ngắn. */
+/** Điểm mà bỏ riêng nó là điểm sau nó kịp giờ: ưu tiên bỏ chính điểm kế, rồi hạng thấp, rồi chơi ngắn. */
 function catchUp(
   plan: Plan,
   day: DayNumber,
@@ -165,7 +191,7 @@ function catchUp(
   now: number,
   leftAt: number | undefined,
   lateMin: number,
-): { dropToCatchUp: string; dropGainMin: number } | undefined {
+): { dropToCatchUp: string; rescues: string; dropGainMin: number } | undefined {
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const options = list.flatMap((e, i) => {
@@ -181,8 +207,9 @@ function catchUp(
     const late = project(shorter, done, now, leftAt).projected[k] - target.startMin;
     if (late > ON_TIME || (i !== at.next && before <= ON_TIME)) return [];
     const gain = (i === at.next ? lateMin : before) - Math.max(0, late);
-    return [{ id: e.id, gain, rank: rank[place.tier], duration: place.durationMin, i }];
+    // Bỏ chính điểm kế thì cứu được điểm kế mới.
+    return [{ id: e.id, rescues: target.id, later: i !== at.next, gain, rank: rank[place.tier], duration: place.durationMin, i }];
   });
-  const best = options.sort((a, b) => a.rank - b.rank || a.duration - b.duration || a.i - b.i)[0];
-  return best && { dropToCatchUp: best.id, dropGainMin: best.gain };
+  const best = options.sort((a, b) => Number(a.later) - Number(b.later) || a.rank - b.rank || a.duration - b.duration || a.i - b.i)[0];
+  return best && { dropToCatchUp: best.id, rescues: best.rescues, dropGainMin: best.gain };
 }

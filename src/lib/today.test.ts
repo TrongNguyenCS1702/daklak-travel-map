@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addCustom } from './itinerary';
-import { todayState, type TodayState } from './today';
+import { markDone, readTodayLog, todayState, unmarkDone, type TodayState } from './today';
 import type { PlanContext } from './daySummary';
 import { driveOf, mk, planOf } from './planFixtures';
 
-// Mọi chặng 20 phút, xuất phát 7:30: a 7:50–8:50, b 9:10–10:10, m 11:20–12:20, c 13:50–14:50, về 15:10.
+// Mọi chặng 20 phút, xuất phát 7:30: a 7:50–8:50, b 9:10–10:10, m 11:00–12:00, c 13:30–14:30, về 14:50.
 const places = [mk('a'), mk('b'), mk('m', { category: 'an-uong' }), mk('c'), mk('x', { durationMin: 330 })];
 const ctx: PlanContext = { places, drive: driveOf({}, 20) };
 const plan = planOf({ '1-sang': ['a', 'b'], '1-trua': ['m'], '1-chieu': ['c'] }, 2, { startDate: '2027-01-16' });
@@ -38,15 +38,38 @@ describe('todayState: which phase', () => {
   });
 });
 
+describe('the saved log', () => {
+  const today = '2027-01-16';
+  const empty = { date: today, done: [] };
+
+  it('reads what was saved today and discards anything else', () => {
+    const saved = { date: today, done: ['a'], leftAt: 540 };
+    expect(readTodayLog(JSON.stringify(saved), today)).toEqual(saved);
+    expect(readTodayLog(saved, today)).toEqual(saved);
+    expect(readTodayLog(saved, '2027-01-17')).toEqual({ date: '2027-01-17', done: [] });
+    for (const bad of [null, '{', 7, { date: today }, { date: today, done: 'a' }]) expect(readTodayLog(bad, today)).toEqual(empty);
+    expect(readTodayLog({ date: today, done: ['a', 3, 'a'], leftAt: 'x' }, today)).toEqual({ date: today, done: ['a'] });
+  });
+
+  it('marks and unmarks a stop without touching the old log', () => {
+    const one = markDone(empty, 'a', 540);
+    expect([one, empty.done]).toEqual([{ date: today, done: ['a'], leftAt: 540 }, []]);
+    expect(markDone(one, 'a', 600)).toEqual({ date: today, done: ['a'], leftAt: 600 });
+    expect(markDone(one, 'b', 600)).toEqual({ date: today, done: ['a', 'b'], leftAt: 600 });
+    expect(unmarkDone(one, 'a')).toEqual({ date: today, done: [] });
+    expect(unmarkDone(one, 'zzz')).toBe(one);
+  });
+});
+
 describe('todayState: on the road', () => {
   it('before leaving: the first stop is next and nothing is late', () => {
     const s = at(420);
-    expect([s.currentIndex, s.nextIndex, s.leaveByMin, s.arriveMin, s.lateMin, s.homeMin]).toEqual([null, 0, 450, 470, 0, 910]);
+    expect([s.currentIndex, s.nextIndex, s.leaveByMin, s.arriveMin, s.lateMin, s.homeMin]).toEqual([null, 0, 450, 470, 0, 890]);
     expect(s.stops).toEqual([
       { id: 'a', slot: '1-sang', startMin: 470, leaveMin: 530, driveMin: 20, done: false, projectedStartMin: 470 },
       { id: 'b', slot: '1-sang', startMin: 550, leaveMin: 610, driveMin: 20, done: false, projectedStartMin: 550 },
-      { id: 'm', slot: '1-trua', startMin: 680, leaveMin: 740, driveMin: 20, done: false, projectedStartMin: 680 },
-      { id: 'c', slot: '1-chieu', startMin: 830, leaveMin: 890, driveMin: 20, done: false, projectedStartMin: 830 },
+      { id: 'm', slot: '1-trua', startMin: 660, leaveMin: 720, driveMin: 20, done: false, projectedStartMin: 660 },
+      { id: 'c', slot: '1-chieu', startMin: 810, leaveMin: 870, driveMin: 20, done: false, projectedStartMin: 810 },
     ]);
   });
 
@@ -62,12 +85,20 @@ describe('todayState: on the road', () => {
 
   it('half an hour late: offers the stop whose removal gets back on time', () => {
     const s = at(570);
-    expect([s.lateMin, s.stops[1].projectedStartMin, s.stops[2].projectedStartMin]).toEqual([40, 590, 680]);
-    expect([s.dropToCatchUp, s.dropGainMin]).toEqual(['b', 40]);
+    expect([s.lateMin, s.stops[1].projectedStartMin, s.stops[2].projectedStartMin]).toEqual([40, 590, 670]);
+    expect([s.dropToCatchUp, s.dropGainMin, s.rescues]).toEqual(['b', 40, 'm']);
   });
 
   it('never offers a liked stop or a meal', () => {
     expect(at(570, [], plan, { ...ctx, liked: new Set(['b']) }).dropToCatchUp).toBeUndefined();
+  });
+
+  it('when only a later drop helps, names the stop it saves', () => {
+    // Trễ 60 ở b; b là điểm thả tim, bỏ nó không được. Bỏ d (sau b) thì e kịp giờ.
+    const list = [...places, mk('d', { durationMin: 100 }), mk('e')];
+    const p = planOf({ '1-sang': ['a', 'b', 'd', 'e'] }, 2, { startDate: '2027-01-16' });
+    const s = at(590, [], p, { ...ctx, places: list, liked: new Set(['b']) });
+    expect([s.lateMin, s.dropToCatchUp, s.rescues, s.dropGainMin]).toEqual([60, 'd', 'e', 60]);
   });
 
   it('after marking a stop done, plans from now; with the departure time, knows when we arrive', () => {
@@ -75,6 +106,11 @@ describe('todayState: on the road', () => {
     expect([s.currentIndex, s.nextIndex, s.stops[0].done, s.stops[1].projectedStartMin, s.lateMin]).toEqual([null, 1, true, 560, 10]);
     const left = at(575, ['a'], plan, ctx, 540); // đi lúc 9:00, tới 9:20
     expect([left.currentIndex, left.nextIndex, left.stops[1].projectedStartMin]).toEqual([1, 2, 560]);
+  });
+
+  it('without the departure time, a stop marked done never makes us look already at the next one', () => {
+    const s = at(600, ['a']); // b theo lịch 9:10, giờ 10:00: lái 20 tới 10:20
+    expect([s.currentIndex, s.nextIndex, s.lateMin]).toEqual([null, 1, 70]);
   });
 
   it('tells whether the next place is open when we get there', () => {
@@ -85,17 +121,23 @@ describe('todayState: on the road', () => {
 
   it('handles a custom item, which has no drive', () => {
     const p = addCustom(plan, '1-chieu', { title: 'Trả phòng', durationMin: 30 });
-    const s = at(860, ['a', 'b', 'm'], p);
-    expect([s.currentIndex, s.nextIndex, s.arriveMin, s.nextOpen]).toEqual([3, 4, 890, null]);
+    const s = at(840, ['a', 'b', 'm'], p, ctx, 720); // đang ở c, 13:30–14:30, việc riêng ngay sau
+    expect([s.currentIndex, s.nextIndex, s.arriveMin, s.nextOpen]).toEqual([3, 4, 870, null]);
   });
 
   it('at the end of the day: no next stop, the way home and tomorrow', () => {
     const p = planOf({ ...plan.slots, '2-sang': ['x'] }, 2, { startDate: '2027-01-16', dayStart: { 2: 420 } });
-    const s = at(895, ['a', 'b', 'm', 'c'], p);
-    expect([s.nextIndex, s.currentIndex, s.leaveByMin, s.homeMin]).toEqual([null, null, null, 910]);
+    const s = at(875, ['a', 'b', 'm', 'c'], p);
+    expect([s.nextIndex, s.currentIndex, s.leaveByMin, s.homeMin]).toEqual([null, null, null, 890]);
     expect(s.tomorrow).toEqual({ day: 2, leaveMin: 420, firstId: 'x' });
     const empty = going(todayState(p, { date: '2027-01-17', min: 600 }, [], { ...ctx, places: [] }));
     expect(empty.tomorrow).toBeUndefined();
+  });
+
+  it('keeps the slot hour as the start, with the drive before it', () => {
+    const s = at(730, ['a', 'b', 'm']);
+    // Ăn xong 12:00, chiều bắt đầu 13:30: rời muộn nhất 13:10.
+    expect([s.nextIndex, s.leaveByMin, s.arriveMin, s.lateMin]).toEqual([3, 790, 810, 0]);
   });
 
   it('does not touch its input', () => {

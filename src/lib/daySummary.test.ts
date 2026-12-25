@@ -22,12 +22,12 @@ describe('daySummary', () => {
   it('adds driving, time at places, price per person and the hour back in town', () => {
     let plan = planOf({ '1-sang': ['a', 'b'], '1-chieu': ['c', 'd'], '1-toi': ['h'] });
     plan = addCustom(plan, '1-trua', { title: 'Nghỉ', durationMin: 30 });
-    // 6 chặng 10 phút: bmt-a-b-c-d-h-bmt. Tối: 18:00 + 10 + 60 + 10 về = 19:20.
+    // 6 chặng 10 phút: bmt-a-b-c-d-h-bmt. Tối: tới quán lúc 18:00, + 60 + 10 về = 19:10.
     expect(daySummary(plan, 1, ctx(places))).toEqual({
       driveMin: 60,
       playMin: 60 + 45 + 30 + 60, // chỗ ngủ không tính là chơi
       cost: { from: 130_000, to: 150_000, missing: ['c'] },
-      endMin: 1160,
+      endMin: 1150,
     });
   });
 
@@ -131,7 +131,7 @@ describe('lai-nhieu and mat-hoang-hon', () => {
   it('warns when you reach a sunset spot after sunset, using 15 January without a date', () => {
     const warnings = dayWarnings(planOf({ '1-toi': ['v'] }), 1, ctx([sunset]));
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toMatchObject({ kind: 'mat-hoang-hon', placeId: 'v', slot: '1-toi', startMin: 1090 });
+    expect(warnings[0]).toMatchObject({ kind: 'mat-hoang-hon', placeId: 'v', slot: '1-toi', startMin: 1080 });
     const set = (warnings[0] as { sunsetMin: number }).sunsetMin;
     expect(Math.abs(set - (17 * 60 + 41))).toBeLessThanOrEqual(2);
     expect(dayWarnings(planOf({ '1-chieu': ['v'] }), 1, ctx([sunset]))).toEqual([]);

@@ -25,7 +25,8 @@ function check(plan: Plan, ctx: PlanContext, label: string) {
   for (const day of tripDays(plan)) {
     expect(dayWarnings(plan, day, ctx), `${label} day ${day}`).toEqual([]);
     const items = placedIn(plan, day);
-    expect(items.length, `${label} day ${day} empty`).toBeGreaterThan(0);
+    const daytime = items.filter((x) => x.slot === 'sang' || x.slot === 'chieu');
+    expect(daytime.length, `${label} day ${day} has nothing before the evening`).toBeGreaterThan(0);
     const far = new Set<Cluster>();
     for (const { id, slot } of items) {
       const p = byId.get(id)!;
@@ -138,10 +139,31 @@ describe('buildPlan rules', () => {
     expect(Math.max(...cafes(['ca-phe']))).toBeGreaterThan(2);
   });
 
-  it('says when the chosen tastes cannot fill the trip', () => {
-    expect(buildPlan(input({ tastes: ['ca-phe'], pace: 'day', days: 3 }), fake()).short).toBe(true);
+  it('treats tastes as a preference: fills the day with other places and says how many matched', () => {
+    const nature = [spot('hill', 'trung-tam', 'thien-nhien'), spot('pond', 'trung-tam', 'thien-nhien')];
+    const ctx = fake(nature);
+    ctx.places = ctx.places.filter((p) => !(isTown(p.cluster) && p.category === 'ca-phe'));
+    const r = buildPlan(input({ days: 3, tastes: ['thien-nhien'] }), ctx);
+    check(r.plan, ctx, 'pref');
+    expect([r.short, r.matched < 9, r.sights]).toEqual([true, true, 9]);
+    expect(ids(r.plan)).toEqual(expect.arrayContaining(['hill', 'pond', 'tour']));
+  });
+
+  it('keeps the chosen taste in the majority when there is enough of it', () => {
+    const r = buildPlan(input({ days: 3, tastes: ['buon-lang'] }), fake());
+    expect([r.short, r.matched, r.sights]).toEqual([false, 9, 9]);
+  });
+
+  it('prefers a recommended place when filling with another kind', () => {
+    const extra = [spot('a-them', 'trung-tam', 'buon-lang', { tier: 'them' }), spot('z-goiy', 'trung-tam', 'buon-lang')];
+    const ctx: PlanContext = { places: extra, drive: minutes };
+    const { plan } = buildPlan(input({ tastes: ['ca-phe'], pace: 'thong-tha' }), ctx);
+    expect(plan.slots['1-sang']).toEqual(['z-goiy']);
+  });
+
+  it('has nothing to complain about when no taste was picked', () => {
     const full = buildPlan(input(), fake());
-    expect([full.short, full.sights]).toEqual([false, 6]);
+    expect([full.short, full.sights, full.matched]).toEqual([false, 6, 6]);
   });
 
   it('never leaves a day with nothing before the evening', () => {
@@ -169,6 +191,22 @@ describe('buildPlan rules', () => {
     expect(left).toEqual([]);
     expect(ids(plan)).toEqual(expect.arrayContaining(['don1', 'lak1', 'thac1']));
     check(plan, fake(), 'loop');
+  });
+
+  it('says a place to sleep outside town cannot be fitted because it is too far to get back from', () => {
+    // Lịch nào cũng về Buôn Ma Thuột mỗi tối, nên không giả vờ xếp được chỗ ngủ ở xa.
+    const camp = spot('camp', 'ho-lak', 'luu-tru', { durationMin: 180 });
+    const inTown = spot('hotel', 'trung-tam', 'luu-tru', { durationMin: 60 });
+    const { left, plan } = buildPlan(input({ must: ['camp', 'hotel', 'lak1'] }), fake([camp, inTown]));
+    expect(left).toEqual([{ id: 'camp', why: 'qua-xa' }]);
+    expect(ids(plan)).toContain('hotel');
+  });
+
+  it('counts the café at lunch in the half-day limit', () => {
+    const places = [spot('ca-sang', 'trung-tam', 'ca-phe', { bestSlot: 'sang' }), spot('ca-trua', 'trung-tam', 'ca-phe', { meals: ['trua'], open: [{ from: '11:00', to: '13:00' }] })];
+    const { plan } = buildPlan(input({ pace: 'thong-tha' }), { places, drive: minutes });
+    const morning = [...plan.slots['1-sang']!, ...plan.slots['1-trua']!];
+    expect(morning).toHaveLength(1);
   });
 
   it('never drops a must-have silently', () => {

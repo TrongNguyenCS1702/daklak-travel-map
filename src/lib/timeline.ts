@@ -10,7 +10,10 @@ import {
   type SlotKey,
 } from './itinerary';
 
-/** Giờ sớm nhất của buổi trưa, chiều, tối, phút từ 0h: 11:00, 13:30, 18:00. Buổi sáng theo giờ xuất phát của ngày. */
+/**
+ * Giờ bắt đầu sớm nhất ở điểm đầu buổi trưa, chiều, tối, phút từ 0h: 11:00, 13:30, 18:00. Đây là giờ tới, không
+ * phải giờ xuất phát: đường đi nằm trước mốc. Buổi sáng tính từ giờ xuất phát của ngày.
+ */
 export const SLOT_START: Record<Exclude<Slot, 'sang'>, number> = { trua: 660, chieu: 810, toi: 1080 };
 
 export interface TimelineEntry {
@@ -23,21 +26,36 @@ export interface TimelineEntry {
   fixedMin?: number;
 }
 
-/** Giờ một buổi bắt đầu: buổi trước kéo quá giờ thì buổi sau đợi nó xong, không chồng lên nhau. */
+/** Giờ rảnh để đi tiếp khi vào một buổi: buổi sáng là giờ xuất phát, buổi sau là lúc rời điểm liền trước (0 nếu chưa đi đâu). */
+function freeBefore(plan: Plan, key: SlotKey, places: Place[], drive: (a: string, b: string) => number): number {
+  const [day, slot] = key.split('-') as [string, Slot];
+  if (slot === 'sang') return plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
+  // Buổi trước nữa vẫn tính: buổi trống không chiếm giờ.
+  for (const earlier of SLOTS.slice(0, SLOTS.indexOf(slot)).reverse()) {
+    const last = slotTimeline(plan, `${day}-${earlier}` as SlotKey, places, drive).at(-1);
+    if (last) return last.leaveMin;
+  }
+  return 0;
+}
+
+/** Giờ sớm nhất một buổi có thể bắt đầu: buổi trước kéo quá giờ thì buổi sau đợi nó xong, không chồng lên nhau. */
 export function slotStart(
   plan: Plan,
   key: SlotKey,
   places: Place[],
   drive: (a: string, b: string) => number,
 ): number {
-  const [day, slot] = key.split('-') as [string, Slot];
-  if (slot === 'sang') return plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
-  // Buổi trước nữa vẫn tính: buổi trống không chiếm giờ.
-  for (const earlier of SLOTS.slice(0, SLOTS.indexOf(slot)).reverse()) {
-    const last = slotTimeline(plan, `${day}-${earlier}` as SlotKey, places, drive).at(-1);
-    if (last) return Math.max(SLOT_START[slot], last.leaveMin);
-  }
-  return SLOT_START[slot];
+  const slot = key.split('-')[1] as Slot;
+  const free = freeBefore(plan, key, places, drive);
+  return slot === 'sang' ? free : Math.max(SLOT_START[slot], free);
+}
+
+/**
+ * Giờ tới một điểm khi rời điểm trước lúc `free`. Điểm đầu buổi trưa, chiều, tối không bắt đầu trước mốc của
+ * buổi; muốn biết phải đi muộn nhất lúc nào thì lấy giờ tới trừ thời gian lái.
+ */
+export function arrivalAt(slot: Slot, first: boolean, free: number, driveMin: number): number {
+  return first && slot !== 'sang' ? Math.max(SLOT_START[slot], free + driveMin) : free + driveMin;
 }
 
 export function slotTimeline(
@@ -46,9 +64,10 @@ export function slotTimeline(
   places: Place[],
   drive: (a: string, b: string) => number,
 ): TimelineEntry[] {
-  let clock = slotStart(plan, key, places, drive);
-  return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin, waitMin, fixedMin }) => {
-    const arriveMin = clock + driveMin;
+  const slot = key.split('-')[1] as Slot;
+  let clock = freeBefore(plan, key, places, drive);
+  return slotRoute(plan, key, places, drive).stops.map(({ id, driveMin, durationMin, waitMin, fixedMin }, i) => {
+    const arriveMin = arrivalAt(slot, i === 0, clock, driveMin);
     const startMin = arriveMin + waitMin;
     clock = startMin + durationMin;
     return { id, arriveMin, startMin, leaveMin: clock, driveMin, ...(fixedMin !== undefined && { fixedMin }) };

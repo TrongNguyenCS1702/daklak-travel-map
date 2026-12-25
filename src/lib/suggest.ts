@@ -14,7 +14,7 @@ import {
 } from './itinerary';
 import { servesMeal } from './meals';
 import { openDuring } from './openHours';
-import { slotStart, slotTimeline } from './timeline';
+import { arrivalAt, slotStart, slotTimeline } from './timeline';
 
 export type { PlanContext };
 export interface FillIdea { placeId: string; slot: SlotKey; index: number; addedDriveMin: number; startMin: number; leaveMin: number; freeAfterMin: number; liked: boolean }
@@ -221,7 +221,9 @@ export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = D
     .slice(0, earlier.indexOf(slot) + 1)
     .flatMap((k) => slotTimeline(plan, k, ctx.places, ctx.drive).filter((t) => !(k === slot && meal(t.id))));
   const from = done.filter((t) => byId.has(t.id)).pop()?.id ?? BMT_ORIGIN.id;
-  const leaveAt = Math.max(slotStart(plan, slot, ctx.places, ctx.drive), done.at(-1)?.leaveMin ?? 0);
+  const leaveAt = done.at(-1)?.leaveMin ?? (name === 'sang' ? slotStart(plan, slot, ctx.places, ctx.drive) : 0);
+  // Trong buổi này chưa có gì trước bữa thì bữa mở đầu buổi: không sớm hơn mốc của buổi.
+  const first = !slotTimeline(plan, slot, ctx.places, ctx.drive).some((t) => !meal(t.id));
   const weekday = weekdayOf(plan, day);
 
   return ctx.places
@@ -229,7 +231,8 @@ export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = D
     .filter((p) => servesMeal(p, name))
     .flatMap((p) => {
       const driveMin = ctx.drive(from, p.id);
-      const open = openDuring(p, weekday, leaveAt + driveMin, leaveAt + driveMin + p.durationMin);
+      const arrive = arrivalAt(name, first, leaveAt, driveMin);
+      const open = openDuring(p, weekday, arrive, arrive + p.durationMin);
       return open === false ? [] : [{ placeId: p.id, driveMin, unsure: open === null }];
     })
     .sort((a, b) => a.driveMin - b.driveMin || Number(a.unsure) - Number(b.unsure) || a.placeId.localeCompare(b.placeId))
