@@ -14,7 +14,7 @@ import { useDayView } from './useDayView';
 /** 5:00 tới 10:00, cách nhau nửa tiếng. */
 const STARTS = Array.from({ length: 11 }, (_, i) => 300 + i * 30);
 
-export default function DayColumn({ day, openGap }: { day: DayNumber; openGap?: SlotKey }) {
+export default function DayColumn({ day, openGap, onGapOpened }: { day: DayNumber; openGap?: SlotKey; onGapOpened?: () => void }) {
   const { plan, places: all, byId, drive, edit } = useBoard();
   const view = useDayView(day);
   /** undefined: khối mở sẵn; null: đã đóng hết. Mỗi ngày nhiều nhất một khối. */
@@ -22,7 +22,9 @@ export default function DayColumn({ day, openGap }: { day: DayNumber; openGap?: 
   const [opened, setOpened] = useState<{ slot: SlotKey; near: boolean } | null | undefined>(asked && { slot: asked, near: false });
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    const block = asked && root.current?.querySelector<HTMLElement>(`[data-drop="${asked}"]`);
+    if (!asked) return;
+    onGapOpened?.();
+    const block = root.current?.querySelector<HTMLElement>(`[data-drop="${asked}"]`);
     if (!block) return;
     block.scrollIntoView?.({ block: 'start' });
     block.querySelector<HTMLElement>('.lap button')?.focus({ preventScroll: true });

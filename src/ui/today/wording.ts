@@ -105,12 +105,18 @@ export function consequence(view: Going, nameOf: (id: string) => string): { lead
   const arrive = arrivalOf(view);
   const at = `${nameOf(view.stops[view.nextIndex!].id)} lúc ${fmtClock(arrive)}`;
   // Tour hay nơi phía sau sắp đóng thì nói về nó, trừ khi chính điểm kế đã đóng hẳn.
-  const nextShut = open?.state === 'dong' && open.opensAt === undefined;
-  if (view.tourMissed && !nextShut) return { lead: `Cứ đi tiếp thì trễ tour lúc ${fmtClock(view.tourMissed.at)}.`, rest: '', bad: false };
-  if (view.savesFromClosing && !nextShut) {
-    const saved = view.stops.find((s) => s.id === view.rescues)!;
+  // Câu nói đúng thứ mà nút cứu; có cả tour lẫn nơi đóng cửa thì cái xảy ra trước đứng trước.
+  if (!(open?.state === 'dong' && open.opensAt === undefined)) {
+    const { tourMissed: tour, rescues } = view;
+    const index = (id: string) => view.stops.findIndex((s) => s.id === id);
+    const saved = view.savesFromClosing && !view.tour ? view.stops[index(rescues!)] : undefined;
+    const shut = saved && `tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}`;
     const why = view.closesAt === undefined ? 'đã đóng cửa' : `đã đóng cửa ${fmtClock(view.closesAt)}`;
-    return { lead: `Cứ đi tiếp thì tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}, ${why}.`, rest: '', bad: false };
+    if (tour && (!saved || index(tour.id) < index(saved.id))) {
+      const rest = shut ? `Còn ${shut} thì ${why}.` : view.dropToCatchUp && !view.tour ? 'Các điểm sau cũng trễ theo.' : '';
+      return { lead: `Cứ đi tiếp thì trễ tour lúc ${fmtClock(tour.at)}.`, rest, bad: false };
+    }
+    if (shut) return { lead: `Cứ đi tiếp thì ${shut}, ${why}.`, rest: '', bad: false };
   }
   if (open?.state === 'dong') {
     const why = open.closedAllDay ? 'hôm nay đóng cửa' : open.opensAt !== undefined ? 'chưa mở cửa' : 'đã đóng cửa';

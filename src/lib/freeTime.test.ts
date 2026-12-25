@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanContext } from './daySummary';
 import { freeTime } from './freeTime';
+import { removeFromPlan } from './itinerary';
 import { driveOf, mk, planOf } from './planFixtures';
 import { todayState, type TodayLog, type TodayState } from './today';
 
@@ -62,5 +63,127 @@ describe('freeTime', () => {
   it('does not offer what is already in the plan', () => {
     const p = planOf({ '1-chieu': ['a'], '1-toi': ['n'], '2-sang': ['g'] }, 2, { startDate: day });
     expect(see(760, atA, p)!.ideas).toEqual([]);
+  });
+});
+
+describe('freeTime: chỉ rủ khi không đẩy lùi gì', () => {
+  const cand = (patch: object = {}) => mk('g', { open: open('22:00'), ...patch });
+  const world = (...list: ReturnType<typeof mk>[]): PlanContext => ({ places: list, drive: driveOf({}, 20) });
+  const a = mk('a', { durationMin: 90 });
+  const n = mk('n', { category: 'an-uong', meals: ['toi'], open: open('22:00') });
+  const b = mk('b', { open: open('22:00') });
+  const offered = (s: ReturnType<typeof see>) => s!.ideas.map((i) => i.id);
+
+  it('never offers one that would push a later stop back', () => {
+    // b cùng buổi, theo lịch 14:50: chen 15 phút vào là b lùi, còn mọi thứ khác đều ổn.
+    const p = planOf({ '1-chieu': ['a', 'b'] }, 2, { startDate: day });
+    const short = mk('a');
+    const c = world(short, mk('b', { durationMin: 30, open: open('22:00') }), cand({ durationMin: 15 }));
+    const free = see(760, atA, p, c)!;
+    expect([free.minutes, offered(free)]).toEqual([60, []]);
+  });
+
+  it('must really fit before the next stop', () => {
+    // Theo lịch g 15:20–16:30, lái 90 phút là vừa khít 18:00; thật thì xong a lúc 15:05, muộn 5 phút.
+    const c = { places: [a, n, cand({ durationMin: 70 })], drive: driveOf({ 'g n': 90 }, 20) };
+    expect(offered(see(905, atA, plan, c))).toEqual([]);
+    expect(offered(see(900, atA, plan, c))).toEqual(['g']);
+  });
+
+  it('must be open when I would really get there', () => {
+    expect(offered(see(760, atA, plan, world(a, n, cand({ open: [{ from: '15:00', to: '22:00' }] }))))).toEqual([]);
+  });
+
+  it('must not put me behind schedule the moment it is added', () => {
+    expect(offered(see(915, atA, plan, world(a, n, cand())))).toEqual([]);
+    expect(offered(see(905, atA, plan, world(a, n, cand())))).toEqual(['g']);
+  });
+
+  it('must not raise a new warning at the place it is put', () => {
+    // Ngày đã lái nhiều (đường về 300 phút). Chen trước a thì không vòng, chen sau a thì lái thêm 30 phút.
+    const drive = driveOf({ 'bmt n': 300, 'bmt g': 10, 'g a': 10, 'g n': 40 }, 20);
+    expect(offered(see(760, atA, plan, { places: [a, n, cand()], drive }))).toEqual([]);
+  });
+
+  it('never offers a tour, even in the morning', () => {
+    const p = planOf({ '1-sang': ['a'], '1-trua': ['n'] }, 2, { startDate: day });
+    const lunch = mk('n', { category: 'an-uong', meals: ['trua'], open: open('22:00') });
+    const at = { done: [], at: 'a', leftAt: 450 }; // tới 7:50
+    expect(offered(see(480, at, p, world(a, lunch, cand())))).toEqual(['g']);
+    expect(offered(see(480, at, p, world(a, lunch, cand({ startsAt: '10:00', durationMin: 30 }))))).toEqual([]);
+  });
+
+  it('says nothing is left when the slot is already full', () => {
+    const long = mk('a', { durationMin: 240 });
+    expect(see(760, atA, plan, world(long, n, cand()))?.ideas ?? []).toEqual([]);
+  });
+
+  it('leaves alone what is waiting in "Chưa xếp"', () => {
+    expect(offered(see(760, atA, { ...plan, unscheduled: ['g'] }))).toEqual([]);
+  });
+
+  it('works when the arrival was only assumed', () => {
+    const free = see(780, { done: [], to: 'a', leftAt: 730 })!;
+    expect([free.finishMin, offered(free)]).toEqual([840, ['g']]);
+  });
+
+  it('arriving before it opens: the visit starts at opening time', () => {
+    const early = mk('a', { durationMin: 90, open: [{ from: '13:00', to: '22:00' }] });
+    expect(see(760, atA, plan, world(early, n, cand()))!.finishMin).toBe(870);
+  });
+
+  it('arriving late leaves only the free line', () => {
+    const free = see(905, { done: [], at: 'a', leftAt: 880 })!; // tới 15:00
+    expect([free.finishMin, free.minutes, offered(free)]).toEqual([990, 70, []]);
+  });
+
+  it('keeps counting after midnight', () => {
+    // x 18:00–23:30, a 23:50–0:50, b mở 2:30 nên giờ rời là 2:10.
+    const night = world(
+      mk('x', { durationMin: 330 }),
+      mk('a'),
+      mk('b', { open: [{ from: '02:30', to: '05:00' }] }),
+      cand({ durationMin: 15, open: [{ from: '00:00', to: '00:00' }] }),
+    );
+    const p = planOf({ '1-toi': ['x', 'a', 'b'] }, 2, { startDate: day });
+    const log = { date: day, done: ['x', 'a'], leftAt: 60 };
+    const state = todayState(p, { date: '2027-01-17', min: 60 }, log, night) as Extract<TodayState, { phase: 'dang-di' }>;
+    expect(freeTime(p, state, night)).toMatchObject({ minutes: 70, from: 'a' });
+  });
+
+  it('gives the same offer again once the addition is undone', () => {
+    const first = see(760, atA)!;
+    const added = first.ideas[0].plan;
+    expect(see(760, atA, added)!.ideas).toEqual([]);
+    expect(see(760, atA, removeFromPlan(added, 'g'))!.ideas).toEqual(first.ideas);
+  });
+
+  describe('going early', () => {
+    const p = planOf({ '1-chieu': ['a'], '1-toi': ['b'] }, 2, { startDate: day });
+
+    it('says so, with the closing time, when the next stop is open anyway', () => {
+      expect(see(760, atA, p, world(a, b, cand()))!.early).toEqual({ until: 1320 });
+    });
+
+    it('says when the hours are unknown', () => {
+      expect(see(760, atA, p, world(a, mk('b'), cand()))!.early).toEqual({});
+    });
+
+    it('says nothing for a meal, a tour, or a place still shut', () => {
+      expect(see(760, atA)!.early).toBeUndefined();
+      expect(see(760, atA, p, world(a, mk('b', { open: [{ from: '17:00', to: '22:00' }] }), cand()))!.early).toBeUndefined();
+      expect(see(760, atA, p, world(a, mk('b', { open: open('22:00'), startsAt: '18:00' }), cand()))!.early).toBeUndefined();
+    });
+  });
+
+  it('after lunch offers places to see and coffee, not another meal', () => {
+    const lunch = mk('l', { category: 'an-uong', meals: ['trua'], open: open('22:00') });
+    const food = mk('f', { category: 'an-uong', open: open('22:00') });
+    const p = planOf({ '1-trua': ['l'], '1-toi': ['n'] }, 2, { startDate: day });
+    const c = world(lunch, n, food, cand({ category: 'ca-phe' }));
+    // Đang ở quán trưa từ 11:00.
+    expect(offered(see(670, { done: [], at: 'l', leftAt: 640 }, p, c))).toEqual(['g']);
+    // Vừa ăn xong, chưa đi.
+    expect(offered(see(730, { done: ['l'], leftAt: 730 }, p, c))).toEqual(['g']);
   });
 });

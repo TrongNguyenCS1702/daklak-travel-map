@@ -509,6 +509,36 @@ describe('consequence', () => {
   });
 });
 
+describe('the sentence and the button tell the same story', () => {
+  const view = (more: object) =>
+    ({
+      stops: [{ id: 'b' }, { id: 'z', projectedStartMin: 780 }, { id: 't', projectedStartMin: 800 }],
+      nextIndex: 0,
+      onRoadEta: null,
+      arriveMin: 560,
+      nowMin: 540,
+      nextOpen: null,
+      ...more,
+    }) as unknown as Going;
+  const said = (more: object) => {
+    const c = consequence(view({ nextIndex: 0, ...more }), (id) => id);
+    return `${c.lead} ${c.rest}`.trim();
+  };
+  const shutting = { savesFromClosing: true, rescues: 'z', closesAt: 770, dropToCatchUp: 'b' };
+
+  it('saving a place about to shut: names the place, even with a tour missed later', () => {
+    expect(said({ ...shutting, tourMissed: { id: 't', at: 790 } })).toBe('Cứ đi tiếp thì tới z lúc 13:00, đã đóng cửa 12:50.');
+  });
+
+  it('a tour missed first is said first, then what the button saves', () => {
+    expect(said({ ...shutting, tourMissed: { id: 'b', at: 540 } })).toBe('Cứ đi tiếp thì trễ tour lúc 9:00. Còn tới z lúc 13:00 thì đã đóng cửa 12:50.');
+  });
+
+  it('a drop made only for lateness does not claim to save the tour', () => {
+    expect(said({ dropToCatchUp: 'z', rescues: 't', tourMissed: { id: 'b', at: 540 } })).toBe('Cứ đi tiếp thì trễ tour lúc 9:00. Các điểm sau cũng trễ theo.');
+  });
+});
+
 describe('a missed tour', () => {
   it('is said in so many words', () => {
     const list = [mk('x', { name: 'Vườn', open: open('08:30') }), mk('t', { name: 'Voi', startsAt: '09:00' })];
@@ -572,6 +602,16 @@ describe('còn trống', () => {
     setClock(12, 40, 10);
     render(<Screen start={start} list={list} />);
     expect(free()).toBeNull();
+  });
+
+  it('says that going early is fine', () => {
+    atStop();
+    const open2 = list.map((p) => (p.id === 'n' ? { ...p, category: 'thien-nhien' as const, meals: undefined } : p));
+    render(<Screen start={start} list={open2} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, Cà Te mở tới 22:00.');
+    cleanup();
+    render(<Screen start={start} list={open2.map((p) => (p.id === 'n' ? { ...p, open: undefined } : p))} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, nhưng chưa rõ giờ mở của Cà Te.');
   });
 
   it('offers the whole list of that slot', () => {

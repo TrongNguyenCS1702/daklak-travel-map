@@ -30,6 +30,13 @@ export default function FreeBlock({ free, next, placeOf, onAdd, onOpenPlace, onM
       <p>
         {free.finishMin === undefined ? span[0].toUpperCase() + span.slice(1) : `Chơi xong khoảng ${fmtClock(round5(free.finishMin))}, ${span}`}
       </p>
+      {free.early && (
+        <p>
+          {free.early.until === undefined
+            ? `Đi sớm cũng được, nhưng chưa rõ giờ mở của ${next}.`
+            : `Đi sớm cũng được, ${next} mở tới ${fmtClock(free.early.until)}.`}
+        </p>
+      )}
       {rows.length > 0 && <IdeaRows rows={rows} onOpen={onOpenPlace} addText="Thêm" />}
       {rows.length > 0 && free.more && onMore && (
         <button type="button" className="nut-chu" onClick={onMore}>

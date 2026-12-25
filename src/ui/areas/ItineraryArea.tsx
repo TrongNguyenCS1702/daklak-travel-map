@@ -55,6 +55,7 @@ export default function ItineraryArea({ today, clock = systemClock, onToday, onA
       <PlanView
         {...props}
         openGap={gapAsked.current}
+        onGapOpened={() => (gapAsked.current = undefined)}
         footer={
           !inTrip && (
             <button type="button" className="nut-chu plan__xem-thu" onClick={() => onToday(true)}>

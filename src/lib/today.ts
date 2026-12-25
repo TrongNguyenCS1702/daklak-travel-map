@@ -277,6 +277,10 @@ function project(list: Entry[], log: Progress, now: number, fullStay = false): W
   return { current, next: todo[0] ?? null, arrive, eta: road === null ? null : eta, inferred, missed, projected, arrivedAt };
 }
 
+/** Giờ theo lịch của từng điểm trong ngày, đúng như màn Hôm nay tính (đã lùi vì chờ mở cửa). */
+export const startTimes = (plan: Plan, day: DayNumber, ctx: PlanContext): Map<string, number> =>
+  new Map(entries(plan, day, ctx).map((e) => [e.id, e.startMin]));
+
 /** Ngày thứ mấy của chuyến (0 là ngày đầu) và giờ tính theo ngày đó, sau khi xét chuyện qua nửa đêm. */
 function dayAt(plan: Plan, start: Date, date: Date, min: number, log: Progress, ctx: PlanContext) {
   const done = new Set(log.done);
@@ -387,22 +391,33 @@ function dayState(
     // Điểm cuối bị lùi giờ thì về nhà cũng muộn theo.
     homeMin: list.length ? daySummary(plan, day, ctx).endMin! + list[list.length - 1].shift : daySummary(plan, day, ctx).endMin,
     ...(first && { tomorrow: { day: tomorrowDay, leaveMin: leaveFor(first), firstId: first.id } }),
-    ...idleAt(list, at, log, min),
+    ...idleAt(list, at, log, min, (id, at) => {
+      const place = ctx.places.find((p) => p.id === id);
+      const open = place && openAt(place, weekdayOf(plan, day), at);
+      return open?.state === 'dong' ? open.opensAt : undefined;
+    }),
     ...(tour && { tourMissed: { id: tour.id, at: tour.startMin } }),
     ...(next && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
     ...shortStay(plan, day, ctx, list, at, log, min),
   };
 }
 
-function idleAt(list: Entry[], at: Where, log: Progress, now: number): { idle: { from: string; finishMin?: number } } | undefined {
+function idleAt(
+  list: Entry[],
+  at: Where,
+  log: Progress,
+  now: number,
+  opensAfter: (id: string, min: number) => number | undefined,
+): { idle: { from: string; finishMin?: number } } | undefined {
   if (at.eta !== null) return;
   if (at.current === null) {
     const from = [...log.done].reverse().find((id) => list.some((e) => e.id === id));
     return from === undefined ? undefined : { idle: { from } };
   }
   const e = list[at.current];
-  // Tour và nơi chờ mở cửa: tới sớm thì vẫn chơi từ giờ đó.
-  const begin = at.arrivedAt === undefined ? at.projected[at.current] : Math.max(at.arrivedAt, e.fixedMin ?? 0);
+  // Tới sớm hơn giờ tour hay giờ mở cửa thì chơi từ giờ đó.
+  const begin =
+    at.arrivedAt === undefined ? at.projected[at.current] : Math.max(at.arrivedAt, e.fixedMin ?? 0, opensAfter(e.id, at.arrivedAt) ?? 0);
   return { idle: { from: e.id, finishMin: Math.max(now, begin + e.leaveMin - e.startMin) } };
 }
 
