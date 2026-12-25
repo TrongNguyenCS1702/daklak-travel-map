@@ -13,6 +13,8 @@ interface Entry {
   from?: string;
   /** Mục này là tấm kéo mức cao. */
   cao?: boolean;
+  /** Số mục phải lùi để đóng màn này, khi ngay dưới nó còn một bản cũ của chính màn đó. */
+  lui?: number;
 }
 
 const isMatch = (route: Route) => route.area === 'kham-pha' && !!route.hopY;
@@ -39,11 +41,14 @@ export function useRoute(home?: () => Route | null) {
   const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from }));
   /** Câu báo khi địa chỉ trỏ tới thứ không có. */
   const [missing, setMissing] = useState('');
+  /** Mục đang đứng ở lần đọc gần nhất, để biết link dán vào được chồng lên đâu. */
+  const last = useRef({ entry: entry(), hash: window.location.hash });
   const sync = useCallback(() => {
     // Hỏi trước khi `read` sửa địa chỉ.
     const text = missingText(window.location.hash);
     if (text) setMissing(text);
     setView(read());
+    last.current = { entry: entry(), hash: window.location.hash };
   }, []);
   const dismissMissing = useCallback(() => setMissing(''), []);
   /** Đang chờ `history.go` chạy xong: bấm đúp không được lùi hai lần. */
@@ -51,6 +56,17 @@ export function useRoute(home?: () => Route | null) {
 
   useEffect(() => {
     const onChange = () => {
+      // Dán link tim vào tab đang mở: trình duyệt thêm một mục chưa có state. Ghi nó nằm trên mục
+      // vừa đứng, để Đóng lùi về đó chứ không đổi nó thành một danh sách thứ hai.
+      if (window.history.state == null && isLikesHash(window.location.hash)) {
+        const { entry: under, hash } = last.current;
+        const again = isMatch(parseRoute(hash));
+        replaceEntry({
+          i: under.i + 1,
+          from: again ? under.from : formatRoute(parseRoute(hash)),
+          lui: again ? (under.lui ?? 1) + (under.cao ? 2 : 1) : undefined,
+        });
+      }
       const then = leaving.current?.then;
       leaving.current = null;
       then?.();
@@ -79,8 +95,8 @@ export function useRoute(home?: () => Route | null) {
       const toPage = route.area === 'lich-trinh' && !!route.today;
       const stays = current.area === route.area && !isDetail(current) && !isDetail(route) && !toPage;
       const write = () => {
-        const { i, from, cao } = entry();
-        replaceEntry({ i, from, cao: cao && stays }, formatRoute(route));
+        const { i, from, cao, lui } = entry();
+        replaceEntry({ i, from, cao: cao && stays, lui: isMatch(route) && (isMatch(current) || isLikesHash(window.location.hash)) ? lui : undefined }, formatRoute(route));
         sync();
       };
       const { i, cao } = entry();
@@ -98,7 +114,7 @@ export function useRoute(home?: () => Route | null) {
       const here = formatRoute(current);
       const there = formatRoute(target);
       if (here === there) return;
-      const { i, from, cao } = entry();
+      const { i, from, cao, lui } = entry();
       const opensDetail = isDetail(target) && !isDetail(current);
       // Hợp ý là một màn riêng trong Khám phá: Back từ đó phải về danh sách, không rời trang.
       const opensMatch = isMatch(target) && !isMatch(current);
@@ -107,8 +123,8 @@ export function useRoute(home?: () => Route | null) {
       if (current.area !== target.area || opensDetail || opensMatch || opensBuild) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
-      } else if (layered && !isDetail(target) && from === there && i >= (cao ? 2 : 1)) {
-        go(cao ? 2 : 1);
+      } else if (layered && !isDetail(target) && from === there && i >= (lui ?? 1) + (cao ? 1 : 0)) {
+        go((lui ?? 1) + (cao ? 1 : 0));
       } else {
         replace(target);
       }
@@ -120,8 +136,8 @@ export function useRoute(home?: () => Route | null) {
   const close = useCallback(() => {
     const current = parseRoute(window.location.hash);
     if (leaving.current || !(isDetail(current) || isMatch(current) || isBuild(current))) return;
-    const { i, cao } = entry();
-    const layers = cao ? 2 : 1;
+    const { i, cao, lui } = entry();
+    const layers = (lui ?? 1) + (cao ? 1 : 0);
     const toList = () => replace({ area: isBuild(current) ? 'lich-trinh' : 'kham-pha' });
     if (i >= layers) go(layers);
     else if (i > 0) go(i, toList);
@@ -129,9 +145,9 @@ export function useRoute(home?: () => Route | null) {
   }, [go, replace]);
 
   const expand = useCallback(() => {
-    const { i, from, cao } = entry();
+    const { i, from, cao, lui } = entry();
     if (leaving.current || cao) return;
-    pushEntry({ i: i + 1, from, cao: true }, window.location.hash);
+    pushEntry({ i: i + 1, from, cao: true, lui }, window.location.hash);
     sync();
   }, [sync]);
 

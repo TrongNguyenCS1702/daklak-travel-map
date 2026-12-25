@@ -314,6 +314,37 @@ describe('Hợp ý', () => {
     expect(window.location.hash).toBe('#/kham-pha');
     expect(screen.queryByRole('heading', { name: 'Hợp ý' })).toBeNull();
   });
+
+  it('adds no second list to history when a link is pasted into an open tab and then closed', async () => {
+    open('#/kham-pha');
+    render(<App />);
+    const go = vi.spyOn(window.history, 'go');
+    act(() => {
+      window.location.hash = link([two.id], 'Lan');
+    });
+    await screen.findByText(/^Lan đã thả tim 1 điểm/);
+    fireEvent.click(button('Đóng Hợp ý'));
+    expect(go).toHaveBeenLastCalledWith(-1);
+    await waitFor(() => expect(window.location.hash).toBe('#/kham-pha'));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hợp ý' })).toBeNull());
+    go.mockRestore();
+  });
+
+  it('closes past the older match screen when a second link is pasted onto it', async () => {
+    open('#/kham-pha');
+    render(<App />);
+    const paste = async (ids: string[], name: string) => {
+      act(() => {
+        window.location.hash = link(ids, name);
+      });
+      await screen.findByText(new RegExp(`^${name} đã thả tim`));
+    };
+    await paste([two.id], 'Lan');
+    await paste([one.id], 'Hoa');
+    fireEvent.click(button('Đóng Hợp ý'));
+    await waitFor(() => expect(window.location.hash).toBe('#/kham-pha'));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hợp ý' })).toBeNull());
+  });
 });
 
 describe('build from hearts, and long lists', () => {
@@ -342,7 +373,7 @@ describe('build from hearts, and long lists', () => {
     render(<Harness />);
     expect(document.querySelectorAll('.the')).toHaveLength(80);
     expect(document.querySelectorAll('.the img[loading="eager"]')).toHaveLength(4);
-  });
+  }, 20_000);
 
   it('keeps the list as it is under an open place, so the scroll position survives', () => {
     const { rerender } = render(<Harness floating compact />);

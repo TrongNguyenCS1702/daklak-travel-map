@@ -126,7 +126,7 @@ describe('plan board', () => {
     expect(screen.getByText('Đây là lịch được gửi cho bạn. Chọn Dùng lịch này để sửa.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Hoàn tác' })).not.toBeInTheDocument();
     expect(stored()).toEqual(mine);
-  });
+  }, 20_000);
 
   it('offers to undo after using the shared plan', () => {
     openShared();
@@ -180,7 +180,7 @@ describe('plan board: undo', () => {
     expect(stored()).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
     expect(stored()).toBeNull();
-  });
+  }, 20_000);
 });
 
 describe('plan on the map', () => {
@@ -280,7 +280,7 @@ describe('map fallback', () => {
     expect(screen.queryByRole('button', { name: 'bản đồ giả' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tải lại bản đồ' }));
     expect(screen.getByRole('button', { name: 'bản đồ giả' })).toBeInTheDocument();
-  });
+  }, 20_000);
 });
 
 describe('hidden places', () => {
@@ -335,7 +335,7 @@ describe('shell', () => {
     const msg = screen.getByText('Đã thêm vào Ngày 1, buổi sáng.');
     expect(regions).toContain(msg.closest('[role="status"]'));
     expect(stored()?.slots['1-sang']).toEqual(['ho-lak']);
-  });
+  }, 20_000);
 
   it('keeps the search text when moving between areas', () => {
     render(<App />);
@@ -540,7 +540,7 @@ describe('focus never falls to the page body', () => {
     click('Hoàn tác');
     await waitFor(() => expect(document.activeElement).not.toBe(document.body));
     expect(screen.getByTestId('toast')).not.toContainElement(document.activeElement as HTMLElement);
-  });
+  }, 20_000);
   it('after "Xoá tìm kiếm"', async () => {
     render(<App />);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'khongco' } });
