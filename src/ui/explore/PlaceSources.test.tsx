@@ -8,6 +8,7 @@ afterEach(() => {
   cleanup();
   vi.resetModules();
   vi.doUnmock('../../data/placeDetails.json');
+  vi.doUnmock('../../data/videos.json');
 });
 
 const place = PLACES.find((p) => p.id === 'ho-lak')!;
@@ -42,13 +43,17 @@ describe('the sources on a place page', () => {
   });
 
   it('are fetched along with the other areas, before a place is opened', async () => {
-    let asked = false;
+    const asked: string[] = [];
     vi.doMock('../../data/placeDetails.json', () => {
-      asked = true;
+      asked.push('chi tiết');
       return { default: details };
+    });
+    vi.doMock('../../data/videos.json', () => {
+      asked.push('video');
+      return { default: {} };
     });
     const { preloadAreas } = await import('../areas/lazyAreas');
     await preloadAreas();
-    expect(asked).toBe(true);
+    expect(asked.sort()).toEqual(['chi tiết', 'video']);
   });
 });

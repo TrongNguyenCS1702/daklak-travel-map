@@ -1,4 +1,5 @@
 import type { Area } from '../../lib/route';
+import { loadPlaceDetails } from '../explore/placeDetails';
 import lazyPanel from '../shell/lazyPanel';
 
 export const ItineraryArea = lazyPanel(() => import('./ItineraryArea'), 'Lịch trình');
@@ -14,8 +15,8 @@ const BY_AREA: Partial<Record<Area, { preload: () => Promise<void> }>> = {
 };
 export const preloadArea = (area: Area) => void BY_AREA[area]?.preload();
 /** Dữ liệu chỉ trang chi tiết cần: lấy sẵn cùng các khu; lấy hỏng thì trang đó tự báo và cho thử lại. */
-const detailData = () => import('../../data/placeDetails.json').catch(() => {});
-export const preloadAreas = () => Promise.all([...[...Object.values(BY_AREA), BuildArea].map((p) => p.preload()), detailData()]);
+const detailData = () => [loadPlaceDetails(), import('../../data/videos.json')].map((load) => load.catch(() => {}));
+export const preloadAreas = () => Promise.all([...[...Object.values(BY_AREA), BuildArea].map((p) => p.preload()), ...detailData()]);
 
 /** Sau khi trang tải xong và máy rảnh thì lấy nốt các khu còn lại. */
 export function preloadWhenIdle(): () => void {

@@ -7,6 +7,7 @@ import { photosUrl, placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
 import PlaceFacts from './PlaceFacts';
+import { usePlaceDetails } from './placeDetails';
 import PlacePhoto from './PlacePhoto';
 import PlanStatus from './PlanStatus';
 import './detail.css';
@@ -33,8 +34,11 @@ export interface PlaceDetailProps {
 function Gallery({ place }: { place: Place }) {
   const [index, setIndex] = useState(0);
   const [broken, setBroken] = useState<string[]>([]);
-  if (place.photos.length === 0) return <PlacePhoto place={place} variant="hero" />;
-  const many = place.photos.length > 1;
+  // Ảnh từ thứ hai nằm trong dữ liệu chi tiết (PlaceSources tải); tới nơi thì nối vào sau ảnh đầu.
+  const later = usePlaceDetails()?.[place.id]?.photos ?? [];
+  const photos = [...place.photos, ...later];
+  if (photos.length === 0) return <PlacePhoto place={place} variant="hero" />;
+  const many = photos.length > 1;
   return (
     <div className="ct__anh">
       <div
@@ -44,7 +48,7 @@ function Gallery({ place }: { place: Place }) {
         aria-label={many ? 'Ảnh, vuốt ngang để xem thêm' : undefined}
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
       >
-        {place.photos.map((ph) => (
+        {photos.map((ph) => (
           <figure key={ph.src}>
             <PlacePhoto place={place} photo={ph} variant="hero" onBroken={() => setBroken((b) => [...b, ph.src])} />
             <figcaption hidden={broken.includes(ph.src)}>
@@ -59,7 +63,7 @@ function Gallery({ place }: { place: Place }) {
       </div>
       {many && (
         <span className="ct__dem" aria-hidden="true">
-          {index + 1}/{place.photos.length}
+          {index + 1}/{photos.length}
         </span>
       )}
     </div>

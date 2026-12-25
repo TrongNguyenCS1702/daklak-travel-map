@@ -2,6 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { WITH_ALL_PHOTOS } from '../../data/allPhotos';
 import { PLACES } from '../../data/places';
 import { photoSrcSet } from '../../lib/photoSrc';
 import PlacePhoto from './PlacePhoto';
@@ -13,7 +14,7 @@ afterEach(cleanup);
 
 describe('small photos', () => {
   it('exist on disk for every place photo, with their real widths', () => {
-    for (const photo of PLACES.flatMap((p) => p.photos)) {
+    for (const photo of WITH_ALL_PHOTOS.flatMap((p) => p.photos)) {
       const set = photoSrcSet(photo.src)!;
       expect(set, photo.src).toMatch(/-480\.webp \d+w, \S+-960\.webp \d+w$/);
       for (const part of set.split(', ')) expect(existsSync(`public/${part.split(' ')[0]}`), part).toBe(true);

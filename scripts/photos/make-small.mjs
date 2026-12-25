@@ -3,8 +3,9 @@
 import sharp from 'sharp';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { readPlaces } from './place-photos.mjs';
 
-const places = JSON.parse(readFileSync('src/data/places.json', 'utf8'));
+const places = readPlaces();
 const sources = [...new Set(places.flatMap((p) => p.photos.map((ph) => ph.src)))].sort();
 mkdirSync('public/photos/small', { recursive: true });
 

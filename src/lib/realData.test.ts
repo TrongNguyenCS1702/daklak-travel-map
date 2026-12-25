@@ -7,6 +7,7 @@ import { DEFAULT_PLANS } from './defaultPlans';
 import { activeSlotKeys, slotLoad, upgradePlan, type Plan } from './itinerary';
 import { slotTimeline } from './timeline';
 import { BMT_ORIGIN } from '../data/types';
+import { WITH_ALL_PHOTOS } from '../data/allPhotos';
 
 const byId = new Map(PLACES.map((p) => [p.id, p]));
 const plans = Object.values(DEFAULT_PLANS);
@@ -195,7 +196,7 @@ describe('real data: places', () => {
     expect(byId.get('ho-lak')!.photos[0].src).toBe('photos/ho-lak-2.webp');
     expect(byId.get('dray-nur')!.photos[0].src).toBe('photos/dray-nur-2.webp');
     expect(byId.get('cau-treo-buon-don')!.photos[0].alt).toMatch(/cầu tre/i);
-    expect(byId.get('mo-vua-voi')!.photos.at(-1)!.alt).toMatch(/Ama Kông/);
+    expect(WITH_ALL_PHOTOS.find((p) => p.id === 'mo-vua-voi')!.photos.at(-1)!.alt).toMatch(/Ama Kông/);
   });
 
   it('keeps the full Arul address and drops the unconfirmed grill phone', () => {
@@ -207,7 +208,7 @@ describe('real data: places', () => {
   });
 
   it('points at photo files that exist', () => {
-    for (const p of PLACES) for (const ph of p.photos) expect(existsSync(`public/${ph.src}`), ph.src).toBe(true);
+    for (const p of WITH_ALL_PHOTOS) for (const ph of p.photos) expect(existsSync(`public/${ph.src}`), ph.src).toBe(true);
   });
 });
 

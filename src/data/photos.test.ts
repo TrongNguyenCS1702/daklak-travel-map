@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
-import { PLACES } from './places';
+import { WITH_ALL_PHOTOS as PLACES } from './allPhotos';
 import sizes from './photoSizes.json';
 
 const photos = (id: string) => PLACES.find((p) => p.id === id)!.photos;

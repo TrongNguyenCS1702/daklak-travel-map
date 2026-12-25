@@ -37,6 +37,8 @@ describe('what the first visit downloads', () => {
     'src/content/guide.json',
     'src/content/culture.ts',
     'src/data/placeDetails.json',
+    'src/data/videos.json',
+    'src/data/allPhotos.ts',
     'src/data/routeLines.json',
     'src/lib/budget.ts',
     'src/lib/prep.ts',

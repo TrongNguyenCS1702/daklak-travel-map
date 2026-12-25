@@ -1,13 +1,7 @@
-/**
- * Nguồn của một điểm. Dữ liệu chỉ trang chi tiết cần (placeDetails.json) tải khi mở trang đó; service worker
- * giữ sẵn file nên mất sóng vẫn có.
- */
+/** Ngày kiểm tra và nguồn của một điểm, kèm nút thử lại khi file dữ liệu chi tiết không tải được. */
 import { useEffect, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
-
-type Details = Record<string, { sources: string[] }>;
-/** Tải được một lần thì các trang sau hiện ngay, không chớp. */
-let loaded: Details | null = null;
+import { loadPlaceDetails, usePlaceDetails } from './placeDetails';
 
 const host = (url: string) => {
   try {
@@ -20,7 +14,7 @@ const host = (url: string) => {
 const viDate = (iso: string) => iso.split('-').reverse().join('/');
 
 export default function PlaceSources({ place }: { place: Place }) {
-  const [data, setData] = useState(loaded);
+  const data = usePlaceDetails();
   const [failed, setFailed] = useState(false);
   const [retried, setRetried] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -28,13 +22,7 @@ export default function PlaceSources({ place }: { place: Place }) {
   useEffect(() => {
     if (sources || failed) return;
     let live = true;
-    import('../../data/placeDetails.json').then(
-      (m) => {
-        loaded = m.default;
-        if (live) setData(loaded);
-      },
-      () => live && setFailed(true),
-    );
+    loadPlaceDetails().catch(() => live && setFailed(true));
     return () => {
       live = false;
     };

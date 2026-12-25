@@ -4,12 +4,13 @@
 import sharp from 'sharp';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { readPlaces, writePlaces } from './place-photos.mjs';
 
 const [approvedFile, from] = process.argv.slice(2);
 if (!from) throw new Error('Dùng: import-approved.mjs <anh-duyet.json> <thư mục ảnh gốc>');
 const approved = JSON.parse(readFileSync(approvedFile, 'utf8'));
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
-const places = read('src/data/places.json');
+const places = readPlaces();
 const guide = read('src/content/guide.json');
 const LIST = 'scripts/photos/photos-credits.json';
 const credits = read(LIST);
@@ -57,6 +58,6 @@ for (const photo of approved.guide) {
   credits[GUIDE_NAMES[photo.file]] = entry(photo, src);
 }
 
-writeFileSync('src/data/places.json', JSON.stringify(places, null, 2) + '\n');
+writePlaces(places);
 writeFileSync('src/content/guide.json', JSON.stringify(guide, null, 2) + '\n');
 writeFileSync(LIST, JSON.stringify(credits, null, 2));

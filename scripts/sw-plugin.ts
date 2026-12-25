@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { precacheList, swSource } from './precache.ts';
+import { laterPhotos, precacheList, swSource } from './precache.ts';
 
 const PRECACHE_LIMIT = 3 * 1024 * 1024;
 
@@ -35,7 +35,9 @@ export default function serviceWorker({ switchFile = 'src/offline/switch.json' }
       const template = readFileSync(source('src/offline/sw.js'), 'utf8');
       const hash = createHash('sha256').update(template);
       for (const file of all) hash.update(file).update(read(file));
-      const files = precacheList(all);
+      const data = (file: string) => JSON.parse(readFileSync(source(file), 'utf8'));
+      const skip = laterPhotos(data('src/data/places.json'), data('src/data/placeDetails.json'), data('src/content/guide.json'));
+      const files = precacheList(all, skip);
       const entry = /<script type="module"[^>]*src="\.\/([^"]+)"/.exec(read('index.html').toString())![1];
       const size = files.reduce((n, f) => n + statSync(path.join(out, f === './' ? 'index.html' : f)).size, 0);
       if (size > PRECACHE_LIMIT) this.error(`Precache ${(size / 1024).toFixed(0)} KB, quá 3 MB.`);
