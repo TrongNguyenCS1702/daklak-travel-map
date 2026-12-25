@@ -116,13 +116,22 @@ describe('the column', () => {
     expect(document.querySelector('.hn__bao')).toBeNull();
   });
 
-  it('late: rounds to 5, says the consequence first, then one fix that can be applied', () => {
+  it('a little over half an hour late: one sentence, nothing to drop', () => {
     atA();
     setClock(9, 23);
     render(<Screen />);
     expect(column()).toContain('Trễ so với lịch35 phútnên đi ngay');
+    expect(document.querySelector('.hn__bao')!.textContent).toBe('Cứ đi tiếp thì tới Thác Dray lúc 9:45, vẫn kịp trước giờ đóng cửa 17:00.');
+    none(/^Bỏ /);
+  });
+
+  it('45 minutes late: the consequence first, then one fix that can be applied', () => {
+    atA();
+    setClock(9, 35);
+    render(<Screen />);
+    expect(column()).toContain('Trễ so với lịch45 phútnên đi ngay');
     const box = document.querySelector('.hn__bao')!;
-    expect(box.textContent).toContain('Cứ đi tiếp thì tới Thác Dray lúc 9:45, vẫn kịp trước giờ đóng cửa 17:00.');
+    expect(box.textContent).toContain('Cứ đi tiếp thì tới Thác Dray lúc 9:55, vẫn kịp trước giờ đóng cửa 17:00.');
     expect(box).not.toHaveClass('hn__bao--nang');
     fireEvent.click(button(/^Bỏ Thác Dray, kịp lại \d+ phút/));
     expect(screen.queryByText('Trễ so với lịch')).toBeNull();
@@ -183,6 +192,16 @@ describe('the column', () => {
     expect(column()).toContain('Tới nơi khoảng8:20đang trên đường');
   });
 
+  it('just arrived late at a stop: not told to rush, told how long there is', () => {
+    seed({ at: 'a', leftAt: 480 }); // tới 8:20, giờ nên rời 8:50
+    render(<Screen />);
+    expect(column()).toContain('Rời đi lúc8:50còn 30 phút nữa');
+    expect(document.querySelector('.hn__nhe')!.textContent).toBe(
+      'Tới trễ 30 phút, ở đây còn 30 phút là kịp lịch. Ở đủ 1 giờ thì tới Thác Dray lúc 9:40.',
+    );
+    expect(document.querySelector('.hn__bao')).toBeNull();
+  });
+
   it('rounds the arrival time to 5 minutes', () => {
     setClock(7, 33);
     render(<Screen />);
@@ -214,10 +233,40 @@ describe('the column', () => {
     expect(column()).toContain('Rời đi lúc');
   });
 
+  it('the "Đã xong" strip folds into a small line after 5 minutes', () => {
+    atA();
+    render(<Screen />);
+    press(directions());
+    const strip = () => document.querySelector('.hn__da')!.textContent;
+    const line = () => document.querySelector('.hn__vua')?.textContent ?? '';
+    expect(strip()).toBe('Đã xong Cầu treo.Hoàn tác');
+    expect(line()).toBe('');
+    setClock(8, 24);
+    tick();
+    expect(strip()).toContain('Đã xong');
+    setClock(8, 25);
+    tick();
+    expect(strip()).toBe('');
+    expect(line()).toBe('Vừa xong Cầu treo. Hoàn tác');
+    // Cuối danh sách "Sau đó".
+    expect(document.querySelector('.hn__sau')!.nextElementSibling).toHaveClass('hn__vua');
+  });
+
+  it('the strip folds as soon as something else happens', () => {
+    atA();
+    render(<Screen />);
+    press(directions());
+    settle();
+    fireEvent.click(button('Đã tới Thác Dray'));
+    expect(document.querySelector('.hn__da')!.textContent).toBe('');
+    expect(document.querySelector('.hn__vua')!.textContent).toContain('Vừa xong Cầu treo.');
+  });
+
   it('"Hoàn tác" for the stop just finished stays all day, and after a reload', () => {
     seed({ done: ['a'], leftAt: 495 });
     setClock(20, 0);
     render(<Screen />);
+    expect(document.querySelector('.hn__vua')!.textContent).toContain('Vừa xong Cầu treo.');
     fireEvent.click(button('Hoàn tác'));
     expect(log()).toEqual({ date: '2027-01-16', done: [], at: 'a' });
     expect(here()).toContain('Đang ở');

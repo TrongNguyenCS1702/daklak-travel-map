@@ -13,8 +13,11 @@ import { LATE_FROM } from './wording';
 import LateBlock from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
 import Preview from './Preview';
+import ShortStayNote from './ShortStayNote';
 import StopList from './StopList';
 import './today.css';
+
+const FRESH_MIN = 5;
 
 export interface TodayViewProps {
   plan: Plan;
@@ -67,9 +70,13 @@ export default function TodayView(props: TodayViewProps) {
   const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
   // Điểm kế đóng cửa thì phải nói ra cả khi chưa trễ.
   const shut = view.nextOpen?.state === 'dong' && view.nextOpen.opensAt === undefined;
-  const late = !preview && next && (view.lateMin >= LATE_FROM || shut);
+  const late = !preview && next && (view.lateMin >= LATE_FROM || shut || view.savesFromClosing);
   /** Điểm vừa đánh dấu xong, còn mời hoàn tác suốt ngày. */
   const finished = writes ? [...log.done].reverse().find((id) => stops.some((s) => s.id === id)) : undefined;
+  // Mới xong và chưa làm gì khác thì là dải nổi bật, sau đó thu thành một dòng.
+  const since = log.leftAt === undefined ? null : (((view.nowMin - log.leftAt) % 1440) + 1440) % 1440;
+  const fresh = since !== null && since < FRESH_MIN && !log.at && (!log.to || log.from === finished);
+  const undo = () => save(undoDone(log, finished!));
 
   const circle = current
     ? { label: `Đã xong ${nameOf(current.id)}`, act: () => save(markDone(log, current.id, clockMin())) }
@@ -101,10 +108,10 @@ export default function TodayView(props: TodayViewProps) {
           <Preview phase={state.phase} plan={plan} day={day} onDay={setPicked} onDate={props.onChange} />
         )}
         <div className="hn__da" role="status">
-          {finished && (
+          {finished && fresh && (
             <>
               <p>Đã xong {nameOf(finished)}.</p>
-              <button type="button" onClick={() => save(undoDone(log, finished))}>
+              <button type="button" onClick={undo}>
                 Hoàn tác
               </button>
             </>
@@ -140,8 +147,19 @@ export default function TodayView(props: TodayViewProps) {
               {!online && <p className="hn__mang">Đang mất sóng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
             </div>
             <div className="hn__phai">
+              {!preview && view.shortStay && next && (
+                <ShortStayNote stay={view.shortStay} next={nameOf(next.id)} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />
+              )}
               {late && <LateBlock view={view} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />}
               <StopList title="Sau đó" stops={later} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
+              {finished && !fresh && (
+                <p className="hn__vua">
+                  Vừa xong {nameOf(finished)}.{' '}
+                  <button type="button" onClick={undo}>
+                    Hoàn tác
+                  </button>
+                </p>
+              )}
               <StopList title="Chưa ghé" timeless stops={missed} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
             </div>
           </div>
