@@ -68,3 +68,24 @@ describe('validatePlaces: nguồn https', () => {
     expect(validatePlaces([{ ...p, photos: [{ ...p.photos[0], sourceUrl: 'http://example.org/x' }] }]).ok).toBe(false);
   });
 });
+
+describe('validatePlaces: trường cho gợi ý', () => {
+  const full = {
+    open: [{ days: [0, 6], from: '17:00', to: '01:00' }, { from: '07:30', to: '11:30' }],
+    highlights: ['Ngắm thác'], goodFor: ['mua-nang', 'chay'], dishes: ['Bún đỏ'], meals: ['trua', 'khuya'],
+    priceFrom: 30_000, priceTo: 50_000, priceNote: 'một tô', singleSource: true,
+  };
+  it('accepts them all, and a noon best slot', () => {
+    expect(validatePlaces([{ ...valid(), ...full, bestSlot: 'trua' }])).toMatchObject({ ok: true });
+  });
+  it('rejects wrong values', () => {
+    for (const bad of [
+      { open: [] }, { open: [{ from: '7:00', to: '17:00' }] }, { open: [{ from: '07:00', to: '24:30' }] },
+      { open: [{ days: [7], from: '07:00', to: '17:00' }] }, { open: [{ days: [], from: '07:00', to: '17:00' }] },
+      { highlights: 'x' }, { highlights: [''] }, { highlights: ['x'.repeat(201)] }, { highlights: Array(11).fill('x') },
+      { dishes: Array(21).fill('x') }, { goodFor: ['dep'] }, { meals: ['xe'] }, { priceFrom: -1 }, { priceTo: 1.5 },
+      { priceFrom: 60_000, priceTo: 50_000 }, { priceNote: '' }, { priceNote: 'x'.repeat(201) }, { singleSource: false },
+    ])
+      expect(validatePlaces([{ ...valid(), ...bad }]).ok, JSON.stringify(bad)).toBe(false);
+  });
+});

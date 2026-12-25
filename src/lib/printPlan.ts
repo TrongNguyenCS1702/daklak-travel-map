@@ -7,7 +7,7 @@ import { closedVisits } from './prep';
 import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timeline';
 import { dayDate, dayLabel, tripDays } from './tripDate';
 
-const SLOT_WORD = { sang: 'sáng', chieu: 'chiều', toi: 'tối' } as const;
+const SLOT_WORD = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' } as const;
 const DEFAULT_PEOPLE = 2;
 
 export interface PrintItem {

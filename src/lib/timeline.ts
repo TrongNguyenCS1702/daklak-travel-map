@@ -1,4 +1,4 @@
-import type { Place, Slot } from '../data/types';
+import { SLOTS, type Place, type Slot } from '../data/types';
 import { fmtMinutes } from './format';
 import {
   activeSlotKeys,
@@ -10,8 +10,8 @@ import {
   type SlotKey,
 } from './itinerary';
 
-/** Giờ bắt đầu buổi chiều và tối, phút từ 0h: 13:30, 18:00. Buổi sáng theo giờ xuất phát của ngày. */
-const SLOT_START = { chieu: 810, toi: 1080 };
+/** Giờ sớm nhất của buổi trưa, chiều, tối, phút từ 0h: 11:00, 13:30, 18:00. Buổi sáng theo giờ xuất phát của ngày. */
+export const SLOT_START: Record<Exclude<Slot, 'sang'>, number> = { trua: 660, chieu: 810, toi: 1080 };
 
 export interface TimelineEntry {
   id: string;
@@ -32,11 +32,12 @@ export function slotStart(
 ): number {
   const [day, slot] = key.split('-') as [string, Slot];
   if (slot === 'sang') return plan.dayStart?.[Number(day) as DayNumber] ?? DEFAULT_DAY_START;
-  const before = `${day}-${slot === 'toi' ? 'chieu' : 'sang'}` as SlotKey;
-  const last = slotTimeline(plan, before, places, drive).at(-1);
-  // Buổi chiều trống thì buổi tối còn phải đợi buổi sáng.
-  const free = last?.leaveMin ?? (slot === 'toi' ? slotStart(plan, before, places, drive) : 0);
-  return Math.max(SLOT_START[slot], free);
+  // Buổi trước nữa vẫn tính: buổi trống không chiếm giờ.
+  for (const earlier of SLOTS.slice(0, SLOTS.indexOf(slot)).reverse()) {
+    const last = slotTimeline(plan, `${day}-${earlier}` as SlotKey, places, drive).at(-1);
+    if (last) return Math.max(SLOT_START[slot], last.leaveMin);
+  }
+  return SLOT_START[slot];
 }
 
 export function slotTimeline(

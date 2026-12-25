@@ -10,7 +10,8 @@ import { dayLabel } from '../../lib/tripDate';
 import { itemName, useBoard } from './board';
 
 const AXIS_END = 1290;
-const MORNING_END = 690;
+/** Ngày nửa buổi hết sau buổi trưa. */
+const HALF_END = 810;
 const MARKS: [string, number][] = [['Sáng', 450], ['Chiều', 810], ['Tối', 1080]];
 
 export interface DayTabsProps {
@@ -43,14 +44,14 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
           load: slotLoad(plan, k, places, drive),
         }));
         const times = slots.flatMap((s) => s.times);
-        const last = slots[slots.length - 1];
-        const home = last.load.legs.find((l) => l.to === 'bmt')?.minutes ?? 0;
-        const end = (times[times.length - 1]?.leaveMin ?? 0) + (last.times.length ? home : 0);
+        // Đường về nằm ở buổi cuối cùng có điểm.
+        const home = slots.flatMap((s) => s.load.legs).find((l) => l.to === 'bmt')?.minutes ?? 0;
+        const end = (times[times.length - 1]?.leaveMin ?? 0) + home;
         const over = slots.some((s) => s.load.overloaded);
         const label = times.length
           ? `${dayLabel(plan, day)}, ${times.length} điểm, từ ${fmtClock(plan.dayStart?.[day] ?? DEFAULT_DAY_START)} tới ${fmtClock(end)}${over ? ', có buổi quá giờ' : ''}`
           : `${dayLabel(plan, day)}, trống`;
-        const half = keys.length === 1;
+        const half = !keys.includes(`${day}-chieu`);
         return (
           <button
             key={day}
@@ -64,13 +65,13 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
             <b>Ngày {day}</b>
             <span
               className={`dai dai--${day}${times.length ? '' : ' dai--trong'}`}
-              style={half ? { backgroundSize: `${pct(MORNING_END)}% 100%` } : undefined}
+              style={half ? { backgroundSize: `${pct(HALF_END)}% 100%` } : undefined}
             >
               {times.map((t) => [
                 t.driveMin > 0 && <i key={`l-${t.id}`} className="di" style={box(t.arriveMin - t.driveMin, t.arriveMin)} />,
                 <i key={t.id} className="det" style={box(t.startMin, t.leaveMin)} title={itemName(plan, byId, t.id)} />,
               ])}
-              {last.times.length > 0 && home > 0 && <i className="di" style={box(end - home, end)} />}
+              {home > 0 && <i className="di" style={box(end - home, end)} />}
               {slots.map((s) => {
                 const stop = s.times[s.times.length - 1]?.leaveMin;
                 return (
@@ -80,7 +81,7 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
                   )
                 );
               })}
-              {half && <em style={{ left: `${pct(MORNING_END) + 4}%` }}>Hết chuyến</em>}
+              {half && <em style={{ left: `${pct(HALF_END) + 4}%` }}>Hết chuyến</em>}
             </span>
           </button>
         );

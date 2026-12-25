@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { Slot } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { addCustom, MAX_CUSTOM, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
-import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
+import { fmtClock, SLOT_START, slotStart, slotTimeline } from '../../lib/timeline';
 import { slotText, SLOT_NAME } from '../explore/planText';
 import Icon from '../Icon';
 import { useBoard } from './board';
 import CustomItemForm from './CustomItemForm';
+import LunchLink from './LunchLink';
 import PlanItem from './PlanItem';
 
-const TITLE: Record<Slot, string> = { sang: 'Sáng', chieu: 'Chiều', toi: 'Tối' };
+const TITLE: Record<Slot, string> = { sang: 'Sáng', trua: 'Trưa', chieu: 'Chiều', toi: 'Tối' };
 
 export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; orders: Map<string, number> }) {
   const { plan, places, byId, drive, edit, drag } = useBoard();
@@ -29,6 +30,7 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
   const over = load.usedMin - load.capacityMin;
   const from = slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
+  const emptyNoon = slot === 'trua' && times.length === 0;
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
   const before = target === null ? undefined : others[target]?.id;
@@ -37,12 +39,24 @@ export default function SlotBlock({ slotKey, orders }: { slotKey: SlotKey; order
   return (
     // Cả khối buổi là chỗ thả, để thả lên tên buổi hay nút bên dưới vẫn vào buổi đó.
     <div className="buoi" data-drop={slotKey}>
-      <div className="buoi__dau">
+      <div className={`buoi__dau${emptyNoon ? ' buoi__dau--trong' : ''}`}>
         <h4>{TITLE[slot]}</h4>
-        <span>từ {fmtClock(from)}</span>
-        <span className="buoi__con">
-          {times.length === 0 ? 'trống' : over > 0 ? '' : `còn ${fmtMinutes(-over)}`}
-        </span>
+        {emptyNoon ? (
+          <>
+            {/* Sáng kéo quá 13:30 thì không còn giờ kết thúc để nói. */}
+            <span>
+              {from < SLOT_START.chieu ? `trống từ ${fmtClock(from)} đến ${fmtClock(SLOT_START.chieu)}` : `từ ${fmtClock(from)}, trống`}
+            </span>
+            <LunchLink />
+          </>
+        ) : (
+          <>
+            <span>từ {fmtClock(from)}</span>
+            <span className="buoi__con">
+              {times.length === 0 ? 'trống' : over > 0 ? '' : `còn ${fmtMinutes(-over)}`}
+            </span>
+          </>
+        )}
       </div>
       {over > 0 && (
         <p className="buoi__qua">

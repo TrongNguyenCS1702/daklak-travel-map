@@ -4,6 +4,7 @@ import { PLACES } from '../data/places';
 import type { Place, Slot } from '../data/types';
 import { MAX_AMOUNT, MAX_TIMES, type BudgetRow } from './budget';
 import { activeSlotKeys, placeAt, type DayNumber, type Plan } from './itinerary';
+import { openAt } from './openHours';
 import { dayDate, dayLabel } from './tripDate';
 
 export type ListKey = 'dat' | 'mang';
@@ -33,7 +34,7 @@ const slug = (s: string) =>
 const guideItems = (sectionId: string) =>
   GUIDE.find((s) => s.id === sectionId)!.blocks.flatMap((b) => ('items' in b ? b.items : []));
 
-const SLOT_NAME: Record<Slot, string> = { sang: 'sáng', chieu: 'chiều', toi: 'tối' };
+const SLOT_NAME: Record<Slot, string> = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' };
 const BOOKING_TIP = /đặt (phòng |tour )?trước|đặt cọc|gọi trước|xin phép ban quản lý/i;
 /** Chữ viết riêng; chỉ nói điều đã có trong places.json và guide.json. */
 const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> = {
@@ -98,16 +99,6 @@ export function packingItems(plan: Plan): Task[] {
   });
 }
 
-/**
- * Ngày nghỉ theo tuần (0 là Chủ nhật). places.json chỉ có chữ trong `hours` nên chép thành bảng;
- * nguồn là trang giờ mở cửa của Bảo tàng Đắk Lắk, đơn vị quản lý cả hai nơi (xem 24/12/2026).
- */
-const MUSEUM_HOURS = 'https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua';
-export const CLOSED: Record<string, { weekdays: number[]; source: string }> = {
-  'bao-tang-dak-lak': { weekdays: [1], source: MUSEUM_HOURS },
-  'nha-day-buon-ma-thuot': { weekdays: [1], source: MUSEUM_HOURS },
-};
-
 export interface ClosedVisit { placeId: string; name: string; day: DayNumber; label: string; weekday: string }
 
 export function closedVisits(plan: Plan): ClosedVisit[] {
@@ -116,7 +107,11 @@ export function closedVisits(plan: Plan): ClosedVisit[] {
     const date = dayDate(plan, day);
     if (!date) return [];
     return (plan.slots[key] ?? [])
-      .filter((id) => Object.hasOwn(CLOSED, id) && CLOSED[id].weekdays.includes(date.getDay()))
+      .filter((id) => {
+        const place = PLACE.get(id);
+        const at = place && openAt(place, date.getDay(), 720);
+        return at?.state === 'dong' && at.closedAllDay;
+      })
       .map((id) => ({
         placeId: id,
         name: PLACE.get(id)!.name,

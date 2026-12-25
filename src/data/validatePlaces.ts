@@ -1,4 +1,4 @@
-import { CATEGORIES, CLUSTERS, CULTURE_SECTION_IDS, SLOTS, TIERS, type Place } from './types';
+import { CATEGORIES, CLUSTERS, CULTURE_SECTION_IDS, GOOD_FOR, MEALS, SLOTS, TIERS, type Place } from './types';
 
 /** Vùng cao nguyên Đắk Lắk (không gồm vùng biển Phú Yên cũ). */
 export const HIGHLAND_BOX = { minLng: 107.4, maxLng: 109.0, minLat: 12.0, maxLat: 13.6 };
@@ -6,6 +6,19 @@ export const HIGHLAND_BOX = { minLng: 107.4, maxLng: 109.0, minLat: 12.0, maxLat
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const isHttps = (v: unknown) => isStr(v) && v.startsWith('https://');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const isShort = (v: unknown, max: number) => isStr(v) && v.length <= max;
+const isList = (v: unknown, max: number, ok: (x: unknown) => boolean) => Array.isArray(v) && v.length <= max && v.every(ok);
+const isTime = (v: unknown) => typeof v === 'string' && TIME_RE.test(v);
+const isPrice = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
+
+function isOpenSpan(v: unknown): boolean {
+  const o = v as Record<string, unknown> | null;
+  if (!o || typeof o !== 'object' || !isTime(o.from) || !isTime(o.to)) return false;
+  const isDay = (d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6;
+  return o.days === undefined || (isList(o.days, 7, isDay) && (o.days as unknown[]).length > 0);
+}
 
 export function validatePlaces(
   data: unknown,
@@ -56,6 +69,16 @@ export function validatePlaces(
     for (const k of ['unverified', 'hidden']) if (p[k] !== undefined && p[k] !== true) err(`${k} sai`);
     if (p.coordPrecision !== undefined && p.coordPrecision !== 'duong' && p.coordPrecision !== 'xa')
       err('coordPrecision sai');
+    if (p.open !== undefined && !(isList(p.open, 21, isOpenSpan) && (p.open as unknown[]).length > 0)) err('open sai');
+    if (p.highlights !== undefined && !isList(p.highlights, 10, (x) => isShort(x, 200))) err('highlights sai');
+    if (p.dishes !== undefined && !isList(p.dishes, 20, (x) => isShort(x, 100))) err('dishes sai');
+    if (p.goodFor !== undefined && !isList(p.goodFor, GOOD_FOR.length, (x) => GOOD_FOR.includes(x as never)))
+      err('goodFor sai');
+    if (p.meals !== undefined && !isList(p.meals, MEALS.length, (x) => MEALS.includes(x as never))) err('meals sai');
+    for (const k of ['priceFrom', 'priceTo']) if (p[k] !== undefined && !isPrice(p[k])) err(`${k} sai`);
+    if ((p.priceFrom as number) > (p.priceTo as number)) err('priceFrom lớn hơn priceTo');
+    if (p.priceNote !== undefined && !isShort(p.priceNote, 200)) err('priceNote sai');
+    if (p.singleSource !== undefined && p.singleSource !== true) err('singleSource sai');
   });
 
   return errors.length ? { ok: false, errors } : { ok: true, places: data as Place[] };
