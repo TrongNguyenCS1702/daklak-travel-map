@@ -1,0 +1,235 @@
+/** Gợi ý lấp chỗ trống và tìm chỗ ăn. Mọi gợi ý đều đã thử vào lịch và không sinh cảnh báo mới. */
+import { BMT_ORIGIN, type Category, type Place, type Slot } from '../data/types';
+import { addsProblem, dayHealth, dayKeys, dayOf, sunsetOf, weekdayOf, type PlanContext } from './daySummary';
+import {
+  activeSlotKeys,
+  isCustom,
+  movePlace,
+  placeAt,
+  removeFromPlan,
+  SLOT_CAPACITY,
+  slotLoad,
+  slotRoute,
+  type Plan,
+  type SlotKey,
+} from './itinerary';
+import { openDuring } from './openHours';
+import { slotStart, slotTimeline } from './timeline';
+
+export type { PlanContext };
+export interface FillIdea { placeId: string; slot: SlotKey; index: number; addedDriveMin: number; startMin: number; leaveMin: number; freeAfterMin: number; liked: boolean }
+
+const DEFAULT_LIMIT = 3;
+const BREAKFAST_BEFORE = 540;
+
+const slotName = (key: SlotKey): Slot => key.split('-')[1] as Slot;
+const mealSlot = (slot: Slot) => slot === 'trua' || slot === 'toi';
+/** Không đưa người lạ đường tới chỗ ẩn, chưa xác minh, vị trí mơ hồ hay để lần sau. */
+const reliable = (p: Place) => !p.hidden && !p.unverified && p.coordPrecision !== 'xa' && p.tier !== 'lan-sau';
+
+export interface ScoreInput {
+  place: Place;
+  slot: Slot;
+  slotStartMin: number;
+  liked: boolean;
+  /** Buổi đã có một quán (an-uong). */
+  hasRestaurant: boolean;
+  addedDriveMin: number;
+  /** Loại của điểm ngay trước và ngay sau trong ngày. */
+  neighbours: Category[];
+  startMin: number;
+  leaveMin: number;
+  sunsetMin: number;
+  knownOpen: boolean;
+}
+
+/** Điểm càng cao càng đứng trước. Mỗi dòng là một luật; đổi trọng số thì sửa test theo. */
+export function scoreIdea(x: ScoreInput): number {
+  const { place, slot } = x;
+  const eatery = place.category === 'an-uong';
+  // Bữa sáng chỉ còn là bữa sáng khi đi trước 9:00.
+  const breakfast = slot === 'sang' && x.slotStartMin < BREAKFAST_BEFORE;
+  const mealFits = !!place.meals?.includes(slot) && (slot !== 'sang' || breakfast);
+  const mealNeeded = mealSlot(slot) || (breakfast && mealFits);
+  let score = 0;
+  if (eatery && mealNeeded && !x.hasRestaurant) score += 1000; // chưa có chỗ ăn: quán lên đầu
+  if (eatery && x.hasRestaurant) score -= 300; // đã có chỗ ăn rồi
+  if (x.liked) score += 100;
+  if (place.bestSlot === slot) score += 30;
+  else if (place.bestSlot === 'bat-ky') score += 15;
+  if (mealFits) score += 20;
+  if (eatery && place.meals && !place.meals.includes(slot)) score -= 60; // quán không bán bữa này
+  if (place.tier === 'goi-y') score += 20;
+  if (place.goodFor?.includes('hoang-hon') && x.startMin <= x.sunsetMin && x.leaveMin >= x.sunsetMin - 30) score += 25;
+  if (x.neighbours.includes(place.category)) score -= 15; // đổi không khí
+  if (x.knownOpen) score += 5;
+  if (place.singleSource) score -= 8;
+  return score - x.addedDriveMin; // mỗi phút đi vòng trừ 1 điểm
+}
+
+export function ideasForSlot(
+  plan: Plan,
+  slot: SlotKey,
+  ctx: PlanContext,
+  opts: { limit?: number; sameAs?: string } = {},
+): FillIdea[] {
+  if (!activeSlotKeys(plan.days).includes(slot)) return [];
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const { limit = DEFAULT_LIMIT, sameAs } = opts;
+  const category = sameAs === undefined ? undefined : byId.get(sameAs)?.category;
+  if (sameAs !== undefined && category === undefined) return [];
+  const base = sameAs === undefined ? plan : removeFromPlan(plan, sameAs);
+
+  const day = dayOf(slot);
+  const name = slotName(slot);
+  const items = base.slots[slot] ?? [];
+  // Chỉ đưa vào phép tính các điểm có trong lịch và điểm đang thử: nhanh hơn nhiều khi dữ liệu dày.
+  const planned = ctx.places.filter((p) => placeAt(base, p.id) !== null);
+  const booked = items.reduce((s, id) => s + (byId.get(id)?.durationMin ?? base.custom[id as `c_${string}`]?.durationMin ?? 0), 0);
+  const room = SLOT_CAPACITY[name] - booked;
+  const before = dayHealth(base, day, { ...ctx, places: planned });
+  const weekday = weekdayOf(base, day);
+  const slotStartMin = slotStart(base, slot, planned, ctx.drive);
+  const hasRestaurant = items.some((id) => byId.get(id)?.category === 'an-uong');
+
+  const fits = (p: Place): boolean => {
+    if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || p.category === 'luu-tru') return false;
+    if (category !== undefined && p.category !== category) return false;
+    if (name === 'trua' && !(p.category === 'an-uong' || (p.category === 'ca-phe' && p.meals?.includes('trua')))) return false;
+    if (mealSlot(name) && p.category === 'an-uong' && p.meals && !p.meals.includes(name)) return false;
+    if (p.startsAt && name !== 'sang') return false;
+    return p.durationMin <= room;
+  };
+
+  // Các điểm của ngày theo thứ tự đi: đủ để tính quãng đi vòng mà chưa cần dựng lại cả ngày.
+  const keys = dayKeys(base, day);
+  const path = keys.flatMap((k) => base.slots[k] ?? []).filter((id) => !isCustom(base, id));
+  const earlier = keys.slice(0, keys.indexOf(slot)).flatMap((k) => base.slots[k] ?? []).filter((id) => !isCustom(base, id)).length;
+  const detour = (id: string, index: number): number => {
+    const i = earlier + items.slice(0, index).filter((x) => !isCustom(base, x)).length;
+    const prev = path[i - 1] ?? BMT_ORIGIN.id;
+    const next = path[i] ?? BMT_ORIGIN.id;
+    // Ngày chưa có điểm nào thì chưa có chặng để bỏ đi.
+    return ctx.drive(prev, id) + ctx.drive(id, next) - (path.length ? ctx.drive(prev, next) : 0);
+  };
+
+  /** Vị trí ít đi vòng nhất mà không sinh cảnh báo mới. Bằng nhau: quán ăn đứng đầu buổi, chỗ khác xếp sau cùng. */
+  const bestSpot = (place: Place) => {
+    const known = { ...ctx, places: [...planned, place] };
+    const positions = Array.from({ length: items.length + 1 }, (_, index) => ({ index, added: detour(place.id, index) })).sort(
+      (a, b) => a.added - b.added || (place.category === 'an-uong' ? a.index - b.index : b.index - a.index),
+    );
+    for (const { index, added } of positions) {
+      const next = movePlace(base, place.id, slot, index);
+      if (slotLoad(next, slot, known.places, ctx.drive).overloaded) continue;
+      const after = dayHealth(next, day, known);
+      // Gồm cả chính điểm này đóng cửa, trễ tour, hoàng hôn, và điểm khác bị đẩy lùi.
+      if (addsProblem(before, after)) continue;
+      const here = after.walk.find((w) => w.key === slot)!;
+      const t = here.line.find((x) => x.id === place.id)!;
+      return { index, added, next, used: here.load.usedMin, start: t.startMin, leave: t.leaveMin };
+    }
+    return null;
+  };
+
+  // Điểm trần của mỗi chỗ: coi như ít vòng nhất, đúng giờ hoàng hôn, chắc chắn đang mở, không trùng loại
+  // bên cạnh. Thử vào lịch (phần tốn) theo điểm trần, và dừng khi không còn chỗ nào chen được vào tốp đầu.
+  const candidates = ctx.places
+    .filter(fits)
+    .map((place) => {
+      const sunsetMin = sunsetOf(base, day, place.lngLat);
+      const input: ScoreInput = {
+        place,
+        slot: name,
+        slotStartMin,
+        liked: ctx.liked?.has(place.id) ?? false,
+        hasRestaurant,
+        addedDriveMin: Math.min(...Array.from({ length: items.length + 1 }, (_, i) => detour(place.id, i))),
+        neighbours: [],
+        startMin: sunsetMin,
+        leaveMin: sunsetMin,
+        sunsetMin,
+        knownOpen: !!place.open,
+      };
+      return { input, ceiling: scoreIdea(input) };
+    })
+    .sort((a, b) => b.ceiling - a.ceiling);
+
+  const rank = (a: { score: number; idea: FillIdea }, b: { score: number; idea: FillIdea }) =>
+    b.score - a.score || a.idea.placeId.localeCompare(b.idea.placeId);
+  const found: { idea: FillIdea; score: number }[] = [];
+  for (const { input, ceiling } of candidates) {
+    if (limit <= 0 || (found.length >= limit && ceiling < found[limit - 1].score)) break;
+    const { place } = input;
+    const best = bestSpot(place);
+    if (!best) continue;
+
+    const order = keys.flatMap((k) => best.next.slots[k] ?? []).flatMap((id) => (id === place.id ? place : (byId.get(id) ?? [])));
+    const at = order.indexOf(place);
+    const score = scoreIdea({
+      ...input,
+      addedDriveMin: best.added,
+      neighbours: [order[at - 1], order[at + 1]].flatMap((p) => p?.category ?? []),
+      startMin: best.start,
+      leaveMin: best.leave,
+      knownOpen: openDuring(place, weekday, best.start, best.leave) === true,
+    });
+    found.push({
+      score,
+      idea: {
+        placeId: place.id,
+        slot,
+        index: best.index,
+        addedDriveMin: best.added,
+        startMin: best.start,
+        leaveMin: best.leave,
+        freeAfterMin: SLOT_CAPACITY[name] - best.used,
+        liked: input.liked,
+      },
+    });
+    found.sort(rank);
+  }
+  return found
+    .slice(0, limit)
+    .map((x) => x.idea);
+}
+
+/** Thêm đúng vị trí đã tính. Ý cũ (điểm đã xếp, buổi không còn) thì giữ nguyên lịch. Đổi chỗ: bỏ điểm cũ trước. */
+export function insertIdea(plan: Plan, idea: FillIdea): Plan {
+  const at = placeAt(plan, idea.placeId);
+  if ((at !== null && at !== 'unscheduled') || !activeSlotKeys(plan.days).includes(idea.slot)) return plan;
+  return movePlace(plan, idea.placeId, idea.slot, idea.index);
+}
+
+/** Chỗ ăn mở lúc tới nơi, gần nhất trước, tính từ điểm ngay trước bữa đó. */
+export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = DEFAULT_LIMIT): { placeId: string; driveMin: number }[] {
+  if (!activeSlotKeys(plan.days).includes(slot)) return [];
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const day = dayOf(slot);
+  const name = slotName(slot);
+  const earlier = activeSlotKeys(plan.days).filter((k) => dayOf(k) === day);
+  // Quán đã xếp trong chính buổi này không tính là nơi đang đứng.
+  const from =
+    earlier
+      .slice(0, earlier.indexOf(slot) + 1)
+      .flatMap((k) => slotRoute(plan, k, ctx.places, ctx.drive).stops.map((s) => ({ id: s.id, k })))
+      .filter(({ id, k }) => byId.has(id) && !(k === slot && byId.get(id)!.category === 'an-uong'))
+      .pop()?.id ?? BMT_ORIGIN.id;
+  const left = earlier
+    .flatMap((k) => slotTimeline(plan, k, ctx.places, ctx.drive))
+    .find((t) => t.id === from)?.leaveMin;
+  const leaveAt = Math.max(slotStart(plan, slot, ctx.places, ctx.drive), left ?? 0);
+  const weekday = weekdayOf(plan, day);
+
+  return ctx.places
+    .filter((p) => p.id !== from && reliable(p))
+    .filter((p) => (p.category === 'an-uong' && (!p.meals || p.meals.includes(name))) || (p.category === 'ca-phe' && p.meals?.includes(name)))
+    .flatMap((p) => {
+      const driveMin = ctx.drive(from, p.id);
+      const open = openDuring(p, weekday, leaveAt + driveMin, leaveAt + driveMin + p.durationMin);
+      return open === false ? [] : [{ placeId: p.id, driveMin, unsure: open === null }];
+    })
+    .sort((a, b) => a.driveMin - b.driveMin || Number(a.unsure) - Number(b.unsure) || a.placeId.localeCompare(b.placeId))
+    .slice(0, limit)
+    .map(({ placeId, driveMin }) => ({ placeId, driveMin }));
+}
