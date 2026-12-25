@@ -1,0 +1,65 @@
+/** Cột cây số: mũ màu ngày ghi giờ, thân ghi nơi tới. */
+import type { Place } from '../../data/types';
+import { fmtMinutes } from '../../lib/format';
+import { fmtClock } from '../../lib/timeline';
+import { arrivalOf, capOf, openLine, type Going } from './wording';
+
+export interface ColumnProps {
+  view: Going;
+  preview: boolean;
+  leftAt?: number;
+  nameOf: (id: string) => string;
+  /** Địa điểm có trang riêng; mục của mình thì undefined. */
+  placeOf: (id: string) => Place | undefined;
+  onOpenPlace: (id: string) => void;
+}
+
+export default function Column({ view, preview, leftAt, nameOf, placeOf, onOpenPlace }: ColumnProps) {
+  const cap = capOf(view, preview, leftAt);
+  const next = view.nextIndex === null ? null : view.stops[view.nextIndex];
+  const place = next && placeOf(next.id);
+  const open = place && openLine(view, place);
+  const { tomorrow } = view;
+  return (
+    <section className="cot" aria-label={next ? 'Điểm kế tiếp' : 'Hết điểm trong ngày'}>
+      <div className="cot__mu">
+        <p>{cap.label}</p>
+        <b className={`cot__gio${cap.long ? ' cot__gio--dai' : ''}`}>{cap.big}</b>
+        <p>{cap.sub}</p>
+      </div>
+      <div className="cot__than">
+        {next ? (
+          <>
+            <h3 className="cot__ten">
+              {place ? (
+                <button type="button" onClick={() => onOpenPlace(next.id)}>
+                  {place.name}
+                </button>
+              ) : (
+                nameOf(next.id)
+              )}
+            </h3>
+            {place && next.driveMin > 0 && (
+              <p>
+                <b>Lái {fmtMinutes(next.driveMin)},</b> tới khoảng {fmtClock(arrivalOf(view))}
+              </p>
+            )}
+            {open && <p className={open.bad ? 'cot__xau' : undefined}>{open.text}</p>}
+            {(place?.coordPrecision || place?.unverified) && (
+              <p className="cot__nhan">
+                {place.coordPrecision && <span className="nhan nhan--luu-y">Vị trí gần đúng</span>}
+                {place.unverified && <span className="nhan nhan--luu-y">Chưa xác minh còn mở</span>}
+              </p>
+            )}
+          </>
+        ) : (
+          <p>
+            {tomorrow
+              ? `Mai rời đi lúc ${fmtClock(tomorrow.leaveMin)}, đi ${nameOf(tomorrow.firstId)}.`
+              : 'Hết lịch của chuyến đi.'}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

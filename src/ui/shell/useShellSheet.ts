@@ -46,8 +46,12 @@ export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): 
   const { layout, room } = useScreen();
   const desktop = layout !== 'tam';
   const [low, setLow] = useState<Record<SheetView, Low>>({ 'kham-pha': 'vua', 'chi-tiet': 'vua', 'lich-trinh': 'vua' });
-  // Hợp ý là một trang: trên điện thoại che bản đồ như Cẩm nang.
-  const paged = route.area === 'cam-nang' || route.area === 'chuan-bi' || (route.area === 'kham-pha' && !!route.hopY);
+  // Hợp ý và Hôm nay là trang: trên điện thoại che bản đồ như Cẩm nang.
+  const paged =
+    route.area === 'cam-nang' ||
+    route.area === 'chuan-bi' ||
+    (route.area === 'kham-pha' && !!route.hopY) ||
+    (route.area === 'lich-trinh' && !!route.today);
   const view: SheetView = route.area === 'lich-trinh' ? 'lich-trinh' : isDetail(route) ? 'chi-tiet' : 'kham-pha';
   const mode: 'sheet' | 'page' = desktop || paged ? 'page' : 'sheet';
   const heights = sheetHeights(view, room);

@@ -81,3 +81,27 @@ export function storePlan(plan: Plan): boolean {
     return false; // chế độ riêng tư hoặc đầy bộ nhớ
   }
 }
+
+/** Nhật ký màn Hôm nay; đọc bằng `todayNow`. */
+export const TODAY_KEY = 'dl-hom-nay-v1';
+/** Bản chưa lưu được (chế độ riêng tư, đầy bộ nhớ): giữ cho lần mở này. */
+let unsavedToday: string | null = null;
+
+export function readTodayRaw(): string | null {
+  if (unsavedToday !== null) return unsavedToday;
+  try {
+    return window.localStorage.getItem(TODAY_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function storeToday(log: object): void {
+  const raw = JSON.stringify(log);
+  try {
+    window.localStorage.setItem(TODAY_KEY, raw);
+    unsavedToday = null;
+  } catch {
+    unsavedToday = raw;
+  }
+}

@@ -1,0 +1,23 @@
+/** Đang trễ: nói hậu quả trước, rồi một cách sửa. */
+import { fmtMinutes } from '../../lib/format';
+import { consequence, type Going } from './wording';
+
+export default function LateBlock({ view, nameOf, onDrop }: { view: Going; nameOf: (id: string) => string; onDrop: (id: string) => void }) {
+  const next = view.stops[view.nextIndex!];
+  const { lead, rest, bad } = consequence(view, nameOf(next.id));
+  const { dropToCatchUp: drop, rescues, dropGainMin } = view;
+  return (
+    <div className={`hn__bao${bad ? ' hn__bao--nang' : ''}`}>
+      <p>
+        <b>{lead}</b>
+        {rest && ` ${rest}`}
+      </p>
+      {drop && (
+        <button type="button" onClick={() => onDrop(drop)}>
+          Bỏ {nameOf(drop)}, kịp lại {fmtMinutes(dropGainMin!)}
+          <small>để tới {nameOf(rescues!)} đúng giờ</small>
+        </button>
+      )}
+    </div>
+  );
+}
