@@ -147,6 +147,8 @@ export type TodayState =
       lateMin: number;
       /** Điểm kế lúc tới nơi; null khi không có điểm kế hoặc là mục riêng. */
       nextOpen: OpenState | null;
+      /** Chưa lên đường: đang đứng ở `from`; còn đang chơi thì xong lúc `finishMin` (giờ tới cộng giờ chơi). */
+      idle?: { from: string; finishMin?: number };
       /** Đi tiếp thì không kịp một tour chạy đúng giờ. */
       tourMissed?: { id: string; at: number };
       /** Giờ về tới Buôn Ma Thuột theo lịch. */
@@ -385,10 +387,23 @@ function dayState(
     // Điểm cuối bị lùi giờ thì về nhà cũng muộn theo.
     homeMin: list.length ? daySummary(plan, day, ctx).endMin! + list[list.length - 1].shift : daySummary(plan, day, ctx).endMin,
     ...(first && { tomorrow: { day: tomorrowDay, leaveMin: leaveFor(first), firstId: first.id } }),
+    ...idleAt(list, at, log, min),
     ...(tour && { tourMissed: { id: tour.id, at: tour.startMin } }),
     ...(next && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
     ...shortStay(plan, day, ctx, list, at, log, min),
   };
+}
+
+function idleAt(list: Entry[], at: Where, log: Progress, now: number): { idle: { from: string; finishMin?: number } } | undefined {
+  if (at.eta !== null) return;
+  if (at.current === null) {
+    const from = [...log.done].reverse().find((id) => list.some((e) => e.id === id));
+    return from === undefined ? undefined : { idle: { from } };
+  }
+  const e = list[at.current];
+  // Tour và nơi chờ mở cửa: tới sớm thì vẫn chơi từ giờ đó.
+  const begin = at.arrivedAt === undefined ? at.projected[at.current] : Math.max(at.arrivedAt, e.fixedMin ?? 0);
+  return { idle: { from: e.id, finishMin: Math.max(now, begin + e.leaveMin - e.startMin) } };
 }
 
 /** Đang ở một điểm mà tới trễ: còn ở được bao lâu, và ở đủ thì trễ tới đâu. */

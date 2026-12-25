@@ -23,7 +23,7 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
   const open = place && openLine(view, place);
   const { tomorrow } = view;
   return (
-    <section className="cot" aria-label={next ? 'Điểm kế tiếp' : 'Hết điểm trong ngày'}>
+    <section className="cot" tabIndex={-1} aria-label={next ? 'Điểm kế tiếp' : 'Hết điểm trong ngày'}>
       <div className="cot__mu">
         <p>{cap.label}</p>
         <b className={`cot__gio${cap.long ? ' cot__gio--dai' : ''}`}>{cap.big}</b>

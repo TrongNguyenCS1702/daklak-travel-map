@@ -1,4 +1,5 @@
-import type { DayNumber } from '../../lib/itinerary';
+import { useRef } from 'react';
+import type { DayNumber, SlotKey } from '../../lib/itinerary';
 import PlanView, { type PlanViewProps } from '../plan/PlanView';
 import { systemClock, tripToday, type Clock } from '../today/now';
 import TodayToggle from '../today/TodayToggle';
@@ -19,6 +20,8 @@ export type ItineraryAreaProps = PlanViewProps & {
 
 /** Khu Lịch trình: cả chuyến, hoặc màn Hôm nay. */
 export default function ItineraryArea({ today, clock = systemClock, onToday, onAllTrip, onTodayDay, todayLiked, ...props }: ItineraryAreaProps) {
+  /** Buổi cần mở sẵn gợi ý khi sang Cả chuyến từ màn Hôm nay. */
+  const gapAsked = useRef<SlotKey>(undefined);
   if (today) {
     return (
       <div className="khu khu--hn">
@@ -32,7 +35,14 @@ export default function ItineraryArea({ today, clock = systemClock, onToday, onA
           readOnly={props.readOnly}
           onChange={props.onChange}
           onOpenPlace={props.onOpenPlace}
-          onAllTrip={onAllTrip}
+          onAllTrip={(day) => {
+            gapAsked.current = undefined;
+            onAllTrip(day);
+          }}
+          onMore={(slot) => {
+            gapAsked.current = slot;
+            onAllTrip(Number(slot[0]) as DayNumber);
+          }}
           onDay={onTodayDay}
         />
       </div>
@@ -44,6 +54,7 @@ export default function ItineraryArea({ today, clock = systemClock, onToday, onA
       {inTrip && <TodayToggle today={false} onPick={onToday} />}
       <PlanView
         {...props}
+        openGap={gapAsked.current}
         footer={
           !inTrip && (
             <button type="button" className="nut-chu plan__xem-thu" onClick={() => onToday(true)}>

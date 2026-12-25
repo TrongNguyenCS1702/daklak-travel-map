@@ -65,6 +65,8 @@ export interface PlanViewProps {
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
+  /** Buổi mở sẵn khối gợi ý và cuộn tới (đến từ màn Hôm nay). */
+  openGap?: SlotKey;
   /** Nằm cuối bảng lịch. */
   footer?: React.ReactNode;
 }
@@ -223,7 +225,7 @@ export default function PlanView(props: PlanViewProps) {
         <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
         <div className="plan__cot" data-so={wide ? count : 1}>
           {(wide ? days : [day]).map((d) => (
-            <DayColumn key={d} day={d} />
+            <DayColumn key={d} day={d} openGap={props.openGap} />
           ))}
         </div>
         <Unscheduled />
