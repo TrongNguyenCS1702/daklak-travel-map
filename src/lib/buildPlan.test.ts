@@ -302,20 +302,23 @@ describe('buildPlan rules', () => {
     expect([next.people, next.notes.t1, next.custom.c_1?.title]).toEqual([3, 'nhớ mang nón', 'Gọi về nhà']);
   });
 
-  it('is quick enough to rebuild on every tap with 80 places', () => {
+  it('does little work to rebuild on every tap with 80 places', () => {
     const many: Place[] = Array.from({ length: 80 }, (_, i) => {
       const base = world[i % world.length];
       return { ...base, id: `${base.id}-${i}`, startsAt: undefined, durationMin: 45 + (i % 4) * 15 };
     });
     const cluster = new Map(many.map((p) => [p.id, p.cluster]));
+    let lookups = 0;
     const ctx: PlanContext = {
       places: many,
-      drive: (a, b) => (a === b ? 0 : cluster.get(a) === cluster.get(b) ? 10 : 45),
+      drive: (a, b) => {
+        lookups++;
+        return a === b ? 0 : cluster.get(a) === cluster.get(b) ? 10 : 45;
+      },
     };
-    buildPlan(input({ days: 3, pace: 'day' }), ctx);
-    const start = performance.now();
     const { plan } = buildPlan(input({ days: 3, pace: 'day' }), ctx);
-    expect(performance.now() - start).toBeLessThan(600);
+    // Đếm số lần tra giờ lái chứ không đo đồng hồ (máy bận là trượt). Lúc viết: 9.876 lần.
+    expect(lookups).toBeLessThan(15_000);
     expect(daySummary(plan, 1 as DayNumber, ctx).driveMin).toBeGreaterThan(0);
   }, 20_000);
 });

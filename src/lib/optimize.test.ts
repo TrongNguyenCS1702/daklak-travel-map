@@ -66,18 +66,25 @@ describe('reorderDay', () => {
     expect(reorderDay(plan, 1, { places, drive: driveOf(table, 30) })).toBeNull();
   });
 
-  it('stays quick on a packed day', () => {
+  it('does little work on a packed day', () => {
     const places = Array.from({ length: 28 }, (_, i) => mk(`p${i}`, { durationMin: 5 }));
     const rand = seeded(11);
     const table: Record<string, number> = {};
     for (const a of ['bmt', ...places.map((p) => p.id)]) for (const p of places) table[`${a} ${p.id}`] = 1 + Math.floor(rand() * 8);
     const at = (from: number) => places.slice(from, from + 7).map((p) => p.id);
     const plan = planOf({ '1-sang': at(0), '1-trua': at(7), '1-chieu': at(14), '1-toi': at(21) });
-    const from = performance.now();
-    const r = reorderDay(plan, 1, ctx(places, table));
-    const ms = performance.now() - from;
-    console.log(`reorderDay 28 stops: ${ms.toFixed(0)} ms, saved ${r?.savedMin}`);
-    expect(ms).toBeLessThan(400);
+    const c = ctx(places, table);
+    let lookups = 0;
+    const r = reorderDay(plan, 1, {
+      ...c,
+      drive: (a, b) => {
+        lookups++;
+        return c.drive(a, b);
+      },
+    });
+    expect(r).not.toBeNull();
+    // Đếm số lần tra giờ lái chứ không đo đồng hồ (máy bận là trượt). Lúc viết: 8.045 lần.
+    expect(lookups).toBeLessThan(12_000);
   });
 });
 
