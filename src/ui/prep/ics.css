@@ -1,0 +1,6 @@
+.ics { margin-top: 12px; }
+.ics__nut { min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--bo-nut); background: var(--xanh-nhat); color: var(--xanh); font: 600 15px var(--chu); cursor: pointer; }
+.ics__nut:disabled { background: var(--tat-nen); color: var(--tat-chu); cursor: default; }
+.ics p { margin: 4px 0 0; color: var(--muc-2); font-size: 14px; }
+.ics p:empty { display: none; }
+@media print { .ics { display: none; } }

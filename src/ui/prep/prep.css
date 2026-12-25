@@ -116,3 +116,8 @@
 .cbi-hoan-tac p { min-width: 0; font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
 .cbi-hoan-tac button { flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--bo-nut); background: none; color: var(--tren-dam); font: 700 15px var(--chu); text-decoration: underline; }
 .cbi-hoan-tac :focus-visible { outline-color: var(--tren-dam); }
+
+.cbi-xe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cbi-xe b { width: 100%; font-weight: 600; }
+.cbi .cbi-xe button[aria-pressed='true'] { background: var(--xanh); color: var(--giay); }
+.cbi-lien { min-height: 44px; padding: 0; border: 0; background: none; color: var(--xanh); font: 600 15px var(--chu); text-decoration: underline; }

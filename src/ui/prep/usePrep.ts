@@ -1,6 +1,6 @@
 /** Phần lưu trên máy của khu Chuẩn bị, kèm một lần hoàn tác sau khi xoá. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { BudgetRow } from '../../lib/budget';
+import { RIDES, type BudgetRow, type Ride } from '../../lib/budget';
 import { cut, loadPrep, MAX_ITEMS, MAX_NAME, MAX_ROWS, MAX_TEXT, PREP_KEY, savePrep, type ListKey, type PrepState } from '../../lib/prep';
 
 /** `focus`: bộ chọn của phần tử nhận focus sau khi hoàn tác. */
@@ -72,31 +72,41 @@ export function usePrep() {
       if (loadPrep().rows.length >= MAX_ROWS) return;
       update((s) => ({ ...s, rows: [...s.rows, { id: newId('r'), ...row }] }));
     },
-    /** Thêm một loạt khoản theo lịch, hoàn tác bỏ cả loạt. */
-    addPlanRows: (rows: Omit<BudgetRow, 'id'>[]) => {
-      const added = rows.slice(0, MAX_ROWS - loadPrep().rows.length).map((row) => ({ id: newId('r'), ...row }));
-      if (!added.length) return;
-      update((s) => ({ ...s, rows: [...s.rows, ...added] }));
-      const ids = new Set(added.map((r) => r.id));
-      offerUndo(`Đã thêm ${added.length} khoản theo lịch.`, '[data-them-lich]', (s) => ({ ...s, rows: s.rows.filter((r) => !ids.has(r.id)) }));
-    },
-    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times' | 'donVi'>>) =>
+    /** Trả lời "Đi bằng gì?": bỏ khoản xe cũ chưa sửa gì, thêm khoản thuê mới. */
+    setRide: (ride: Ride, newRow?: Omit<BudgetRow, 'id'>) =>
+      update((s) => {
+        const rideIds = RIDES.flatMap((r) => r.goiY ?? []);
+        const untouched = (r: BudgetRow) =>
+          !!r.goiY && rideIds.includes(r.goiY) && r.goiY !== newRow?.goiY && r.amount === null && r.times === undefined;
+        const rows = s.rows.filter((r) => !untouched(r));
+        const add = newRow && !rows.some((r) => r.goiY === newRow.goiY) && rows.length < MAX_ROWS;
+        return { ...s, xe: ride, rows: add ? [...rows, { id: newId('r'), ...newRow }] : rows };
+      }),
+    /** `fromPlan`: khoản tự điền đang được sửa lần đầu, từ đây thành khoản đã lưu. */
+    editRow: (id: string, patch: Partial<Pick<BudgetRow, 'name' | 'amount' | 'per' | 'times' | 'donVi'>>, fromPlan?: BudgetRow) =>
       update((s) => ({
         ...s,
-        rows: s.rows.map((r) => {
+        rows: (fromPlan && !s.rows.some((r) => r.id === id) ? [...s.rows, fromPlan] : s.rows).map((r) => {
           if (r.id !== id) return r;
           const next = { ...r, ...patch, ...(patch.name !== undefined && { name: cut(patch.name, MAX_NAME) }) };
           if (patch.amount !== undefined) delete next.auto; // đã gõ tay
           return next;
         }),
       })),
-    removeRow: (id: string) => {
-      const { rows } = loadPrep();
+    /** `fromPlan`: khoản tự điền chưa lưu. Đã xoá thì không tự thêm lại. */
+    removeRow: (id: string, fromPlan?: BudgetRow) => {
+      const { rows, bo } = loadPrep();
       const index = rows.findIndex((x) => x.id === id);
-      const row = rows[index];
+      const row = rows[index] ?? fromPlan;
       if (!row) return;
-      update((s) => ({ ...s, rows: s.rows.filter((x) => x.id !== id) }));
-      offerUndo(`Đã xoá khoản${row.name ? ` "${row.name}"` : ''}.`, `[data-id="${id}"] .cbi-xoa`, (s) => ({ ...s, rows: insert(s.rows, index, row) }));
+      const mark = row.goiY && !bo?.includes(row.goiY) ? row.goiY : undefined;
+      update((s) => ({ ...s, rows: s.rows.filter((x) => x.id !== id), ...(mark && { bo: [...(s.bo ?? []), mark] }) }));
+      offerUndo(`Đã xoá khoản${row.name ? ` "${row.name}"` : ''}.`, `[data-id="${id}"] .cbi-xoa`, (s) => {
+        const back = { ...s, rows: index < 0 ? s.rows : insert(s.rows, index, row) };
+        if (mark) back.bo = s.bo?.filter((x) => x !== mark);
+        if (!back.bo?.length) delete back.bo;
+        return back;
+      });
     },
   };
 }

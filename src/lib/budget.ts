@@ -1,6 +1,8 @@
 /** Chi phí: đọc số tiền, cộng và chia đầu người, gợi ý giá có nguồn. */
 import { GUIDE, GUIDE_VERIFIED_AT } from '../content/guide';
-import { placeAt, type DayLength, type Plan } from './itinerary';
+import { PLACES } from '../data/places';
+import type { Place } from '../data/types';
+import { activeSlotKeys, placeAt, type DayLength, type Plan } from './itinerary';
 
 export type Per = 'chia' | 'moi';
 export interface BudgetRow {
@@ -46,7 +48,7 @@ export const formatMoney = (n: number): string => `${number.format(n)}đ`;
 /** Số tiền đang tính của một dòng; dòng tự động đổi theo số người. */
 export function rowAmount(row: BudgetRow, people: number): number | null {
   if (!row.auto) return row.amount;
-  return SUGGESTIONS.find((s) => s.id === row.goiY)?.amount?.(people) ?? null;
+  return defOf(row.goiY)?.amount?.(people) ?? null;
 }
 
 export const formatRange = (low: number, high: number): string =>
@@ -78,7 +80,7 @@ function sourced(def: SuggestionDef, per: Per, people: number): Range {
 }
 
 export function priceRow(row: BudgetRow, people: number, days: DayLength): RowPrice {
-  const def = SUGGESTIONS.find((s) => s.id === row.goiY);
+  const def = defOf(row.goiY);
   const unit = def?.unit;
   const times = !unit ? 1 : (row.times ?? (row.amount !== null && !row.donVi ? 1 : defaultTimes(unit, days)));
   const heads = row.per === 'moi' ? people : 1;
@@ -197,6 +199,7 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
     hint: beyond
       ? `Nguồn chỉ có giá tới ${def.maxPeople} người một nhóm. Hỏi lại rồi nhập tay. Xem ngày ${checked}.`
       : `Tham khảo ${price}${def.note ? `, ${def.note}` : ''}. Xem ngày ${checked}.`,
+    ...(!source && def.placeId && { note: `Theo giá ghi ở trang điểm. Xem ngày ${checked}.` }),
     url: source?.url,
     source: source && new URL(source.url).hostname.replace(/^www\./, ''),
   };
@@ -204,3 +207,57 @@ export function resolveSuggestion(def: SuggestionDef, people: number): Suggestio
 
 export const suggestionsFor = (plan: Plan, people: number): Suggestion[] =>
   SUGGESTIONS.filter((s) => !s.retired && (!s.placeId || placeAt(plan, s.placeId) !== null)).map((s) => resolveSuggestion(s, people));
+
+/** Giá ghi ngay ở điểm (không phải chỗ ngủ), dùng khi Cẩm nang chưa có khoản riêng. */
+function placeDef(place: Place): SuggestionDef | undefined {
+  const { priceFrom: from, priceTo: to } = place;
+  if (from === undefined || place.category === 'luu-tru') return undefined;
+  const numbers = to === undefined || to === from ? [from] : [from, to];
+  return {
+    id: `diem:${place.id}`,
+    name: `${place.category === 'an-uong' ? 'Ăn ở' : 'Chi ở'} ${place.name.split(':')[0]}`,
+    per: 'moi',
+    placeId: place.id,
+    sourceId: '',
+    numbers,
+    ...(numbers.length === 1 && { amount: () => from }),
+    checkedAt: place.verifiedAt,
+  };
+}
+
+/** Khoản gợi ý theo mã, kể cả khoản lấy từ giá của một điểm. */
+export function defOf(id: string | undefined, places: Place[] = PLACES): SuggestionDef | undefined {
+  if (!id?.startsWith('diem:')) return SUGGESTIONS.find((s) => s.id === id);
+  const place = places.find((p) => p.id === id.slice(5));
+  return place && placeDef(place);
+}
+
+/** Bữa ăn tại chỗ là tuỳ chọn: tự điền thì dễ tính hai lần với quán đã xếp. */
+const OPTIONAL = ['com-yok-don'];
+
+/** Vé và ăn của các điểm đã xếp buổi: khoản tự điền, và tên những nơi chưa có giá. */
+export function planCosts(plan: Plan, people: number, places: Place[] = PLACES): { rows: BudgetRow[]; missing: string[] } {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const rows: BudgetRow[] = [];
+  const missing: string[] = [];
+  for (const id of activeSlotKeys(plan.days).flatMap((k) => plan.slots[k] ?? [])) {
+    const place = byId.get(id);
+    if (!place || place.category === 'luu-tru') continue;
+    let defs = SUGGESTIONS.filter((s) => s.placeId === id && !s.retired && !OPTIONAL.includes(s.id));
+    const own = placeDef(place);
+    if (!defs.length && own) defs = [own];
+    if (!defs.length && !(place.priceTo === undefined && place.goodFor?.includes('mien-phi'))) missing.push(place.name.split(':')[0]);
+    for (const def of defs) {
+      const s = resolveSuggestion(def, people);
+      rows.push({ id: `lich:${s.id}`, name: s.name, amount: s.amount, per: s.per, goiY: s.id, ...(s.auto && { auto: s.auto }) });
+    }
+  }
+  return { rows, missing };
+}
+
+export type Ride = 'xe-may' | 'o-to' | 'rieng';
+export const RIDES: { id: Ride; label: string; goiY?: string }[] = [
+  { id: 'xe-may', label: 'Thuê xe máy', goiY: 'thue-xe-may' },
+  { id: 'o-to', label: 'Thuê ô tô', goiY: 'thue-o-to' },
+  { id: 'rieng', label: 'Có xe riêng' },
+];

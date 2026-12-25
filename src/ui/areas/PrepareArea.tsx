@@ -4,6 +4,7 @@ import type { DayNumber, Plan } from '../../lib/itinerary';
 import { bookingTasks, packingItems, type ListKey } from '../../lib/prep';
 import Budget from '../prep/Budget';
 import Checklist from '../prep/Checklist';
+import IcsButton from '../prep/IcsButton';
 import TripForm, { DEFAULT_PEOPLE } from '../prep/TripForm';
 import UndoBar from '../prep/UndoBar';
 import { usePrep } from '../prep/usePrep';
@@ -47,6 +48,7 @@ export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGui
         <div className="cbi" ref={root}>
           <h2 className="khu__ten" tabIndex={-1}>Chuẩn bị</h2>
           <TripForm plan={plan} onChangePlan={onChangePlan} onOpenPlace={onOpenPlace} onOpenDay={onOpenDay} />
+          <IcsButton plan={plan} />
           <Weather plan={plan} onOpenGuide={onOpenGuide} />
           <p className="cbi-rieng" role="status">
             {prep.notSaved ? 'Máy này không cho lưu, đóng trang là mất phần này.' : 'Phần này chỉ lưu trên máy bạn, không đi kèm link chia sẻ.'}
@@ -57,7 +59,18 @@ export default function PrepareArea({ plan, onChangePlan, onOpenPlace, onOpenGui
               <Checklist title="Đồ mang theo" unit="món" addLabel="Thêm đồ mang theo" sectionId="do-mang-theo" tasks={packingItems(plan)} {...list('mang')} />
             </div>
             <div>
-              <Budget plan={plan} people={plan.people ?? DEFAULT_PEOPLE} rows={rows} onAdd={prep.addRow} onAddPlan={prep.addPlanRows} onEdit={prep.editRow} onRemove={prep.removeRow} />
+              <Budget
+                plan={plan}
+                people={plan.people ?? DEFAULT_PEOPLE}
+                rows={rows}
+                ride={prep.state.xe}
+                gone={prep.state.bo}
+                onRide={prep.setRide}
+                onAdd={prep.addRow}
+                onEdit={prep.editRow}
+                onRemove={prep.removeRow}
+                onOpenGuide={onOpenGuide}
+              />
             </div>
           </div>
           <UndoBar undo={prep.undo} onUndo={undo} onDismiss={prep.dismissUndo} />

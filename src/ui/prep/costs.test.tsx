@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PLACES } from '../../data/places';
+import { planCosts } from '../../lib/budget';
+import { addCustom, addToSlot, emptyPlan, removeFromPlan, type Plan } from '../../lib/itinerary';
+import { PREP_KEY, readPrep } from '../../lib/prep';
+import PrepareArea from '../areas/PrepareArea';
+
+const planWith = (startDate: string | undefined, ...ids: string[]): Plan => ({
+  ...ids.reduce((p, id) => addToSlot(p, id, '1-sang'), emptyPlan(2.5)),
+  startDate,
+});
+let setPlan: (p: Plan) => void;
+function Harness({ start }: { start: Plan }) {
+  const [plan, set] = useState(start);
+  setPlan = set;
+  return <PrepareArea plan={plan} onChangePlan={set} onOpenPlace={() => {}} onOpenGuide={() => {}} onOpenDay={() => {}} />;
+}
+const show = (plan = planWith(undefined)) => render(<Harness start={plan} />);
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const names = () => screen.queryAllByLabelText(/^Tên khoản/).map((x) => (x as HTMLInputElement).value);
+const total = () => screen.getByTestId('tong');
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('costs filled from the plan', () => {
+  it('adds tickets for the planned places by itself and follows the plan', () => {
+    const plan = planWith(undefined, 'bao-tang-dak-lak', 'dray-nur');
+    show(plan);
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk', 'Vé thác Dray Nur']);
+    expect(total()).toHaveTextContent('Khoảng 120.000–140.000đ');
+    act(() => setPlan(removeFromPlan(plan, 'dray-nur')));
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk']);
+  });
+
+  it('names the planned places that have no price', () => {
+    show(planWith(undefined, 'bun-do-thu', 'chua-sac-tu'));
+    // Chùa miễn phí thì không thiếu giá.
+    expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent('Bún đỏ Thu');
+    expect(screen.getByText(/^Chưa có giá:/)).not.toHaveTextContent('Chùa');
+  });
+
+  it('never writes over an amount the traveller typed', () => {
+    const plan = planWith(undefined, 'bao-tang-dak-lak');
+    show(plan);
+    type('Số tiền: Vé Bảo tàng Đắk Lắk', '50k');
+    fireEvent.blur(screen.getByLabelText('Số tiền: Vé Bảo tàng Đắk Lắk'));
+    click('Thêm một người');
+    act(() => setPlan({ ...addToSlot(plan, 'dray-nur', '1-chieu'), people: 3 }));
+    expect(screen.getByLabelText('Số tiền: Vé Bảo tàng Đắk Lắk')).toHaveValue('50.000đ');
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk', 'Vé thác Dray Nur']);
+    cleanup();
+    show(plan);
+    expect(screen.getByLabelText('Số tiền: Vé Bảo tàng Đắk Lắk')).toHaveValue('50.000đ');
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk']);
+  });
+
+  it('does not bring back a row the traveller deleted, unless undone', () => {
+    show(planWith(undefined, 'bao-tang-dak-lak'));
+    click('Xoá khoản Vé Bảo tàng Đắk Lắk');
+    expect(names()).toEqual([]);
+    click('Hoàn tác');
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk']);
+    click('Xoá khoản Vé Bảo tàng Đắk Lắk');
+    cleanup();
+    show(planWith(undefined, 'bao-tang-dak-lak'));
+    expect(names()).toEqual([]);
+    click('Thêm Vé Bảo tàng Đắk Lắk');
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk']);
+  });
+
+  it('asks how you travel and adds the rental for every day of the trip', () => {
+    show();
+    click('Thuê xe máy');
+    expect(button('Thuê xe máy')).toHaveAttribute('aria-pressed', 'true');
+    expect(names()).toEqual(['Thuê 1 xe máy']);
+    expect(screen.getByLabelText('Số ngày: Thuê 1 xe máy')).toHaveValue('3');
+    expect(total()).toHaveTextContent('Khoảng 360.000–540.000đ');
+    expect(screen.getByRole('link', { name: 'vexere.com' })).toBeInTheDocument();
+    click('Thuê ô tô');
+    expect(names()).toEqual(['Thuê ô tô tự lái']);
+    click('Có xe riêng');
+    expect(names()).toEqual([]);
+    cleanup();
+    show();
+    expect(button('Có xe riêng')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps a rental the traveller has priced when the answer changes', () => {
+    show();
+    click('Thuê xe máy');
+    fireEvent.focus(screen.getByLabelText('Số tiền: Thuê 1 xe máy'));
+    type('Số tiền: Thuê 1 xe máy', '150k');
+    click('Thuê ô tô');
+    expect(names()).toEqual(['Thuê 1 xe máy', 'Thuê ô tô tự lái']);
+  });
+
+  it('keeps the answer and the deleted rows when read back, and drops junk', () => {
+    const stored = { v: 1, done: [], items: [], rows: [], xe: 'o-to', bo: ['dray-nur'] };
+    expect(readPrep(JSON.stringify(stored))).toEqual({ state: stored, damaged: false });
+    const junk = readPrep(JSON.stringify({ ...stored, xe: 'tau', bo: [1, 'a b'] }));
+    expect(junk.state).toEqual({ v: 1, done: [], items: [], rows: [] });
+    expect(junk.damaged).toBe(true);
+    expect(PREP_KEY).toBe('dl-prep-v1');
+  });
+
+  it('takes the price a place carries when the guide has none, lodging left out', () => {
+    const priced = PLACES.map((p) => (p.id === 'bun-do-thu' ? { ...p, priceFrom: 30_000, priceTo: 40_000 } : p));
+    const plan = addCustom(planWith(undefined, 'bun-do-thu', 'lak-tented-camp'), '1-toi', { title: 'Nghỉ', durationMin: 30 });
+    const { rows, missing } = planCosts(plan, 2, priced);
+    expect(rows.map((r) => [r.name, r.per, r.goiY])).toEqual([['Ăn ở Bún đỏ Thu', 'moi', 'diem:bun-do-thu']]);
+    expect(missing).toEqual([]);
+  });
+});

@@ -19,6 +19,7 @@ import {
 } from '../../lib/itinerary';
 import { slotText } from '../explore/planText';
 import SlotPicker from '../explore/SlotPicker';
+import IcsButton from '../prep/IcsButton';
 import { BoardContext, dayCount, daysText, itemName, movedText, planSize, removedText, type Board } from './board';
 import DayColumn from './DayColumn';
 import DayTabs from './DayTabs';
@@ -228,6 +229,7 @@ export default function PlanView(props: PlanViewProps) {
         </div>
         <Unscheduled />
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
+        <IcsButton plan={plan} places={places} drive={drive} />
         {props.footer}
         <p className="sr-only" role="status" data-testid="keo-bao">
           {dragText}
