@@ -172,7 +172,7 @@ describe('sending', () => {
     render(<App />);
     fireEvent.click(button('Đã thả tim'));
     fireEvent.click(button('Mở rộng danh sách'));
-    expect(screen.queryByRole('button', { name: /^Xếp lịch từ/ })).toBeNull();
+    expect(button('Xếp lịch từ 2 điểm')).toBeInTheDocument();
     expect(screen.getByText('Link chỉ chứa danh sách điểm và tên bạn gõ.')).toBeInTheDocument();
     fireEvent.click(button('Gửi cho bạn'));
     expect(share).not.toHaveBeenCalled();

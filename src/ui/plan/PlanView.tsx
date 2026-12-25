@@ -18,6 +18,7 @@ import {
   type SlotKey,
 } from '../../lib/itinerary';
 import { slotText } from '../explore/planText';
+import BuildButton from '../build/BuildButton';
 import SlotPicker from '../explore/SlotPicker';
 import { BoardContext, dayCount, daysText, itemName, movedText, planSize, removedText, type Board } from './board';
 import DayColumn from './DayColumn';
@@ -48,6 +49,8 @@ export interface PlanViewProps {
   onChange: (plan: Plan, label: string, key?: string) => boolean | void;
   onAccept: () => void;
   onStartEmpty: () => void;
+  /** Mở "Xếp lịch giúp mình". */
+  onBuild?: () => void;
   onPreviewDays: (days: DayLength) => void;
   onOpenPlace: (id: string) => void;
   /** Tên thay đổi sẽ được hoàn tác; không có là chưa có gì. */
@@ -66,6 +69,8 @@ export interface PlanViewProps {
   /** Dòng lịch vừa được chạm hay focus. */
   onFocusPlace?: (id: string) => void;
   shareBase?: () => string;
+  /** Nằm cuối bảng lịch. */
+  footer?: React.ReactNode;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -206,6 +211,7 @@ export default function PlanView(props: PlanViewProps) {
           expanded={expanded}
           onExpand={() => setExpanded((v) => !v)}
           onDays={changeDays}
+          onBuild={readOnly ? undefined : props.onBuild && (() => props.onBuild!())}
           undoLabel={props.undoLabel ?? null}
           onUndo={() => props.onUndo?.()}
           onDate={(next, label) => edit(next, label)}
@@ -218,6 +224,7 @@ export default function PlanView(props: PlanViewProps) {
             bấm “Thêm vào lịch”.
           </p>
         )}
+        {total === 0 && !readOnly && props.onBuild && <BuildButton className="btn btn--primary xl-vao--trong" onClick={() => props.onBuild!()} />}
         {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={leaveTo(useSuggestion)} />}
         <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
         {!wide && !drag && <WarmDays days={days} />}
@@ -228,6 +235,7 @@ export default function PlanView(props: PlanViewProps) {
         </div>
         <Unscheduled />
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
+        {props.footer}
         <p className="sr-only" role="status" data-testid="keo-bao">
           {dragText}
         </p>

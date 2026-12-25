@@ -5,6 +5,7 @@ import { stayText } from './placeText';
 import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './closedVisits';
+import { byBoat } from './travelText';
 import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timeline';
 import { dayDate, dayLabel, tripDays } from './tripDate';
 
@@ -95,7 +96,10 @@ export function printData(
           ...base,
           flags: tour ? [...base.flags, tour.text] : base.flags,
           time: `${fmtClock(t.startMin)}–${fmtClock(t.leaveMin)}`,
-          drive: !own && t.driveMin > 0 ? `Lái khoảng ${fmtMinutes(t.driveMin)} từ ${nameOf(last)} (ước tính)` : undefined,
+          drive:
+            !own && t.driveMin > 0
+              ? `${byId.get(last)?.board || byId.get(t.id)?.board ? 'Đi' : 'Lái'} khoảng ${fmtMinutes(t.driveMin)}${byBoat(byId.get(last), byId.get(t.id)) ? ', gồm thuyền,' : ''} từ ${nameOf(last)} (ước tính)`
+              : undefined,
         });
         if (!own) last = t.id;
       });
@@ -106,7 +110,7 @@ export function printData(
       label: dayLabel(plan, day),
       items,
       warnings,
-      back: back > 0 ? `Về Buôn Ma Thuột: khoảng ${fmtMinutes(back)} (ước tính)` : undefined,
+      back: back > 0 ? `Về Buôn Ma Thuột: khoảng ${fmtMinutes(back)}${byBoat(byId.get(last)) ? ', gồm thuyền' : ''} (ước tính)` : undefined,
     };
   });
 

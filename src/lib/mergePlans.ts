@@ -14,8 +14,8 @@ import {
 import type { PlanContext } from './daySummary';
 
 export interface PlanChange {
-  /** bạn kia thêm, bỏ, hay đổi buổi */
-  kind: 'them' | 'bo' | 'doi';
+  /** bạn kia thêm, bỏ, đổi buổi, hay ghi chú ở điểm cả hai cùng có mà mình chưa ghi gì */
+  kind: 'them' | 'bo' | 'doi' | 'ghi';
   /** id điểm; mục riêng thì là id trong lịch gộp. */
   id: string;
   /** Buổi trong lịch của mình; null là chưa xếp hoặc chưa có. */
@@ -24,7 +24,14 @@ export interface PlanChange {
   to: SlotKey | null;
   /** Tên, chỉ có ở mục riêng. */
   title?: string;
+  /** Buổi bên bạn kia mà chuyến của mình không có. */
+  beyond?: SlotKey;
+  /** Ghi chú của bạn kia, chỉ có ở dòng 'ghi'. */
+  note?: string;
 }
+
+/** Khoá của một dòng khi tích: một điểm vừa đổi buổi vừa có ghi chú là hai dòng. */
+export const changeKey = (c: PlanChange) => (c.kind === 'ghi' ? `ghi:${c.id}` : c.id);
 
 const sameItem = (a: CustomItem, b: CustomItem) => a.title === b.title && a.durationMin === b.durationMin;
 
@@ -55,7 +62,7 @@ function customIds(mine: Plan, theirs: Plan): Map<string, CustomId> {
   return ids;
 }
 
-/** Thứ tự dòng: thêm, đổi, bỏ; mỗi nhóm theo thứ tự đi. */
+/** Thứ tự dòng: thêm, đổi, bỏ, ghi chú; mỗi nhóm theo thứ tự đi. */
 export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
   const ids = customIds(mine, theirs);
   const rename = (id: string) => ids.get(id) ?? id;
@@ -64,6 +71,7 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
   const mineAt = new Map(slotted(mine, active).map(({ id, k }) => [id, k]));
   const theirAll = slotted(theirs, activeSlotKeys(theirs.days)).map(({ id, k }) => ({ id: rename(id), k }));
   const theirAt = new Map(theirAll.map(({ id, k }) => [id, active.includes(k) ? k : null]));
+  const beyond = new Map(theirAll.filter(({ k }) => !active.includes(k)).map(({ id, k }) => [id, k]));
   const theirKnows = new Set([...theirAll.map((x) => x.id), ...theirs.unscheduled.map(rename)]);
 
   const titles = new Map<string, string>([
@@ -76,6 +84,7 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
     from,
     to,
     ...(titles.has(id) && { title: titles.get(id) }),
+    ...(to === null && kind !== 'bo' && beyond.has(id) && { beyond: beyond.get(id) }),
   });
 
   const added = theirAll
@@ -95,20 +104,26 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
     if (to === null && !theirKnows.has(id)) removed.push(change('bo', id, from, null));
     else moved.push(change('doi', id, from, to));
   }
-  return [...added, ...moved, ...removed];
+  const noted = Object.entries(theirs.notes).flatMap(([theirId, note]) => {
+    const id = rename(theirId);
+    if (mine.notes[id] || !theirKnows.has(id) || placeAt(mine, id) === null) return [];
+    return [{ ...change('ghi', id, mineAt.get(id) ?? null, theirAt.get(id) ?? null), note }];
+  });
+  return [...added, ...moved, ...removed, ...noted];
 }
 
 export function mergePlan(mine: Plan, theirs: Plan, accept: ReadonlySet<string>, ctx: PlanContext): Plan {
   const ids = customIds(mine, theirs);
   const rename = (id: string) => ids.get(id) ?? id;
   const known = new Set(ctx.places.map((p) => p.id));
-  const changes = planDiff(mine, theirs).filter((c) => accept.has(c.id));
+  const changes = planDiff(mine, theirs).filter((c) => accept.has(changeKey(c)));
   const theirCustom = new Map(Object.entries(theirs.custom).map(([id, item]) => [rename(id), item]));
   const theirList = (slot: SlotKey) => (theirs.slots[slot] ?? []).map(rename);
 
   let next = mine;
   const added: string[] = [];
   for (const c of changes) {
+    if (c.kind === 'ghi') continue;
     if (c.kind === 'bo') {
       next = removeFromPlan(next, c.id);
       continue;
@@ -142,9 +157,11 @@ export function mergePlan(mine: Plan, theirs: Plan, accept: ReadonlySet<string>,
   }
 
   const notes = { ...next.notes };
+  // Chỉ ghi chú đi theo dòng đã tích: điểm được thêm, hay chính dòng ghi chú.
+  const noteTaken = new Set(changes.filter((c) => c.kind === 'them' || c.kind === 'ghi').map((c) => c.id));
   for (const [id, note] of Object.entries(theirs.notes)) {
     const key = rename(id);
-    if (!notes[key] && placeAt(next, key) !== null) notes[key] = note;
+    if (noteTaken.has(key) && !notes[key] && placeAt(next, key) !== null) notes[key] = note;
   }
   return { ...next, notes };
 }

@@ -84,7 +84,7 @@ describe('eating on the way', () => {
 describe('the suggested plans', () => {
   // Người chưa gọi thì không qua được: đừng xếp sẵn chỗ phải hẹn thuyền mới tới.
   it('never send anyone to a place that needs a boat arranged by phone', () => {
-    const boat = new Set(PLACES.filter((p) => p.tips.some((t) => t.includes('hẹn thuyền'))).map((p) => p.id));
+    const boat = new Set(PLACES.filter((p) => p.board).map((p) => p.id));
     expect([...boat].sort()).toEqual(['lak-tented-camp', 'y-lak-restaurant']);
     for (const plan of Object.values(DEFAULT_PLANS))
       for (const id of Object.values(plan.slots).flat()) expect(boat, `${plan.days}`).not.toContain(id);

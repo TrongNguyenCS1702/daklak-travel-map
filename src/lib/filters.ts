@@ -1,4 +1,5 @@
 /** Lọc, sắp xếp, gợi ý bộ lọc. Hàm thuần: nơi gọi đưa vào tim, lịch và giờ lái. */
+import { EDITOR_ORDER } from '../data/editorOrder';
 import { BMT_ORIGIN, TIERS, type Category, type Cluster, type Place } from '../data/types';
 import { matchesQuery, normalizeVi } from './search';
 
@@ -36,11 +37,7 @@ export interface Ctx {
 
 const NEAR_MIN = 15;
 
-/** Mở đầu của "Nên đi trước", do người biên tập chọn: những chỗ gợi hứng đi nhất. */
-export const EDITOR_ORDER = [
-  'ho-lak', 'dray-nur', 'ako-dhong', 'yok-don-voi', 'buon-jun',
-  'bao-tang-the-gioi-ca-phe', 'ho-ea-kao', 'bao-tang-dak-lak', 'cau-treo-buon-don', 'chua-sac-tu',
-];
+export { EDITOR_ORDER };
 
 /** Thiếu dữ liệu thì không lọt, không đoán. */
 const MEETS: Record<Need, (p: Place, ctx: Ctx) => boolean> = {

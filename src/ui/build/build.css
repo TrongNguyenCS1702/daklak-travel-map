@@ -1,0 +1,44 @@
+/* Màn Xếp lịch giúp mình, theo mock-2 (c). */
+.xl__cuon { padding: 0 16px; container-type: inline-size; }
+.xl__dau { display: flex; align-items: center; gap: 8px; padding-top: 6px; }
+.xl__dau h2 { flex: 1; margin: 0; font: 700 24px/1.15 var(--bien); }
+.xl__dau h2:focus { outline: none; }
+.xl__dong { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: var(--bo-nut); background: none; color: var(--muc); cursor: pointer; }
+.xl__tu { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.xl__hoi { margin: 10px 0 6px; font-weight: 700; }
+.xl__hoi > span:not(.xl__hoi-ten) { font-size: 14px; font-weight: 400; color: var(--muc-2); }
+.xl .doan button { flex: 1; padding: 0 10px; font-size: 15px; }
+.xl .doan [aria-checked='true'] { background: var(--giay); color: var(--muc); font-weight: 700; box-shadow: 0 0 0 1.5px var(--vien); }
+.xl__chip { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+
+.xl__xem { margin: 14px -16px 0; padding: 10px 16px 12px; background: var(--suong); }
+.xl__tong { margin: 0 0 2px; font-size: 15px; }
+.xl__ghi { margin: 2px 0 4px; font-size: 14px; line-height: 1.4; }
+.xl__ngay { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; }
+.xl__ngay b { font: 700 18px/32px var(--bien); white-space: nowrap; }
+.xl__ngay .dai { height: 24px; }
+.xl__ngay .dai em { top: 2px; }
+.xl__ngay p { grid-column: 2; margin: 0 0 6px; font-size: 14px; line-height: 1.4; }
+
+.xl__chan { flex: none; display: flex; padding: 10px 16px; border-top: 1px solid var(--ke); background: var(--giay); }
+
+/* Màn rộng: câu hỏi cột trái, xem trước cột phải. */
+@container (min-width: 520px) {
+  .xl__than { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .xl__xem { margin: 10px 0 12px; border-radius: var(--bo-nut); padding: 12px; }
+}
+@container (min-width: 760px) {
+  .xl__than { grid-template-columns: 300px minmax(0, 1fr); gap: 28px; }
+}
+/* Bảng rộng ra như khi Lịch trình bày các ngày cạnh nhau; điện thoại nằm ngang chừa một dải bản đồ. */
+:where([data-cot]) .khung .khung__chinh:has(.xl) { grid-template-columns: min(900px, calc(100% - 360px)) minmax(0, 1fr); }
+[data-ngang] .khung .khung__chinh:has(.xl) { grid-template-columns: calc(100% - 180px) minmax(0, 1fr); }
+[data-ngang] .xl__chan { padding-block: 6px; }
+@media (min-width: 900px) {
+  .xl__chan { justify-content: flex-end; }
+  .xl__chan .btn--primary { flex: 0 1 320px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xl .dai i { transition: left 200ms var(--dem), width 200ms var(--dem); }
+}

@@ -33,8 +33,8 @@ describe('planDiff', () => {
   it('measures against my trip length: their later days count as unscheduled', () => {
     const long = planOf({ '1-sang': ['a', 'b'], '3-sang': ['c', 'e'] }, 3);
     expect(planDiff(mine, long)).toEqual([
-      { kind: 'them', id: 'e', from: null, to: null },
-      { kind: 'doi', id: 'c', from: '1-chieu', to: null },
+      { kind: 'them', id: 'e', from: null, to: null, beyond: '3-sang' },
+      { kind: 'doi', id: 'c', from: '1-chieu', to: null, beyond: '3-sang' },
     ]);
     expect(mergePlan(mine, long, new Set(['c', 'e']), ctx).unscheduled).toEqual(['e', 'c']);
   });
@@ -68,7 +68,17 @@ describe('mergePlan', () => {
     expect([merged.slots['1-sang'], merged.unscheduled]).toEqual([['a', 'b'], ['big']]);
   });
 
-  it('keeps my notes, takes theirs where I have none, and changes neither input', () => {
+  it('offers their note on a place we both have as its own line, and takes no unticked note', () => {
+    const t = setNote(setNote(mine, 'a', 'mang áo'), 'b', 'của bạn');
+    const m = setNote(mine, 'b', 'của mình');
+    expect(planDiff(m, t)).toEqual([{ kind: 'ghi', id: 'a', from: '1-sang', to: '1-sang', note: 'mang áo' }]);
+    expect(mergePlan(m, t, new Set(), ctx).notes).toEqual({ b: 'của mình' });
+    expect(mergePlan(m, t, new Set(['ghi:a']), ctx).notes).toEqual({ a: 'mang áo', b: 'của mình' });
+    const moved = setNote(theirs, 'c', 'đi sớm');
+    expect(mergePlan(mine, moved, new Set(['c']), ctx).notes).toEqual({});
+  });
+
+  it('keeps my notes, brings theirs with an added place, and changes neither input', () => {
     const m = setNote(mine, 'a', 'của mình');
     const t = setNote(setNote(setNote(theirs, 'a', 'của bạn'), 'd', 'mang áo'), 'e', 'không có trong lịch');
     const copies = [structuredClone(m), structuredClone(t)];

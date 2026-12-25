@@ -13,6 +13,18 @@ const isList = (v: unknown, max: number, ok: (x: unknown) => boolean) => Array.i
 const isTime = (v: unknown) => typeof v === 'string' && TIME_RE.test(v);
 const isPrice = (v: unknown) => Number.isInteger(v) && (v as number) >= 0;
 
+const isLngLat = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number');
+function inHighland([lng, lat]: [number, number]): boolean {
+  const b = HIGHLAND_BOX;
+  return lng >= b.minLng && lng <= b.maxLng && lat >= b.minLat && lat <= b.maxLat;
+}
+
+function isBoard(v: unknown): boolean {
+  const o = v as Record<string, unknown> | null;
+  return !!o && typeof o === 'object' && isLngLat(o.lngLat) && inHighland(o.lngLat) && isShort(o.label, 100);
+}
+
 function isOpenSpan(v: unknown): boolean {
   const o = v as Record<string, unknown> | null;
   if (!o || typeof o !== 'object' || !isTime(o.from) || !isTime(o.to)) return false;
@@ -39,13 +51,9 @@ export function validatePlaces(
     if (!CATEGORIES.includes(p.category as never)) err('category sai');
     if (!TIERS.includes(p.tier as never)) err('tier sai');
     if (!CLUSTERS.includes(p.cluster as never)) err('cluster sai');
-    const ll = p.lngLat;
-    if (!Array.isArray(ll) || ll.length !== 2 || ll.some((n) => typeof n !== 'number')) err('lngLat sai');
-    else {
-      const [lng, lat] = ll as number[];
-      const b = HIGHLAND_BOX;
-      if (lng < b.minLng || lng > b.maxLng || lat < b.minLat || lat > b.maxLat) err('toạ độ ngoài vùng cao nguyên');
-    }
+    if (!isLngLat(p.lngLat)) err('lngLat sai');
+    else if (!inHighland(p.lngLat)) err('toạ độ ngoài vùng cao nguyên');
+    if (p.board !== undefined && !isBoard(p.board)) err('board sai');
     if (typeof p.durationMin !== 'number' || !(p.durationMin > 0)) err('durationMin phải > 0');
     if (!(SLOTS as string[]).concat('bat-ky').includes(p.bestSlot as string)) err('bestSlot sai');
     if (!isStr(p.why)) err('thiếu why');

@@ -116,6 +116,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
           </ul>
           <PlanStatus trial={props.trial} place={place} plan={plan} known={props.known} drive={drive} onRemove={props.onRemove} />
           <PlaceFacts place={place} onOpenCulture={props.onOpenCulture} />
+          {place.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
         </div>
       </div>
       <div className="ct__nut">

@@ -1,0 +1,6 @@
+/* Danh sách chỗ khác nhau: cả dòng bấm được. */
+.chon__tam:focus:not(:focus-visible) { outline: none; }
+.gop { margin: 0 0 12px; padding: 0; list-style: none; }
+.gop li + li { border-top: 1px solid var(--ke); }
+.gop label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 2px; cursor: pointer; line-height: 1.4; }
+.gop input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--xanh); }

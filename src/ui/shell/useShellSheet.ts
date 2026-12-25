@@ -1,6 +1,6 @@
 /** Trạng thái tấm kéo của cả khung: mức đang đứng, chiều cao mỗi mức, phần bản đồ bị che. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isDetail, type Route } from '../../lib/route';
+import { isBuild, isDetail, type Route } from '../../lib/route';
 import { LAYOUT_QUERIES, markLayout, readLayout } from './layout';
 import { sheetHeights, type Level, type SheetView } from './sheetLevels';
 
@@ -46,8 +46,13 @@ export function useShellSheet(route: Route, nav: { expanded: boolean; expand(): 
   const { layout, room } = useScreen();
   const desktop = layout !== 'tam';
   const [low, setLow] = useState<Record<SheetView, Low>>({ 'kham-pha': 'vua', 'chi-tiet': 'vua', 'lich-trinh': 'vua' });
-  // Hợp ý là một trang: trên điện thoại che bản đồ như Cẩm nang.
-  const paged = route.area === 'cam-nang' || route.area === 'chuan-bi' || (route.area === 'kham-pha' && !!route.hopY);
+  // Hợp ý, Xếp lịch và Hôm nay là trang: trên điện thoại che bản đồ như Cẩm nang.
+  const paged =
+    route.area === 'cam-nang' ||
+    route.area === 'chuan-bi' ||
+    (route.area === 'kham-pha' && !!route.hopY) ||
+    (route.area === 'lich-trinh' && !!route.today) ||
+    isBuild(route);
   const view: SheetView = route.area === 'lich-trinh' ? 'lich-trinh' : isDetail(route) ? 'chi-tiet' : 'kham-pha';
   const mode: 'sheet' | 'page' = desktop || paged ? 'page' : 'sheet';
   const heights = sheetHeights(view, room);

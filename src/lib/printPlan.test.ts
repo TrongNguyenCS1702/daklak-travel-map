@@ -106,3 +106,12 @@ describe('printed fixed start time', () => {
     expect(item.flags).toContain('đến 7:50, chờ 10 phút');
   });
 });
+
+describe('printed legs by boat', () => {
+  it('nói đi gồm thuyền, không nói lái', () => {
+    const plan = addToSlot(addToSlot(emptyPlan(2), 'ho-lak', '1-sang'), 'y-lak-restaurant', '1-trua');
+    const day = printData(plan, PLACES, BASE, () => 15).days[0];
+    expect(day.items[1].drive).toBe(`Đi khoảng 15 phút, gồm thuyền, từ ${byId.get('ho-lak')!.name} (ước tính)`);
+    expect(day.back).toBe('Về Buôn Ma Thuột: khoảng 15 phút, gồm thuyền (ước tính)');
+  });
+});

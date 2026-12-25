@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { DayLength, Plan } from '../../lib/itinerary';
 import { shareLink } from '../../lib/planLink';
 import { parseDate, shortDate, tripRange } from '../../lib/tripDate';
+import BuildButton from '../build/BuildButton';
 import Icon from '../Icon';
 import { daysText, planSize } from './board';
 
@@ -13,6 +14,7 @@ export interface PlanHeaderProps {
   expanded: boolean;
   onExpand: () => void;
   onDays: (days: DayLength) => void;
+  onBuild?: () => void;
   /** Đổi ngày đi. Trả về false nếu lịch không được đổi. */
   onDate: (plan: Plan, label: string) => boolean;
   undoLabel: string | null;
@@ -21,7 +23,7 @@ export interface PlanHeaderProps {
 }
 
 /** Tên màn, ngày đi và độ dài chuyến, hoàn tác, chia sẻ, mở rộng. */
-export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, onDate, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, onBuild, onDate, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
   const [panel, setPanel] = useState<'ngay' | 'gui' | null>(null);
@@ -99,6 +101,7 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
           <Icon name="xuong" size={16} />
         </button>
         <span className="plan__cach" />
+        {desktop && onBuild && <BuildButton className="nut-nho xl-vao--dau" onClick={onBuild} />}
         {/* Còn đó khi câu báo đã tắt: điện thoại không có Ctrl+Z. */}
         <button
           type="button"
@@ -140,6 +143,7 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
               </button>
             ))}
           </div>
+          {onBuild && !desktop && <BuildButton className="nut-nho" onClick={onBuild} />}
         </div>
       )}
       {panel === 'gui' && (

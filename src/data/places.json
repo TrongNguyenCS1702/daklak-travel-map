@@ -916,12 +916,19 @@
       108.1817,
       12.4291
     ],
+    "board": {
+      "lngLat": [
+        108.1785,
+        12.417
+      ],
+      "label": "chỗ đón thuyền ở thị trấn Liên Sơn"
+    },
     "durationMin": 180,
     "bestSlot": "toi",
     "why": "Khu nghỉ lều ven hồ Lắk, tiện nếu bạn muốn ngủ một đêm gần hồ để đón bình minh.",
     "tips": [
       "Khu vực: Sát hồ, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố.",
-      "Vào bằng thuyền của khu nghỉ, khoảng 10 phút (theo bài 2023); gọi trước 0262 6255 552 để hẹn thuyền.",
+      "Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
       "Đặt phòng trước.",
       "Hợp với lịch 3 ngày, khi bạn muốn dậy sớm chèo thuyền."
     ],
@@ -2382,12 +2389,18 @@
       108.182206,
       12.4286
     ],
+    "board": {
+      "lngLat": [
+        108.1785,
+        12.417
+      ],
+      "label": "chỗ đón thuyền ở thị trấn Liên Sơn"
+    },
     "durationMin": 75,
     "bestSlot": "bat-ky",
     "why": "Ăn trưa trong nhà dài gỗ sát hồ Lắk, có món địa phương và món Âu.",
     "tips": [
-      "Vào bằng thuyền của khu nghỉ, khoảng 10 phút (theo bài 2023).",
-      "Không ngủ ở đó thì gọi trước 0262 6255 552 để hỏi và hẹn thuyền.",
+      "Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
       "Chưa biết giá, hỏi tại quán."
     ],
     "photos": [],
@@ -2399,7 +2412,7 @@
         "to": "22:00"
       }
     ],
-    "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn",
+    "address": "Trong Lak Tented Camp, bên kia hồ Lắk (đi thuyền), xã Liên Sơn",
     "phone": "0262 6255 552",
     "highlights": [
       "Nhìn ra hồ.",

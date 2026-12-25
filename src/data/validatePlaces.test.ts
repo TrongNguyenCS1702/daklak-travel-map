@@ -89,3 +89,12 @@ describe('validatePlaces: trường cho gợi ý', () => {
       expect(validatePlaces([{ ...valid(), ...bad }]).ok, JSON.stringify(bad)).toBe(false);
   });
 });
+
+describe('validatePlaces: chỗ lên thuyền', () => {
+  it('cần toạ độ trong vùng và nhãn', () => {
+    const board = { lngLat: [108.1785, 12.417], label: 'bến' };
+    expect(validatePlaces([{ ...valid(), board }]).ok).toBe(true);
+    for (const bad of [null, 'bến', { label: 'bến' }, { lngLat: [109.2, 13.1], label: 'bến' }, { lngLat: board.lngLat, label: '' }])
+      expect(validatePlaces([{ ...valid(), board: bad }]).ok).toBe(false);
+  });
+});

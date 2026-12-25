@@ -1,0 +1,7 @@
+/* Nút "Xếp lịch giúp mình" nằm trong bảng Lịch trình. */
+.btn.xl-vao--trong { width: 100%; margin-top: 12px; }
+/* Lịch trống: xếp giúp là nút chính, lịch gợi ý lùi xuống hàng phụ. */
+.xl-vao--trong + .goiy.btn--primary { flex: none; background: transparent; color: var(--xanh); }
+.xl-vao--trong + .goiy.btn--primary:hover { background: var(--xanh-nhat); }
+.plan__bang .xl-vao { flex: 1 1 100%; justify-content: center; }
+.xl-vao--dau { margin-top: 4px; }

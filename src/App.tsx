@@ -10,13 +10,17 @@ import { placeAt, type Plan } from './lib/itinerary';
 import type { DayNumber } from './lib/route';
 import { focusSoon } from './lib/focusSoon';
 import { closeIntro, introClosed } from './lib/intro';
-import { isDetail } from './lib/route';
+import { isBuild, isDetail } from './lib/route';
 import { useRoute } from './lib/useRoute';
 import { tripDayOf } from './lib/tripDate';
 import { planStops } from './lib/planStops';
 import { clusterName } from './map/clusters';
 import ExploreArea from './ui/areas/ExploreArea';
-import { GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
+import { BuildArea, GuideArea, ItineraryArea, PrepareArea, preloadArea, preloadWhenIdle } from './ui/areas/lazyAreas';
+import { FIRST_ANSWERS } from './ui/build/answers';
+import { changeKey, mergePlan, planDiff } from './lib/mergePlans';
+import MergePanel from './ui/merge/MergePanel';
+import { mergedText } from './ui/merge/mergeText';
 import PrintPlan from './ui/print/PrintPlan';
 import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
@@ -26,18 +30,19 @@ import { dayCount } from './ui/plan/board';
 import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
 import { useShellSheet } from './ui/shell/useShellSheet';
+import { systemClock, tripToday, type Clock } from './ui/today/now';
 
 const KNOWN_IDS = new Set(PLACES.map((p) => p.id));
 const VISIBLE_IDS = new Set(VISIBLE_PLACES.map((p) => p.id));
-/** Mở "Xếp lịch giúp mình" từ một danh sách điểm: màn đó chưa có ở đây, nối vào thì nút tự hiện. */
-const onBuildFrom: ((ids: string[]) => void) | undefined = undefined;
 /** Vị trí chỉ đoán được tới xã: bản đồ không có cột, không vẽ đường tới đó. */
 const ROUGH = new Set(PLACES.filter((p) => p.coordPrecision === 'xa').map((p) => p.id));
 
-export default function App() {
+export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
   const session = usePlanSession(KNOWN_IDS);
   const { plan } = session;
-  const nav = useRoute();
+  /** Ngày đang đi của chuyến; ngoài chuyến thì null. */
+  const tripNow = () => tripToday(plan, PLACES, driveMinutes, clock());
+  const nav = useRoute(() => (tripNow() ? { area: 'lich-trinh', today: true } : null));
   const { route } = nav;
   const selected = (route.area === 'kham-pha' && VISIBLE_PLACES.find((p) => p.id === route.placeId)) || null;
   const sheet = useShellSheet(route, nav);
@@ -103,9 +108,15 @@ export default function App() {
   const searchCover = exploring && !selected && sheet.mode === 'sheet' ? 62 : 0;
   /** Ngày đang xem ở Lịch trình. Địa chỉ không ghi thì: hôm nay nếu đang đi, không thì ngày xem lần trước. */
   const viewedDay = useRef<DayNumber>(1);
-  const asked = (route.area === 'lich-trinh' && route.day) || tripDayOf(plan, new Date()) || viewedDay.current;
+  const asked = (route.area === 'lich-trinh' && route.day) || tripDayOf(plan, clock()) || viewedDay.current;
   const activeDay: DayNumber = asked <= dayCount(plan) ? asked : 1;
-  if (route.area === 'lich-trinh') viewedDay.current = activeDay;
+  const today = route.area === 'lich-trinh' && !!route.today;
+  if (route.area === 'lich-trinh' && !today) viewedDay.current = activeDay;
+  /** Ngày màn Hôm nay đang bày. */
+  const [todayDay, setTodayDay] = useState<DayNumber>(1);
+  // Màn Hôm nay trên điện thoại không tải bản đồ; bản đồ đã dựng rồi thì giữ.
+  const mapUsed = useRef(false);
+  if (!today || sheet.layout === 'cot') mapUsed.current = true;
 
   // Link `#t=`: cất danh sách người kia gửi rồi sang Hợp ý. Tim của mình giữ nguyên.
   useEffect(() => {
@@ -128,9 +139,33 @@ export default function App() {
     if (session.linkResolved) nav.replace({ area: 'lich-trinh' });
   }, [session.linkResolved, nav.replace]);
 
+  // Xếp lịch giúp mình: câu trả lời và danh sách điểm chỉ nhớ trong phiên.
+  // Đang xem lịch được gửi thì chưa xếp được: lịch đó chưa phải của mình.
+  const building = isBuild(route) && !session.viewingShared;
+  useEffect(() => {
+    if (isBuild(route) && session.viewingShared) nav.replace({ area: 'lich-trinh' });
+  }, [route, session.viewingShared, nav.replace]);
+  /** Màn được mở từ một danh sách tim: đóng lại thì focus về nút đó. */
+  const fromList = useRef(false);
+  useEffect(() => {
+    if (building || !fromList.current) return;
+    fromList.current = false;
+    if (route.area === 'kham-pha') focusSoon('[data-xep]', { preventScroll: true });
+  }, [building, route.area]);
+  const [answers, setAnswers] = useState(FIRST_ANSWERS);
+  const [must, setMust] = useState<string[]>([]);
+  const [preview, setPreview] = useState<Plan | null>(null);
+  const openBuild = (ids: string[] = []) => {
+    setMust(ids);
+    fromList.current = route.area === 'kham-pha';
+    nav.navigate({ area: 'lich-trinh', build: true });
+  };
+
   const mapMode = route.area === 'lich-trinh' ? 'lich-trinh' : 'kham-pha';
   // Ở Khám phá, lịch gợi ý chưa nhận thì cột mốc không đeo số ngày.
-  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(plan).filter((s) => !ROUGH.has(s.id));
+  // Trên màn rộng, bản đồ vẽ luôn lịch đang xem thử.
+  const drawn = (desktop && preview) || plan;
+  const stops = session.trial && mapMode === 'kham-pha' ? [] : planStops(drawn).filter((s) => !ROUGH.has(s.id));
   /** Bảng lịch đang bày các ngày cạnh nhau: bản đồ hiện cả chuyến. */
   const [allDays, setAllDays] = useState(false);
   /** Dòng lịch đã mở trang chi tiết: đóng lại thì focus về đúng dòng đó. */
@@ -141,8 +176,8 @@ export default function App() {
     setIntro(false);
   };
   useEffect(() => {
-    document.title = `${selected?.name ?? AREA_LABEL[route.area]} · Đắk Lắk`;
-  }, [route.area, selected]);
+    document.title = `${selected?.name ?? (building ? 'Xếp lịch giúp mình' : AREA_LABEL[route.area])} · Đắk Lắk`;
+  }, [route.area, selected, building]);
   // Báo "không có địa điểm" chỉ cho tới khi đi chỗ khác.
   const arrived = useRef<string | null>(null);
   useEffect(() => {
@@ -178,10 +213,44 @@ export default function App() {
     const added = PLACES.find((p) => placeAt(plan, p.id) === null && placeAt(next, p.id) !== null);
     session.change(next, message, undefined, added && `Đã thêm ${added.name} vào lịch gợi ý và lưu lại.`);
   };
+  const closeBuild = () => {
+    nav.close();
+    if (!fromList.current) focusSoon('.plan__dau h2', { preventScroll: true });
+  };
+  const useBuilt = (next: Plan) => {
+    const label = 'Đã thay bằng lịch mới.';
+    if (!session.change(next, label, undefined, label)) {
+      if (session.viewingShared) return;
+      if (session.trial) session.accept();
+    }
+    if (nav.from?.startsWith('#/lich-trinh')) nav.close();
+    else nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
+  };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
     nav.replace({ area: 'lich-trinh' });
     focusSoon('.plan__dau h2', { preventScroll: true });
+  };
+
+  /** Lớp "Gộp hai lịch" đang mở; các dòng đã tích chờ lớp đóng xong mới áp dụng. */
+  const [merging, setMerging] = useState<{ mine: Plan; theirs: Plan } | null>(null);
+  const toMerge = useRef<ReadonlySet<string> | null>(null);
+  const closeMerge = () => {
+    setMerging(null);
+    const accept = toMerge.current;
+    toMerge.current = null;
+    if (!accept || !merging) return;
+    session.mergeShared((mine) => {
+      const next = mergePlan(mine, merging.theirs, accept, { places: PLACES, drive: driveMinutes });
+      return { plan: next, text: mergedText(planDiff(mine, merging.theirs).filter((c) => accept.has(changeKey(c))), next) };
+    });
+    nav.replace({ area: 'lich-trinh' });
+    focusSoon('.plan__dau h2', { preventScroll: true });
+  };
+  const openMerge = () => {
+    const mine = session.ownPlanNow();
+    if (mine) setMerging({ mine, theirs: plan });
   };
 
   const notice = (
@@ -204,6 +273,11 @@ export default function App() {
           <button type="button" className="btn btn--ghost" onClick={() => chooseShared(false)}>
             {session.hasOwnPlan ? 'Giữ lịch của mình' : 'Xem lịch gợi ý'}
           </button>
+          {session.hasOwnPlan && (
+            <button type="button" className="btn btn--ghost" onClick={openMerge}>
+              Gộp hai lịch
+            </button>
+          )}
         </>
       ) : (
         <button
@@ -262,7 +336,7 @@ export default function App() {
             setBrokenLink(false);
             nav.close();
           }}
-          onBuildFrom={onBuildFrom}
+          onBuildFrom={session.viewingShared ? undefined : openBuild}
           onNotice={session.notify}
           selected={selected}
           level={sheet.level}
@@ -280,8 +354,23 @@ export default function App() {
           onShowOnMap={() => sheet.setLevel('thap')}
         />
       )}
-      {route.area === 'lich-trinh' && (
+      {building && (
+        <BuildArea
+          plan={plan}
+          dayStart={session.trial ? undefined : plan.dayStart}
+          answers={answers}
+          onAnswers={setAnswers}
+          must={must}
+          shared={!!nav.from?.startsWith('#/hop-y')}
+          liked={liked}
+          onUse={useBuilt}
+          onClose={closeBuild}
+          onPreview={setPreview}
+        />
+      )}
+      {route.area === 'lich-trinh' && !building && (
         <ItineraryArea
+          onBuild={openBuild}
           plan={plan}
           places={PLACES}
           trial={session.trial}
@@ -304,6 +393,12 @@ export default function App() {
           onNotice={session.notify}
           undoLabel={session.undoLabel}
           onUndo={session.undo}
+          today={today}
+          clock={clock}
+          todayLiked={liked}
+          onToday={(on) => nav.navigate(on ? { area: 'lich-trinh', today: true } : { area: 'lich-trinh' })}
+          onAllTrip={(day) => nav.navigate({ area: 'lich-trinh', day })}
+          onTodayDay={setTodayDay}
         />
       )}
       {route.area === 'cam-nang' && (
@@ -329,18 +424,19 @@ export default function App() {
     <>
       <AppShell
         area={route.area}
-        onArea={(area) => nav.navigate({ area })}
+        // Trong ngày đi, tab Lịch trình mở thẳng Hôm nay.
+        onArea={(area) => nav.navigate(area === 'lich-trinh' && tripNow() ? { area, today: true } : { area })}
         onIntent={preloadArea}
         notice={notice}
         panel={panel}
         stage={
-          <MapStage
+          mapUsed.current && <MapStage
             places={mapPlaces}
             liked={matchPins ? matchPins.liked : likes.ids}
             dots={matchPins?.dots}
             mode={mapMode}
             stops={stops}
-            activeDay={route.area === 'lich-trinh' && !allDays ? activeDay : null}
+            activeDay={today ? todayDay : route.area === 'lich-trinh' && !allDays && !building ? activeDay : null}
             selectedId={selected?.id ?? null}
             hoveredId={desktop && exploring ? hoveredId : null}
             onHover={desktop ? setHoveredId : undefined}
@@ -355,6 +451,7 @@ export default function App() {
           />
         }
       />
+      {merging && <MergePanel {...merging} onMerge={(accept) => (toMerge.current = accept)} onClose={closeMerge} />}
       <UndoToast message={session.message} onUndo={session.undo} onClose={session.clearMessage} />
       <PrintPlan
         plan={plan}

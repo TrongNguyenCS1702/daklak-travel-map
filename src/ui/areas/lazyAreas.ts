@@ -5,6 +5,8 @@ export const ItineraryArea = lazyPanel(() => import('./ItineraryArea'), 'Lịch 
 export const GuideArea = lazyPanel(() => import('./GuideArea'), 'Cẩm nang');
 export const PrepareArea = lazyPanel(() => import('./PrepareArea'), 'Chuẩn bị');
 
+export const BuildArea = lazyPanel(() => import('../build/BuildView'), 'Xếp lịch giúp mình');
+
 const BY_AREA: Partial<Record<Area, { preload: () => Promise<void> }>> = {
   'lich-trinh': ItineraryArea,
   'cam-nang': GuideArea,
@@ -13,7 +15,7 @@ const BY_AREA: Partial<Record<Area, { preload: () => Promise<void> }>> = {
 export const preloadArea = (area: Area) => void BY_AREA[area]?.preload();
 /** Dữ liệu chỉ trang chi tiết cần: lấy sẵn cùng các khu; lấy hỏng thì trang đó tự báo và cho thử lại. */
 const detailData = () => import('../../data/placeDetails.json').catch(() => {});
-export const preloadAreas = () => Promise.all([...Object.values(BY_AREA).map((p) => p.preload()), detailData()]);
+export const preloadAreas = () => Promise.all([...[...Object.values(BY_AREA), BuildArea].map((p) => p.preload()), detailData()]);
 
 /** Sau khi trang tải xong và máy rảnh thì lấy nốt các khu còn lại. */
 export function preloadWhenIdle(): () => void {
