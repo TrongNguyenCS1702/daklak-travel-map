@@ -23,6 +23,10 @@ export interface PinInput {
   size: { width: number; height: number };
   /** Phút lái từ Buôn Ma Thuột. */
   drive: (id: string) => number;
+  /** Đã thả tim: luôn là cột mốc. */
+  liked?: string[];
+  /** Luôn là chấm (ở Hợp ý: điểm chỉ một người thích). */
+  dots?: string[];
 }
 
 export interface Pin {
@@ -44,6 +48,8 @@ export interface Pin {
   offsetX: number;
   /** Điểm hạng thấp nhìn từ xa: chấm tròn nằm dưới các cột. */
   dot: boolean;
+  /** Tên đang ẩn mà sát mép phải: khi hiện thì mở sang trái. */
+  flip?: boolean;
   /** Tên đặt bên nào; null là chỉ hiện khi rê, focus. */
   label: 'phai' | 'trai' | 'duoi' | null;
 }
@@ -60,6 +66,8 @@ const DOT_ZOOM = 10.5;
 const FEW = 15;
 const GAP = 40;
 const PIN_H = 38;
+/** Chỗ cần bên phải cột cho một cái tên. */
+const FLIP_ROOM = 170;
 
 const REGION: Record<Cluster, string | null> = {
   'trung-tam': 'Buôn Ma Thuột',
@@ -98,7 +106,8 @@ interface Item { place: Place; point: Point; stop: Stop | null }
 
 function groupItems(items: Item[], input: PinInput): Item[][] {
   const { zoom, mode } = input;
-  const alone = (i: Item) => i.place.id === input.selectedId || i.place.id === input.focusedId;
+  // Điểm chỉ hiện là chấm (Hợp ý) cũng không gom: gom lại thành cột số như thể hai người cùng thích.
+  const alone = (i: Item) => i.place.id === input.selectedId || i.place.id === input.focusedId || !!input.dots?.includes(i.place.id);
   const groups: Item[][] = [];
   const byRegion = new Map<string, Item[]>();
   const seeds: { day: Day | null; point: Point; group: Item[] }[] = [];
@@ -153,8 +162,12 @@ function toPin(group: Item[], input: PinInput): Pin & { at: Point } {
     focused: input.focusedId !== null && ids.includes(input.focusedId),
     offsetX: 0,
     label: null,
-    // Đã thả tim thì cũng giữ cột mốc: thêm điều kiện ở đây khi có thả tim.
-    dot: !many && !stops && head.tier !== 'goi-y' && input.zoom < DOT_ZOOM && input.places.length >= FEW && head.id !== input.selectedId,
+    dot:
+      !many &&
+      !stops &&
+      head.id !== input.selectedId &&
+      (!!input.dots?.includes(head.id) ||
+        (!input.liked?.includes(head.id) && head.tier !== 'goi-y' && input.zoom < DOT_ZOOM && input.places.length >= FEW)),
   };
   if (many && stops) base.name = joinNames(group.map((i) => shortName(i.place.name)));
   if (base.kind === 'cluster') base.sub = `và ${group.length - 1} điểm nữa`;
@@ -222,5 +235,7 @@ export function buildPins(input: PinInput): Pin[] {
     posts.map((p) => ({ pin: p, x: p.at.x + p.offsetX, y: p.at.y })),
     input.size,
   );
-  return pins.map(({ at: _, ...pin }) => pin);
+  return pins.map(({ at, ...pin }) =>
+    !pin.label && at.x + pin.offsetX > input.size.width - FLIP_ROOM ? { ...pin, flip: true } : pin,
+  );
 }

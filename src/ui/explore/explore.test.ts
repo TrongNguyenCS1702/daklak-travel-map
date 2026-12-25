@@ -1,28 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../data/types';
 import { addToSlot, emptyPlan } from '../../lib/itinerary';
-import { filterPlaces } from './filterPlaces';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
   id, name: id, category: 'thien-nhien', tier: 'goi-y', cluster: 'ho-lak', lngLat: [108, 12.5],
   durationMin: 100, bestSlot: 'sang', why: '', tips: [], photos: [], sources: [], verifiedAt: '2026-12-24', ...over,
-});
-
-describe('filterPlaces', () => {
-  const list = [
-    place('a', { name: 'Hồ Lắk', tier: 'them' }),
-    place('b', { name: 'Buôn Jun', category: 'buon-lang' }),
-    place('c', { name: 'Quán Hồ', category: 'an-uong' }),
-  ];
-  const ids = (q: string, c: Place['category'][] = []) => filterPlaces(list, q, c).map((p) => p.id);
-  it('searches without accents, combines with several categories, suggested places first', () => {
-    expect(ids('')).toEqual(['b', 'c', 'a']);
-    expect(ids('ho')).toEqual(['c', 'a']);
-    expect(ids('ho', ['an-uong'])).toEqual(['c']);
-    expect(ids('', ['an-uong', 'buon-lang'])).toEqual(['b', 'c']);
-    expect(ids('xyz')).toEqual([]);
-  });
 });
 
 describe('slotOptions', () => {

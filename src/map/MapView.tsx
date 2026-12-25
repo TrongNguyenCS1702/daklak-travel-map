@@ -25,6 +25,10 @@ export interface MapViewProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onFallback: () => void;
+  /** Điểm đã thả tim: luôn là cột mốc. */
+  liked?: string[];
+  /** Điểm chỉ hiện là chấm. */
+  dots?: string[];
   /** Điểm đang được rê ở danh sách: nhấc cột mốc, không dời bản đồ. */
   hoveredId?: string | null;
   onHover?: (id: string | null) => void;
@@ -71,7 +75,7 @@ export default function MapView(props: MapViewProps) {
   const theme = useTheme();
   /** Style gốc và màu đang vẽ trên bản đồ. */
   const painted = useRef<{ style: StyleSpecification; theme: typeof theme } | null>(null);
-  const scene = { places, stops, mode, activeDay, covered };
+  const scene = { places, stops, mode, activeDay, covered, liked: props.liked, dots: props.dots };
   const latest = useRef({ ...props, ...scene });
   latest.current = { ...props, ...scene };
 

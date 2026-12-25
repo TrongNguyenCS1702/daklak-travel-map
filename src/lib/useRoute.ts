@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatRoute, isDetail, missingText, isShareHash, parseRoute, type Route } from './route';
+import { isLikesHash } from './likesLink';
 
 interface Entry {
   /** Số mục trong trang đứng trước mục này: 0 là Back sẽ rời trang. */
@@ -14,16 +15,17 @@ interface Entry {
   cao?: boolean;
 }
 
+const isMatch = (route: Route) => route.area === 'kham-pha' && !!route.hopY;
 const entry = (): Entry => (window.history.state as { dl?: Entry } | null)?.dl ?? { i: 0 };
 const url = (hash: string) => window.location.pathname + window.location.search + hash;
 const replaceEntry = (dl: Entry, hash = window.location.hash) => window.history.replaceState({ dl }, '', url(hash));
 const pushEntry = (dl: Entry, hash: string) => window.history.pushState({ dl }, '', url(hash));
 
-/** Sửa địa chỉ lạ, rồi đọc ra khu đang xem. Link `#p=` giữ nguyên cho tới khi xử lý xong. */
+/** Sửa địa chỉ lạ, rồi đọc ra khu đang xem. Link `#p=` giữ nguyên cho tới khi xử lý xong, link tim `#t=` cũng giữ. */
 function read() {
   const { hash } = window.location;
   const route = parseRoute(hash);
-  if (!isShareHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
+  if (!isShareHash(hash) && !isLikesHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
   return { route, expanded: !!entry().cao, from: entry().from };
 }
 
@@ -90,10 +92,13 @@ export function useRoute() {
       if (here === there) return;
       const { i, from, cao } = entry();
       const opensDetail = isDetail(target) && !isDetail(current);
-      if (current.area !== target.area || opensDetail) {
+      // Hợp ý là một màn riêng trong Khám phá: Back từ đó phải về danh sách, không rời trang.
+      const opensMatch = isMatch(target) && !isMatch(current);
+      const layered = isDetail(current) || isMatch(current);
+      if (current.area !== target.area || opensDetail || opensMatch) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
-      } else if (isDetail(current) && !isDetail(target) && from === there && i >= (cao ? 2 : 1)) {
+      } else if (layered && !isDetail(target) && from === there && i >= (cao ? 2 : 1)) {
         go(cao ? 2 : 1);
       } else {
         replace(target);
@@ -102,10 +107,10 @@ export function useRoute() {
     [go, replace, sync],
   );
 
-  /** Nút đóng của trang chi tiết: lùi về chỗ đã mở nó. */
+  /** Nút đóng của trang chi tiết và Hợp ý: lùi về chỗ đã mở nó; mở thẳng bằng link thì về danh sách. */
   const close = useCallback(() => {
     const current = parseRoute(window.location.hash);
-    if (leaving.current || !isDetail(current)) return;
+    if (leaving.current || !(isDetail(current) || isMatch(current))) return;
     const { i, cao } = entry();
     const layers = cao ? 2 : 1;
     const toList = () => replace({ area: 'kham-pha' });

@@ -5,7 +5,7 @@ import { VISIBLE_PLACES } from '../data/places';
 export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
 export type DayNumber = 1 | 2 | 3;
 export type Route =
-  | { area: 'kham-pha'; placeId?: string }
+  | { area: 'kham-pha'; placeId?: string; hopY?: true }
   | { area: 'lich-trinh'; day?: DayNumber }
   | { area: 'cam-nang'; sectionId?: string }
   | { area: 'chuan-bi' };
@@ -34,6 +34,7 @@ export function parseRoute(hash: string): Route {
   if (isShareHash(hash)) return { area: 'lich-trinh' };
   const [root, area, sub, ...rest] = hash.split('/');
   if (root !== '#' || rest.length) return HOME;
+  if (area === 'hop-y' && !sub) return { area: 'kham-pha', hopY: true };
   if (area === 'kham-pha') return sub && PLACE_IDS.has(sub) ? { area, placeId: sub } : HOME;
   if (area === 'lich-trinh') {
     if (!sub) return { area };
@@ -49,6 +50,7 @@ export function parseRoute(hash: string): Route {
 }
 
 export function formatRoute(route: Route): string {
+  if (route.area === 'kham-pha' && route.hopY) return '#/hop-y';
   const sub =
     route.area === 'kham-pha'
       ? route.placeId

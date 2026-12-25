@@ -13,7 +13,13 @@ export const cardSelector = (id: string) => `[data-id="${id}"] .the__mo`;
  * Đóng chi tiết thì focus về đúng chỗ đã mở nó (thẻ hoặc cột mốc), không có thì thẻ của điểm đó,
  * thẻ cũng không còn thì về tên của danh sách.
  */
-export function useReturnFocus(selectedId: string | null, list: RefObject<HTMLElement | null>, cluster?: string | null) {
+export function useReturnFocus(
+  selectedId: string | null,
+  list: RefObject<HTMLElement | null>,
+  cluster?: string | null,
+  /** Danh sách đang nằm dưới màn khác (Hợp ý): màn đó tự lo focus. */
+  covered?: boolean,
+) {
   const from = useRef<{ id: string; el: HTMLElement | null; cum?: boolean } | null>(null);
   const seen = useRef(cluster);
   // Bấm một cụm khi đang mở điểm: đóng ra thì đứng ở chip cụm, không phải thẻ cũ.
@@ -33,6 +39,7 @@ export function useReturnFocus(selectedId: string | null, list: RefObject<HTMLEl
     const last = from.current;
     if (selectedId || !last) return;
     from.current = null;
+    if (covered) return;
     if (last.cum && focusStill(list.current?.querySelector<HTMLElement>('.chip--cum'))) return;
     const card = list.current?.querySelector<HTMLElement>(cardSelector(last.id));
     if (focusStill(last.el) || focusStill(card)) return;

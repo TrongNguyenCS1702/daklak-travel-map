@@ -104,7 +104,8 @@
 [data-ngang] .kp__cuon { flex: none; overflow: visible; }
 [data-ngang] .tim--vien { flex: none; margin: 8px 14px 6px; }
 [data-ngang] .loc { flex-wrap: nowrap; overflow-x: auto; padding: 3px 14px; }
-[data-ngang] .kp__so { margin: 6px 14px 0; }
+[data-ngang] .kp__dem { margin: 6px 10px 0 14px; }
+[data-ngang] .kp__goi { margin-inline: 14px; }
 [data-ngang] .kp__luoi { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 14px 24px; }
 [data-ngang] .kp__luoi :is(.anh--card, .the__gc) { height: 128px; aspect-ratio: auto; }
 [data-ngang] .anh--hero { height: 30dvh; }

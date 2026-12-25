@@ -4,6 +4,7 @@ import { fmtMinutes } from '../../lib/format';
 import { placeAt, type Plan } from '../../lib/itinerary';
 import { placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
+import HeartButton from './HeartButton';
 import { playTime } from './PlaceCard';
 import PlaceFacts from './PlaceFacts';
 import PlacePhoto from './PlacePhoto';
@@ -86,12 +87,15 @@ export default function PlaceDetail(props: PlaceDetailProps) {
         <button type="button" className="ct__noi ct__lui" aria-label={props.backLabel ?? 'Quay lại danh sách'} ref={back} onClick={props.onClose}>
           <Icon name="quay-lai" size={22} />
         </button>
-        {props.onShowOnMap && !props.compact && (
-          <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
-            <Icon name="kham-pha" size={20} />
-            Xem trên bản đồ
-          </button>
-        )}
+        <span className="ct__phai">
+          {props.onShowOnMap && !props.compact && (
+            <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
+              <Icon name="kham-pha" size={20} />
+              Xem trên bản đồ
+            </button>
+          )}
+          <HeartButton id={place.id} name={place.name} className="ct__noi" />
+        </span>
       </div>
       <div className="ct__cuon khu__cuon">
         {!props.compact && <Gallery place={place} />}

@@ -118,9 +118,21 @@
 }
 :where([data-cot]) .tim--vien { margin: 18px 22px 10px; }
 :where([data-cot]) .loc { flex-wrap: wrap; overflow: visible; padding: 0 22px; }
-:where([data-cot]) .kp__so { margin: 12px 22px 0; }
 :where([data-cot]) .kp__luoi { padding-inline: 22px; }
+:where([data-cot]) .kp__dem { margin: 12px 18px 0 22px; }
+:where([data-cot]) .kp__goi { margin-inline: 22px; }
+:where([data-cot]) .kp__dem + .kp__gioi { margin: 10px 22px 0; }
 :where([data-cot]) .kp__trong { padding-inline: 22px; }
+/* Hai cột chỉ khi bảng đủ rộng cho tên hai dòng; loại còn icon (chữ vẫn cho trình đọc màn hình). */
 @media (min-width: 1200px) {
   .kp__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kp__luoi .the__ten { font-size: 16px; }
+  .kp__luoi .the__loai > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kp__luoi .the__y { column-gap: 10px; }
+  /* Tên giữ chỗ hai dòng để dòng số nằm dưới ô dấu cộng và dùng hết bề ngang thẻ. */
+  .kp__luoi .the--them .the__ten { min-height: 2.6em; }
+  .kp__luoi .the--them .the__y { padding-right: 0; }
 }
+/* Danh sách dài: bỏ qua việc dựng thẻ ngoài màn hình. Đệm 6px để viền focus không bị cắt. */
+.kp__luoi > .the { margin: -6px; padding: 6px; content-visibility: auto; contain-intrinsic-size: auto 270px; }
+.kp__luoi > .the .the__phu { top: 6px; left: 6px; right: 6px; }

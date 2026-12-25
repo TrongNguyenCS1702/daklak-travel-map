@@ -170,3 +170,37 @@ describe('labels', () => {
     expect(stopText([1, 3, 5])).toBe('1…5');
   });
 });
+
+describe('hearted places and dots', () => {
+  const at = (id: string, x: number) => ({
+    id, name: id, category: 'ca-phe' as const, tier: 'them' as const, cluster: 'xa' as const, lngLat: [x, 100] as [number, number],
+    durationMin: 60, bestSlot: 'sang' as const, why: '', tips: [], photos: [], sources: [], verifiedAt: '2026-12-24',
+  });
+  const places = Array.from({ length: 16 }, (_, i) => at(`p${i}`, 60 * i));
+  const pins = (over: Partial<Parameters<typeof buildPins>[0]> = {}) =>
+    buildPins({
+      places, stops: [], mode: 'kham-pha', activeDay: null, zoom: 10, selectedId: null, focusedId: null,
+      project: ([x, y]) => ({ x, y }), size: { width: 960, height: 600 }, drive: () => 10, ...over,
+    });
+  const dot = (list: ReturnType<typeof buildPins>, id: string) => list.find((p) => p.ids[0] === id)!.dot;
+
+  it('a hearted low-tier place is a full post, a forced one stays a dot', () => {
+    expect(dot(pins(), 'p1')).toBe(true);
+    expect(dot(pins({ liked: ['p1'] }), 'p1')).toBe(false);
+    expect(dot(pins({ dots: ['p1'], places: places.slice(0, 3) }), 'p1')).toBe(true);
+  });
+
+  it('a hidden name near the right edge opens to the left', () => {
+    const list = pins();
+    expect(list.find((p) => p.ids[0] === 'p15')!.flip).toBe(true);
+    expect(list.find((p) => p.ids[0] === 'p1')!.flip).toBeUndefined();
+  });
+
+  it('never groups a forced dot into a numbered post', () => {
+    const close = [at('a', 100), at('b', 101), at('c', 102)];
+    for (const zoom of [8, 10]) {
+      const list = pins({ places: close, zoom, dots: ['a', 'b', 'c'] });
+      expect(list.map((p) => [p.kind, p.dot])).toEqual(Array(3).fill(['place', true]));
+    }
+  });
+});
