@@ -1,0 +1,1141 @@
+{
+ "new": [
+  {
+   "id": "pho-kho-99",
+   "name": "Phở khô 99",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "99 Nguyễn Công Trứ, Buôn Ma Thuột",
+   "lngLat": [
+    108.0504756,
+    12.6788525
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 40,
+   "bestSlot": "sang",
+   "hours": "05:30–10:00",
+   "why": "Phở khô hai tô, một tô sợi trộn và một tô nước dùng, là bữa sáng đáng thử khi lên đây.",
+   "tips": [
+    "Chỉ bán buổi sáng, nên tới trước 10 giờ.",
+    "Chưa có giá mới, hỏi tại quán."
+   ],
+   "dishes": [
+    "Phở khô hai tô"
+   ],
+   "meals": [
+    "sang"
+   ],
+   "highlights": [
+    "Món sáng đặc trưng phố núi.",
+    "Mở từ sớm."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://mia.vn/cam-nang-du-lich/thuong-thuc-ngay-pho-kho-hai-to-99-khi-du-lich-buon-ma-thuot-5452"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true,
+   "hoursNote": "Một nguồn ghi tới 10:30; lấy giờ hẹp hơn."
+  },
+  {
+   "id": "bun-chia-ba-mo",
+   "name": "Bún chìa Bà Mô",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "200 Lý Thường Kiệt, Buôn Ma Thuột",
+   "durationMin": 45,
+   "bestSlot": "sang",
+   "hours": "06:00–11:00",
+   "why": "Một lựa chọn bún giò chìa cho bữa sáng, ăn no và ấm bụng.",
+   "tips": [
+    "Nghỉ từ khoảng 11 giờ.",
+    "Ghim bản đồ chỉ đúng tới đường, nhìn số nhà 200."
+   ],
+   "dishes": [
+    "Bún giò chìa"
+   ],
+   "meals": [
+    "sang"
+   ],
+   "highlights": [
+    "Bán buổi sáng.",
+    "Khúc giò to, nước dùng nóng."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true,
+   "lngLat": [
+    108.04352,
+    12.6818
+   ],
+   "coordPrecision": "duong"
+  },
+  {
+   "id": "banh-canh-co-lien",
+   "name": "Bánh canh Cô Liên",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "10 Lê Đại Hành, Buôn Ma Thuột",
+   "durationMin": 40,
+   "bestSlot": "bat-ky",
+   "hours": "06:00–21:00",
+   "why": "Bánh canh bán suốt từ sáng tới tối, tiện khi đói lỡ giờ.",
+   "tips": [
+    "Hỏi giá tại quán, chưa có nguồn giá.",
+    "Ghim bản đồ chỉ đúng tới đường."
+   ],
+   "dishes": [
+    "Bánh canh"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Mở cả ngày.",
+    "Món nước dễ ăn."
+   ],
+   "goodFor": [
+    "tre-em"
+   ],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true,
+   "lngLat": [
+    108.045469,
+    12.686198
+   ],
+   "coordPrecision": "duong"
+  },
+  {
+   "id": "bun-do-hong",
+   "name": "Bún đỏ Hồng",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "31-33 Lê Hồng Phong, Buôn Ma Thuột",
+   "lngLat": [
+    108.0414107,
+    12.6792667
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 40,
+   "bestSlot": "toi",
+   "hours": "15:30–23:30",
+   "why": "Thêm một chỗ ăn bún đỏ, mở từ xế chiều tới khuya, gần quán Thu.",
+   "tips": [
+    "Chỉ mở từ khoảng 15 giờ 30."
+   ],
+   "dishes": [
+    "Bún đỏ"
+   ],
+   "meals": [
+    "chieu",
+    "toi",
+    "khuya"
+   ],
+   "highlights": [
+    "Bún đỏ là món riêng của Buôn Ma Thuột.",
+    "Mở tới khuya."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "bun-do-co-thuy",
+   "name": "Bún đỏ Cô Thúy",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "01 Y Jút, Buôn Ma Thuột",
+   "lngLat": [
+    108.04284,
+    12.68279
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 40,
+   "bestSlot": "toi",
+   "hours": "17:00–00:00",
+   "why": "Chỗ ăn bún đỏ khuya, mở tới nửa đêm.",
+   "tips": [
+    "Chỉ mở từ khoảng 17 giờ.",
+    "Ghim bản đồ chỉ đúng tới đường."
+   ],
+   "dishes": [
+    "Bún đỏ"
+   ],
+   "meals": [
+    "toi",
+    "khuya"
+   ],
+   "highlights": [
+    "Ăn khuya được."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "nem-nuong-thanh-loan",
+   "name": "Nem nướng Thanh Loan",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "226 Y Jút, Buôn Ma Thuột",
+   "lngLat": [
+    108.042951,
+    12.684704
+   ],
+   "durationMin": 60,
+   "bestSlot": "toi",
+   "hours": "10:30–21:30",
+   "why": "Nem nướng cuốn bánh tráng rau sống chấm tương, ăn chung một mẹt rất vui.",
+   "tips": [
+    "Chưa có nguồn giá và số điện thoại."
+   ],
+   "dishes": [
+    "Nem nướng"
+   ],
+   "meals": [
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Tự cuốn tại bàn."
+   ],
+   "goodFor": [
+    "tre-em"
+   ],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "mnga-tang-bi",
+   "name": "Nhà sàn M'Nga Tăng Bi",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "29 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột",
+   "lngLat": [
+    108.0475802,
+    12.6963727
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 90,
+   "bestSlot": "bat-ky",
+   "hours": "06:00–22:00",
+   "why": "Ăn món Ê Đê trong nhà sàn ở buôn Akô Dhông, hợp bữa trưa sau khi dạo buôn.",
+   "tips": [
+    "Chưa có nguồn giá, hỏi trước khi gọi món."
+   ],
+   "dishes": [
+    "Món Ê Đê",
+    "Gà nướng cơm lam"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Không gian nhà sàn Ê Đê.",
+    "Nằm ngay trong buôn."
+   ],
+   "goodFor": [
+    "mua-nang",
+    "chup-anh"
+   ],
+   "certainty": "chac",
+   "cultureSection": "nha-dai",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "quan-le-na",
+   "name": "Quán cơm Lê Na (đặc sản Ê Đê)",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "21 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột",
+   "lngLat": [
+    108.0475802,
+    12.6963727
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "why": "Quán cơm món đồng bào Ê Đê trong buôn, thêm một lựa chọn ăn trưa gần Arul House.",
+   "tips": [
+    "Chưa rõ giờ mở và giá; ghé vào giờ cơm trưa."
+   ],
+   "dishes": [
+    "Cơm món Ê Đê",
+    "Cà đắng",
+    "Canh lá"
+   ],
+   "meals": [
+    "trua"
+   ],
+   "highlights": [
+    "Cơm kiểu nhà Ê Đê."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "ca-lang-phuong-dung",
+   "name": "Cá lăng Phương Dung Sêrêpốk",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "nam-serepok",
+   "address": "126 Thôn 7, xã Hòa Phú, Buôn Ma Thuột",
+   "lngLat": [
+    107.950291,
+    12.620204
+   ],
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "phone": "0908 755 640",
+   "why": "Lẩu cá lăng sông Sêrêpốk, tiện làm bữa trưa khi đi phía thác ở hướng tây nam.",
+   "tips": [
+    "Một nồi khoảng 200.000–350.000đ cho 2–4 người (giá chung của món trong bài 11/2026, không riêng quán này).",
+    "Chưa rõ giờ mở, gọi trước."
+   ],
+   "dishes": [
+    "Lẩu cá lăng chua",
+    "Cá nướng"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Chuyên cá sông.",
+    "Nằm trên đường ra khỏi thành phố phía Hòa Phú."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+    "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "y-lak-restaurant",
+   "name": "Nhà hàng Y Lak (Lak Tented Camp)",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "ho-lak",
+   "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn",
+   "lngLat": [
+    108.182206,
+    12.4286
+   ],
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "hours": "06:30–22:00",
+   "why": "Ăn trưa trong nhà dài gỗ sát hồ Lắk, có món địa phương và món Âu.",
+   "tips": [
+    "Là nhà hàng của khu nghỉ; nên hỏi trước nếu không lưu trú.",
+    "Số tổng đài khu nghỉ +84 262 625 5552 chỉ thấy trên trang đặt phòng.",
+    "Chưa có nguồn giá."
+   ],
+   "dishes": [
+    "Thịt heo nướng ống tre",
+    "Cơm lam",
+    "Vịt hồ",
+    "Chả cá thác lác"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Nhìn ra hồ.",
+    "Ngồi ngoài trời được."
+   ],
+   "goodFor": [
+    "chup-anh",
+    "hoang-hon",
+    "mua-nang"
+   ],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "pai-rlam",
+   "name": "Pai R'lăm (ẩm thực bản địa hồ Lắk)",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "ho-lak",
+   "address": "30 Y Jút, xã Liên Sơn",
+   "lngLat": [
+    108.170228,
+    12.408806
+   ],
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "why": "Ăn trưa món bản địa gần buôn Jun.",
+   "tips": [
+    "Chưa rõ giá, giờ chỉ ghi là cả ngày; chưa có số điện thoại.",
+    "Một bài 12/2025 ghi quán có diễn cồng chiêng buổi tối."
+   ],
+   "dishes": [
+    "Gà nướng cơm lam",
+    "Canh cà đắng",
+    "Cá hồ"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Gần buôn Jun.",
+    "Bán cả ngày."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "thai-tri-ho-lak",
+   "name": "Quán Thái Trí",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "ho-lak",
+   "address": "124 Y Jút, cạnh buôn Jun, xã Liên Sơn",
+   "lngLat": [
+    108.1688503,
+    12.4143163
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "why": "Quán ăn cạnh buôn Jun có cá thác lác và lẩu cá, tiện ăn trưa sau khi dạo hồ.",
+   "tips": [
+    "Lúc đông khách nên đặt bàn trước, nhưng chưa có số điện thoại.",
+    "Thực đơn có món rắn, món thú rừng nên bỏ qua."
+   ],
+   "dishes": [
+    "Cá thác lác",
+    "Lẩu cá",
+    "Gà nướng cơm lam"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Gần buôn Jun.",
+    "Bán cả ngày."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "lak-leo",
+   "name": "Quán Lắk Leo",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "ho-lak",
+   "address": "33 Âu Cơ, xã Liên Sơn",
+   "lngLat": [
+    108.17759,
+    12.41318
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 60,
+   "bestSlot": "bat-ky",
+   "hours": "09:00–23:00",
+   "why": "Quán ở Liên Sơn có ghi khoảng giá, dễ tính tiền trước khi vào.",
+   "tips": [
+    "Mỗi món khoảng 60.000–120.000đ (bài 12/2025).",
+    "Ghim bản đồ chỉ đúng tới đường, chưa có số điện thoại."
+   ],
+   "dishes": [
+    "Lẩu riêu cua nấm",
+    "Chả cua đồng",
+    "Gỏi thịt heo"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Món cua đồng.",
+    "Mở tới khuya."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "quan-son-phuong",
+   "name": "Quán Sơn Phượng",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "tay-bac-buon-don",
+   "address": "Ngã 3 Cầu Treo, Krông Na, Buôn Đôn",
+   "lngLat": [
+    107.783547,
+    12.886546
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 60,
+   "bestSlot": "bat-ky",
+   "hours": "05:00–22:00",
+   "phone": "0914 502 229",
+   "why": "Chỗ ăn trưa bình dân ngay lối vào khu cầu treo Buôn Đôn, có cơm và lẩu.",
+   "tips": [
+    "Ghim bản đồ là khu cầu treo, quán ở ngã ba lối vào: tới nơi thì hỏi hoặc gọi.",
+    "Thông tin từ bài 6/2025, hỏi giá trước khi gọi món."
+   ],
+   "dishes": [
+    "Cơm phần",
+    "Lẩu gà",
+    "Lẩu cá"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Sát khu cầu treo.",
+    "Mở từ sớm tới tối."
+   ],
+   "goodFor": [
+    "it-di-bo"
+   ],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://tripi.vn/blog/vi/am-thuc/top-6-nha-hang-ngon-tai-huyen-buon-don-dak-lak-tripi",
+    "https://toplist.vn/top-list/quan-an-ngon-nhat-tai-buon-don-dak-lak-43045.htm"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "nha-hang-san-si",
+   "name": "Nhà hàng Sàn Si",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "tay-bac-buon-don",
+   "address": "Khu cầu treo, Krông Na, Buôn Đôn",
+   "lngLat": [
+    107.783547,
+    12.886546
+   ],
+   "coordPrecision": "duong",
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "hours": "08:15–16:15",
+   "phone": "026 2378 3344",
+   "why": "Nhà hàng sàn ở Buôn Đôn cho bữa trưa món Tây Nguyên.",
+   "tips": [
+    "Quán nằm trong khu cầu treo; ghim bản đồ là ghim của khu cầu treo.",
+    "Giờ và số điện thoại chỉ có một nguồn (6/2025), gọi trước.",
+    "Có khách đánh giá giá cao, xem thực đơn trước."
+   ],
+   "dishes": [
+    "Gà nướng",
+    "Cơm lam"
+   ],
+   "meals": [
+    "trua"
+   ],
+   "highlights": [
+    "Ngồi nhà sàn.",
+    "Món Tây Nguyên và món Việt."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://tripi.vn/blog/vi/am-thuc/top-6-nha-hang-ngon-tai-huyen-buon-don-dak-lak-tripi",
+    "https://saigonstartravel.com/ve-tham-quan-cau-treo-buon-don"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "quan-com-ban-don",
+   "name": "Quán cơm Bản Đôn",
+   "category": "an-uong",
+   "tier": "them",
+   "cluster": "tay-bac-buon-don",
+   "address": "Đường tỉnh 697, khu Bản Đôn, xã Buôn Đôn",
+   "lngLat": [
+    107.791504,
+    12.880188
+   ],
+   "durationMin": 45,
+   "bestSlot": "bat-ky",
+   "why": "Chỗ ăn cơm dự phòng giữa cầu treo và cổng Vườn quốc gia Yok Đôn.",
+   "tips": [
+    "Chỉ thấy trên bản đồ OpenStreetMap (sửa 2/2025): chưa rõ giờ, giá, số điện thoại.",
+    "Đừng trông vào chỗ này nếu chưa thấy quán mở cửa."
+   ],
+   "dishes": [
+    "Cơm"
+   ],
+   "meals": [
+    "trua"
+   ],
+   "highlights": [
+    "Có ghim đúng điểm trên bản đồ."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://www.openstreetmap.org/#map=19/12.880188/107.791504"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "house-of-lens",
+   "name": "House Of Lens",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "14/19 Cù Chính Lan, Buôn Ma Thuột",
+   "lngLat": [
+    108.041559,
+    12.668004
+   ],
+   "durationMin": 60,
+   "bestSlot": "chieu",
+   "why": "Quán nhỏ trong hẻm, trang trí hoài cổ, nhiều cây, góc ngồi riêng để nghỉ chân.",
+   "tips": [
+    "Nằm trong hẻm, đi theo bản đồ.",
+    "Chưa rõ giờ mở và giá mới."
+   ],
+   "dishes": [
+    "Cà phê"
+   ],
+   "meals": [
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Yên tĩnh.",
+    "Nhiều góc chụp ảnh."
+   ],
+   "goodFor": [
+    "chup-anh"
+   ],
+   "certainty": "mot-nguon",
+   "cultureSection": "ca-phe",
+   "sources": [
+    "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+    "https://wanderlog.com/place/details/3389413/house-of-lens",
+    "https://mia.vn/cam-nang-du-lich/den-house-of-lens-coffee-de-doi-lay-mot-mo-binh-yen-5365"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true
+  },
+  {
+   "id": "amour-bistro",
+   "name": "Amour Bistro & Cafe",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "75A Nguyễn Đình Chiểu, Buôn Ma Thuột",
+   "lngLat": [
+    108.048413,
+    12.691026
+   ],
+   "durationMin": 75,
+   "bestSlot": "bat-ky",
+   "hours": "10:00–22:00",
+   "phone": "0262 6262 628",
+   "why": "Quán rộng nội thất gỗ, vừa uống cà phê vừa ăn được.",
+   "tips": [
+    "Muốn đến buổi sáng thì gọi hỏi trước."
+   ],
+   "dishes": [
+    "Cà phê robusta",
+    "Cà phê arabica"
+   ],
+   "meals": [
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Không gian rộng.",
+    "Vừa uống vừa ăn được."
+   ],
+   "goodFor": [
+    "mua-mua"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://wanderlog.com/place/details/9954622/amour-bistro--cafe",
+    "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true,
+   "hoursNote": "Một nguồn ghi mở từ 06:30; lấy giờ hẹp hơn."
+  },
+  {
+   "id": "di-oi-2",
+   "name": "Tiệm cà phê Dí Ơi 2",
+   "category": "ca-phe",
+   "tier": "them",
+   "cluster": "trung-tam",
+   "address": "17 Mai Thị Lựu, phường Ea Tam, Buôn Ma Thuột",
+   "durationMin": 60,
+   "bestSlot": "bat-ky",
+   "hours": "06:15–23:15",
+   "why": "Quán cà phê mở từ sáng sớm tới khuya ở khu Ea Tam.",
+   "tips": [
+    "Ghim bản đồ chỉ đúng tới đường; chưa có giá."
+   ],
+   "dishes": [
+    "Cà phê"
+   ],
+   "meals": [
+    "sang",
+    "chieu",
+    "toi",
+    "khuya"
+   ],
+   "highlights": [
+    "Giờ mở dài."
+   ],
+   "goodFor": [],
+   "certainty": "mot-nguon",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "photos": [],
+   "verifiedAt": "2026-12-25",
+   "checked": true,
+   "lngLat": [
+    108.03966,
+    12.65904
+   ],
+   "coordPrecision": "duong"
+  }
+ ],
+ "updates": [
+  {
+   "id": "ga-nuong-linh",
+   "phone": "0932 514 226",
+   "dishes": [
+    "Gà nướng",
+    "Cơm lam"
+   ],
+   "meals": [
+    "trua",
+    "toi"
+   ],
+   "highlights": [
+    "Gà nướng than, cơm lam ống tre.",
+    "Đông thì chờ lâu, đi lệch giờ cơm."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/place/details/7524387/gà-nướng-cơm-lam-lĩnh",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "checked": true
+  },
+  {
+   "id": "bun-chia-co-cuc",
+   "hours": "Cả ngày",
+   "phone": "0945 934 779",
+   "dishes": [
+    "Bún giò chìa"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Gần bến xe nên hay đông.",
+    "Khúc giò to."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/place/details/7524386/bún-giò-chìa-cô-cúc",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "checked": true
+  },
+  {
+   "id": "ca-te-quan",
+   "hours": "10:30–21:30",
+   "dishes": [
+    "Bò nhúng me"
+   ],
+   "meals": [
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Nhúng tại bàn.",
+    "Hay đông giờ tối."
+   ],
+   "goodFor": [
+    "mua-mua"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://wanderlog.com/place/details/2684180/bò-nhúng-me-cà-te-quán"
+   ],
+   "checked": true,
+   "hoursNote": "Google ghi 10:00–22:00; lấy giờ hẹp hơn."
+  },
+  {
+   "id": "banh-uot-ban-me",
+   "hours": "09:30–20:45",
+   "dishes": [
+    "Bánh ướt chồng đĩa",
+    "Thịt nướng",
+    "Chả"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Ăn xong đếm chồng đĩa."
+   ],
+   "goodFor": [
+    "tre-em"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://wanderlog.com/place/details/11576557"
+   ],
+   "checked": true,
+   "hoursNote": "Một bài 01/2026 ghi 08:00–21:00; lấy giờ hẹp hơn."
+  },
+  {
+   "id": "bun-do-thu",
+   "dishes": [
+    "Bún đỏ"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Sợi to màu cam, trứng cút, rau.",
+    "Chi nhánh Thu 1 ở 05 Lê Hồng Phong (0913 982 738)."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://wanderlog.com/place/details/6629059/bún-đỏ-thu-1"
+   ],
+   "checked": true,
+   "hours": "06:00–22:30",
+   "hoursNote": "Một bài 01/2026 ghi tới 23:30; lấy giờ hẹp hơn."
+  },
+  {
+   "id": "arul-coffee",
+   "hours": "06:30–22:00",
+   "dishes": [
+    "Gà nướng",
+    "Cơm lam",
+    "Cá rô phi hun khói",
+    "Dê om"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Có chỗ đậu xe bên ngoài quán.",
+    "Đông giờ trưa; đoàn đông nên đặt trước.",
+    "Một khách ghi quán tính thêm phí phục vụ và VAT."
+   ],
+   "goodFor": [
+    "chup-anh",
+    "mua-nang"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/place/details/7144592/arul-house",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+   ],
+   "checked": true,
+   "hoursNote": "Hai nguồn 2026 ghi đóng 22:00; dữ liệu cũ ghi 21:30, nên tới trước 21:30."
+  },
+  {
+   "id": "soul-roastery",
+   "hours": "07:00–18:00",
+   "phone": "0262 8557 879",
+   "dishes": [
+    "Cà phê phin",
+    "Cold brew",
+    "Cà phê muối"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu"
+   ],
+   "highlights": [
+    "Rang xay tại quán, bán hạt mang về."
+   ],
+   "goodFor": [],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/place/details/5809719/soul-fine-robusta-bmt",
+    "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+   ],
+   "checked": true
+  },
+  {
+   "id": "lang-ca-phe-trung-nguyen",
+   "phone": "0918 749 000",
+   "dishes": [
+    "Cà phê phin"
+   ],
+   "meals": [
+    "sang",
+    "trua",
+    "chieu",
+    "toi"
+   ],
+   "highlights": [
+    "Vườn rộng, hồ nước, nhà sàn."
+   ],
+   "goodFor": [
+    "chup-anh",
+    "tre-em"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/list/geoCategory/282969",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+   ],
+   "checked": true,
+   "hours": "07:00–22:00",
+   "hoursNote": "Có nguồn ghi mở từ 06:30."
+  },
+  {
+   "id": "bao-tang-the-gioi-ca-phe",
+   "phone": "0899 355 368",
+   "goodFor": [
+    "mua-mua",
+    "chup-anh",
+    "tre-em"
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://baotangthegioicaphe.com/",
+    "https://wanderlog.com/list/geoCategory/282969",
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+   ],
+   "checked": true,
+   "hours": "07:00–18:00"
+  },
+  {
+   "id": "aeroco-farm",
+   "dishes": [
+    "Nếm cà phê đặc sản"
+   ],
+   "meals": [],
+   "goodFor": [
+    "mua-nang",
+    "chup-anh"
+   ],
+   "highlights": [
+    "Đi vườn, xem sơ chế, nếm tại chỗ."
+   ],
+   "certainty": "chac",
+   "sources": [
+    "https://wanderlog.com/list/geoCategory/282969"
+   ],
+   "checked": true
+  }
+ ],
+ "specialties": [
+  {
+   "name": "Cà phê rang xay Buôn Ma Thuột",
+   "what": "Cà phê robusta rang hạt hoặc xay sẵn.",
+   "price": "Khoảng 100.000–500.000đ gói 500g (bài 11/2026).",
+   "howToChoose": "Chọn gói ghi rõ nơi rang và ngày rang; mua hạt nếu nhà có máy xay.",
+   "where": "Soul Coffee, 87 Nguyễn Khuyến; HIUP, 112 Ngô Gia Tự.",
+   "flight": "Vietnam Airlines không hạn chế thực phẩm, trừ đồ có mùi (tính theo cân hành lý).",
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+    "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Mật ong hoa cà phê",
+   "what": "Mật ong thu vào mùa cà phê nở.",
+   "price": "Khoảng 65.000–220.000đ một chai, tuỳ cỡ (11/2026).",
+   "howToChoose": "Chọn chai ghi rõ cơ sở đóng và ngày đóng.",
+   "where": "YokDon: 09/15 Xô Viết Nghệ Tĩnh, Buôn Ma Thuột.",
+   "flight": null,
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Bò một nắng muối kiến vàng",
+   "what": "Thịt bò phơi một nắng, chấm muối giã với kiến vàng.",
+   "price": "Gói 500g niêm yết 349.000đ; khoảng 650.000–750.000đ/kg (trang cửa hàng, không ghi ngày).",
+   "howToChoose": "Xem ngày sản xuất trên bao; về là cất ngăn đá, hạn 6 tháng.",
+   "where": "Vang Danh, 67 Nguyễn Đình Chiểu (08:00–21:30).",
+   "flight": "Vietnam Airlines không hạn chế thực phẩm, trừ đồ có mùi (tính theo cân hành lý).",
+   "sources": [
+    "https://www.vangdanh.com/san-pham/bo-mot-nang",
+    "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Măng khô",
+   "what": "Măng rừng phơi khô.",
+   "price": "Khoảng 140.000–210.000đ/kg (11/2026).",
+   "howToChoose": "Chọn măng khô hẳn, không mốc.",
+   "where": "Thực phẩm sạch Buôn Ma Thuột, 120 Hoàng Diệu; chợ Buôn Ma Thuột.",
+   "flight": "Vietnam Airlines không hạn chế thực phẩm, trừ đồ có mùi (tính theo cân hành lý).",
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+    "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Mắc ca",
+   "what": "Hạt mắc ca sấy còn vỏ hoặc tách nhân.",
+   "howToChoose": "Xem ngày sản xuất và hạn dùng trên bao.",
+   "where": "Quà Tây Nguyên, 199 Lê Hồng Phong; chợ Buôn Ma Thuột.",
+   "flight": "Vietnam Airlines không hạn chế thực phẩm, trừ đồ có mùi (tính theo cân hành lý).",
+   "sources": [
+    "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+    "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Rượu cần",
+   "what": "Rượu ủ trong ché, uống bằng cần.",
+   "price": "Khoảng 85.000–790.000đ/lít (11/2026).",
+   "howToChoose": "Mua ché đậy kín, hỏi người bán cách pha nước và hạn dùng.",
+   "where": "Y Miên, 539 Nguyễn Văn Cừ; Y Nguyên, 27 Lê Thị Hồng Gấm; 220 Nguyễn Công Trứ.",
+   "flight": "Vietnam Airlines: tới 24 độ không giới hạn; trên 24 đến 70 độ phải còn niêm phong, nhãn, tối đa 5 lít mỗi người; trên 70 độ cấm.",
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+    "https://www.vietnamairlines.com/vn/vi/travel-information/baggage/restricted-baggage/food-and-drinks"
+   ],
+   "checked": true
+  },
+  {
+   "name": "Thổ cẩm",
+   "what": "Vải và đồ dùng dệt của người Ê Đê.",
+   "price": "Khoảng 100.000đ–1.000.000đ một món (11/2026).",
+   "howToChoose": "Hỏi rõ dệt tay hay dệt máy.",
+   "where": "Hợp tác xã Dệt thổ cẩm, Km5 Nguyễn Chí Thanh.",
+   "flight": null,
+   "sources": [
+    "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+   ],
+   "checked": true
+  }
+ ]
+}
