@@ -95,14 +95,37 @@ describe('todayState: on the road', () => {
     expect([s.lateMin, s.arriveMin, s.dropToCatchUp]).toEqual([20, 570, undefined]);
   });
 
-  it('half an hour late: offers the stop whose removal gets back on time', () => {
-    const s = at(570, [], plan, ctx, { at: 'a' });
-    expect([s.lateMin, s.stops[1].projectedStartMin, s.stops[2].projectedStartMin]).toEqual([40, 590, 670]);
-    expect([s.dropToCatchUp, s.dropGainMin, s.rescues]).toEqual(['b', 40, 'm']);
+  it('offers a drop only from 45 minutes late', () => {
+    expect(at(570, [], plan, ctx, { at: 'a' }).dropToCatchUp).toBeUndefined(); // trễ 40
+    const s = at(575, [], plan, ctx, { at: 'a' });
+    expect([s.lateMin, s.stops[1].projectedStartMin, s.stops[2].projectedStartMin]).toEqual([45, 595, 675]);
+    expect([s.dropToCatchUp, s.dropGainMin, s.rescues]).toEqual(['b', 45, 'm']);
+  });
+
+  it('never offers to drop the place I am driving to, unless it will be shut', () => {
+    const road = { to: 'b', leftAt: 575 }; // trễ hơn 45 phút, đang lái tới b
+    expect(at(580, ['a'], plan, ctx, road).dropToCatchUp).toBeUndefined();
+  });
+
+  it('a later place about to shut is reason enough, and the drop must save it', () => {
+    const list = [...places, mk('d', { durationMin: 90 })];
+    const p = planOf({ '1-sang': ['a', 'b', 'd', 'c'] }, 2, { startDate: '2027-01-16' });
+    // c theo lịch 12:20, đóng 13:00: trễ 30 phút vẫn còn kịp, trễ 40 thì tới lúc đã đóng.
+    const c = { ...ctx, places: list.map((x) => (x.id === 'c' ? { ...x, open: [{ from: '07:00', to: '13:00' }] } : x)) };
+    expect(at(560, [], p, c, { at: 'a' }).dropToCatchUp).toBeUndefined();
+    const s = at(570, [], p, c, { at: 'a' });
+    expect([s.dropToCatchUp !== undefined, s.rescues, s.savesFromClosing]).toEqual([true, 'c', true]);
+  });
+
+  it('drops an optional place before a recommended one', () => {
+    const list = [mk('a'), mk('b', { tier: 'goi-y' }), mk('d'), mk('e')];
+    const p = planOf({ '1-sang': ['a', 'b', 'd', 'e'] }, 2, { startDate: '2027-01-16' });
+    const s = at(600, [], p, { ...ctx, places: list }, { at: 'a' }); // trễ 70
+    expect([s.dropToCatchUp, s.rescues]).toEqual(['d', 'e']);
   });
 
   it('never offers a liked stop or a meal', () => {
-    expect(at(570, [], plan, { ...ctx, liked: new Set(['b']) }, { at: 'a' }).dropToCatchUp).toBeUndefined();
+    expect(at(575, [], plan, { ...ctx, liked: new Set(['b']) }, { at: 'a' }).dropToCatchUp).toBeUndefined();
   });
 
   it('when only a later drop helps, names the stop it saves', () => {
@@ -204,6 +227,46 @@ describe('after midnight', () => {
   });
 });
 
+describe('at a stop, the time to leave is what counts', () => {
+  // Như ngày đi thử: rời 7:30, A 8:25–9:55 (lái 55), quán trưa 11:00, giờ nên rời A là 10:05.
+  const walk = planOf({ '1-sang': ['a'], '1-trua': ['m'], '1-chieu': ['c'] }, 2, { startDate: '2027-01-16' });
+  const far: PlanContext = { places: [mk('a', { durationMin: 90 }), mk('m', { category: 'an-uong' }), mk('c')], drive: driveOf({}, 55) };
+  const see = (min: number, more: Progress) => at(min, [], walk, far, more);
+
+  it('9:20, taken to be there since 8:55: not late, says how long is left', () => {
+    const s = see(560, { to: 'a', leftAt: 480 });
+    expect([s.currentIndex, s.leaveByMin, s.lateMin, s.stops[1].projectedStartMin]).toEqual([0, 605, 0, 660]);
+    expect(s.shortStay).toEqual({ lateBy: 30, left: 45, stayMin: 90, fullArrive: 680 });
+  });
+
+  it('9:30 "Đã tới": still not late, though a full stay would be', () => {
+    const s = see(570, { at: 'a', leftAt: 515 });
+    expect([s.lateMin, s.arriveMin]).toEqual([0, 660]);
+    expect(s.shortStay).toEqual({ lateBy: 65, left: 35, stayMin: 90, fullArrive: 715 });
+  });
+
+  it.each([
+    [605, 0, 660],
+    [610, 5, 665],
+    [620, 15, 675],
+  ])('at %i, late by now minus the time to leave', (min, late, arrive) => {
+    const s = see(min, { at: 'a', leftAt: 515 });
+    expect([s.lateMin, s.arriveMin, s.stops[1].projectedStartMin, s.shortStay]).toEqual([late, arrive, arrive, undefined]);
+  });
+
+  it('under 15 minutes left to stay: offers what a full stay would need dropped', () => {
+    // Chiều: b 13:30, giờ nên rời a là 12:35; tới a lúc 12:25, còn 10 phút.
+    const p = planOf({ '1-sang': ['a'], '1-chieu': ['b', 'c'] }, 2, { startDate: '2027-01-16' });
+    const places3 = { ...far, places: [mk('a', { durationMin: 90 }), mk('b'), mk('c')] };
+    const s = at(750, [], p, places3, { at: 'a', leftAt: 690 });
+    expect(s.shortStay).toMatchObject({ left: 5, fullArrive: 890, drop: { dropToCatchUp: 'b', rescues: 'c' } });
+  });
+
+  it('a short visit that only loses a little says nothing', () => {
+    expect(see(520, { at: 'a', leftAt: 460 }).shortStay).toBeUndefined();
+  });
+});
+
 describe('where am I', () => {
   const day = '2027-01-16';
   const empty: TodayLog = { date: day, done: [] };
@@ -253,11 +316,12 @@ describe('where am I', () => {
     expect(log).toEqual({ ...empty, to: 'a', leftAt: 480 });
   });
 
-  it('a press more than 30 minutes before the time to go records nothing', () => {
+  it('only before going anywhere does an early press record nothing', () => {
     expect(press(empty, 390)).toBe(empty);
-    const there = { ...empty, at: 'a' };
-    expect(press(there, 499)).toBe(there); // giờ nên đi 8:50
-    expect(press(there, 500).done).toEqual(['a']);
+    // Đang ở a, giờ nên đi 8:50: chơi xong sớm rồi đi là chuyện thường.
+    expect(press({ ...empty, at: 'a' }, 480)).toEqual({ date: day, done: ['a'], from: 'a', to: 'b', leftAt: 480 });
+    // Đã xong a bằng ô tròn thì cũng là đã đi rồi.
+    expect(press({ ...empty, done: ['a'] }, 480)).toEqual({ date: day, done: ['a'], to: 'b', leftAt: 480 });
   });
 
   it('"Đã tới" makes the stop the one I am at, from the road or without having pressed', () => {

@@ -53,7 +53,7 @@ export const undoDone = (log: TodayLog, id: string): TodayLog =>
 export const arrived = ({ date, done }: TodayLog, id: string, now: number, driveMin: number): TodayLog =>
   ({ date, done, at: id, leftAt: now - driveMin });
 
-/** Bấm sớm hơn giờ nên đi quá chừng này thì chỉ là xem đường. */
+/** Đầu ngày, chưa đi đâu: bấm sớm hơn giờ nên đi quá chừng này thì chỉ là xem đường. */
 const EARLY_DEPART = 30;
 /** Quá giờ dự kiến tới chừng này mà không bấm gì thì coi như đã tới. */
 const ASSUME_AFTER = 20;
@@ -71,9 +71,8 @@ export function departFor(log: TodayLog, state: Extract<TodayState, { phase: 'da
   if (onRoadEta !== null) return stops.some((s) => s.done) ? log : { ...log, leftAt: now };
   const here = currentIndex === null ? null : stops[currentIndex];
   const next = nextIndex === null ? null : stops[nextIndex];
-  // Hết điểm thì "giờ nên đi" là lúc chơi xong điểm đang ở.
-  const leave = next ? leaveByMin! : here ? here.projectedStartMin + here.leaveMin - here.startMin : null;
-  if (leave === null || nowMin < leave - EARLY_DEPART) return log;
+  // Đã ở đâu đó thì đi sớm mấy cũng là đi: chơi xong sớm là chuyện thường.
+  if (!here && (!next || (!log.done.length && nowMin < leaveByMin! - EARLY_DEPART))) return log;
   const done = here ? plus(log.done, here.id) : log.done;
   return { date: log.date, done, ...(here && { from: here.id }), ...(next && { to: next.id }), leftAt: now };
 }
@@ -88,6 +87,24 @@ export interface TodayStop {
   done: boolean;
   /** Giờ bắt đầu tính lại từ giờ hiện tại; điểm đã xong hoặc đang ở giữ giờ theo lịch (đang ở mà biết lúc tới thì theo giờ đó). */
   projectedStartMin: number;
+}
+/** Bỏ điểm `dropToCatchUp` thì điểm `rescues` kịp giờ (hoặc kịp giờ mở cửa), sớm được `dropGainMin` phút. */
+export interface Drop {
+  dropToCatchUp: string;
+  rescues: string;
+  dropGainMin: number;
+  savesFromClosing?: true;
+}
+export interface ShortStay {
+  /** Tới trễ so với giờ theo lịch của điểm này. */
+  lateBy: number;
+  /** Còn ở được chừng này thì vẫn rời đúng giờ. */
+  left: number;
+  stayMin: number;
+  /** Ở đủ `stayMin` thì tới điểm kế lúc này. */
+  fullArrive: number;
+  /** Còn quá ít để ở: bỏ điểm nào để vẫn chơi đủ. */
+  drop?: Drop;
 }
 export type TodayState =
   | { phase: 'chua-chon-ngay' }
@@ -119,11 +136,9 @@ export type TodayState =
       /** Giờ về tới Buôn Ma Thuột theo lịch. */
       homeMin: number | null;
       tomorrow?: { day: DayNumber; leaveMin: number; firstId: string };
-      /** Bỏ điểm này thì điểm `rescues` kịp giờ, sớm được `dropGainMin` phút. Ưu tiên cứu được điểm kế. */
-      dropToCatchUp?: string;
-      rescues?: string;
-      dropGainMin?: number;
-    };
+      /** Tới trễ nên ở điểm này được ít hơn dự tính, mà chưa tới giờ rời. */
+      shortStay?: ShortStay;
+    } & Partial<Drop>;
 
 /**
  * Trước giờ này vẫn có thể là ngày hôm trước: điểm cuối hôm đó chưa xong, và lịch hôm đó về muộn từ LATE_END
@@ -131,7 +146,9 @@ export type TodayState =
  */
 const NIGHT_END = 240;
 const LATE_END = 1380;
-const DROP_FROM = 30;
+const DROP_FROM = 45;
+/** Ở bị hụt từ chừng này thì nói ra; còn ở được dưới chừng này thì coi như không kịp ở. */
+const SHORT_BY = 15;
 /** Trễ từ mức này trở xuống coi như đúng giờ. */
 const ON_TIME = 5;
 
@@ -153,10 +170,15 @@ interface Where {
   inferred: boolean;
   missed: number[];
   projected: number[];
+  /** Lúc tới điểm đang ở, nếu biết. */
+  arrivedAt?: number;
 }
 
-/** Đi tiếp theo đúng phép tính của lịch (`arrivalAt`), tour chờ đúng giờ. */
-function project(list: Entry[], log: Progress, now: number): Where {
+/**
+ * Đi tiếp theo đúng phép tính của lịch (`arrivalAt`), tour chờ đúng giờ. Đang ở một điểm thì coi như rời đúng
+ * giờ nên rời (đã quá thì ngay bây giờ); `fullStay` thì ở đủ thời lượng rồi mới đi.
+ */
+function project(list: Entry[], log: Progress, now: number, fullStay = false): Where {
   const done = new Set(log.done);
   const projected = list.map((e) => e.startMin);
   const open = list.map((_, i) => i).filter((i) => !done.has(list[i].id));
@@ -179,10 +201,16 @@ function project(list: Entry[], log: Progress, now: number): Where {
 
   // Giờ rảnh chân để đi tiếp.
   let free = now;
+  let arrivedAt: number | undefined;
   if (current !== null) {
     const e = list[current];
-    if (leftAt !== undefined) projected[current] = Math.max(e.startMin, leftAt + e.driveMin);
-    free = Math.max(now, projected[current] + (e.leaveMin - e.startMin));
+    if (leftAt !== undefined) {
+      arrivedAt = leftAt + e.driveMin;
+      projected[current] = Math.max(e.startMin, arrivedAt);
+    }
+    const ahead = todo.length ? list[todo[0]] : null;
+    const leave = fullStay || !ahead ? projected[current] + (e.leaveMin - e.startMin) : ahead.startMin - ahead.driveMin;
+    free = Math.max(now, leave);
   }
   const untouched = current === null && road === null && !log.done.length;
   let arrive: number | null = null;
@@ -197,7 +225,7 @@ function project(list: Entry[], log: Progress, now: number): Where {
     projected[i] = Math.max(at, e.fixedMin ?? 0);
     free = projected[i] + (e.leaveMin - e.startMin);
   }
-  return { current, next: todo[0] ?? null, arrive, eta: road === null ? null : eta, inferred, missed, projected };
+  return { current, next: todo[0] ?? null, arrive, eta: road === null ? null : eta, inferred, missed, projected, arrivedAt };
 }
 
 /** Ngày thứ mấy của chuyến (0 là ngày đầu) và giờ tính theo ngày đó, sau khi xét chuyện qua nửa đêm. */
@@ -303,11 +331,40 @@ function dayState(
     nextOpen: place ? openAt(place, weekdayOf(plan, day), at.arrive!) : null,
     homeMin: daySummary(plan, day, ctx).endMin,
     ...(first && { tomorrow: { day: tomorrowDay, leaveMin: first.arriveMin - first.driveMin, firstId: first.id } }),
-    ...(lateMin >= DROP_FROM && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
+    ...(next && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
+    ...shortStay(plan, day, ctx, list, at, log, min),
   };
 }
 
-/** Điểm mà bỏ riêng nó là điểm sau nó kịp giờ: ưu tiên bỏ chính điểm kế, rồi hạng thấp, rồi chơi ngắn. */
+/** Đang ở một điểm mà tới trễ: còn ở được bao lâu, và ở đủ thì trễ tới đâu. */
+function shortStay(
+  plan: Plan,
+  day: DayNumber,
+  ctx: PlanContext,
+  list: Entry[],
+  at: Where,
+  log: Progress,
+  now: number,
+): { shortStay: ShortStay } | undefined {
+  if (at.current === null || at.next === null || at.arrivedAt === undefined) return;
+  const here = list[at.current];
+  const next = list[at.next];
+  const leave = next.startMin - next.driveMin;
+  const stayMin = here.leaveMin - here.startMin;
+  const window = leave - at.arrivedAt;
+  const lateBy = at.arrivedAt - here.startMin;
+  if (now >= leave || lateBy <= 0 || stayMin - window < SHORT_BY) return;
+  const full = project(list, log, now, true);
+  const drop = window < SHORT_BY ? catchUp(plan, day, ctx, list, full, log, now, full.projected[at.next] - next.startMin, true) : undefined;
+  return {
+    shortStay: { lateBy, left: leave - Math.max(now, at.arrivedAt), stayMin, fullArrive: full.arrive!, ...(drop && { drop }) },
+  };
+}
+
+/**
+ * Điểm nên bỏ, khi trễ từ DROP_FROM hoặc một điểm phía sau sẽ đóng cửa vì trễ: bỏ riêng nó là điểm sau kịp.
+ * Hạng thấp trước, rồi chính điểm kế, rồi chơi ngắn. Đang lái tới đâu thì không bỏ chỗ đó, trừ khi nó đóng cửa.
+ */
 function catchUp(
   plan: Plan,
   day: DayNumber,
@@ -317,26 +374,42 @@ function catchUp(
   log: Progress,
   now: number,
   lateMin: number,
-): { dropToCatchUp: string; rescues: string; dropGainMin: number } | undefined {
+  fullStay = false,
+): Drop | undefined {
   const done = new Set(log.done);
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
-  const options = list.flatMap((e, i) => {
-    const place = byId.get(e.id);
-    if (i < at.next! || done.has(e.id) || !place || ctx.liked?.has(e.id)) return [];
-    if (place.category === 'an-uong' || e.slot.endsWith('-trua')) return [];
-    const following = list.findIndex((x, j) => j > i && !done.has(x.id));
-    if (following < 0) return [];
-    const target = list[following];
-    const before = at.projected[following] - target.startMin;
-    const shorter = entries(removeFromPlan(plan, e.id), day, ctx);
-    const k = shorter.findIndex((x) => x.id === target.id);
-    const late = project(shorter, log, now).projected[k] - target.startMin;
-    if (late > ON_TIME || (i !== at.next && before <= ON_TIME)) return [];
-    const gain = (i === at.next ? lateMin : before) - Math.max(0, late);
-    // Bỏ chính điểm kế thì cứu được điểm kế mới.
-    return [{ id: e.id, rescues: target.id, later: i !== at.next, gain, rank: rank[place.tier], duration: place.durationMin, i }];
-  });
-  const best = options.sort((a, b) => Number(a.later) - Number(b.later) || a.rank - b.rank || a.duration - b.duration || a.i - b.i)[0];
-  return best && { dropToCatchUp: best.id, rescues: best.rescues, dropGainMin: best.gain };
+  const shut = (id: string, min: number) => {
+    const place = byId.get(id);
+    const open = place && openAt(place, weekdayOf(plan, day), min);
+    return open?.state === 'dong' && open.opensAt === undefined;
+  };
+  const next = at.next!;
+  const closing = list.findIndex((e, i) => i > next && !done.has(e.id) && shut(e.id, at.projected[i]) && !shut(e.id, e.startMin));
+
+  /** `saved`: điểm phải cứu khỏi giờ đóng cửa; không có thì cứu giờ của điểm liền sau chỗ bỏ. */
+  const pick = (saved?: number): Drop | undefined => {
+    const options = list.flatMap((e, i) => {
+      const place = byId.get(e.id);
+      if (i < next || done.has(e.id) || !place || ctx.liked?.has(e.id)) return [];
+      if (place.category === 'an-uong' || e.slot.endsWith('-trua')) return [];
+      if (at.eta !== null && i === next && !shut(e.id, at.arrive!)) return [];
+      const following = saved ?? list.findIndex((x, j) => j > i && !done.has(x.id));
+      if (following <= i) return [];
+      const target = list[following];
+      const before = at.projected[following] - target.startMin;
+      const shorter = entries(removeFromPlan(plan, e.id), day, ctx);
+      const k = shorter.findIndex((x) => x.id === target.id);
+      const after = project(shorter, log, now, fullStay).projected[k];
+      const late = after - target.startMin;
+      if (saved !== undefined ? shut(target.id, after) : late > ON_TIME || (i !== next && before <= ON_TIME)) return [];
+      // Bỏ chính điểm kế thì cứu được điểm kế mới.
+      const gain = saved !== undefined ? at.projected[following] - after : (i === next ? lateMin : before) - Math.max(0, late);
+      return [{ id: e.id, rescues: target.id, later: i !== next, gain, rank: rank[place.tier], duration: place.durationMin, i }];
+    });
+    const best = options.sort((a, b) => a.rank - b.rank || Number(a.later) - Number(b.later) || a.duration - b.duration || a.i - b.i)[0];
+    return best && { dropToCatchUp: best.id, rescues: best.rescues, dropGainMin: best.gain, ...(saved !== undefined && { savesFromClosing: true }) };
+  };
+
+  return (closing >= 0 ? pick(closing) : undefined) ?? (lateMin >= DROP_FROM ? pick() : undefined);
 }
