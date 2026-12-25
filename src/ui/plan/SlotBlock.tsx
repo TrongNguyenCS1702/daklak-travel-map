@@ -42,7 +42,8 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
   const times = slotTimeline(plan, slotKey, places, drive);
   const load = slotLoad(plan, slotKey, places, drive);
   const over = load.usedMin - load.capacityMin;
-  const from = slotStart(plan, slotKey, places, drive);
+  // Điểm đầu tới muộn hơn mốc của buổi thì ghi giờ tới thật.
+  const from = slot !== 'sang' && times.length ? times[0].arriveMin : slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
@@ -114,7 +115,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
           ))}
       </div>
       {tooLong?.kind === 'qua-gio' && !tooLong.minor && (
-        <OverWarning warning={tooLong} day={day} detail={`Chơi và lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
+        <OverWarning warning={tooLong} day={day} swappable={!!(tooLong.dropId && view.swaps.get(tooLong.dropId)?.length)} detail={`Chơi và lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
       )}
       <ul
         className={`buoi__ds buoi__ds--${day}${target !== null ? ' buoi__ds--tha' : ''}${target !== null && !before ? ' buoi__ds--cuoi' : ''}`}

@@ -897,3 +897,19 @@ describe('the board during the trip', () => {
     expect(shown()).toHaveTextContent('Ngày 2');
   });
 });
+
+describe('hearts and the suggestions on the board', () => {
+  const first = () => document.querySelector('[data-drop="1-trua"] .gy b')!.textContent;
+  it('puts a place with a heart first', () => {
+    storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['bao-tang-the-gioi-ca-phe'] } });
+    openLink('#/lich-trinh');
+    const view = render(<App />);
+    const offered = [...document.querySelectorAll('[data-drop="1-trua"] .gy b')].map((e) => e.textContent);
+    expect(offered.length).toBeGreaterThan(1);
+    view.unmount();
+    const liked = PLACES.find((p) => p.name === offered.at(-1))!;
+    localStorage.setItem('dl-tim-v1', JSON.stringify({ v: 1, ids: [liked.id] }));
+    render(<App />);
+    expect(first()).toBe(liked.name);
+  });
+});

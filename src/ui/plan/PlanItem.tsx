@@ -1,5 +1,6 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { durationLabel } from '../../lib/format';
+import { stayText } from '../../lib/placeText';
 import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
 import { fmtClock, startNote, type TimelineEntry } from '../../lib/timeline';
 import PlacePhoto from '../explore/PlacePhoto';
@@ -32,7 +33,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore, warn
   const open = openId === id;
   const at = placeAt(plan, id);
   const tour = time && at && at !== 'unscheduled' ? startNote(place, at, time) : null;
-  const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
+  const stay = own ? `việc riêng, ${durationLabel(plan.custom[id].durationMin).replace('~', '')}` : place && (stayText(place) ?? 'nhận phòng');
 
   /** Mũi tên: lên, xuống trong ngày; trái, phải sang cùng buổi của ngày bên. */
   const onKeyDown = (e: KeyboardEvent) => {
@@ -73,10 +74,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore, warn
         <div className="dong__chu">
           <p className="dong__luc">
             {time && <span className="dong__gio">{`${fmtClock(time.startMin)}–${fmtClock(time.leaveMin)}`}</span>}
-            <span className="dong__lau">
-              {own ? 'việc riêng, ' : 'chơi '}
-              {durationLabel(minutes).replace('~', '')}
-            </span>
+            <span className="dong__lau">{stay}</span>
           </p>
           {own || place?.hidden ? (
             <span className="dong__ten">{name}</span>

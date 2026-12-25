@@ -28,6 +28,7 @@ import SuggestButton from './SuggestButton';
 import TrialBanner from './TrialBanner';
 import { useDragItem, type DropTarget } from './useDragItem';
 import Unscheduled from './Unscheduled';
+import { useWarningNews } from './useWarningNews';
 import './plan.css';
 
 /** Màn từ cỡ này thì mở sẵn các ngày cạnh nhau. */
@@ -77,13 +78,18 @@ export default function PlanView(props: PlanViewProps) {
   const { plan, places, drive = driveMinutes, suggested = DEFAULT_PLANS, trial, desktop, onDay, readOnly = false, liked = NONE } = props;
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [swapId, setSwapId] = useState<string | null>(null);
+  const [swap, setSwap] = useState<{ id: string; at: string | null } | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const [picking, setPicking] = useState<Place | null>(null);
   const [expanded, setExpanded] = useState(() => window.innerWidth >= WIDE_FROM);
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(plan);
   latest.current = plan;
+  const setSwapId = (id: string | null) => setSwap(id === null ? null : { id, at: placeAt(latest.current, id) });
+  // Mục chuyển buổi hay bị bỏ thì danh sách thay của nó đóng lại.
+  useEffect(() => setSwap((s) => (s && placeAt(plan, s.id) !== s.at ? null : s)), [plan]);
+  const swapId = swap && placeAt(plan, swap.id) === swap.at ? swap.id : null;
+  const news = useWarningNews(plan, places, drive, liked);
   /** Chỗ cần nhận focus sau khi lịch vẽ lại. */
   const focusNext = useRef<string | null>(null);
   /** Buổi vừa chọn trong lớp chọn buổi, chờ lớp đóng xong mới chuyển. */
@@ -227,6 +233,9 @@ export default function PlanView(props: PlanViewProps) {
         {total > 0 && !trial && <SuggestButton days={plan.days} empty={false} onUse={useSuggestion} />}
         <p className="sr-only" role="status" data-testid="keo-bao">
           {dragText}
+        </p>
+        <p className="sr-only" role="status" data-testid="canh-moi">
+          {news}
         </p>
       </div>
       {drag && (

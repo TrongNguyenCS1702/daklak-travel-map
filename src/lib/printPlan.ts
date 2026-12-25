@@ -1,6 +1,7 @@
 /** Dữ liệu cho bản in lịch trình: mỗi ngày một khối, giờ tính như trên bảng lịch. */
 import { BMT_ORIGIN, type Place } from '../data/types';
 import { durationLabel, fmtMinutes } from './format';
+import { stayText } from './placeText';
 import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './prep';
@@ -65,11 +66,10 @@ export function printData(
       place?.coordPrecision === 'xa' ? 'Vị trí ước chừng' : '',
       shut ? `Nghỉ ${shut.weekday}, đổi ngày` : '',
     ].filter(Boolean);
-    const minutes = own ? plan.custom[id].durationMin : (place?.durationMin ?? 0);
     return {
       id,
       name: own ? plan.custom[id].title : (place?.name ?? id),
-      duration: durationLabel(minutes).replace('~', ''),
+      duration: own ? durationLabel(plan.custom[id].durationMin).replace('~', '') : place ? (stayText(place) ?? 'nhận phòng') : '',
       address: place?.address,
       phone: place?.phone,
       note: plan.notes[id],

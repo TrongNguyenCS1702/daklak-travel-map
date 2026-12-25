@@ -157,6 +157,7 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
             className="nut-nho"
             onClick={() => {
               setPanel(null);
+              shareButton.current?.focus();
               window.print();
             }}
           >

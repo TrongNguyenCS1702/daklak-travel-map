@@ -18,6 +18,8 @@ const hours = (from: string, to: string) => [{ from, to }];
 
 const planOf = (slots: Plan['slots'], extra: Partial<Plan> = {}): Plan => ({ ...emptyPlan(2), ...extra, slots: { ...emptyPlan(2).slots, ...slots } });
 const flat = () => 10;
+/** Đi xa buổi sáng rồi về dài buổi tối: cả ngày lái hơn 4 giờ mà buổi nào cũng vừa. */
+const longDay = (x: string, y: string) => (y === 'f' ? 170 : y === 'bmt' ? 70 : 5);
 
 let latest: Plan;
 let labels: string[];
@@ -69,9 +71,9 @@ describe('filling a free slot', () => {
     show(planOf({ '1-sang': ['a'] }), { places });
     const noon = within(slot('1-trua')).getByRole('group', { name: 'Gợi ý cho Ngày 1, buổi trưa' });
     expect(noon).toHaveTextContent('Quán Một');
-    expect(noon).toHaveTextContent('Lái thêm 10 phút, tới 11:10, ăn 45 phút.');
+    expect(noon).toHaveTextContent('Lái thêm 10 phút, tới 11:00, ăn 45 phút.');
     expect(screen.getAllByRole('group', { name: /^Gợi ý cho/ })).toHaveLength(1);
-    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ: 2 chỗ vừa giờ/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ: 1 chỗ vừa giờ/ })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('adds in one tap, moves focus to the new item, and one undo takes it back', async () => {
@@ -87,7 +89,7 @@ describe('filling a free slot', () => {
 
   it('opens another gap in place, closes the open one, and Escape goes back to the line', () => {
     show(planOf({ '1-sang': ['a'] }), { places });
-    click(/^Còn 4 giờ: 2 chỗ vừa giờ/);
+    click(/^Còn 4 giờ: 1 chỗ vừa giờ/);
     expect(screen.getAllByRole('group', { name: /^Gợi ý cho/ })).toHaveLength(1);
     const block = within(slot('1-chieu')).getByRole('group', { name: 'Gợi ý cho Ngày 1, buổi chiều' });
     fireEvent.keyDown(block, { key: 'Escape' });
@@ -102,8 +104,52 @@ describe('filling a free slot', () => {
     const shown = [...list.querySelectorAll('.gy b')].map((e) => e.textContent);
     expect(shown).toEqual(['Quán Một', 'Quán Hai']);
     expect(list).toHaveTextContent('Lái 30 phút, ăn 45 phút. Chưa rõ giờ mở.');
+    expect(list).not.toHaveTextContent('Điểm B');
     click('Thêm Quán Hai vào lịch');
     expect(names('1-trua')).toEqual(['Quán Hai']);
+  });
+
+  it('opens by itself only noon, or the first empty morning or afternoon', () => {
+    const fed = planOf({ '1-sang': ['a'], '1-trua': ['q'] });
+    show(fed, { places });
+    expect(screen.getByRole('group', { name: 'Gợi ý cho Ngày 1, buổi chiều' })).toBeInTheDocument();
+    cleanup();
+    show(planOf({ '1-sang': ['a'], '1-trua': ['q'], '1-chieu': ['b'] }), { places: [...places, mk('c', 'Điểm C', { durationMin: 30 })] });
+    expect(screen.queryByRole('group', { name: /^Gợi ý cho/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /chỗ vừa giờ/ }).length).toBeGreaterThan(0);
+  });
+
+  it('keeps what is being typed while the block opens and closes around it', () => {
+    show(planOf({ '1-sang': ['a'] }), { places });
+    fireEvent.click(within(slot('1-chieu')).getByRole('button', { name: 'Thêm việc riêng' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ngủ trưa' } });
+    fireEvent.click(within(slot('1-chieu')).getByRole('button', { name: /chỗ vừa giờ/ }));
+    expect(screen.getByRole('textbox', { name: 'Tên việc' })).toHaveValue('Ngủ trưa');
+  });
+
+  it('gives the focus to "Ăn gì gần đây" when Escape closes the nearby list', () => {
+    const near = [eat('r', 'Quán Xa', { durationMin: 160 })];
+    show(planOf({ '1-sang': ['a'] }), { places: [places[0], ...near] });
+    click('Ăn gì gần đây');
+    fireEvent.keyDown(screen.getByRole('group', { name: /^Quán gần/ }), { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Ăn gì gần đây' })).toHaveFocus();
+  });
+
+  it('starts an afternoon header at the real arrival when that is after 13:30', () => {
+    show(planOf({ '1-sang': ['a'], '1-chieu': ['b'] }), { places: [mk('a', 'Điểm A', { durationMin: 360 }), places[2]] });
+    expect(slot('1-chieu')).toHaveTextContent('từ 13:50');
+  });
+
+  it('never offers somewhere to sleep, nor a lunch-only place in the morning or afternoon', () => {
+    const list = [mk('a', 'Điểm A'), eat('q', 'Cơm Trưa'), mk('n', 'Khách Sạn', { category: 'luu-tru' }), eat('s', 'Phở Sáng', { meals: ['sang'] })];
+    show(planOf({ '1-sang': ['a'], '1-trua': ['q'] }), { places: list });
+    expect(screen.queryByRole('button', { name: /^Thêm (Khách Sạn|Cơm Trưa|Phở Sáng) vào lịch/ })).toBeNull();
+  });
+
+  it('prefers a place with a heart', () => {
+    const list = [mk('a', 'Điểm A'), eat('q', 'Quán Một'), eat('r', 'Quán Tim')];
+    show(planOf({ '1-sang': ['a'] }), { places: list, liked: new Set(['r']) });
+    expect(document.querySelector('.gy b')).toHaveTextContent('Quán Tim');
   });
 
   it('offers nothing to add on a plan that was sent to the reader', () => {
@@ -115,15 +161,32 @@ describe('filling a free slot', () => {
 
 describe('day summary', () => {
   const places = [mk('a', 'Điểm A', { priceFrom: 40000, priceTo: 50000 }), mk('b', 'Điểm B', { bestSlot: 'chieu' })];
+  it('says nothing about money when no stop has a price', () => {
+    show(planOf({ '1-sang': ['b'] }), { places });
+    expect(document.querySelector('.tom')).not.toHaveTextContent(/giá|Vé/);
+  });
   it('says the driving time, the cost and how many stops have no price, and sunset for an outdoor afternoon', () => {
     show(planOf({ '1-sang': ['a'], '1-chieu': ['b'] }), { places });
     const line = document.querySelector('.tom')!;
-    expect(line).toHaveTextContent('Lái 30 phút. Vé và ăn khoảng 40–50 nghìn một người, 1 mục chưa có giá.');
+    expect(line).toHaveTextContent('Lái 30 phút. Vé và món khoảng 40.000–50.000 đ một người, 1 chỗ chưa có giá.');
     expect(line).toHaveTextContent(/Mặt trời lặn 17:\d\d/);
   });
   it('is not there for an empty day', () => {
     show(emptyPlan(2), { places });
     expect(document.querySelector('.tom')).toBeNull();
+  });
+});
+
+describe('reorder on a plan sent to the reader', () => {
+  it('has no button where the reader own plan would have one', () => {
+    const places = [mk('a', 'Điểm A', { durationMin: 45 }), mk('b', 'Điểm B', { durationMin: 45 })];
+    const far: Record<string, number> = { 'bmt>a': 60, 'bmt>b': 10, 'a>b': 20, 'b>a': 20, 'a>bmt': 10, 'b>bmt': 60 };
+    const drive = (x: string, y: string) => far[`${x}>${y}`] ?? 10;
+    show(planOf({ '1-sang': ['a', 'b'] }), { places, drive });
+    expect(screen.getByRole('button', { name: /^Sắp lại/ })).toBeInTheDocument();
+    cleanup();
+    show(planOf({ '1-sang': ['a', 'b'] }), { places, drive, readOnly: true });
+    expect(screen.queryByRole('button', { name: /^Sắp lại/ })).toBeNull();
   });
 });
 
@@ -152,7 +215,7 @@ describe('warnings', () => {
 
   it('states the exact fact and moves the item to a slot where it is open', async () => {
     show(planOf({ '1-toi': ['m'] }), { places: [museum] });
-    expect(screen.getByText('Đóng cửa từ 17:00,').closest('p')).toHaveTextContent('bạn tới 18:10.');
+    expect(screen.getByText('Đóng cửa từ 17:00,').closest('p')).toHaveTextContent('bạn tới 18:00.');
     click(/^Chuyển sang (sáng|chiều)$/);
     expect(screen.queryByText('Đóng cửa từ 17:00,')).toBeNull();
     expect(latest.slots['1-toi']).toEqual([]);
@@ -194,10 +257,80 @@ describe('warnings', () => {
     expect(screen.getByRole('button', { name: /^Ngày 1,/ })).not.toHaveAccessibleName(/quá giờ/);
   });
 
-  it('jumps to the first of several problems', () => {
+  it('counts only the heavy warnings and jumps to the closed place, not to the long drive note', () => {
+    show(planOf({ '1-sang': ['f'], '1-toi': ['m'] }), { places: [mk('f', 'Nơi Xa'), museum], drive: longDay });
+    expect(screen.getByText('Lái 4 giờ 5 trong ngày.')).toBeInTheDocument();
+    click('Xem 1 chỗ cần sửa');
+    expect(document.activeElement).toHaveTextContent('Đóng cửa từ 17:00,');
+  });
+
+  it('jumps to the first of several problems in the order of the day', () => {
     show(planOf({ '1-toi': ['m'], '1-chieu': ['l'] }), { places: [museum, mk('l', 'Chỗ Lâu', { durationMin: 300 })] });
     click('Xem 2 chỗ cần sửa');
-    expect(document.activeElement).toBe(document.querySelector('[data-bao]'));
+    expect(document.activeElement).toHaveTextContent('Quá ');
+  });
+
+  it('counts neither "sát giờ" nor light notes', () => {
+    show(planOf({ '1-sang': ['l'] }), { places: [mk('l', 'Chỗ Lâu', { durationMin: 230 })], drive: () => 8 });
+    expect(screen.queryByRole('button', { name: /chỗ cần sửa/ })).toBeNull();
+  });
+
+  it('offers a similar place beside an overloaded slot, for the stop it would drop', () => {
+    const long = mk('l', 'Chỗ Lâu', { durationMin: 190 });
+    const big = mk('s', 'Chỗ Vừa', { tier: 'them', durationMin: 90 });
+    const small = mk('t', 'Chỗ Gọn', { durationMin: 15 });
+    show(planOf({ '1-sang': ['l', 's'] }), { places: [long, big, small] });
+    const box = screen.getByText(/^Quá /).closest<HTMLElement>('.bao')!;
+    fireEvent.click(within(box).getByRole('button', { name: 'Đổi chỗ tương tự' }));
+    click('Thêm Chỗ Gọn vào lịch');
+    expect(latest.slots['1-sang']).toEqual(['l', 't']);
+    expect(screen.queryByText(/^Quá /)).toBeNull();
+  });
+
+  it('gives the focus back to the item after "Giữ" and after Escape', () => {
+    show(planOf({ '1-toi': ['m'] }), { places: [museum, other] });
+    click('Đổi chỗ tương tự');
+    click('Giữ Bảo Tàng');
+    expect(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' })).toHaveFocus();
+    click('Đổi chỗ tương tự');
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' })).toHaveFocus();
+  });
+
+  it('drops a closed place when no other time works, keeps the focus on the board and says nothing is left open', async () => {
+    const never = mk('z', 'Nơi Đóng', { open: hours('01:00', '02:00') });
+    show(planOf({ '1-sang': ['z'] }), { places: [never] });
+    click('Bỏ khỏi lịch');
+    expect(latest.slots['1-sang']).toEqual([]);
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+  });
+
+  it('closes the swap list when its item moves away', () => {
+    show(planOf({ '1-sang': ['m'] }), { places: [museum, other] });
+    click('Sắp xếp Bảo Tàng');
+    click('Đổi chỗ tương tự');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' }), { key: 'ArrowDown' });
+    expect(screen.queryByRole('group', { name: /^Đổi chỗ tương tự/ })).toBeNull();
+    undo();
+    expect(screen.queryByRole('group', { name: /^Đổi chỗ tương tự/ })).toBeNull();
+  });
+
+  it('reads out a warning that an action has just caused, not the ones already there', () => {
+    show(planOf({ '1-sang': ['m'] }), { places: [museum] });
+    const news = () => screen.getByTestId('canh-moi');
+    expect(news()).toHaveTextContent('');
+    const handle = screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' });
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(screen.getByRole('button', { name: handle.getAttribute('aria-label')! }), { key: 'ArrowDown' });
+    expect(latest.slots['1-toi']).toEqual(['m']);
+    expect(news()).toHaveTextContent('Ngày 1, Bảo Tàng: Đóng cửa từ 17:00, bạn tới 18:00.');
+  });
+
+  it('warns about a long drive and about sunset without offering a fix', () => {
+    const lake = mk('h', 'Hồ Chiều', { bestSlot: 'chieu', goodFor: ['hoang-hon'] });
+    show(planOf({ '1-sang': ['f'], '1-toi': ['h'] }), { places: [mk('f', 'Nơi Xa'), lake], drive: longDay });
+    expect(screen.getByText(/^Tới sau khi mặt trời lặn \(17:\d\d\)\.$/).closest('.bao')).toHaveClass('bao--nhe');
+    expect(screen.getByText('Lái 4 giờ 5 trong ngày.').closest('.bao')).toHaveClass('bao--nhe');
+    expect(screen.queryByRole('button', { name: /chỗ cần sửa|^Chuyển sang/ })).toBeNull();
   });
 
   it('shows no fix buttons on a trial or a plan that was sent', () => {
@@ -207,5 +340,16 @@ describe('warnings', () => {
       expect(screen.queryByRole('button', { name: /^Chuyển sang|^Đổi chỗ|^Bỏ / })).toBeNull();
       cleanup();
     }
+  });
+});
+
+describe('how long, in words that fit the place', () => {
+  it('says eat, sit and check in on the board', () => {
+    const places = [eat('q', 'Quán Cơm'), mk('c', 'Cà Phê', { category: 'ca-phe' }), mk('n', 'Chỗ Nghỉ', { category: 'luu-tru', durationMin: 180 })];
+    show(planOf({ '1-trua': ['q'], '1-chieu': ['c'], '1-toi': ['n'] }), { places });
+    expect(slot('1-trua')).toHaveTextContent('ăn 45 phút');
+    expect(slot('1-chieu')).toHaveTextContent('ngồi 1 giờ');
+    expect(slot('1-toi')).toHaveTextContent('nhận phòng');
+    expect(slot('1-toi').querySelector('.dong__lau')).toHaveTextContent(/^nhận phòng$/);
   });
 });

@@ -20,14 +20,14 @@ export interface DayView {
   warnings: DayWarning[];
   times: Map<string, TimelineEntry>;
   gaps: Map<SlotKey, Gap>;
-  /** Khối gợi ý mở sẵn: buổi trưa chưa có chỗ ăn, không thì chỗ trống lớn nhất có gợi ý. */
+  /** Khối gợi ý mở sẵn: buổi trưa chưa có chỗ ăn, không thì buổi sáng hay chiều còn trống hẳn. */
   defaultGap: SlotKey | null;
   /** Buổi trưa chưa có chỗ ăn. */
   hungry: SlotKey | null;
   /** Quán gần chỗ đang đứng trước bữa trưa, chưa có trong lịch. */
   near: { placeId: string; driveMin: number }[];
   reorder: Reorder | null;
-  /** Chỗ thay được cho điểm đang gặp giờ đóng cửa. */
+  /** Chỗ thay được cho điểm đang gặp giờ đóng cửa, hay điểm nên bỏ của buổi quá giờ. */
   swaps: Map<string, FillIdea[]>;
   /** Chỉ có khi chiều hoặc tối còn ở ngoài trời. */
   sunsetMin: number | null;
@@ -55,8 +55,9 @@ export function dayView(plan: Plan, day: DayNumber, ctx: PlanContext): DayView {
     if (freeMin < GAP_MIN || (key === noon?.key && fed)) continue;
     gaps.set(key, { slot: key, freeMin, ideas: ideasForSlot(plan, key, ctx) });
   }
-  const biggest = [...gaps.values()].filter((g) => g.ideas.length).sort((a, b) => b.freeMin - a.freeMin)[0];
-  const defaultGap = hungry && gaps.has(hungry) ? hungry : (biggest?.slot ?? null);
+  // Khoảng trống lẻ chỉ là một dòng: bảng ngắn lại.
+  const blank = walk.find((w) => /-(sang|chieu)$/.test(w.key) && !w.line.length && gaps.get(w.key)?.ideas.length);
+  const defaultGap = hungry && gaps.has(hungry) ? hungry : (blank?.key ?? null);
 
   const near = hungry
     ? mealsNear(plan, hungry, ctx, ctx.places.length)
@@ -66,7 +67,10 @@ export function dayView(plan: Plan, day: DayNumber, ctx: PlanContext): DayView {
 
   const swaps = new Map<string, FillIdea[]>();
   for (const w of warnings) {
-    if (w.kind === 'dong-cua') swaps.set(w.placeId, ideasForSlot(plan, w.slot, ctx, { sameAs: w.placeId }));
+    const id = w.kind === 'dong-cua' ? w.placeId : w.kind === 'qua-gio' && !w.minor ? w.dropId : undefined;
+    if (id && (w.kind === 'dong-cua' || w.kind === 'qua-gio') && !swaps.get(id)?.length) {
+      swaps.set(id, ideasForSlot(plan, w.slot, ctx, { sameAs: id }));
+    }
   }
 
   const outdoor = walk

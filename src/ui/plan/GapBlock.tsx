@@ -30,20 +30,6 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
     refocus.current = false;
   }, [open]);
 
-  if (!open) {
-    if (!gap?.ideas.length) return <>{addOwn}</>;
-    const kind = gap.slot.endsWith('-trua') ? 'quán' : 'chỗ';
-    return (
-      <div className={`lap lap--gon lap--${day}`}>
-        <button type="button" ref={line} className="nut-chu lap__dong" aria-expanded="false" onClick={() => onOpen(true)}>
-          Còn {fmtMinutes(gap.freeMin)}: {gap.ideas.length} {kind} vừa giờ
-          <Icon name="xuong" size={18} />
-        </button>
-        {addOwn}
-      </div>
-    );
-  }
-
   const go = (id: string, next: typeof plan, slot: NonNullable<Gap['slot']>) => () => {
     add(id, next, addedText(byId.get(id)!.name, slot));
     onOpen(false);
@@ -62,20 +48,35 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
   const noon = slot.endsWith('-trua');
   const empty = noon ? 'Chưa có quán đã xác minh trên đường này.' : `Không còn chỗ nào vừa ${fmtMinutes(gap?.freeMin ?? 0)} này.`;
 
+  const kind = slot.endsWith('-trua') ? 'quán' : 'chỗ';
+  const collapsed = !open && !!gap?.ideas.length;
+
+  // Một khung cho cả ba dáng: ô việc riêng đang gõ dở không bị dựng lại khi khối đóng mở.
   return (
     <div
-      className={`lap lap--${day}`}
-      role="group"
-      aria-label={`${near ? 'Quán gần' : 'Gợi ý'} cho ${slotText(slot)}`}
+      className={open ? `lap lap--${day}` : collapsed ? `lap lap--gon lap--${day}` : undefined}
+      role={open ? 'group' : undefined}
+      aria-label={open ? `${near ? 'Quán gần' : 'Gợi ý'} cho ${slotText(slot)}` : undefined}
       onKeyDown={(e) => {
         // Trong ô nhập, Esc là của ô đó.
-        if (e.key !== 'Escape' || e.defaultPrevented) return;
-        refocus.current = true;
+        if (!open || e.key !== 'Escape' || e.defaultPrevented) return;
+        // Danh sách quán gần mở từ nút trên đầu buổi: về lại đó.
+        if (near) e.currentTarget.closest('[data-drop]')?.querySelector<HTMLElement>('.buoi__an')?.focus();
+        else refocus.current = true;
         onOpen(false);
       }}
     >
-      <p className="lap__dan">{rows.length === 0 ? empty : near ? 'Gần chỗ bạn đang đứng lúc đó:' : 'Vừa chỗ trống này, ít phải vòng:'}</p>
-      {rows.length > 0 && <IdeaList rows={rows} />}
+      {open ? (
+        <div className="lap__than">
+          <p className="lap__dan">{rows.length === 0 ? empty : near ? 'Gần chỗ bạn đang đứng lúc đó:' : kind === 'quán' ? 'Quán cho bữa trưa, ưu tiên gần chỗ bạn:' : 'Vừa chỗ trống này, ít phải vòng:'}</p>
+          {rows.length > 0 && <IdeaList rows={rows} />}
+        </div>
+      ) : collapsed ? (
+        <button type="button" ref={line} className="nut-chu lap__dong" aria-expanded="false" onClick={() => onOpen(true)}>
+          Còn {fmtMinutes(gap!.freeMin)}: {gap!.ideas.length} {kind} vừa giờ
+          <Icon name="xuong" size={18} />
+        </button>
+      ) : null}
       {addOwn}
     </div>
   );
