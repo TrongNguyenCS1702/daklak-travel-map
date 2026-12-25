@@ -9,7 +9,7 @@ const days12: Plan['slots'] = {
   '1-chieu': ['cau-treo-buon-don'],
   '1-toi': ['ca-te-quan'],
   '2-sang': ['ho-lak', 'buon-jun'],
-  '2-trua': ['lak-leo'],
+  '2-trua': ['y-lak-restaurant'],
   '2-chieu': ['dray-nur'],
   '2-toi': ['arul-coffee'],
 };

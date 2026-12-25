@@ -97,3 +97,23 @@ describe('drive times between close places', () => {
     expect(long.sort()).toEqual(Object.keys(DETOURS).sort());
   });
 });
+
+describe('single-source facts', () => {
+  it.each([
+    ['toi-bmt', 'Bay thẳng từ đâu'],
+    ['an-toan', 'Tiền mặt, ATM'],
+    ['buoi-toi', 'Đường sách cà phê'],
+    ['mua-gi-ve', 'Cà phê Buôn Ma Thuột'],
+    ['mua-gi-ve', 'Mật ong hoa cà phê'],
+    ['mua-gi-ve', 'Măng khô'],
+    ['mua-gi-ve', 'Thổ cẩm dệt tay'],
+    ['mua-gi-ve', 'Rượu cần'],
+    ['mua-gi-ve', 'Bò một nắng muối kiến vàng'],
+    ['di-lai', 'Gọi xe qua ứng dụng'],
+  ])('says so once in %s: %s', (section, label) => {
+    const item = GUIDE.find((s) => s.id === section)!
+      .blocks.flatMap((b) => ('items' in b ? b.items : []))
+      .find((i) => i.label === label)!;
+    expect(item.detail?.match(/một nguồn/gi)).toHaveLength(1);
+  });
+});
