@@ -65,21 +65,14 @@ export function arrivalOf(view: Going): number {
   return round5(tightAt(view, soonest) ? soonest : eta);
 }
 
-/** Chưa đi mà tới sớm hơn giờ mở cửa: chỉ cần rời muộn hơn. */
-function opensLater(view: Going): string | null {
-  const open = view.nextOpen;
-  if (view.onRoadEta !== null || open?.state !== 'dong' || open.opensAt === undefined) return null;
-  return `Mở lúc ${fmtClock(open.opensAt)}, rời lúc ${fmtClock(open.opensAt - view.stops[view.nextIndex!].driveMin)} là vừa`;
-}
-
 /** Có nên bày khối trễ không. */
 export function needsWarning(view: Going): boolean {
   const open = view.nextOpen;
   const shut = open?.state === 'dong' && open.opensAt === undefined;
   if (view.lateMin < LATE_FROM && !shut && !view.savesFromClosing) return false;
   if (view.dropToCatchUp) return true;
-  // Đang lái thì chỉ xen vào khi có chuyện về giờ mở cửa; chưa mở mà còn ở nhà thì cột đã nói.
-  return view.onRoadEta !== null ? tightAt(view, arrivalOf(view)) : !opensLater(view);
+  // Đang lái thì chỉ xen vào khi có chuyện về giờ mở cửa.
+  return view.onRoadEta === null || tightAt(view, arrivalOf(view));
 }
 
 export interface OpenLine { text: string; bad?: true }
@@ -87,6 +80,7 @@ export interface OpenLine { text: string; bad?: true }
 /** Giờ mở cửa của điểm kế, nói theo lúc tới nơi. */
 export function openLine(view: Going, place: Place): OpenLine {
   const open = view.nextOpen;
+  if (view.opensAt !== undefined && open?.state === 'mo') return { text: `Mở lúc ${fmtClock(view.opensAt)}` };
   if (open?.state === 'mo') {
     const arrive = arrivalOf(view);
     const stop = view.stops[view.nextIndex!];
@@ -99,8 +93,6 @@ export function openLine(view: Going, place: Place): OpenLine {
   }
   if (open?.state === 'dong') {
     if (open.closedAllDay) return { text: 'Hôm nay đóng cửa', bad: true };
-    const later = opensLater(view);
-    if (later) return { text: later };
     if (open.opensAt !== undefined) return { text: `Tới nơi chưa mở, mở lúc ${fmtClock(open.opensAt)}`, bad: true };
     return { text: 'Tới lúc đó đã đóng cửa', bad: true };
   }
@@ -112,14 +104,12 @@ export function consequence(view: Going, nameOf: (id: string) => string): { lead
   const open = view.nextOpen;
   const arrive = arrivalOf(view);
   const at = `${nameOf(view.stops[view.nextIndex!].id)} lúc ${fmtClock(arrive)}`;
-  const later = opensLater(view);
   // Nơi phía sau sắp đóng thì nói về nơi đó, trừ khi chính điểm kế đã đóng.
-  if (view.savesFromClosing && !(open?.state === 'dong' && !later)) {
+  if (view.savesFromClosing && open?.state !== 'dong') {
     const saved = view.stops.find((s) => s.id === view.rescues)!;
     const why = view.closesAt === undefined ? 'đã đóng cửa' : `đã đóng cửa ${fmtClock(view.closesAt)}`;
     return { lead: `Cứ đi tiếp thì tới ${nameOf(saved.id)} lúc ${fmtClock(round5(saved.projectedStartMin))}, ${why}.`, rest: '', bad: false };
   }
-  if (later) return { lead: `${later}.`, rest: '', bad: false };
   if (open?.state === 'dong') {
     const why = open.closedAllDay ? 'hôm nay đóng cửa' : open.opensAt !== undefined ? 'chưa mở cửa' : 'đã đóng cửa';
     return { lead: `Tới ${at}, ${why}.`, rest: '', bad: true };

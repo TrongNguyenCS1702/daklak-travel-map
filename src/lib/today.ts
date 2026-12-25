@@ -140,6 +140,8 @@ export type TodayState =
       leaveByMin: number | null;
       /** Giờ tới điểm kế nếu đi ngay khi có thể. */
       arriveMin: number | null;
+      /** Chưa đi mà giờ vào chơi điểm kế phải chờ tới lúc mở cửa: giờ mở đó. */
+      opensAt?: number;
       lateMin: number;
       /** Điểm kế lúc tới nơi; null khi không có điểm kế hoặc là mục riêng. */
       nextOpen: OpenState | null;
@@ -162,14 +164,37 @@ const SHORT_BY = 15;
 /** Trễ từ mức này trở xuống coi như đúng giờ. */
 const ON_TIME = 5;
 
-interface Entry { id: string; slot: SlotKey; arriveMin: number; startMin: number; leaveMin: number; driveMin: number; fixedMin?: number; first: boolean }
+/**
+ * `shift`: giờ đã lùi so với lịch vì phải chờ mở cửa (ở đây hoặc ở điểm trước); `waits`: chính điểm này phải chờ.
+ */
+interface Entry { id: string; slot: SlotKey; arriveMin: number; startMin: number; leaveMin: number; driveMin: number; fixedMin?: number; first: boolean; shift: number; waits?: true }
+
+/** Giờ nên rời đi để tới `e`; chờ giờ mở cửa thì tròn xuống 5 phút. */
+const leaveFor = ({ startMin, driveMin, waits }: Entry) =>
+  waits ? Math.floor((startMin - driveMin) / 5) * 5 : startMin - driveMin;
 
 function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
-  return (['sang', 'trua', 'chieu', 'toi'] as Slot[]).flatMap((slot) => {
+  const list: Entry[] = (['sang', 'trua', 'chieu', 'toi'] as Slot[]).flatMap((slot) => {
     const key = `${day}-${slot}` as SlotKey;
     if (!(key in plan.slots)) return [];
-    return slotTimeline(plan, key, ctx.places, ctx.drive).map((t, i) => ({ ...t, slot: key, first: i === 0 }));
+    return slotTimeline(plan, key, ctx.places, ctx.drive).map((t, i) => ({ ...t, slot: key, first: i === 0, shift: 0 }));
   });
+  // Lùi giờ điểm phải chờ mở cửa, rồi đẩy các điểm sau theo; khoảng trống trong lịch đỡ bớt.
+  let delay = 0;
+  const moved: Entry[] = [];
+  for (const e of list) {
+    const prev = moved.at(-1);
+    const slot = e.slot.split('-')[1] as Slot;
+    const pushed = prev && delay ? Math.min(delay, Math.max(0, arrivalAt(slot, e.first, prev.leaveMin, e.driveMin) - e.startMin)) : 0;
+    const place = isCustom(plan, e.id) ? undefined : ctx.places.find((p) => p.id === e.id);
+    const open = place && openAt(place, weekdayOf(plan, day), e.startMin + pushed);
+    const opensAt = open?.state === 'dong' ? open.opensAt : undefined;
+    const shift = opensAt === undefined ? pushed : opensAt - e.startMin;
+    delay = shift;
+    const later = { shift, arriveMin: e.startMin + shift, startMin: e.startMin + shift, leaveMin: e.leaveMin + shift };
+    moved.push(!shift ? e : { ...e, ...later, ...(opensAt !== undefined && { waits: true, fixedMin: opensAt }) });
+  }
+  return moved;
 }
 
 interface Where {
@@ -206,8 +231,8 @@ function project(list: Entry[], log: Progress, now: number, fullStay = false): W
   // Chỗ đã đi tới: nơi đang ở, không thì điểm vừa đánh dấu xong.
   const passed = [...log.done].reverse().map((id) => list.findIndex((e) => e.id === id)).find((i) => i >= 0) ?? -1;
   const anchor = current ?? road ?? passed;
-  // Chỉ mới đánh dấu xong (chưa ở hay tới đâu): điểm trước đó còn giờ phía trước thì vẫn đi được, vì lịch có thể đã xếp lại.
-  const behind = (i: number) => i < anchor && (current !== null || road !== null || list[i].startMin < now);
+  // Chỉ mới đánh dấu xong (chưa ở hay tới đâu): điểm trước đó chưa hết khung giờ thì vẫn đi được, vì lịch có thể đã xếp lại.
+  const behind = (i: number) => i < anchor && (current !== null || road !== null || list[i].leaveMin <= now);
   const missed = open.filter(behind);
   const todo = road !== null ? [road, ...open.filter((i) => i > road)] : open.filter((i) => i !== current && !behind(i));
 
@@ -221,7 +246,7 @@ function project(list: Entry[], log: Progress, now: number, fullStay = false): W
       projected[current] = Math.max(e.startMin, arrivedAt);
     }
     const ahead = todo.length ? list[todo[0]] : null;
-    const leave = fullStay || !ahead ? projected[current] + (e.leaveMin - e.startMin) : ahead.startMin - ahead.driveMin;
+    const leave = fullStay || !ahead ? projected[current] + (e.leaveMin - e.startMin) : leaveFor(ahead);
     free = Math.max(now, leave);
   }
   const untouched = current === null && road === null && !log.done.length;
@@ -322,6 +347,10 @@ function dayState(
   }));
 
   const next = at.next === null ? null : stops[at.next];
+  const ahead = at.next === null ? null : list[at.next];
+  const waits = !!ahead?.waits && at.eta === null;
+  // Chưa đi thì màn hình ghi giờ theo lịch nếu tới sớm hơn: giờ mở cửa cũng xét theo đúng giờ đó.
+  const arrive = ahead && at.eta === null ? Math.max(at.arrive!, ahead.startMin) : at.arrive;
   const lateMin = next ? Math.max(0, next.projectedStartMin - next.startMin) : 0;
   const place = next && !isCustom(plan, next.id) ? ctx.places.find((p) => p.id === next.id) : undefined;
   const tomorrowDay = days[days.indexOf(day) + 1];
@@ -337,11 +366,13 @@ function dayState(
     missed: at.missed,
     currentIndex: at.current,
     nextIndex: at.next,
-    leaveByMin: next ? next.startMin - next.driveMin : null,
-    arriveMin: at.arrive,
+    leaveByMin: ahead ? leaveFor(ahead) : null,
+    arriveMin: arrive,
+    ...(waits && { opensAt: ahead.startMin }),
     lateMin,
-    nextOpen: place ? openAt(place, weekdayOf(plan, day), at.arrive!) : null,
-    homeMin: daySummary(plan, day, ctx).endMin,
+    nextOpen: place ? openAt(place, weekdayOf(plan, day), arrive!) : null,
+    // Điểm cuối bị lùi giờ thì về nhà cũng muộn theo.
+    homeMin: list.length ? daySummary(plan, day, ctx).endMin! + list[list.length - 1].shift : daySummary(plan, day, ctx).endMin,
     ...(first && { tomorrow: { day: tomorrowDay, leaveMin: first.arriveMin - first.driveMin, firstId: first.id } }),
     ...(next && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
     ...shortStay(plan, day, ctx, list, at, log, min),
@@ -362,7 +393,7 @@ function shortStay(
   if (at.current === null || at.next === null || at.arrivedAt === undefined || at.inferred) return;
   const here = list[at.current];
   const next = list[at.next];
-  const leave = next.startMin - next.driveMin;
+  const leave = leaveFor(next);
   const stayMin = here.leaveMin - here.startMin;
   const window = leave - at.arrivedAt;
   const lateBy = at.arrivedAt - here.startMin;
@@ -398,7 +429,7 @@ function catchUp(
     return open?.state === 'dong' && open.opensAt === undefined;
   };
   const next = at.next!;
-  const closing = list.findIndex((e, i) => i > next && !done.has(e.id) && shut(e.id, at.projected[i]) && !shut(e.id, e.startMin));
+  const closing = list.findIndex((e, i) => i > next && !done.has(e.id) && shut(e.id, at.projected[i]) && !shut(e.id, e.startMin - e.shift));
 
   /** `saved`: điểm phải cứu khỏi giờ đóng cửa; không có thì cứu giờ của điểm liền sau chỗ bỏ. */
   const pick = (saved?: number): Drop | undefined => {

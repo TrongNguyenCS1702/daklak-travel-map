@@ -471,11 +471,15 @@ describe('vòng sửa 2', () => {
     expect(column()).toContain('14:50về tới Buôn Ma Thuột');
   });
 
-  it('not gone yet and early for the opening hour: says when to leave, nothing to drop', () => {
+  it('early for the opening hour: a single, later leave time', () => {
     atA();
     setClock(8, 30);
     render(<Screen list={withB({ open: [{ from: '10:00', to: '17:00' }] })} />);
-    expect(column()).toContain('Mở lúc 10:00, rời lúc 9:40 là vừa');
+    expect(column()).toContain('Rời đi lúc9:40còn 1 giờ 10 nữa');
+    expect(column()).toContain('tới khoảng 10:00');
+    expect(column()).toContain('Mở lúc 10:00');
+    expect(column()).not.toContain('là vừa');
+    expect(screen.getByRole('list').textContent).toMatch(/^11:20Quán trưa/);
     expect(box()).toBeNull();
     none(/^Bỏ /);
   });

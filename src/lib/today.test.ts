@@ -209,13 +209,68 @@ describe('vòng sửa 2', () => {
     const ids = (s: Going) => [s.nextIndex === null ? null : s.stops[s.nextIndex].id, s.missed.map((i) => s.stops[i].id)];
 
     it('does not turn the stops still ahead into missed ones', () => {
-      expect(ids(at(480, ['c'], p))).toEqual(['b', ['a']]);
+      expect(ids(at(540, ['c'], p))).toEqual(['b', ['a']]);
       expect(ids(at(420, ['c'], p))).toEqual(['a', []]);
+    });
+
+    it('a stop is missed only once its whole visit time is over, until then it is late', () => {
+      // a theo lịch 7:50–8:50.
+      const s = at(529, ['c'], p);
+      expect([ids(s), s.lateMin]).toEqual([['a', []], 79]);
+      expect(ids(at(530, ['c'], p))).toEqual(['b', ['a']]);
     });
 
     it('still calls missed what is behind the place I am at or heading to', () => {
       expect(ids(at(420, ['c'], p, ctx, { to: 'b', leftAt: 420 }))).toEqual(['b', ['a']]);
     });
+  });
+});
+
+describe('the next place opens after I would get there', () => {
+  // b theo lịch 9:10, mở 10:02; lái 20 phút nên rời lúc 9:40 (tròn xuống từ 9:42).
+  const list = places.map((p) => (p.id === 'b' ? { ...p, open: [{ from: '10:02', to: '17:00' }] } : p));
+  const later = { ...ctx, places: list };
+  const see = (min: number, more: Progress = { at: 'a' }) => at(min, [], plan, later, more);
+
+  it('leaves later: one leave time, on time, and everything after moves with it', () => {
+    const s = see(500);
+    expect([s.leaveByMin, s.lateMin, s.arriveMin, s.opensAt]).toEqual([580, 0, 602, 602]);
+    expect(s.nextOpen).toMatchObject({ state: 'mo' });
+    expect([s.stops[1].projectedStartMin, s.stops[2].projectedStartMin]).toEqual([602, 682]);
+  });
+
+  it('counts lateness from the new leave time', () => {
+    expect(see(595).lateMin).toBe(13);
+  });
+
+  it('keeps the way home right when the last stop is the one that waits', () => {
+    const p = planOf({ '1-sang': ['a', 'b'] }, 2, { startDate: '2027-01-16' });
+    expect(at(500, [], p, later, { at: 'a' }).homeMin).toBe(682);
+  });
+
+  it('still reports a later place that the wait shuts', () => {
+    const shut = { ...ctx, places: list.map((p) => (p.id === 'c' ? { ...p, open: [{ from: '07:00', to: '13:00' }] } : p)) };
+    const long = { ...shut, places: [...shut.places.filter((p) => p.id !== 'b'), mk('b', { durationMin: 180, open: [{ from: '10:02', to: '17:00' }] })] };
+    const p = planOf({ '1-sang': ['a', 'b', 'c'] }, 2, { startDate: '2027-01-16' });
+    const s = at(500, [], p, long, { at: 'a' });
+    expect([s.rescues, s.savesFromClosing]).toEqual(['c', true]);
+  });
+
+  it('arriving at the new time is not late for what follows: the wait moves the rest along', () => {
+    // b 10:02–11:02 đẩy quán trưa từ 11:00 sang 11:22.
+    const s = see(602, { at: 'b', leftAt: 582 });
+    expect([s.leaveByMin, s.lateMin, s.stops[2].startMin, s.stops[2].projectedStartMin]).toEqual([662, 0, 682, 682]);
+  });
+
+  it('judges opening at the time the screen shows, not at an earlier one', () => {
+    // Đã xong a lúc 8:00: đi ngay thì 8:20 tới, nhưng màn hình ghi giờ theo lịch 9:10; b mở 9:00.
+    const open9 = { ...ctx, places: places.map((p) => (p.id === 'b' ? { ...p, open: [{ from: '09:00', to: '17:00' }] } : p)) };
+    expect(at(480, ['a'], plan, open9).nextOpen).toMatchObject({ state: 'mo' });
+  });
+
+  it('on the road it stays as before: arriving before it opens', () => {
+    const s = at(500, ['a'], plan, later, { to: 'b', leftAt: 500 });
+    expect([s.onRoadEta, s.opensAt, s.nextOpen]).toMatchObject([520, undefined, { state: 'dong', opensAt: 602 }]);
   });
 });
 
@@ -373,7 +428,7 @@ describe('where am I', () => {
     const places2 = { ...ctx, places: [...places, mk('z')] };
     const s = going(todayState(edited, { date: day, min: 570 }, { done: ['a'], at: 'b' }, places2));
     expect([ids(s), s.missed.map((i) => s.stops[i].id)]).toEqual([['b', 'm'], ['z']]);
-    const after = going(todayState(edited, { date: day, min: 570 }, { done: ['a', 'b'] }, places2));
+    const after = going(todayState(edited, { date: day, min: 610 }, { done: ['a', 'b'] }, places2));
     expect([ids(after), after.missed.map((i) => after.stops[i].id)]).toEqual([[null, 'm'], ['z']]);
     const gone = view(570, { ...empty, done: ['a'], at: 'zz', to: 'yy', leftAt: 540 });
     expect([ids(gone), gone.onRoadEta]).toEqual([[null, 'b'], null]);
