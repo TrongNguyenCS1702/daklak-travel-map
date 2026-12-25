@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatRoute, parseRoute, type Route } from './route';
+import { formatRoute, missingText, parseRoute, type Route } from './route';
 
 const cases: [string, Route][] = [
   ['#/kham-pha', { area: 'kham-pha' }],
@@ -36,6 +36,11 @@ describe('route', () => {
 
   it('keeps an unknown guide section in the guide, on the list', () => {
     expect(parseRoute('#/cam-nang/khong-co')).toEqual({ area: 'cam-nang' });
+  });
+
+  it('takes a likes link as explore, without calling it a missing page', () => {
+    expect(parseRoute('#t=abc')).toEqual({ area: 'kham-pha' });
+    expect(missingText('#t=abc')).toBe('');
   });
 
   it('treats a shared plan link as the itinerary', () => {

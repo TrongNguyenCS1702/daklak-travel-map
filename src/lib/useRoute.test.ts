@@ -31,6 +31,14 @@ describe('useRoute', () => {
     expect(r.current.route.area).toBe('lich-trinh');
   });
 
+  it('leaves a likes link in the address and says nothing', () => {
+    open('#t=abc');
+    const r = mount();
+    expect(hash()).toBe('#t=abc');
+    expect(r.current.route).toEqual({ area: 'kham-pha' });
+    expect(r.current.missing).toBe('');
+  });
+
   it('pushes when opening a place; closing goes back instead of stacking', async () => {
     const r = mount();
     const push = vi.spyOn(window.history, 'pushState');
