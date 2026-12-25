@@ -76,7 +76,7 @@ describe('places to stay, getting there, lunch and January', () => {
       expect(p.sourceIds?.length, p.label).toBeGreaterThan(0);
       expect(p.checkedAt, p.label).toMatch(/^2026-12-2[56]$/);
     }
-    for (const name of ['Tru by', 'Đam San', 'Bạch Mã', 'Happy', 'Dakruco', 'Lak Resort'])
+    for (const name of ['Tru by', 'Hai Bà Trưng', 'Đam San', 'Bạch Mã', 'Zan', 'Happy', 'Dakruco', 'Lak Resort'])
       expect(named('ngu-o-dau', name).price, name).not.toMatch(/\d/);
     expect(section('ngu-o-dau').blocks.map((b) => b.title)).toEqual([
       'Trong thành phố', 'Ven thành phố (homestay, cắm trại)', 'Hồ Lắk', 'Buôn Đôn, cạnh rừng Yok Đôn', 'Mức giá một đêm',

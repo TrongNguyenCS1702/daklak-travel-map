@@ -1,12 +1,13 @@
 // Chạy: npm run build:matrix  (node --experimental-strip-types)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { ROUTE_POINTS } from './route-points.ts';
 
 // Sao chép từ src/data/types.ts (BMT_ORIGIN) vì script chạy bằng Node thuần, không qua Vite.
 const BMT = { id: 'bmt', lngLat: [108.0381, 12.6676] as [number, number] };
 
 interface P { id: string; lngLat: [number, number] }
 const places: P[] = JSON.parse(readFileSync('src/data/places.json', 'utf8'));
-const nodes: P[] = [BMT, ...places];
+const nodes: P[] = [BMT, ...places.map((p) => ({ id: p.id, lngLat: ROUTE_POINTS[p.id]?.lngLat ?? p.lngLat }))];
 const CHUNK = 50; // 2 chunk = 100 toạ độ mỗi request
 const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -44,6 +45,13 @@ for (let i = 0; i < nodes.length; i += CHUNK) {
     );
     await new Promise((r) => setTimeout(r, 1000));
   }
+}
+
+// Đoạn đi thuyền cộng sau cùng. Hai nơi cùng ở bên kia hồ thì đi bộ qua lại.
+for (const k of Object.keys(minutes)) {
+  const [a, b] = k.split('|').map((id) => ROUTE_POINTS[id]?.boatMin ?? 0);
+  if (a && b) minutes[k] = 5;
+  else minutes[k] += a + b;
 }
 
 writeFileSync('src/data/driveMatrix.json', JSON.stringify({ generatedAt: new Date().toISOString(), minutes }, null, 0) + '\n');
