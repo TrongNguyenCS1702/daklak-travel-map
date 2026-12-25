@@ -612,6 +612,13 @@ describe('còn trống', () => {
     cleanup();
     render(<Screen start={start} list={open2.map((p) => (p.id === 'n' ? { ...p, open: undefined } : p))} />);
     expect(free()!.textContent).toContain('Đi sớm cũng được, nhưng chưa rõ giờ mở của Cà Te.');
+    const hours = (from: string, to: string) => open2.map((p) => (p.id === 'n' ? { ...p, open: [{ from, to }] } : p));
+    cleanup();
+    render(<Screen start={start} list={hours('00:00', '00:00')} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, Cà Te mở cả ngày.');
+    cleanup();
+    render(<Screen start={start} list={hours('10:00', '02:00')} />);
+    expect(free()!.textContent).toContain('Đi sớm cũng được, Cà Te mở tới 2:00.');
   });
 
   it('offers the whole list of that slot', () => {

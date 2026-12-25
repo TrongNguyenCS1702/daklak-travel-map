@@ -33,8 +33,8 @@ export interface FreeTime {
   /** Từ lúc rảnh tới giờ phải đi. */
   minutes: number;
   slot: SlotKey;
-  /** Điểm kế không hẹn giờ và đang mở: đi sớm cũng được. `until` không có là chưa rõ giờ mở. */
-  early?: { until?: number };
+  /** Điểm kế không hẹn giờ và đang mở: đi sớm cũng được. Không có `until` lẫn `allDay` là chưa rõ giờ mở. */
+  early?: { until?: number; allDay?: true };
   /** Lịch trình còn gợi ý cho buổi này. */
   more: boolean;
   ideas: FreeIdea[];
@@ -62,14 +62,21 @@ export function freeTime(
   const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
   const fromSlot = keys.indexOf(stops[at].slot);
   const nextSlot = keys.indexOf(next.slot);
+  // Điểm kế đứng trước điểm đang đứng trong lịch (đi ngược thứ tự): chỗ mới phải chen ngay trước điểm kế.
+  const backwards = nextIndex < at;
   // Buổi theo giờ rảnh, nhưng phải nằm giữa điểm đang đứng và điểm kế.
-  let k = Math.min(Math.max(keys.indexOf(`${day}-${slotAt(start)}` as SlotKey), fromSlot), nextSlot);
+  // Đi ngược mà hai điểm khác buổi thì buổi của điểm đang đứng không còn là mốc dưới.
+  let k = Math.min(Math.max(keys.indexOf(`${day}-${slotAt(start)}` as SlotKey), fromSlot > nextSlot ? 0 : fromSlot), nextSlot);
   // Ăn trưa rồi thì gợi ý trưa (chỉ có quán ăn) không còn đúng: sang buổi chiều, và đừng rủ ăn nữa.
   const lunched = stops.slice(0, at + 1).some((s) => s.slot.endsWith('-trua') && meal(byId.get(s.id), 'trua'));
   if (lunched && keys[k].endsWith('-trua') && k < nextSlot) k += 1;
   const slot = keys[k];
   const full = byId.get(idle.from)?.category === 'an-uong' || (lunched && slotAt(start) === 'trua');
-  const index = slot === stops[at].slot ? plan.slots[slot]!.indexOf(idle.from) + 1 : 0;
+  const held = plan.slots[slot] ?? [];
+  // Đi ngược: ngay trước điểm kế, hoặc cuối một buổi sớm hơn buổi của nó.
+  const index = backwards
+    ? slot === next.slot ? held.indexOf(next.id) : held.length
+    : slot === stops[at].slot ? held.indexOf(idle.from) + 1 : 0;
 
   // Mục riêng không có toạ độ: tính đường từ và tới địa điểm thật gần nhất.
   const real = (list: typeof stops) => list.find((s) => !isCustom(plan, s.id))?.id ?? BMT_ORIGIN.id;
@@ -105,7 +112,7 @@ export function freeTime(
   }
 
   /** Đi ngay bây giờ tới điểm kế mà chơi được trọn lượt thì không phải đợi tới giờ rời. */
-  const early = (): { until?: number } | undefined => {
+  const early = (): FreeTime['early'] => {
     const place = byId.get(next.id);
     const nextMeal = next.slot.split('-')[1] as Slot;
     if (!place || place.category === 'an-uong' || (meal(place, nextMeal) && /-(trua|toi)$/.test(next.slot)) || place.startsAt) return;
@@ -114,7 +121,9 @@ export function freeTime(
     if (open === false) return;
     if (open === null) return {};
     const now = openAt(place, weekday, arrive);
-    return { ...(now.state === 'mo' && now.until < 1440 && { until: now.until }) };
+    if (now.state !== 'mo') return {};
+    // Mở suốt cả ngày đêm thì không có giờ đóng để nói; qua nửa đêm thì vẫn nói giờ đóng.
+    return now.until - arrive >= 1440 ? { allDay: true } : { until: now.until };
   };
   const soon = early();
 
