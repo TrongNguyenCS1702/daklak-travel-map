@@ -78,6 +78,15 @@ describe('mergePlan', () => {
     expect(mergePlan(mine, moved, new Set(['c']), ctx).notes).toEqual({});
   });
 
+  it('gives a place that is both added and noted one line, and unticked copies nothing', () => {
+    const m = { ...mine, unscheduled: ['d'] };
+    const t = setNote(planOf({ '1-sang': ['a', 'b'], '1-chieu': ['c', 'd'] }), 'd', 'mang áo');
+    expect(planDiff(m, t)).toEqual([{ kind: 'them', id: 'd', from: null, to: '1-chieu' }]);
+    const none = mergePlan(m, t, new Set(), ctx);
+    expect([none.notes, none.slots, none.unscheduled]).toEqual([{}, m.slots, ['d']]);
+    expect(mergePlan(m, t, new Set(['d']), ctx).notes).toEqual({ d: 'mang áo' });
+  });
+
   it('keeps my notes, brings theirs with an added place, and changes neither input', () => {
     const m = setNote(mine, 'a', 'của mình');
     const t = setNote(setNote(setNote(theirs, 'a', 'của bạn'), 'd', 'mang áo'), 'e', 'không có trong lịch');

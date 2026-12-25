@@ -104,9 +104,11 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
     if (to === null && !theirKnows.has(id)) removed.push(change('bo', id, from, null));
     else moved.push(change('doi', id, from, to));
   }
+  // Điểm đã có dòng 'thêm' thì ghi chú đi theo dòng đó.
+  const addedIds = new Set(added.map((c) => c.id));
   const noted = Object.entries(theirs.notes).flatMap(([theirId, note]) => {
     const id = rename(theirId);
-    if (mine.notes[id] || !theirKnows.has(id) || placeAt(mine, id) === null) return [];
+    if (addedIds.has(id) || mine.notes[id] || !theirKnows.has(id) || placeAt(mine, id) === null) return [];
     return [{ ...change('ghi', id, mineAt.get(id) ?? null, theirAt.get(id) ?? null), note }];
   });
   return [...added, ...moved, ...removed, ...noted];
