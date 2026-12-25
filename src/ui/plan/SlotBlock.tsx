@@ -5,6 +5,7 @@ import { fmtMinutes } from '../../lib/format';
 import { addCustom, MAX_CUSTOM, slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
 import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
 import { slotText, SLOT_NAME } from '../explore/planText';
+import { byBoat, travelText } from '../../lib/travelText';
 import Icon from '../Icon';
 import { useBoard } from './board';
 import CustomItemForm from './CustomItemForm';
@@ -45,6 +46,8 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
   // Điểm đầu tới muộn hơn mốc của buổi thì ghi giờ tới thật.
   const from = slot !== 'sang' && times.length ? times[0].arriveMin : slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
+  const legText = (l: { from: string; to: string; minutes: number }) =>
+    travelText(`${l.minutes} phút`, byId.get(l.from), byId.get(l.to));
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
   const before = target === null ? undefined : others[target]?.id;
@@ -130,7 +133,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
               time={t}
               day={day}
               order={orders.get(t.id)}
-              drive={leg && leg.minutes > 0 ? `${leg.minutes} phút lái từ ${nameOf(leg.from)}` : undefined}
+              drive={leg && leg.minutes > 0 ? `${legText(leg)}${byBoat(byId.get(leg.from), byId.get(leg.to)) ? ',' : ''} từ ${nameOf(leg.from)}` : undefined}
               dropBefore={before === t.id}
               warnings={<ItemWarnings id={t.id} day={day} view={view} />}
             />
@@ -138,7 +141,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
         })}
       </ul>
       <GapBlock day={day} gap={gap} near={nearList} open={shown} onOpen={(next) => onOpen(next)} addOwn={addOwn} />
-      {home && home.minutes > 0 && <p className="buoi__ve">{home.minutes} phút lái về Buôn Ma Thuột</p>}
+      {home && home.minutes > 0 && <p className="buoi__ve">{legText(home)}{byBoat(byId.get(home.from), undefined) ? ',' : ''} về Buôn Ma Thuột</p>}
     </div>
   );
 }

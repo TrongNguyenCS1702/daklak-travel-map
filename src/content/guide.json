@@ -70,7 +70,7 @@
             },
             {
               "label": "Đi Buôn Đôn trong ngày được không?",
-              "detail": "Được. Đi xe máy hoặc ô tô khoảng một giờ hơn mỗi chiều; xe buýt số 15 mất khoảng 1-1,5 giờ.",
+              "detail": "Được. Đi xe máy hoặc ô tô khoảng một giờ mỗi chiều; xe buýt số 15 mất khoảng 1-1,5 giờ.",
               "sourceIds": [
                 "hoi-nhanh-n4",
                 "hoi-nhanh-n2"
@@ -176,7 +176,7 @@
             },
             {
               "label": "Nhà thuốc đóng cửa lúc mấy giờ?",
-              "detail": "Chuỗi lớn thường mở tới khoảng 22 giờ. Mang theo thuốc cá nhân. (Một nguồn.)",
+              "detail": "Long Châu 55 Phan Bội Châu mở tới khoảng 22 giờ. Mang theo thuốc cá nhân. (Một nguồn.)",
               "sourceIds": [
                 "hoi-nhanh-n24"
               ],
@@ -320,7 +320,7 @@
           "items": [
             {
               "label": "Bay thẳng từ đâu",
-              "detail": "Lịch cuối tháng 12/2026 có chuyến từ Hà Nội (Vietnam Airlines, Vietjet, VietPhoenixAir), TP.HCM (Vietnam Airlines, Vietjet), Vinh và Hải Phòng (Vietjet). VietPhoenixAir là tên mới của Vietravel Airlines. Đà Nẵng: các trang lịch bay nói khác nhau, kiểm tra trên trang hãng. Lịch tháng 1 xem lại trước khi đặt.",
+              "detail": "Lịch cuối tháng 12/2026 có chuyến từ Hà Nội (Vietnam Airlines, Vietjet, VietPhoenixAir), TP.HCM (Vietnam Airlines, Vietjet), Vinh và Hải Phòng (Vietjet). VietPhoenixAir là tên mới của Vietravel Airlines. Đà Nẵng: các trang lịch bay nói khác nhau, kiểm tra trên trang hãng. Lịch tháng 1 xem lại trước khi đặt. (Lịch bay: một nguồn.)",
               "sourceIds": [
                 "vna-san-bay",
                 "wiki-san-bay",
@@ -398,7 +398,7 @@
             },
             {
               "label": "Từ Nha Trang",
-              "detail": "Khoảng 3,5-5,5 tiếng, chủ yếu chạy ban ngày, 200.000-280.000đ. Ánh Nam, Rạng Đông (200.000-280.000đ), Hương Khuê (200.000-250.000đ). Vẫn đi quốc lộ 26 vì cao tốc chưa thông.",
+              "detail": "Khoảng 3,5-5,5 tiếng, chủ yếu chạy ban ngày. Ánh Nam, Rạng Đông 200.000-280.000đ; Hương Khuê 200.000-250.000đ. Vẫn đi quốc lộ 26 vì cao tốc chưa thông.",
               "phones": [
                 "0903 574 747",
                 "0262 3996 996",
@@ -627,7 +627,7 @@
             },
             {
               "label": "Gọi xe qua ứng dụng",
-              "detail": "Grab và Xanh SM đều có ở Buôn Ma Thuột. Ở điểm xa có thể khó gọi xe lượt về, nên hẹn tài xế từ trước. Grab từng có tuyến đi hồ Lắk và Buôn Đôn (2023), mở app xem còn không.",
+              "detail": "Grab và Xanh SM đều có ở Buôn Ma Thuột. Ở điểm xa có thể khó gọi xe lượt về, nên hẹn tài xế từ trước. Grab từng có tuyến đi hồ Lắk và Buôn Đôn (2023), mở app xem còn không. (Tuyến Grab: một nguồn.)",
               "sourceIds": [
                 "grab-bmt",
                 "baodaklak-greensm",
@@ -708,7 +708,7 @@
             },
             {
               "label": "Xe máy: Anh Hưng",
-              "detail": "B04-L13 Lê Vụ. Khoảng 120.000-180.000đ/ngày, giao ra sân bay có thể tính thêm khoảng 50.000đ một chiều.",
+              "detail": "B04-L13 Lê Vụ. Khoảng 120.000-180.000đ/ngày, giao ra sân bay có thể tính thêm khoảng 50.000đ một chiều. Gọi xác nhận địa chỉ trước khi tới.",
               "sourceIds": [
                 "vexere-anh-hung",
                 "motortrip"
@@ -1231,7 +1231,7 @@
               "label": "Lak Tented Camp",
               "address": "Yang Tao, xã Liên Sơn Lắk",
               "price": "Khoảng 2.000.000-2.800.000đ một đêm tuỳ phòng (các trang không ghi ngày áp dụng).",
-              "detail": "Ở lều hoặc nhà gỗ sát hồ, yên tĩnh, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố.",
+              "detail": "Ở lều hoặc nhà gỗ sát hồ, yên tĩnh, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố. Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
               "phones": [
                 "0262 6255 552"
               ],
@@ -1245,7 +1245,9 @@
               "sourceIds": [
                 "ltc-room",
                 "daklak360-lak",
-                "cungphuot-lak"
+                "cungphuot-lak",
+                "ngu-o-dau-boat-27",
+                "ngu-o-dau-boat-28"
               ],
               "checkedAt": "2026-12-26"
             },
@@ -1454,6 +1456,16 @@
           "id": "ngu-o-dau-n26",
           "title": "VQG Yok Đôn: tour có nghỉ đêm",
           "url": "https://yokdonnationalpark.vn/EN/Tours/Detail/23"
+        },
+        {
+          "id": "ngu-o-dau-boat-27",
+          "title": "Mia.vn: Lak Tented Camp (bài 2022, sửa 2023)",
+          "url": "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680"
+        },
+        {
+          "id": "ngu-o-dau-boat-28",
+          "title": "VnEconomy: Lak Tented Camp (2019)",
+          "url": "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm"
         }
       ]
     },
@@ -1881,15 +1893,20 @@
             },
             {
               "label": "Hồ Lắk: nhà hàng Y Lak",
-              "detail": "6:30-22:00. Nhà dài gỗ sát hồ, trong Lak Tented Camp; không lưu trú thì nên hỏi trước. (Một nguồn.)",
+              "detail": "6:30-22:00. Nhà dài gỗ sát hồ, trong Lak Tented Camp. Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn. (Giờ mở: một nguồn.)",
               "placeIds": [
                 "y-lak-restaurant"
               ],
               "sourceIds": [
-                "lhvn-lak"
+                "lhvn-lak",
+                "an-gi-boat-30",
+                "an-gi-boat-31"
               ],
-              "checkedAt": "2026-12-25",
-              "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn"
+              "checkedAt": "2026-12-26",
+              "address": "Trong Lak Tented Camp, bên kia hồ Lắk (đi thuyền), xã Liên Sơn",
+              "phones": [
+                "0262 6255 552"
+              ]
             },
             {
               "label": "Hồ Lắk: quán Thái Trí",
@@ -2086,6 +2103,16 @@
           "id": "an-gi-q29",
           "title": "Wanderlog: Cá lăng Phương Dung Sêrêpốk",
           "url": "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok"
+        },
+        {
+          "id": "an-gi-boat-30",
+          "title": "Mia.vn: Lak Tented Camp (bài 2022, sửa 2023)",
+          "url": "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680"
+        },
+        {
+          "id": "an-gi-boat-31",
+          "title": "VnEconomy: Lak Tented Camp (2019)",
+          "url": "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm"
         }
       ],
       "photos": [
@@ -2162,7 +2189,7 @@
             },
             {
               "label": "Đường sách cà phê",
-              "detail": "Đoạn đi bộ ngắn sau nhà thờ chính toà, ngồi cà phê giữa gian sách. Cuối tuần có khi có nhạc sống, không chắc lịch. Đi đầu tối.",
+              "detail": "Đoạn đi bộ ngắn sau nhà thờ chính toà, ngồi cà phê giữa gian sách. Cuối tuần có khi có nhạc sống, không chắc lịch. Đi đầu tối. (Một nguồn.)",
               "placeIds": [
                 "duong-sach",
                 "nha-tho-chinh-toa"
@@ -3124,7 +3151,7 @@
             },
             {
               "label": "Tiền mặt, ATM",
-              "detail": "Rút tiền trong phố trước khi đi Buôn Đôn, hồ Lắk hay thác. Gần hồ Lắk có Agribank ở 191 Nguyễn Tất Thành, xã Liên Sơn Lắk. Agribank Buôn Đôn nằm ở thôn 15, xã Ea Wer, không ở trong khu du lịch.",
+              "detail": "Rút tiền trong phố trước khi đi Buôn Đôn, hồ Lắk hay thác. Gần hồ Lắk có Agribank ở 191 Nguyễn Tất Thành, xã Liên Sơn Lắk. Agribank Buôn Đôn nằm ở thôn 15, xã Ea Wer, không ở trong khu du lịch. (Địa chỉ hai Agribank: mỗi nơi một nguồn.)",
               "placeIds": [
                 "cau-treo-buon-don",
                 "ho-lak"
@@ -3200,7 +3227,7 @@
       "group": "thuc-te",
       "id": "mua-gi-ve",
       "title": "Mua gì về",
-      "summary": "Cà phê là món dễ mang và đáng mua nhất; thêm mắc ca, ca cao, mật ong, thổ cẩm.",
+      "summary": "Cà phê là món dễ mang và đáng mua nhất; thêm mắc ca, mật ong, thổ cẩm.",
       "blocks": [
         {
           "type": "list",
@@ -3208,7 +3235,7 @@
           "items": [
             {
               "label": "Cà phê Buôn Ma Thuột",
-              "detail": "Tên này được bảo hộ chỉ dẫn địa lý. Chọn gói ghi rõ nơi rang, ngày rang. Mua ở Soul Coffee (87 Nguyễn Khuyến) hoặc HIUP (112 Ngô Gia Tự). Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
+              "detail": "Tên này được bảo hộ chỉ dẫn địa lý. Chọn gói ghi rõ nơi rang, ngày rang. Mua ở Soul Coffee (87 Nguyễn Khuyến) hoặc HIUP (112 Ngô Gia Tự). Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý. (Giá và chỗ mua: một nguồn.)",
               "sourceIds": [
                 "nhandan-am-thuc",
                 "vna-dak-lak",
@@ -3220,7 +3247,7 @@
             },
             {
               "label": "Bò một nắng muối kiến vàng",
-              "detail": "Vang Danh, 67 Nguyễn Đình Chiểu (8:00-21:30). Xem ngày sản xuất, về là cất ngăn đá. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
+              "detail": "Vang Danh, 67 Nguyễn Đình Chiểu (8:00-21:30). Xem ngày sản xuất, về là cất ngăn đá. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý. (Giá và chỗ mua: một nguồn.)",
               "price": "Gói 500g niêm yết 349.000đ; khoảng 650.000–750.000đ/kg (trang cửa hàng, không ghi ngày).",
               "sourceIds": [
                 "mua-gi-ve-q6",
@@ -3229,7 +3256,7 @@
               "checkedAt": "2026-12-25"
             },
             {
-              "label": "Mắc ca, bột ca cao",
+              "label": "Mắc ca",
               "detail": "Nhẹ, để được lâu. Xem hạn trên bao. Mắc ca có ở Quà Tây Nguyên (199 Lê Hồng Phong) và chợ Buôn Ma Thuột. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
               "sourceIds": [
                 "vna-dak-lak",
@@ -3240,7 +3267,7 @@
             },
             {
               "label": "Mật ong hoa cà phê",
-              "detail": "Chọn chai ghi rõ cơ sở đóng và ngày đóng, bỏ hành lý ký gửi. Mua ở YokDon, 09/15 Xô Viết Nghệ Tĩnh.",
+              "detail": "Chọn chai ghi rõ cơ sở đóng và ngày đóng, bỏ hành lý ký gửi. Mua ở YokDon, 09/15 Xô Viết Nghệ Tĩnh. (Giá và chỗ mua: một nguồn.)",
               "sourceIds": [
                 "vna-dak-lak",
                 "mua-gi-ve-q4"
@@ -3250,7 +3277,7 @@
             },
             {
               "label": "Măng khô",
-              "detail": "Chọn măng khô hẳn, không mốc. Mua ở 120 Hoàng Diệu hoặc chợ Buôn Ma Thuột. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý.",
+              "detail": "Chọn măng khô hẳn, không mốc. Mua ở 120 Hoàng Diệu hoặc chợ Buôn Ma Thuột. Vietnam Airlines cho mang thực phẩm (trừ đồ có mùi), tính vào cân hành lý. (Giá và chỗ mua: một nguồn.)",
               "sourceIds": [
                 "vna-dak-lak",
                 "vne-cam-nang",
@@ -3262,7 +3289,7 @@
             },
             {
               "label": "Thổ cẩm dệt tay",
-              "detail": "Của người Ê Đê, M'Nông. Hỏi rõ dệt tay hay dệt máy. Có Hợp tác xã Dệt thổ cẩm ở Km5 Nguyễn Chí Thanh.",
+              "detail": "Của người Ê Đê, M'Nông. Hỏi rõ dệt tay hay dệt máy. Có Hợp tác xã Dệt thổ cẩm ở Km5 Nguyễn Chí Thanh. (Giá và chỗ mua: một nguồn.)",
               "sourceIds": [
                 "vna-dak-lak",
                 "mua-gi-ve-q4"
@@ -3272,7 +3299,7 @@
             },
             {
               "label": "Rượu cần",
-              "detail": "Mua ché đậy kín. Ở Y Miên (539 Nguyễn Văn Cừ), Y Nguyên (27 Lê Thị Hồng Gấm) hoặc 220 Nguyễn Công Trứ. Vietnam Airlines: tới 24 độ không giới hạn; trên 24 đến 70 độ phải còn niêm phong và nhãn, tối đa 5 lít mỗi người; trên 70 độ cấm. Hãng khác hỏi trước.",
+              "detail": "Mua ché đậy kín. Ở Y Miên (539 Nguyễn Văn Cừ), Y Nguyên (27 Lê Thị Hồng Gấm) hoặc 220 Nguyễn Công Trứ. Vietnam Airlines: tới 24 độ không giới hạn; trên 24 đến 70 độ phải còn niêm phong và nhãn, tối đa 5 lít mỗi người; trên 70 độ cấm. Hãng khác hỏi trước. (Giá và chỗ mua: một nguồn.)",
               "sourceIds": [
                 "vna-dak-lak",
                 "mua-gi-ve-q4",

@@ -1,6 +1,7 @@
 // Chạy: npm run build:routes  (node --experimental-strip-types). Chạy lại được: cặp đã có thì bỏ qua.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { encodeLine, simplify } from '../src/map/polyline.ts';
+import { ROUTE_POINTS } from './route-points.ts';
 
 type LngLat = [number, number];
 interface P { id: string; lngLat: LngLat; cluster: string; hidden?: true; coordPrecision?: string }
@@ -42,7 +43,8 @@ console.log(`${pairs.length} cặp, còn ${todo.length}`);
 
 let failed = 0;
 for (const [n, [a, b]] of todo.entries()) {
-  const url = `https://router.project-osrm.org/route/v1/driving/${a.lngLat.join(',')};${b.lngLat.join(',')}?overview=full&geometries=geojson`;
+  const via = (p: P) => (ROUTE_POINTS[p.id]?.lngLat ?? p.lngLat).join(',');
+  const url = `https://router.project-osrm.org/route/v1/driving/${via(a)};${via(b)}?overview=full&geometries=geojson`;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`OSRM ${res.status}`);

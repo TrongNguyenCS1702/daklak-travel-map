@@ -28,6 +28,7 @@ export default function DayColumn({ day }: { day: DayNumber }) {
   const unsure = places.filter((p) => p.coordPrecision === 'xa');
   const sure = places.filter((p) => p.coordPrecision !== 'xa');
   const route = sure.length ? dayRouteUrl(sure) : null;
+  const boat = sure.filter((p) => p.board);
   const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
   const starts = STARTS.includes(start) ? STARTS : [...STARTS, start].sort((a, b) => a - b);
   return (
@@ -73,6 +74,11 @@ export default function DayColumn({ day }: { day: DayNumber }) {
           <Icon name="chi-duong" size={20} />
           Mở Google Maps ngày {day}
         </a>
+      )}
+      {boat.length > 0 && (
+        <p className="ngay__ghi">
+          Chỉ đường tới {boat.map((p) => p.name).join(', ')} dẫn đến {boat[0].board!.label} (vị trí ước chừng).
+        </p>
       )}
       {unsure.length > 0 && (
         <p className="ngay__ghi">Đường đi bỏ qua {unsure.map((p) => p.name).join(', ')} vì chưa rõ vị trí.</p>

@@ -145,3 +145,17 @@ describe('planToIcs', () => {
     expect(unfold(out)).toContain(p.notes.a);
   });
 });
+
+describe('planToIcs: nơi phải đi thuyền', () => {
+  it('lịch chỉ tới chỗ đón thuyền và nói là ước chừng', () => {
+    const board = { lngLat: [108.1785, 12.417] as [number, number], label: 'chỗ đón thuyền ở thị trấn Liên Sơn' };
+    const p = emptyPlan(2);
+    p.startDate = '2027-01-31';
+    p.slots['1-sang'] = ['t'];
+    const [block] = events(planToIcs(p, [place('t', { board })], drive, opts)!);
+    expect(prop(block, 'GEO')).toBe('GEO:12.417;108.1785');
+    expect(prop(block, 'LOCATION')).toBe('LOCATION:12.417\\,108.1785');
+    expect(prop(block, 'DESCRIPTION')).toContain('chỗ đón thuyền ở thị trấn Liên Sơn (vị trí ước chừng)');
+    expect(prop(block, 'DESCRIPTION')).toContain('query=12.417\\,108.1785');
+  });
+});

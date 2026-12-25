@@ -29,7 +29,13 @@ function read() {
   return { route, expanded: !!entry().cao, from: entry().from };
 }
 
-export function useRoute() {
+/** `home`: nơi mở khi trang được mở không kèm địa chỉ. */
+export function useRoute(home?: () => Route | null) {
+  // Ghi địa chỉ trước lần đọc đầu: không vẽ Khám phá (và nạp bản đồ) rồi mới nhảy sang.
+  useState(() => {
+    const route = !window.location.hash && home?.();
+    if (route) replaceEntry(entry(), formatRoute(route));
+  });
   const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from }));
   /** Câu báo khi địa chỉ trỏ tới thứ không có. */
   const [missing, setMissing] = useState('');
@@ -69,7 +75,9 @@ export function useRoute() {
     (route: Route) => {
       const current = parseRoute(window.location.hash);
       // Đổi ngày, đổi mục trong cùng danh sách thì vẫn là tấm đó; rời hoặc đổi trang chi tiết thì không.
-      const stays = current.area === route.area && !isDetail(current) && !isDetail(route);
+      // Hôm nay là trang đầy, không có mức cao.
+      const toPage = route.area === 'lich-trinh' && !!route.today;
+      const stays = current.area === route.area && !isDetail(current) && !isDetail(route) && !toPage;
       const write = () => {
         const { i, from, cao } = entry();
         replaceEntry({ i, from, cao: cao && stays }, formatRoute(route));

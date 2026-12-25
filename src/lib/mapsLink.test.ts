@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { dayRouteUrl, placeUrl } from './mapsLink';
+import { PLACES } from '../data/places';
 import type { Place } from '../data/types';
 
 const mk = (i: number) => ({ id: `p${i}`, lngLat: [108 + i / 100, 12.5] }) as Place;
@@ -40,5 +41,21 @@ describe('mapsLink: điểm chưa rõ toạ độ', () => {
   it('dayRouteUrl mixes text and coordinates', () => {
     const { url } = dayRouteUrl([mk(2), rough]);
     expect(new URL(url).searchParams.get('waypoints')).toBe(`12.5,108.02|${query}`);
+  });
+});
+
+describe('mapsLink: nơi phải đi thuyền', () => {
+  const boat = PLACES.filter((p) => ['lak-tented-camp', 'y-lak-restaurant'].includes(p.id));
+  const pier = '12.417,108.1785';
+
+  it('cả hai điểm ghi chỗ đón thuyền', () => {
+    expect(boat.map((p) => p.board)).toEqual(
+      Array(2).fill({ lngLat: [108.1785, 12.417], label: 'chỗ đón thuyền ở thị trấn Liên Sơn' }),
+    );
+  });
+  it('Chỉ đường và đường cả ngày tới chỗ đón thuyền, không tới ghim bên kia hồ', () => {
+    for (const p of boat) expect(new URL(placeUrl(p)).searchParams.get('query')).toBe(pier);
+    const { url } = dayRouteUrl([mk(2), boat[1]]);
+    expect(new URL(url).searchParams.get('waypoints')).toBe(`12.5,108.02|${pier}`);
   });
 });

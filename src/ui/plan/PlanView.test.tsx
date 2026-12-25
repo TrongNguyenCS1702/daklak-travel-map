@@ -529,3 +529,13 @@ describe('dropping outside a slot', () => {
     expect(labels).toEqual([]);
   });
 });
+
+describe('chặng qua hồ trên lịch', () => {
+  it('ghi đi gồm thuyền thay cho lái, và nói link đường cả ngày tới chỗ đón thuyền', () => {
+    const board = { lngLat: [108.1785, 12.417] as [number, number], label: 'chỗ đón thuyền ở thị trấn Liên Sơn' };
+    show(planOf({ '1-sang': ['t'] }), { places: [...places, mk('t', 'Trại', 45, { board })] });
+    expect(screen.getByText('20 phút đi, gồm thuyền, từ Buôn Ma Thuột')).toBeInTheDocument();
+    expect(screen.getByText('20 phút đi, gồm thuyền, về Buôn Ma Thuột')).toBeInTheDocument();
+    expect(screen.getByText('Chỉ đường tới Trại dẫn đến chỗ đón thuyền ở thị trấn Liên Sơn (vị trí ước chừng).')).toBeInTheDocument();
+  });
+});

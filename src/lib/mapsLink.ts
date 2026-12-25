@@ -3,9 +3,12 @@ import { BMT_ORIGIN, type Place } from '../data/types';
 const MAX_WAYPOINTS = 9;
 const ll = ([lng, lat]: [number, number]) => `${lat},${lng}`;
 
-/** Toạ độ chưa chắc thì để Google Maps tìm theo tên và địa chỉ. */
+/** Toạ độ chưa chắc thì tìm theo tên và địa chỉ, trừ khi đã có chỗ lên thuyền. */
+const byText = (place: Place) => !!place.coordPrecision && !place.board;
+
+/** Nơi phải đi thuyền thì chỉ đường tới chỗ lên thuyền, không tới ghim bên kia nước. */
 function target(place: Place): string {
-  if (!place.coordPrecision) return ll(place.lngLat);
+  if (!byText(place)) return ll(place.board?.lngLat ?? place.lngLat);
   const where = place.address ?? '';
   const province = /Đắk Lắk|Buôn Ma Thuột/.test(where) ? '' : 'Đắk Lắk';
   return [place.name, where, province].filter(Boolean).join(', ');
@@ -13,7 +16,7 @@ function target(place: Place): string {
 
 export function placeUrl(place: Place): string {
   const t = target(place);
-  const query = place.coordPrecision ? encodeURIComponent(t) : t;
+  const query = byText(place) ? encodeURIComponent(t) : t;
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 

@@ -1075,11 +1075,19 @@
       108.1817,
       12.4291
     ],
+    "board": {
+      "lngLat": [
+        108.1785,
+        12.417
+      ],
+      "label": "chỗ đón thuyền ở thị trấn Liên Sơn"
+    },
     "durationMin": 180,
     "bestSlot": "toi",
     "why": "Khu nghỉ lều ven hồ Lắk, tiện nếu bạn muốn ngủ một đêm gần hồ để đón bình minh.",
     "tips": [
       "Khu vực: Sát hồ, đón được hoàng hôn và sáng sớm mà không phải chạy đêm về phố.",
+      "Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
       "Đặt phòng trước.",
       "Hợp với lịch 3 ngày, khi bạn muốn dậy sớm chèo thuyền."
     ],
@@ -1118,7 +1126,8 @@
     "why": "Đỉnh núi xa để săn mây và đi bộ ngắn lên đỉnh, ở phía đông bắc, cách trung tâm vài giờ đi về. Chỉ hợp khi có đủ 3 ngày.",
     "tips": [
       "Đi xa, dành nguyên một ngày và lên kế hoạch kỹ.",
-      "Hỏi người địa phương về đường lên trước khi đi."
+      "Hỏi người địa phương về đường lên trước khi đi.",
+      "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
     "photos": [],
     "sources": [
@@ -1149,7 +1158,8 @@
     "tips": [
       "Đỉnh thuộc rừng lịch sử, văn hoá, môi trường hồ Lắk, không phải Vườn quốc gia Chư Yang Sin. Hỏi Ban quản lý rừng hồ Lắk để xin phép trước khi leo.",
       "Không tự đi: đi theo đoàn có người dẫn đường địa phương.",
-      "Mang đủ nước, đèn pin và lều."
+      "Mang đủ nước, đèn pin và lều.",
+      "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
     "photos": [],
     "sources": [
@@ -1932,7 +1942,8 @@
     "tips": [
       "Đây là chỗ sinh hoạt của dân: đừng tắm, đừng chụp người đang lấy nước khi chưa xin phép.",
       "Không xả rác, không bẻ cây.",
-      "Sáng sớm hoặc chiều muộn là lúc người ra lấy nước."
+      "Sáng sớm hoặc chiều muộn là lúc người ra lấy nước.",
+      "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
     "photos": [],
     "sources": [
@@ -1969,7 +1980,8 @@
     "tips": [
       "Đường nội bộ đất đỏ, nhiều bụi.",
       "Không vào khu trạm biến áp, không đứng sát chân trụ.",
-      "Về sẽ trời tối, cân nhắc trước khi đi xe máy."
+      "Về sẽ trời tối, cân nhắc trước khi đi xe máy.",
+      "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
     "photos": [],
     "sources": [
@@ -2007,7 +2019,7 @@
     "bestSlot": "toi",
     "why": "Khách sạn bình thường ngay trung tâm, giá vừa phải.",
     "tips": [
-      "Khu vực: Lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
+      "Khu vực lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
     ],
     "photos": [],
     "sources": [
@@ -2039,7 +2051,7 @@
     "bestSlot": "toi",
     "why": "Khách sạn tầm trung khá ngay lõi phố.",
     "tips": [
-      "Khu vực: Lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
+      "Khu vực lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
     ],
     "photos": [],
     "sources": [
@@ -2101,7 +2113,7 @@
     "bestSlot": "toi",
     "why": "Khách sạn chuỗi quốc tế ở trung tâm, phòng gọn và hiện đại.",
     "tips": [
-      "Khu vực: Lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
+      "Khu vực lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
     ],
     "photos": [],
     "sources": [
@@ -2132,7 +2144,7 @@
     "bestSlot": "toi",
     "why": "Khách sạn lớn ở lõi phố, có hồ bơi.",
     "tips": [
-      "Khu vực: Lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
+      "Khu vực lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
     ],
     "photos": [],
     "sources": [
@@ -2193,7 +2205,7 @@
     "bestSlot": "toi",
     "why": "Khách sạn ở lõi phố.",
     "tips": [
-      "Khu vực: Lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
+      "Khu vực lõi phố: gần quán ăn tối và cà phê, gọi xe dễ, ra sân bay khoảng 15-20 phút."
     ],
     "photos": [],
     "sources": [
@@ -2319,7 +2331,8 @@
     "bestSlot": "toi",
     "why": "Ngủ ngay cửa rừng, sáng đi tour voi không phải dậy sớm chạy từ phố.",
     "tips": [
-      "Khu vực: Cạnh trung tâm du khách, nơi xuất phát các tour trong rừng. 13 phòng có máy lạnh, phòng tắm riêng."
+      "Khu vực: Cạnh trung tâm du khách, nơi xuất phát các tour trong rừng. 13 phòng có máy lạnh, phòng tắm riêng.",
+      "Gọi trước khi tới để giữ phòng."
     ],
     "photos": [],
     "sources": [
@@ -2351,7 +2364,7 @@
     "why": "Phở khô hai tô, một tô sợi trộn và một tô nước dùng, là bữa sáng đáng thử khi lên đây.",
     "tips": [
       "Chỉ bán buổi sáng, nên tới trước 10 giờ.",
-      "Chưa có giá mới, hỏi tại quán."
+      "Chưa biết giá, hỏi tại quán."
     ],
     "photos": [],
     "sources": [
@@ -2437,7 +2450,7 @@
     "bestSlot": "bat-ky",
     "why": "Bánh canh bán suốt từ sáng tới tối, tiện khi đói lỡ giờ.",
     "tips": [
-      "Hỏi giá tại quán, chưa có nguồn giá.",
+      "Chưa biết giá, hỏi tại quán.",
       "Ghim bản đồ chỉ đúng tới đường."
     ],
     "photos": [],
@@ -2573,7 +2586,7 @@
     "bestSlot": "toi",
     "why": "Nem nướng cuốn bánh tráng rau sống chấm tương, ăn chung một mẹt rất vui.",
     "tips": [
-      "Chưa có nguồn giá và số điện thoại."
+      "Chưa biết giá, hỏi tại quán."
     ],
     "photos": [],
     "sources": [
@@ -2618,7 +2631,7 @@
     "bestSlot": "bat-ky",
     "why": "Ăn món Ê Đê trong nhà sàn ở buôn Akô Dhông, hợp bữa trưa sau khi dạo buôn.",
     "tips": [
-      "Chưa có nguồn giá, hỏi trước khi gọi món."
+      "Chưa biết giá, hỏi tại quán."
     ],
     "photos": [],
     "sources": [
@@ -2667,7 +2680,7 @@
     "bestSlot": "bat-ky",
     "why": "Quán cơm món đồng bào Ê Đê trong buôn, thêm một lựa chọn ăn trưa gần Arul House.",
     "tips": [
-      "Chưa rõ giờ mở và giá; ghé vào giờ cơm trưa."
+      "Chưa biết giờ mở và giá; ghé vào giờ cơm trưa."
     ],
     "photos": [],
     "sources": [
@@ -2737,17 +2750,25 @@
       108.182206,
       12.4286
     ],
+    "board": {
+      "lngLat": [
+        108.1785,
+        12.417
+      ],
+      "label": "chỗ đón thuyền ở thị trấn Liên Sơn"
+    },
     "durationMin": 75,
     "bestSlot": "bat-ky",
     "why": "Ăn trưa trong nhà dài gỗ sát hồ Lắk, có món địa phương và món Âu.",
     "tips": [
-      "Là nhà hàng của khu nghỉ; nên hỏi trước nếu không lưu trú.",
-      "Số tổng đài khu nghỉ +84 262 625 5552 chỉ thấy trên trang đặt phòng.",
-      "Chưa có nguồn giá."
+      "Trại ở bên kia hồ, vào bằng thuyền của khu nghỉ khoảng 10 phút. Gọi 0262 6255 552 trước ít nhất 30 phút để hỏi chỗ đón; bài năm 2023 ghi đón ở văn phòng 193 Nguyễn Tất Thành, Liên Sơn.",
+      "Chưa biết giá, hỏi tại quán."
     ],
     "photos": [],
     "sources": [
-      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html",
+      "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680",
+      "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm"
     ],
     "verifiedAt": "2026-12-25",
     "hours": "06:30–22:00",
@@ -2757,7 +2778,8 @@
         "to": "22:00"
       }
     ],
-    "address": "Trong Lak Tented Camp, đường Âu Cơ, bên hồ Lắk, xã Liên Sơn",
+    "address": "Trong Lak Tented Camp, bên kia hồ Lắk (đi thuyền), xã Liên Sơn",
+    "phone": "0262 6255 552",
     "highlights": [
       "Nhìn ra hồ.",
       "Ngồi ngoài trời được."
@@ -2794,7 +2816,8 @@
     "bestSlot": "bat-ky",
     "why": "Ăn trưa món bản địa gần buôn Jun.",
     "tips": [
-      "Chưa rõ giá, giờ chỉ ghi là cả ngày; chưa có số điện thoại.",
+      "Chưa biết giá, hỏi tại quán.",
+      "Quán bán cả ngày, chưa rõ giờ cụ thể.",
       "Một bài 12/2025 ghi quán có diễn cồng chiêng buổi tối."
     ],
     "photos": [],
@@ -2918,7 +2941,7 @@
     "why": "Chỗ ăn trưa bình dân ngay lối vào khu cầu treo Buôn Đôn, có cơm và lẩu.",
     "tips": [
       "Ghim bản đồ là khu cầu treo, quán ở ngã ba lối vào: tới nơi thì hỏi hoặc gọi.",
-      "Thông tin từ bài 6/2025, hỏi giá trước khi gọi món."
+      "Gọi trước khi đi, và hỏi giá trước khi gọi món."
     ],
     "photos": [],
     "sources": [
@@ -3017,7 +3040,7 @@
     "why": "Quán nhỏ trong hẻm, trang trí hoài cổ, nhiều cây, góc ngồi riêng để nghỉ chân.",
     "tips": [
       "Nằm trong hẻm, đi theo bản đồ.",
-      "Chưa rõ giờ mở và giá mới."
+      "Chưa biết giờ mở và giá."
     ],
     "photos": [],
     "sources": [

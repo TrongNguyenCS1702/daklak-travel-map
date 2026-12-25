@@ -48,3 +48,11 @@ describe('route', () => {
     expect(parseRoute('#p=abc')).toEqual({ area: 'lich-trinh' });
   });
 });
+
+describe('màn Hôm nay', () => {
+  it('reads and writes #/lich-trinh/hom-nay both ways', () => {
+    expect(parseRoute('#/lich-trinh/hom-nay')).toEqual({ area: 'lich-trinh', today: true });
+    expect(formatRoute({ area: 'lich-trinh', today: true })).toBe('#/lich-trinh/hom-nay');
+    expect(missingText('#/lich-trinh/hom-nay')).toBe('');
+  });
+});

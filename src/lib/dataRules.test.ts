@@ -79,3 +79,41 @@ describe('eating on the way', () => {
     }
   });
 });
+
+describe('drive times between close places', () => {
+  /** Gần nhau trên bản đồ mà đường bộ phải đi vòng: ghi lý do thì mới được. */
+  const DETOURS: Record<string, string> = {
+    'dray-nur|thac-dray-sap': 'Cầu sang Dray Sáp bị lũ cuốn tháng 11/2025, phải vòng qua cầu khác.',
+    'gia-long|thac-dray-sap': 'Hai thác ở hai bờ sông, đường bộ phải vòng.',
+  };
+
+  it('are short, unless a written reason says why not', () => {
+    const km = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 108.5, (a[1] - b[1]) * 111);
+    const long = PLACES.flatMap((a, i) =>
+      PLACES.slice(i + 1)
+        .filter((b) => km(a.lngLat, b.lngLat) < 3 && driveMinutes(a.id, b.id) > 25)
+        .map((b) => [a.id, b.id].sort().join('|')),
+    );
+    expect(long.sort()).toEqual(Object.keys(DETOURS).sort());
+  });
+});
+
+describe('single-source facts', () => {
+  it.each([
+    ['toi-bmt', 'Bay thẳng từ đâu'],
+    ['an-toan', 'Tiền mặt, ATM'],
+    ['buoi-toi', 'Đường sách cà phê'],
+    ['mua-gi-ve', 'Cà phê Buôn Ma Thuột'],
+    ['mua-gi-ve', 'Mật ong hoa cà phê'],
+    ['mua-gi-ve', 'Măng khô'],
+    ['mua-gi-ve', 'Thổ cẩm dệt tay'],
+    ['mua-gi-ve', 'Rượu cần'],
+    ['mua-gi-ve', 'Bò một nắng muối kiến vàng'],
+    ['di-lai', 'Gọi xe qua ứng dụng'],
+  ])('says so once in %s: %s', (section, label) => {
+    const item = GUIDE.find((s) => s.id === section)!
+      .blocks.flatMap((b) => ('items' in b ? b.items : []))
+      .find((i) => i.label === label)!;
+    expect(item.detail?.match(/một nguồn/gi)).toHaveLength(1);
+  });
+});
