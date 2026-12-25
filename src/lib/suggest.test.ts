@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
 import { PLACES } from '../data/places';
-import { dayWarnings, type DayWarning, type PlanContext } from './daySummary';
+import { dayWarnings, sunsetOf, type DayWarning, type PlanContext } from './daySummary';
 import { DEFAULT_PLANS } from './defaultPlans';
 import { driveMinutes } from './driveTime';
-import { activeSlotKeys, placeAt, removeFromPlan, slotLoad, type DayNumber, type Plan } from './itinerary';
+import { openDuring } from './openHours';
+import { activeSlotKeys, addCustom, placeAt, removeFromPlan, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { driveOf, mk, planOf, randomPlan, seeded } from './planFixtures';
 import { ideasForSlot, insertIdea, mealsNear, scoreIdea, type ScoreInput } from './suggest';
 
@@ -34,29 +35,30 @@ describe('scoreIdea', () => {
   const eat = mk('e', { category: 'an-uong' });
 
   it('adds each rule on its own', () => {
-    expect(score({})).toBe(15);
-    expect(score({ liked: true })).toBe(115);
-    expect(score({ place: mk('p', { bestSlot: 'chieu' }) })).toBe(30);
-    expect(score({ place: mk('p', { bestSlot: 'sang' }) })).toBe(0);
-    expect(score({ place: mk('p', { tier: 'goi-y' }) })).toBe(35);
-    expect(score({ addedDriveMin: 25 })).toBe(-10);
-    expect(score({ neighbours: ['thien-nhien'] })).toBe(0);
-    expect(score({ knownOpen: true })).toBe(20);
-    expect(score({ place: mk('p', { singleSource: true }) })).toBe(7);
-    expect(score({ place: mk('p', { meals: ['chieu'] }) })).toBe(35);
-    expect(score({ place: mk('p', { goodFor: ['hoang-hon'] }), startMin: 1000, leaveMin: 1060 })).toBe(40);
-    expect(score({ place: mk('p', { goodFor: ['hoang-hon'] }) })).toBe(15);
+    expect(score({})).toBe(-5);
+    expect(score({ liked: true })).toBe(95);
+    expect(score({ place: mk('p', { bestSlot: 'chieu' }) })).toBe(10);
+    expect(score({ place: mk('p', { bestSlot: 'sang' }) })).toBe(-20);
+    expect(score({ place: mk('p', { tier: 'goi-y' }) })).toBe(15);
+    expect(score({ addedDriveMin: 25 })).toBe(-30);
+    expect(score({ neighbours: ['thien-nhien'] })).toBe(-20);
+    expect(score({ knownOpen: true })).toBe(15);
+    expect(score({}) - score({ place: mk('p', { singleSource: true }) })).toBe(8); // giờ không rõ (20) nặng hơn hẳn một nguồn
+    expect(score({ place: mk('p', { singleSource: true }) })).toBe(-13);
+    expect(score({ place: mk('p', { meals: ['chieu'] }) })).toBe(15);
+    expect(score({ place: mk('p', { goodFor: ['hoang-hon'] }), startMin: 1000, leaveMin: 1060 })).toBe(20);
+    expect(score({ place: mk('p', { goodFor: ['hoang-hon'] }) })).toBe(-5);
   });
 
   it('puts restaurants on top of a meal slot without one, and pushes a second one down', () => {
-    expect(score({ place: eat, slot: 'trua' })).toBe(1015);
-    expect(score({ place: eat, slot: 'toi' })).toBe(1015);
-    expect(score({ place: eat, slot: 'chieu' })).toBe(15);
-    expect(score({ place: eat, slot: 'toi', hasRestaurant: true })).toBe(-285);
+    expect(score({ place: eat, slot: 'trua' })).toBe(995);
+    expect(score({ place: eat, slot: 'toi' })).toBe(995);
+    expect(score({ place: eat, slot: 'chieu' })).toBe(-5);
+    expect(score({ place: eat, slot: 'toi', hasRestaurant: true })).toBe(-305);
     const breakfast = mk('e', { category: 'an-uong', meals: ['sang'] });
-    expect(score({ place: breakfast, slot: 'sang', slotStartMin: 450 })).toBe(1035);
-    expect(score({ place: breakfast, slot: 'sang', slotStartMin: 540 })).toBe(15);
-    expect(score({ place: breakfast, slot: 'chieu' })).toBe(-45);
+    expect(score({ place: breakfast, slot: 'sang', slotStartMin: 450 })).toBe(1015);
+    expect(score({ place: breakfast, slot: 'sang', slotStartMin: 540 })).toBe(-5);
+    expect(score({ place: breakfast, slot: 'chieu' })).toBe(-65);
   });
 });
 
@@ -258,5 +260,73 @@ describe('on the real data', () => {
       console.log(`ideasForSlot x12: ${ms.toFixed(0)} ms`);
       expect(ms).toBeLessThan(300);
     }
+  });
+});
+
+describe('after dark', () => {
+  const lake = mk('lake');
+  const village = mk('village', { category: 'buon-lang' });
+  const night = mk('night', { bestSlot: 'toi' });
+  const lit = mk('lit', { open: [{ from: '07:00', to: '23:00' }] });
+  const bar = mk('bar', { category: 'ca-phe' });
+
+  it('keeps nature and villages out of the dark unless they belong to the evening or are known open', () => {
+    const c = ctx([lake, village, night, lit, bar]);
+    expect(ids(ideasForSlot(planOf({}), '1-toi', c, { limit: 20 })).sort()).toEqual(['bar', 'lit', 'night']);
+    expect(ids(ideasForSlot(planOf({}), '1-chieu', c, { limit: 20 }))).toContain('lake');
+    const plan = planOf({ '1-toi': ['night'] });
+    expect(ids(ideasForSlot(plan, '1-toi', ctx([night, lake]), { sameAs: 'night' }))).toEqual([]);
+  });
+
+  it('never sends you to an unlit place after sunset on the real data', () => {
+    const c: PlanContext = { places: PLACES, drive: driveMinutes };
+    let checked = 0;
+    for (const startDate of [undefined, '2027-01-16']) {
+      const base = DEFAULT_PLANS[2];
+      const plan = { ...base, ...(startDate && { startDate }), slots: { ...base.slots, '1-toi': [], '2-toi': [] } };
+      for (const slot of ['1-toi', '2-toi'] as const) {
+        for (const idea of ideasForSlot(plan, slot, c, { limit: 50 })) {
+          const p = PLACES.find((x) => x.id === idea.placeId)!;
+          checked++;
+          if (p.category !== 'thien-nhien' && p.category !== 'buon-lang') continue;
+          const day = Number(slot[0]) as DayNumber;
+          const weekday = startDate ? new Date(2027, 0, 15 + day).getDay() : null;
+          const lit = p.bestSlot === 'toi' || openDuring(p, weekday, idea.startMin, idea.leaveMin) === true;
+          expect(lit || idea.leaveMin <= sunsetOf(plan, day, p.lngLat) + 15, p.id).toBe(true);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+});
+
+describe('meals and driving limits', () => {
+  const eat = (id: string, patch: Partial<Place> = {}) => mk(id, { category: 'an-uong', ...patch });
+
+  it('counts a lunch cafe as the meal of the slot', () => {
+    const places = [mk('cafe', { category: 'ca-phe', meals: ['toi'] }), eat('com'), mk('bar', { category: 'ca-phe' })];
+    expect(ids(ideasForSlot(planOf({ '1-toi': ['cafe'] }), '1-toi', ctx(places)))[0]).toBe('bar');
+  });
+
+  it('suggests a restaurant only within 45 extra minutes, unless liked', () => {
+    const places = [eat('far'), eat('edge')];
+    const table = { 'bmt far': 23, 'bmt edge': 22 };
+    expect(ids(ideasForSlot(planOf({}), '1-toi', ctx(places, table)))).toEqual(['edge']);
+    expect(ids(ideasForSlot(planOf({}), '1-toi', ctx(places, table, ['far'])))).toContain('far');
+  });
+
+  it('adds no driving to a day already at 240 minutes', () => {
+    const places = [mk('a'), mk('on'), mk('off')];
+    const table = { 'bmt a': 120, 'a on': 0, 'bmt on': 120, 'a off': 5, 'bmt off': 120 };
+    expect(ids(ideasForSlot(planOf({ '1-sang': ['a'] }), '1-chieu', ctx(places, table)))).toEqual(['on']);
+  });
+
+  it('counts the custom items standing after the last stop', () => {
+    const places = [mk('falls'), eat('near', { open: [{ from: '10:00', to: '13:00' }] })];
+    const plan = planOf({ '1-sang': ['falls'] });
+    const table = { 'falls near': 5 };
+    expect(ids(mealsNear(plan, '1-trua', ctx(places, table)))).toEqual(['near']);
+    // nghỉ 4 tiếng sau thác: tới quán 12:45 là không kịp ngồi trọn
+    expect(mealsNear(addCustom(plan, '1-sang', { title: 'Nghỉ', durationMin: 240 }), '1-trua', ctx(places, table))).toEqual([]);
   });
 });

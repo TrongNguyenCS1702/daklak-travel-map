@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCustom, movePlace } from './itinerary';
+import { addCustom, addToSlot, movePlace } from './itinerary';
 import { daySummary, dayWarnings, type PlanContext } from './daySummary';
 import { driveOf, mk, planOf } from './planFixtures';
 
@@ -69,7 +69,7 @@ describe('dong-cua', () => {
     const early = mk('e', { durationMin: 120, open: daily('07:00', '09:00') });
     // tới 7:40, rời 9:40
     expect(dayWarnings(planOf({ '1-sang': ['e'] }), 1, ctx([early]))).toEqual([
-      { kind: 'dong-cua', placeId: 'e', slot: '1-sang', closedAllDay: false },
+      { kind: 'dong-cua', placeId: 'e', slot: '1-sang', closesAt: 540, closedAllDay: false },
     ]);
   });
 
@@ -137,5 +137,55 @@ describe('lai-nhieu and mat-hoang-hon', () => {
     expect(dayWarnings(planOf({ '1-chieu': ['v'] }), 1, ctx([sunset]))).toEqual([]);
     const morningSpot = mk('v', { goodFor: ['hoang-hon'], bestSlot: 'sang' });
     expect(dayWarnings(planOf({ '1-toi': ['v'] }), 1, ctx([morningSpot]))).toEqual([]);
+  });
+});
+
+describe('dong-cua times', () => {
+  const shop = mk('s', { open: [{ from: '09:00', to: '17:00' }] });
+  const museum = mk('s', { open: [{ days: [2, 3, 4, 5], from: '09:00', to: '17:00' }, { days: [6, 0], from: '09:00', to: '16:00' }] });
+  const first = (plan: ReturnType<typeof planOf>, place = shop) => dayWarnings(plan, 1, ctx([place]))[0];
+  const times = (w: object) =>
+    Object.fromEntries(Object.entries(w).filter(([k]) => ['opensAt', 'closesAt', 'closedSince', 'closedAllDay'].includes(k)));
+
+  for (const startDate of [undefined, '2027-01-19']) {
+    const dated = startDate ? { startDate } : {};
+    it(`tells not yet open, closing during the visit and already closed apart (${startDate ?? 'no date'})`, () => {
+      // tới 7:40
+      expect(times(first(planOf({ '1-sang': ['s'] }, 2, dated)))).toEqual({ opensAt: 540, closedAllDay: false });
+      // chiều 16:30 -> 17:30
+      const custom = (min: number) =>
+        addCustom(planOf({}, 2, dated), '1-chieu', { title: 'Nghỉ', durationMin: min });
+      const at = (min: number) => addToSlot(custom(min), 's', '1-chieu');
+      expect(times(first(at(170)))).toEqual({ closesAt: 1020, closedAllDay: false });
+      expect(times(first(at(240)))).toEqual({ closedSince: 1020, closedAllDay: false });
+    });
+  }
+
+  it('without a date gives the hour only when the open days agree', () => {
+    expect(times(first(planOf({ '1-sang': ['s'] }), museum))).toEqual({ opensAt: 540, closedAllDay: false });
+    let plan = addCustom(planOf({}), '1-chieu', { title: 'Nghỉ', durationMin: 240 });
+    plan = addToSlot(plan, 's', '1-chieu'); // tới 17:40, đóng 17:00 hoặc 16:00 tuỳ ngày
+    expect(times(first(plan, museum))).toEqual({ closedAllDay: false });
+  });
+});
+
+describe('fix for a meal', () => {
+  it('moves a restaurant only to a slot whose meal it serves', () => {
+    const pho = mk('pho', { category: 'an-uong', meals: ['sang', 'toi'], open: [{ from: '13:00', to: '22:00' }] });
+    expect(dayWarnings(planOf({ '1-sang': ['pho'] }), 1, ctx([pho]))[0]).toMatchObject({ fix: '1-toi' });
+  });
+  it('does not let a breakfast place stand for the only lunch', () => {
+    const places = [
+      mk('pho', { category: 'an-uong', meals: ['sang'], durationMin: 40 }),
+      mk('y', { durationMin: 100 }),
+    ];
+    expect(dayWarnings(planOf({ '1-trua': ['pho', 'y'] }), 1, ctx(places, {}, ['y']))[0]).toMatchObject({ dropId: 'pho' });
+  });
+});
+
+describe('a price with only an upper end', () => {
+  it('is missing', () => {
+    const places = [mk('a', { priceTo: 50_000 }), mk('b', { priceFrom: 10_000 })];
+    expect(daySummary(planOf({ '1-sang': ['a', 'b'] }), 1, ctx(places)).cost).toEqual({ from: 10_000, to: 10_000, missing: ['a'] });
   });
 });

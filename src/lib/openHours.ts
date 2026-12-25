@@ -69,3 +69,13 @@ export function openDuring(place: Pick<Place, 'open'>, weekday: number | null, f
   });
   return all.every((x) => x === all[0]) ? all[0] : null;
 }
+
+/** Giờ đóng cửa gần nhất đã qua trong ngày (hoặc đêm hôm trước lấn sang); không có thì undefined. */
+export function closedSince(place: Pick<Place, 'open'>, weekday: number, min: number): number | undefined {
+  const passed = Math.floor(min / DAY);
+  const day = weekday + passed;
+  const now = min - passed * DAY;
+  const ends = [...spans(place.open ?? [], day + 6).map(([, to]) => to - DAY), ...spans(place.open ?? [], day).map(([, to]) => to)]
+    .filter((to) => to > 0 && to <= now);
+  return ends.length ? Math.max(...ends) + passed * DAY : undefined;
+}

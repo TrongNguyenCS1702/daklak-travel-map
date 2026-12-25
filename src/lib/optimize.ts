@@ -6,11 +6,16 @@
  *  1. Mỗi buổi (tối đa 7 mục, 5040 hoán vị) chỉ giữ vài thứ tự ngắn nhất cho mỗi cặp (đầu, cuối).
  *  2. Ghép các buổi bằng quy hoạch động, mỗi điểm cuối giữ tối đa KEEP phương án dở dang.
  * Sau đó thử các phương án trọn ngày từ ngắn nhất, lấy cái đầu tiên không sinh cảnh báo mới
- * (đóng cửa, quá giờ, trễ tour, lỡ hoàng hôn). Thứ tự đang có luôn nằm trong danh sách ứng viên.
+ * (đóng cửa, quá giờ, trễ tour, lỡ hoàng hôn, còn ở ngoài khi trời tối) và không kéo điểm ngắm hoàng hôn
+ * lên sớm hơn. Thứ tự đang có luôn nằm trong danh sách ứng viên.
+ *
+ * Đây là tìm kiếm gần đúng: mỗi bước chỉ giữ số ít phương án ngắn nhất, nên có thể bỏ sót một thứ tự
+ * hợp lệ và trả về null hoặc phương án chưa ngắn nhất. Phương án trả về thì luôn được kiểm trọn ngày.
  */
 import { BMT_ORIGIN } from '../data/types';
-import { addsProblem, dayHealth, dayKeys, type PlanContext } from './daySummary';
-import { isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
+import { addsProblem, dayHealth, dayKeys, weekdayOf, type Health, type PlanContext } from './daySummary';
+import { DEFAULT_DAY_START, isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
+import { openDuring } from './openHours';
 
 export interface Reorder { plan: Plan; savedMin: number }
 
@@ -21,7 +26,7 @@ const KEEP = 24;
 
 interface Order { list: string[]; first: string; last: string; inner: number }
 /** Một phương án dở dang: trỏ ngược về các buổi trước để khỏi chép mảng. */
-interface Partial { prev: Partial | null; list: string[]; last: string; drive: number }
+interface Draft { prev: Draft | null; list: string[]; last: string; drive: number }
 
 /** Gọi `visit` với từng hoán vị; mảng truyền vào được dùng lại. */
 function permute<T>(items: T[], visit: (order: T[]) => void, at = 0): void {
@@ -33,8 +38,42 @@ function permute<T>(items: T[], visit: (order: T[]) => void, at = 0): void {
   }
 }
 
+/**
+ * Buổi sáng mở đầu ngày nên giờ tới từng điểm biết được ngay: bỏ sớm thứ tự làm trễ tour hay tới lúc đóng
+ * cửa, kẻo vài phương án ngắn mà sai chiếm hết chỗ giữ lại.
+ */
+function morningCheck(plan: Plan, day: DayNumber, list: string[], ctx: PlanContext, before: Health) {
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const weekday = weekdayOf(plan, day);
+  const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
+  return (stops: string[]): boolean => {
+    let clock = start;
+    let from: string = BMT_ORIGIN.id;
+    let next = 0;
+    for (const item of list) {
+      if (isCustom(plan, item)) {
+        clock += plan.custom[item].durationMin;
+        continue;
+      }
+      const id = stops[next++];
+      const place = byId.get(id);
+      clock += ctx.drive(from, id);
+      from = id;
+      if (!place) continue;
+      if (place.startsAt) {
+        const [h, m] = place.startsAt.split(':').map(Number);
+        if (clock - (h * 60 + m) > (before.late.get(id) ?? 0)) return false;
+        clock = Math.max(clock, h * 60 + m);
+      }
+      if (!before.closed.has(id) && openDuring(place, weekday, clock, clock + place.durationMin) === false) return false;
+      clock += place.durationMin;
+    }
+    return true;
+  };
+}
+
 /** Các thứ tự đáng thử của một buổi; mục riêng đứng yên chỗ cũ. */
-function orders(plan: Plan, list: string[], drive: PlanContext['drive']): Order[] {
+function orders(plan: Plan, list: string[], drive: PlanContext['drive'], allowed?: (stops: string[]) => boolean): Order[] {
   const stops = list.filter((id) => !isCustom(plan, id));
   const n = stops.length;
   const minutes = stops.map((a) => stops.map((b) => drive(a, b)));
@@ -62,6 +101,7 @@ function orders(plan: Plan, list: string[], drive: PlanContext['drive']): Order[
     let kept = byEnds.get(ends);
     if (!kept) byEnds.set(ends, (kept = []));
     if (kept.length === PER_ENDS && inner >= kept[PER_ENDS - 1].inner) return;
+    if (allowed && !allowed(moved.map((i) => stops[i]))) return;
     kept.push({ moved: [...moved], inner });
     kept.sort((a, b) => a.inner - b.inner);
     if (kept.length > PER_ENDS) kept.pop();
@@ -69,16 +109,32 @@ function orders(plan: Plan, list: string[], drive: PlanContext['drive']): Order[
   return [current, ...[...byEnds.values()].flat().map((k) => build(k.moved, k.inner))];
 }
 
+/** Điểm ngắm hoàng hôn không được chen lên trước (trừ khi đang lỡ mặt trời lặn). */
+function pullsSunsetEarlier(plan: Plan, next: Plan, keys: SlotKey[], ctx: PlanContext, before: Health): boolean {
+  const byId = new Map(ctx.places.map((p) => [p.id, p]));
+  const minutes = (id: string) => byId.get(id)?.durationMin ?? (isCustom(plan, id) ? plan.custom[id].durationMin : 0);
+  const ahead = (list: string[], id: string) => list.slice(0, list.indexOf(id)).reduce((s, x) => s + minutes(x), 0);
+  return keys.some((k) =>
+    plan.slots[k]!.some((id) => {
+      const place = byId.get(id);
+      const sunset = place?.goodFor?.includes('hoang-hon') && (place.bestSlot === 'chieu' || place.bestSlot === 'toi');
+      return sunset && !before.missedSunset.has(id) && ahead(next.slots[k]!, id) < ahead(plan.slots[k]!, id);
+    }),
+  );
+}
+
 export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorder | null {
   const keys: SlotKey[] = dayKeys(plan, day).filter((k) => plan.slots[k]?.some((id) => !isCustom(plan, id)));
   if (!keys.length) return null;
 
-  let partials: Partial[] = [{ prev: null, list: [], last: BMT_ORIGIN.id, drive: 0 }];
+  const before = dayHealth(plan, day, ctx);
+  let drafts: Draft[] = [{ prev: null, list: [], last: BMT_ORIGIN.id, drive: 0 }];
   for (const key of keys) {
-    const options = orders(plan, plan.slots[key]!, ctx.drive);
+    const allowed = key.endsWith('-sang') ? morningCheck(plan, day, plan.slots[key]!, ctx, before) : undefined;
+    const options = orders(plan, plan.slots[key]!, ctx.drive, allowed);
     const firsts = [...new Set(options.map((o) => o.first))];
-    const byLast = new Map<string, Partial[]>();
-    for (const p of partials) {
+    const byLast = new Map<string, Draft[]>();
+    for (const p of drafts) {
       const legs = new Map(firsts.map((f) => [f, ctx.drive(p.last, f)]));
       for (const o of options) {
         const drive = p.drive + legs.get(o.first)! + o.inner;
@@ -92,11 +148,10 @@ export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorde
         if (bucket.length > KEEP) bucket.pop();
       }
     }
-    partials = [...byLast.values()].flat();
+    drafts = [...byLast.values()].flat();
   }
 
-  const before = dayHealth(plan, day, ctx);
-  const ranked = partials
+  const ranked = drafts
     .map((p) => ({ p, drive: p.drive + ctx.drive(p.last, BMT_ORIGIN.id) }))
     .sort((a, b) => a.drive - b.drive);
   for (const { p, drive } of ranked) {
@@ -106,7 +161,7 @@ export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorde
     const next: Plan = { ...plan, slots };
     const after = dayHealth(next, day, ctx);
     const savedMin = before.drive - after.drive;
-    if (savedMin >= MIN_SAVED && !addsProblem(before, after)) return { plan: next, savedMin };
+    if (savedMin >= MIN_SAVED && !addsProblem(before, after) && !pullsSunsetEarlier(plan, next, keys, ctx, before)) return { plan: next, savedMin };
   }
   return null;
 }

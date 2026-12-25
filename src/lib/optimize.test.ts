@@ -115,3 +115,84 @@ describe('reorder over many plans', () => {
     for (const plan of Object.values(DEFAULT_PLANS)) check(plan, { places: PLACES, drive: driveMinutes });
   });
 });
+
+describe('reorder keeps the evening sensible', () => {
+  // Vòng ngắn nhất a, b, c hoặc c, b, a; lịch đang là b, a, c.
+  const table = { 'bmt a': 10, 'a b': 10, 'b c': 10, 'bmt c': 10 };
+  const run = (patch: Record<string, Partial<Place>>, slot: '1-sang' | '1-chieu', list: string[]) =>
+    reorderDay(planOf({ [slot]: list }), 1, {
+      places: ['a', 'b', 'c'].map((id) => mk(id, patch[id])),
+      drive: driveOf(table, 40),
+    });
+
+  it('never pulls a sunset spot earlier', () => {
+    // Một chiều: chỉ vòng bmt, a, b, c là ngắn, và nó đưa a (đang đứng cuối) lên đầu.
+    const forward = ['bmt a', 'a b', 'b c', 'c bmt'];
+    const drive = (x: string, y: string) => (forward.includes(`${x} ${y}`) ? 10 : 40);
+    const places = [mk('a', { goodFor: ['hoang-hon'], bestSlot: 'chieu' }), mk('b'), mk('c')];
+    const r = reorderDay(planOf({ '1-chieu': ['b', 'c', 'a'] }), 1, { places, drive });
+    expect(r === null || r.plan.slots['1-chieu']![0] !== 'a').toBe(true);
+  });
+
+  it('never leaves nature for after dark', () => {
+    // Vòng ngắn duy nhất đưa thác c xuống cuối chiều: 13:30 + 240 phút cà phê là đã quá 17:56.
+    const forward = ['bmt a', 'a b', 'b c', 'c bmt'];
+    const drive = (x: string, y: string) => (forward.includes(`${x} ${y}`) ? 10 : 40);
+    const places = [mk('a', { durationMin: 200, category: 'ca-phe' }), mk('b', { category: 'ca-phe' }), mk('c', { durationMin: 20 })];
+    const r = reorderDay(planOf({ '1-chieu': ['c', 'a', 'b'] }), 1, { places, drive });
+    expect(r === null || r.plan.slots['1-chieu']![2] !== 'c').toBe(true);
+  });
+
+  it('finds the best order that keeps a morning tour on time, over many tables', () => {
+    const ids = 'abcdefg'.split('');
+    const places = ids.map((id) => mk(id, { durationMin: id === 'a' ? 60 : 15, ...(id === 'g' && { startsAt: '09:30' }) }));
+    const perms = (l: string[]): string[][] =>
+      l.length < 2 ? [l] : l.flatMap((h, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((x) => [h, ...x]));
+    const all = perms(ids);
+    const plan = planOf({ '1-sang': ['a', 'g', 'b', 'c', 'd', 'e', 'f'] });
+    for (let seed = 1; seed <= 25; seed++) {
+      const rand = seeded(seed);
+      const t: Record<string, number> = {};
+      for (const x of ['bmt', ...ids]) for (const y of ids) if (x < y || x === 'bmt') t[`${x} ${y}`] = 10 + Math.floor(rand() * 20);
+      const drive = driveOf(t);
+      const length = (l: string[]) => ['bmt', ...l].reduce((s, id, i) => s + drive(id, l[i] ?? 'bmt'), 0);
+      /** Phút phải chờ tour; null là tới trễ. */
+      const wait = (l: string[]) => {
+        let clock = 450;
+        let from = 'bmt';
+        for (const id of l) {
+          clock += drive(from, id);
+          from = id;
+          if (id === 'g') return clock <= 570 ? 570 - clock : null;
+          clock += id === 'a' ? 60 : 15;
+        }
+        return null;
+      };
+      // Buổi sáng 240 phút: chờ tour cũng chiếm giờ, không được quá giờ hơn lịch đang có.
+      const used = (l: string[]) => length(l) + wait(l)! + 150;
+      const current = plan.slots['1-sang']!;
+      expect(wait(current)).not.toBeNull();
+      const room = Math.max(240, used(current));
+      const best = Math.min(...all.filter((l) => wait(l) !== null && used(l) <= room).map(length));
+      const now = length(current);
+      const got = reorderDay(plan, 1, { places, drive });
+      expect(now - (got?.savedMin ?? 0), `seed ${seed}`).toBe(now - best >= 10 ? best : now);
+    }
+  });
+});
+
+describe('reorder with a tour that only fits early', () => {
+  it('is not crowded out by shorter orders that reach the tour late', () => {
+    // Đường ngắn là a..f, chen g vào giữa c, d, e đều rẻ; nhưng tour 8:40 chỉ kịp nếu g đứng đầu hoặc thứ hai.
+    const table: Record<string, number> = {};
+    const chain = ['bmt', 'a', 'b', 'c', 'd', 'e', 'f', 'bmt'];
+    chain.slice(1).forEach((id, i) => (table[`${chain[i]} ${id}`] = 5));
+    for (const id of ['c', 'd', 'e']) table[`${id} g`] = 5;
+    table['a g'] = table['b g'] = 20;
+    const places = 'abcdefg'.split('').map((id) => mk(id, { durationMin: 30, ...(id === 'g' && { startsAt: '08:40' }) }));
+    const plan = planOf({ '1-sang': ['a', 'g', 'c', 'b', 'e', 'd', 'f'] });
+    const r = reorderDay(plan, 1, { places, drive: driveOf(table, 40) })!;
+    expect(r.plan.slots['1-sang']).toEqual(['a', 'g', 'b', 'c', 'd', 'e', 'f']);
+    expect(r.savedMin).toBe(125 - 70);
+  });
+});

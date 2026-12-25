@@ -1,5 +1,5 @@
 /** Tóm tắt và cảnh báo của một ngày. Phần đo ngày (`dayHealth`) dùng chung cho gợi ý và sắp lại. */
-import { BMT_ORIGIN, type Place } from '../data/types';
+import { BMT_ORIGIN, type Place, type Slot } from '../data/types';
 import {
   activeSlotKeys,
   addToSlot,
@@ -11,7 +11,8 @@ import {
   type SlotLoad,
 } from './itinerary';
 import { sunTimes } from './sun';
-import { openAt, openDuring } from './openHours';
+import { servesMeal } from './meals';
+import { closedSince, openAt, openDuring } from './openHours';
 import { slotTimeline, type TimelineEntry } from './timeline';
 import { dayDate } from './tripDate';
 
@@ -24,9 +25,15 @@ export interface DaySummary {
   /** Giờ về tới Buôn Ma Thuột. */
   endMin: number | null;
 }
+interface ClosedTimes { opensAt?: number; closedSince?: number; closesAt?: number }
+
 export type DayWarning =
-  /** Không mở trọn lúc ở đó. Không `closedAllDay`, không `opensAt`: đóng cửa trước khi rời đi. */
-  | { kind: 'dong-cua'; placeId: string; slot: SlotKey; opensAt?: number; closedAllDay: boolean; fix?: SlotKey }
+  /**
+   * Không mở trọn lúc ở đó. Nhiều nhất một trong ba giờ: `opensAt` (tới lúc chưa mở), `closedSince` (đã đóng
+   * trước khi tới), `closesAt` (đang mở lúc tới nhưng đóng trước khi rời). Không có giờ nào và không
+   * `closedAllDay`: chưa chọn ngày đi mà mỗi ngày một giờ.
+   */
+  | ({ kind: 'dong-cua'; placeId: string; slot: SlotKey; closedAllDay: boolean; fix?: SlotKey } & ClosedTimes)
   | { kind: 'qua-gio'; slot: SlotKey; overMin: number; minor: boolean; dropId?: string }
   | { kind: 'lai-nhieu'; driveMin: number }
   | { kind: 'mat-hoang-hon'; placeId: string; slot: SlotKey; sunsetMin: number; startMin: number };
@@ -55,6 +62,9 @@ export function walkDay(plan: Plan, day: DayNumber, ctx: PlanContext): SlotWalk[
   }));
 }
 
+/** Sau lặn chừng này phút thì thiên nhiên, buôn làng coi như tối. */
+const DUSK_MIN = 15;
+
 export interface Health {
   drive: number;
   walk: SlotWalk[];
@@ -64,19 +74,25 @@ export interface Health {
   /** Phút trễ tour giờ cố định. */
   late: Map<string, number>;
   missedSunset: Map<string, { slot: SlotKey; sunsetMin: number; startMin: number }>;
+  /** Còn ở chỗ không đèn khi trời đã tối. Không thành cảnh báo, nhưng không ai được đề nghị tạo ra nó. */
+  dark: Set<string>;
 }
 
 export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health {
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const weekday = weekdayOf(plan, day);
-  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map() };
+  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map(), dark: new Set() };
   for (const { key, load, line } of h.walk) {
     for (const leg of load.legs) h.drive += leg.minutes;
     if (load.overloaded) h.over.set(key, load.usedMin - load.capacityMin);
     for (const t of line) {
       const place = byId.get(t.id);
       if (!place) continue;
-      if (openDuring(place, weekday, t.startMin, t.leaveMin) === false) h.closed.add(t.id);
+      const open = openDuring(place, weekday, t.startMin, t.leaveMin);
+      if (open === false) h.closed.add(t.id);
+      if ((place.category === 'thien-nhien' || place.category === 'buon-lang') && place.bestSlot !== 'toi' && open !== true) {
+        if (t.leaveMin > sunsetOf(plan, day, place.lngLat) + DUSK_MIN) h.dark.add(t.id);
+      }
       if (t.fixedMin !== undefined && t.arriveMin > t.fixedMin) h.late.set(t.id, t.arriveMin - t.fixedMin);
       // Chỉ những điểm hẹn ngắm hoàng hôn: hợp hoàng hôn và nên đi chiều hoặc tối.
       if (place.goodFor?.includes('hoang-hon') && (place.bestSlot === 'chieu' || place.bestSlot === 'toi')) {
@@ -95,7 +111,9 @@ export function addsProblem(before: Health, after: Health): boolean {
     [...after.over].some(([k, min]) => min > (before.over.get(k) ?? 0)) ||
     [...after.late].some(([id, min]) => min > (before.late.get(id) ?? 0)) ||
     [...after.missedSunset.keys()].some((id) => !before.missedSunset.has(id)) ||
-    (after.drive >= LONG_DRIVE_MIN && before.drive < LONG_DRIVE_MIN)
+    [...after.dark].some((id) => !before.dark.has(id)) ||
+    // Ngày đã lái quá nhiều thì không thêm phút nào.
+    (after.drive >= LONG_DRIVE_MIN && after.drive > before.drive)
   );
 }
 
@@ -117,7 +135,9 @@ export function daySummary(plan: Plan, day: DayNumber, ctx: PlanContext): DaySum
       const place = byId.get(t.id);
       if (!place || place.category === 'luu-tru') continue;
       playMin += t.leaveMin - t.startMin;
-      const from = place.priceFrom ?? place.priceTo ?? (place.goodFor?.includes('mien-phi') ? 0 : undefined);
+      // Chỉ có giá trần thì không biết rẻ nhất bao nhiêu: coi như chưa có giá.
+      const free = place.priceTo === undefined && place.goodFor?.includes('mien-phi');
+      const from = place.priceFrom ?? (free ? 0 : undefined);
       if (from === undefined) {
         cost.missing.push(place.id);
         continue;
@@ -137,8 +157,9 @@ function fixSlot(plan: Plan, slot: SlotKey, place: Place, ctx: PlanContext): Slo
   const ordered = [...others.filter((k) => dayOf(k) === day), ...others.filter((k) => dayOf(k) !== day)];
   return ordered.find((key) => {
     if (place.startsAt && !key.endsWith('-sang')) return false;
-    // Buổi trưa để ăn, như luật gợi ý: không dời bảo tàng hay thác vào giờ cơm.
-    if (key.endsWith('-trua') && place.category !== 'an-uong' && !place.meals?.includes('trua')) return false;
+    // Buổi trưa để ăn, như luật gợi ý: không dời bảo tàng hay thác vào giờ cơm. Quán chỉ dời tới bữa nó bán.
+    const meal = key.split('-')[1] as Slot;
+    if ((meal === 'trua' || place.category === 'an-uong') && !servesMeal(place, meal)) return false;
     const next = addToSlot(plan, place.id, key);
     const target = dayOf(key);
     const after = dayHealth(next, target, ctx);
@@ -154,7 +175,7 @@ function fixSlot(plan: Plan, slot: SlotKey, place: Place, ctx: PlanContext): Slo
 function dropCandidate(plan: Plan, slot: SlotKey, health: Health, ctx: PlanContext): string | undefined {
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const here = (plan.slots[slot] ?? []).flatMap((id) => byId.get(id) ?? []);
-  const meals = here.filter((p) => p.category === 'an-uong');
+  const meals = here.filter((p) => servesMeal(p, slot.split('-')[1] as Slot));
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   return here
     .filter((p) => !ctx.liked?.has(p.id) && !(meals.length === 1 && meals[0].id === p.id))
@@ -163,6 +184,24 @@ function dropCandidate(plan: Plan, slot: SlotKey, health: Health, ctx: PlanConte
       const after = dayHealth(removeFromPlan(plan, p.id), dayOf(slot), ctx);
       return !after.over.has(slot) && !addsProblem(health, after);
     })?.id;
+}
+
+/** Vì sao không mở trọn: chưa mở, đã đóng, hay đóng giữa chừng. */
+function closedTimes(place: Place, weekday: number | null, start: number): { closedAllDay: boolean } & ClosedTimes {
+  const on = (day: number) => {
+    const at = openAt(place, day, start);
+    if (at.state === 'mo') return { closedAllDay: false, closesAt: at.until };
+    if (at.state !== 'dong' || at.closedAllDay) return { closedAllDay: true };
+    if (at.opensAt !== undefined) return { closedAllDay: false, opensAt: at.opensAt };
+    const since = closedSince(place, day, start);
+    return { closedAllDay: false, ...(since !== undefined && { closedSince: since }) };
+  };
+  if (weekday !== null) return on(weekday);
+  // Chưa chọn ngày: chỉ nói giờ khi những ngày có mở đều cho cùng một câu trả lời.
+  const open = [0, 1, 2, 3, 4, 5, 6].map(on).filter((x) => !x.closedAllDay);
+  if (!open.length) return { closedAllDay: true };
+  const same = open.every((x) => JSON.stringify(x) === JSON.stringify(open[0]));
+  return same ? open[0] : { closedAllDay: false };
 }
 
 /** Xếp theo buổi, rồi cảnh báo lái nhiều của cả ngày. */
@@ -175,14 +214,12 @@ export function dayWarnings(plan: Plan, day: DayNumber, ctx: PlanContext): DayWa
     for (const t of line) {
       if (!health.closed.has(t.id)) continue;
       const place = byId.get(t.id)!;
-      const at = openAt(place, weekday, t.startMin);
       const fix = fixSlot(plan, key, place, ctx);
       warnings.push({
         kind: 'dong-cua',
         placeId: t.id,
         slot: key,
-        ...(at.state === 'dong' && at.opensAt !== undefined && { opensAt: at.opensAt }),
-        closedAllDay: at.state === 'dong' && at.closedAllDay,
+        ...closedTimes(place, weekday, t.startMin),
         ...(fix && { fix }),
       });
     }
