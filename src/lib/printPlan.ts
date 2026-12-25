@@ -4,7 +4,7 @@ import { durationLabel, fmtMinutes } from './format';
 import { stayText } from './placeText';
 import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
-import { closedVisits } from './prep';
+import { closedVisits } from './closedVisits';
 import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timeline';
 import { dayDate, dayLabel, tripDays } from './tripDate';
 

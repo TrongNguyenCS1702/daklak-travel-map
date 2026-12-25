@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import details from '../data/placeDetails.json';
 import { PLACES } from '../data/places';
 import { openAt, openDuring } from './openHours';
 import { addToSlot, emptyPlan, removeFromPlan, type Plan } from './itinerary';
@@ -68,7 +69,7 @@ describe('closing days', () => {
     for (const id of ['bao-tang-dak-lak', 'nha-day-buon-ma-thuot']) {
       const place = PLACES.find((p) => p.id === id)!;
       expect(place.hours).toMatch(/thứ Hai nghỉ|Thứ Ba-Chủ nhật/);
-      expect(place.sources).toContain(source);
+      expect(details[id as keyof typeof details].sources).toContain(source);
       expect([0, 1, 2, 3, 4, 5, 6].filter((d) => openAt(place, d, 720).state === 'dong' && !place.open!.some((o) => o.days!.includes(d)))).toEqual([1]);
     }
     expect(openDuring(PLACES.find((p) => p.id === 'bao-tang-dak-lak')!, 6, 960, 990)).toBe(false);

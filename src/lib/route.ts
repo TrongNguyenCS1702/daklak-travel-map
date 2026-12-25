@@ -1,5 +1,5 @@
 /** Địa chỉ trong trang (hash) ↔ khu đang xem. */
-import { GUIDE } from '../content/guide';
+import { GUIDE_IDS } from '../content/guideIds';
 import { VISIBLE_PLACES } from '../data/places';
 
 export type Area = 'kham-pha' | 'lich-trinh' | 'cam-nang' | 'chuan-bi';
@@ -43,7 +43,7 @@ export function parseRoute(hash: string): Route {
   }
   if (area === 'cam-nang') {
     if (!sub) return { area };
-    return GUIDE.some((s) => s.id === sub) ? { area, sectionId: sub } : { area };
+    return GUIDE_IDS.includes(sub) ? { area, sectionId: sub } : { area };
   }
   if (area === 'chuan-bi' && !sub) return { area };
   return HOME;

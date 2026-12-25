@@ -1,0 +1,545 @@
+{
+  "yok-don-voi": {
+    "sources": [
+      "https://yokdonnationalpark.vn/",
+      "https://www.openstreetmap.org/node/7837711992",
+      "https://yokdonnationalpark.vn/Tours/Detail/2",
+      "https://vietnam.travel/vi/node/880",
+      "https://www.vietnamplus.vn/den-yok-don-ngam-voi-song-tu-do-giua-dai-ngan-post1145871.vnp",
+      "https://tienphong.vn/tour-du-lich-ngam-voi-doc-nhat-vo-nhi-viet-nam-post1890704.tpo"
+    ]
+  },
+  "cau-treo-buon-don": {
+    "sources": [
+      "https://www.trip.com/travel-guide/attraction/krong-na/buon-don-tourist-center-137675973/",
+      "https://www.openstreetmap.org/node/12392874625",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+      "https://tuoitre.vn/du-khach-tuoi-ngo-duoc-li-xi-ve-tham-quan-cau-treo-buon-don-20260219171053652.htm",
+      "https://vietsensetravel.com/trung-tam-du-lich-buon-don-n.html",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://nhandan.vn/ocop/buon-don-diem-den-than-thien-cua-nguoi-va-voi-post890082.html",
+      "https://www.greensm.com/vn-vi/news/cau-treo-buon-don-dak-lak"
+    ]
+  },
+  "mo-vua-voi": {
+    "sources": [
+      "https://thanhnien.vn/nghia-dia-cua-vua-va-nhung-chien-binh-san-voi-o-buon-don-185260625162619028.htm",
+      "https://vi.wikipedia.org/wiki/B%E1%BA%A3n_%C4%90%C3%B4n",
+      "https://www.openstreetmap.org/node/12392874624",
+      "https://mia.vn/cam-nang-du-lich/mo-vua-voi-buon-ma-thuot-14100",
+      "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://mia.vn/cam-nang-du-lich/buon-don-buon-me-thuot-18855"
+    ]
+  },
+  "ho-lak": {
+    "sources": [
+      "https://baodaklak.vn/tin-noi-bat/202510/su-menh-cua-thuyen-doc-moc-8a51747/",
+      "https://vietmaptravel.vn/ho-lak.html",
+      "https://mydaklak.vn/du-lich-ho-lak/",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://mia.vn/cam-nang-du-lich/ho-lak-voi-ve-dep-mo-mang-khien-bao-nguoi-thuong-nho-giua-chon-dai-ngan-5624",
+      "https://www.greensm.com/vn-vi/news/ho-lak-dak-lak",
+      "https://daklak360.vn/post/khu-du-lich-ho-lak",
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/"
+    ]
+  },
+  "buon-jun": {
+    "sources": [
+      "https://mydaklak.vn/du-lich-ho-lak/",
+      "https://www.greensm.com/vn-vi/news/buon-jun-dak-lak",
+      "https://mia.vn/cam-nang-du-lich/du-lich-buon-jun-dak-lak-14140",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html"
+    ]
+  },
+  "dray-nur": {
+    "sources": [
+      "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://mytour.vn/vi/blog/bai-viet/thac-dray-nur-kham-pha-ve-dep-hoang-so-hung-vi-cua-tu-nhien.html",
+      "https://focusvietnam.org/blog/thac-dray-nur-buon-ma-thuot/",
+      "https://vi.wikipedia.org/wiki/Th%C3%A1c_%C4%90ray_Nur",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091",
+      "https://fptshop.com.vn/tin-tuc/danh-gia/thac-dray-nur-182657"
+    ]
+  },
+  "ako-dhong": {
+    "sources": [
+      "https://baodaklak.vn/van-hoa-xa-hoi/202607/de-xuat-giai-phap-phat-trien-du-lich-cong-dong-buon-ako-dhong-3480f4e/",
+      "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan",
+      "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html"
+    ]
+  },
+  "biet-dien-bao-dai-ho-lak": {
+    "sources": [
+      "https://daklak360.vn/post/khu-du-lich-ho-lak",
+      "https://nhanghitaynguyen.com/ho-lak/",
+      "https://mydaklak.vn/du-lich-ho-lak/",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://www.vietnambooking.com/du-lich/blog-du-lich/ho-lak.html"
+    ]
+  },
+  "bao-tang-dak-lak": {
+    "sources": [
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+      "https://www.ivivu.com/blog/2025/10/bao-tang-dak-lak-dau-an-van-hoa-va-ky-uc-song-dong-giua-dai-ngan-tay-nguyen/",
+      "https://www.openstreetmap.org/way/239932350",
+      "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://mia.vn/cam-nang-du-lich/bao-tang-dak-lak-diem-tham-quan-lich-su-vua-dep-vua-y-nghia-5678",
+      "https://vnexpress.net/noi-luu-giu-dau-an-thu-phu-ca-phe-4243288.html",
+      "https://nhandan.vn/ocop/trung-tuong-doan-sinh-huong-trao-tang-mot-so-hien-vat-quy-gia-ve-chien-thang-buon-ma-thuot-cho-bao-tang-dak-lak-post863206.html"
+    ]
+  },
+  "chua-sac-tu": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/chua-sac-tu-khai-doan-va-ve-dep-co-kinh-lam-say-long-nguoi-5679",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://www.openstreetmap.org/way/241740050",
+      "https://commons.wikimedia.org/wiki/File:Khaidoan.jpg",
+      "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan",
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/"
+    ]
+  },
+  "nha-day-buon-ma-thuot": {
+    "sources": [
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/thoi-gian-mo-cua",
+      "https://daklakmuseum.vn/ho-tro-khach-tham-quan/bai-viet/ve-va-le-phi",
+      "https://localvietnam.com/dak-lak/buon-ma-thuot-prison/",
+      "https://mia.vn/cam-nang-du-lich/nha-day-buon-ma-thuot-14092",
+      "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://baovanhoa.vn/di-san/nha-day-buon-ma-thuot-don-nhan-bang-xep-hang-di-tich-quoc-gia-dac-biet-38570.html"
+    ]
+  },
+  "lang-ca-phe-trung-nguyen": {
+    "sources": [
+      "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
+      "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450",
+      "https://wanderlog.com/list/geoCategory/282969",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "gia-long": {
+    "sources": [
+      "https://mydaklak.vn/thac-dep-dak-lak/",
+      "https://www.openstreetmap.org/node/8620572874",
+      "https://www.diadanh.net/2026/03/du-lich-lat-bat-ngo-sut-giam.html",
+      "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG",
+      "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091"
+    ]
+  },
+  "ho-ea-kao": {
+    "sources": [
+      "https://blog.vexere.com/khu-du-lich-ea-kao/",
+      "https://www.greensm.com/news/ho-ea-kao-dak-lak",
+      "https://www.openstreetmap.org/way/161021638",
+      "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
+      "https://vtcnews.vn/trai-nghiem-ho-ea-kao-o-buon-ma-thuot-ar921843.html",
+      "https://mia.vn/cam-nang-du-lich/ho-ea-kao-buon-ma-thuot-14071"
+    ]
+  },
+  "bao-tang-the-gioi-ca-phe": {
+    "sources": [
+      "https://baotangthegioicaphe.com/en-US/q-a",
+      "https://baotangthegioicaphe.com/",
+      "https://www.openstreetmap.org/way/1545026830",
+      "https://daklak360.vn/post/bao-tang-the-gioi-ca-phe",
+      "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
+      "https://vnexpress.net/bao-my-goi-ten-buon-ma-thuot-trong-top-diem-den-am-thuc-hang-dau-the-gioi-5079892.html",
+      "https://www.greensm.com/vn-vi/news/bao-tang-the-gioi-ca-phe-buon-ma-thuot",
+      "https://mia.vn/cam-nang-du-lich/bao-tang-the-gioi-ca-phe-voi-khong-gian-doc-dao-noi-tay-nguyen-gio-long-5620",
+      "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html",
+      "https://wanderlog.com/list/geoCategory/282969",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "banh-uot-ba-tui": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348"
+    ]
+  },
+  "cho-dem-bmt": {
+    "sources": [
+      "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html",
+      "https://www.foody.vn/dak-lak/cho-buon-ma-thuot"
+    ]
+  },
+  "ca-te-quan": {
+    "sources": [
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://wanderlog.com/place/details/2684180/bò-nhúng-me-cà-te-quán"
+    ]
+  },
+  "antenna-glamping": {
+    "sources": [
+      "https://www.trip.com/travel-guide/attraction/buon-ma-thuot/antenna-glamping-136733854/",
+      "https://www.openstreetmap.org/way/161019440",
+      "https://caonguyentravel.com/glamping-buon-ma-thuot-trai-nghiem-dinh-cao-giua-rung-ca-phe/",
+      "https://www.tiktok.com/@longdichill47/video/7470450846933814536",
+      "https://www.threads.com/@anten.dichill"
+    ]
+  },
+  "com-camp": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082",
+      "https://mytour.vn/vi/blog/bai-viet/com-camp-and-glamping-diem-cam-trai-hot-nhat-tai-buon-ma-thuot.html"
+    ]
+  },
+  "kbin-camp": {
+    "sources": [
+      "https://vn.trip.com/travel-guide/attraction/buon-ma-thuot/k-bin-camp-147529734/",
+      "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063",
+      "https://gody.vn/chau-a/viet-nam/dak-lak/kbin-camp"
+    ]
+  },
+  "lak-tented-camp": {
+    "sources": [
+      "https://www.traveloka.com/en-sg/hotel/vietnam/lak-tented-camp-3000010032998",
+      "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680",
+      "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm",
+      "https://www.laktentedcamp.com/room/dur-kman/",
+      "https://daklak360.vn/post/khu-du-lich-ho-lak",
+      "https://cungphuot.info/khach-san-nha-nghi-tai-lak-dak-lak-post5831.cp"
+    ]
+  },
+  "ma-thien": {
+    "sources": [
+      "https://exotrails.com/routes/dinh-ma-thien-krong-nang-dak-lak",
+      "https://luhanhvietnam.com.vn/du-lich/dinh-ma-thien-krong-nang-daklak.html",
+      "https://daklak.me/du-lich/dinh-ma-thien-tai-dak-lak/"
+    ]
+  },
+  "chu-yang-lak": {
+    "sources": [
+      "https://vntravellive.com/en/bien-may-tren-dinh-chu-yang-lak-d32427.html",
+      "https://www.openstreetmap.org/node/12050880317",
+      "https://mia.vn/cam-nang-du-lich/trai-nghiem-hanh-trinh-san-may-buon-ma-thuot-va-nhung-ki-niem-dang-nho-5614",
+      "https://bloganchoi.com/trekking-chu-yang-lak",
+      "https://tienphong.vn/cam-trekking-tu-phat-tai-noc-nha-dak-lak-post1842343.tpo"
+    ]
+  },
+  "bun-do-thu": {
+    "sources": [
+      "https://wanderlog.com/place/details/11210799",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://wanderlog.com/place/details/6629059/bún-đỏ-thu-1"
+    ]
+  },
+  "banh-uot-ban-me": {
+    "sources": [
+      "https://wanderlog.com/place/details/11576557",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "bun-chia-co-cuc": {
+    "sources": [
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://wanderlog.com/place/details/7524386/bún-giò-chìa-cô-cúc"
+    ]
+  },
+  "ga-nuong-linh": {
+    "sources": [
+      "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://wanderlog.com/place/details/7524387/gà-nướng-cơm-lam-lĩnh"
+    ]
+  },
+  "soul-roastery": {
+    "sources": [
+      "https://soulcoffee.vn/",
+      "https://wanderlog.com/place/details/5809719",
+      "https://wanderlog.com/place/details/5809719/soul-fine-robusta-bmt",
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+    ]
+  },
+  "arul-coffee": {
+    "sources": [
+      "https://arulhouse.vn/pages/lien-lac",
+      "https://wanderlog.com/place/details/7144592/arul-house",
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+    ]
+  },
+  "aeroco-farm": {
+    "sources": [
+      "https://aeroco.vn/trai-nghiem",
+      "https://wanderlog.com/place/details/10841478/aeroco-specialty-coffee-farm",
+      "https://wanderlog.com/list/geoCategory/282969"
+    ]
+  },
+  "da-voi-me": {
+    "sources": [
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://www.vietnamplus.vn/ky-thu-da-voi-me-voi-truyen-thuyet-ve-tinh-yeu-giua-dai-ngan-dak-lak-post1135313.vnp",
+      "https://mia.vn/cam-nang-du-lich/chinh-phuc-da-voi-me-tang-da-nguyen-khoi-lon-nhat-viet-nam-5411",
+      "https://www.openstreetmap.org/node/14316461561"
+    ]
+  },
+  "gom-yang-tao": {
+    "sources": [
+      "https://www.vietnamplus.vn/dak-lak-doc-dao-nghe-thuat-nan-gom-thu-cong-cua-nguoi-mnong-post1150178.vnp",
+      "https://tuoitre.vn/gin-vang-giu-ngoc-nghe-gom-co-yang-tao-20250306110859963.htm",
+      "https://www.openstreetmap.org/node/12046939667"
+    ]
+  },
+  "kotam": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
+      "https://bazaarvietnam.vn/khu-du-lich-kotam/",
+      "https://www.openstreetmap.org/node/4609021390"
+    ]
+  },
+  "dinh-lac-giao": {
+    "sources": [
+      "https://www.greensm.com/vn-vi/news/dinh-lac-giao-buon-ma-thuot",
+      "https://nhandan.vn/le-te-xuan-binh-ngo-nam-2026-tai-dinh-lac-giao-post946434.html"
+    ]
+  },
+  "nha-tho-chinh-toa": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
+      "https://en.wikipedia.org/wiki/Sacred_Heart_Cathedral,_Bu%C3%B4n_Ma_Thu%E1%BB%99t",
+      "https://www.openstreetmap.org/way/241759018"
+    ]
+  },
+  "duong-sach": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
+      "https://daklak360.vn/post/duong-sach-ca-phe-buon-ma-thuot",
+      "https://www.openstreetmap.org/way/160721227"
+    ]
+  },
+  "buon-tong-ju": {
+    "sources": [
+      "https://daibieunhandan.vn/dak-lak-dua-ban-sac-buon-lang-len-khong-gian-so-10403477.html",
+      "https://vnbusiness.vn/htx-phat-trien-nghe-det-gin-giu-gia-tri-truyen-thong.html",
+      "https://www.openstreetmap.org/node/12136171552"
+    ]
+  },
+  "thac-dray-sap": {
+    "sources": [
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://mia.vn/cam-nang-du-lich/chinh-phuc-thac-dray-sap-13058",
+      "https://www.openstreetmap.org/node/8620572905",
+      "https://tuoitre.vn/du-lich-dak-lak-khoi-sac-dau-nam-binh-ngo-20260221114811517.htm",
+      "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm"
+    ]
+  },
+  "nha-san-co-vua-voi": {
+    "sources": [
+      "https://baolamdong.vn/doc-dao-nha-san-co-cua-vua-voi-390979.html",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://www.openstreetmap.org/node/12392874625"
+    ]
+  },
+  "vuon-troh-bu": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://mia.vn/cam-nang-du-lich/khu-du-lich-troh-bu-dak-lak-14123",
+      "https://www.openstreetmap.org/node/12428764277"
+    ]
+  },
+  "suoi-ong": {
+    "sources": [
+      "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
+      "https://mia.vn/cam-nang-du-lich/khu-du-lich-suoi-ong-voi-nhung-trai-nghiem-thu-vi-dang-cho-ban-ghe-den-5629",
+      "https://www.greensm.com/vn-vi/news/khu-du-lich-suoi-ong-dak-lak"
+    ]
+  },
+  "ben-nuoc-kli-a": {
+    "sources": [
+      "https://tienphong.vn/ben-nuoc-tu-nhien-hon-2000-m2-hiem-co-o-buon-ho-post1861313.tpo",
+      "https://vietnamnet.vn/ben-nuoc-khong-bao-gio-can-duoi-tan-rung-thieng-cua-nguoi-e-de-2542054.html",
+      "https://daibieunhandan.vn/dak-lak-buon-kli-a-tro-thanh-diem-du-lich-cong-dong-10360277.html",
+      "https://www.openstreetmap.org/node/12300622906"
+    ]
+  },
+  "dien-gio-ea-nam": {
+    "sources": [
+      "https://vtcnews.vn/khoanh-khac-mat-troi-cham-canh-quat-tren-canh-dong-dien-gio-lon-nhat-viet-nam-ar999055.html",
+      "https://news.laodong.vn/du-lich/kham-pha/kham-pha-nhung-canh-dong-dien-gio-o-tay-nguyen-1446052.html",
+      "https://www.openstreetmap.org/relation/18122784"
+    ]
+  },
+  "ks-buon-ma-thuot": {
+    "sources": [
+      "https://buonmathuothotel.com.vn/"
+    ]
+  },
+  "ks-sai-gon-ban-me": {
+    "sources": [
+      "https://saigonbanmehotel.com.vn/",
+      "https://saigonbanmehotel.com.vn/accommodation/building-superior/",
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+    ]
+  },
+  "muong-thanh-luxury-bmt": {
+    "sources": [
+      "https://luxurybuonmathuot.muongthanh.com/",
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+    ]
+  },
+  "tru-by-hilton-bmt": {
+    "sources": [
+      "https://www.hilton.com/en/hotels/bmvbmru-tru-buon-ma-thuot-city-centre/",
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+    ]
+  },
+  "ks-hai-ba-trung": {
+    "sources": [
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/",
+      "https://widgets.hotels.com/ho1258123904/hai-ba-trung-hotel-buon-ma-thuot-vietnam",
+      "https://www.agoda.com/vi-vn/hai-ba-trung-hotel-and-spa/hotel/buon-ma-thuot-vn.html"
+    ]
+  },
+  "ks-dam-san": {
+    "sources": [
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/",
+      "https://www.booking.com/city/vn/buon-ma-thuot.html"
+    ]
+  },
+  "ks-bach-ma": {
+    "sources": [
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+    ]
+  },
+  "don-ganh-homestay": {
+    "sources": [
+      "https://homestay.donganh.vn/rooms/double/"
+    ]
+  },
+  "zan-homestay": {
+    "sources": [
+      "https://blog.vexere.com/tong-hop-homestay-buon-ma-thuot-dang-o-nhat/"
+    ]
+  },
+  "lak-resort": {
+    "sources": [
+      "https://daklaktourist.com.vn/lak-resort/",
+      "https://cungphuot.info/khach-san-nha-nghi-tai-lak-dak-lak-post5831.cp",
+      "https://daklak360.vn/post/khu-du-lich-ho-lak"
+    ]
+  },
+  "nha-khach-yok-don": {
+    "sources": [
+      "https://yokdonnationalpark.vn/noi-o.html",
+      "https://yokdonnationalpark.vn/EN/Tours/Detail/23"
+    ]
+  },
+  "pho-kho-99": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://mia.vn/cam-nang-du-lich/thuong-thuc-ngay-pho-kho-hai-to-99-khi-du-lich-buon-ma-thuot-5452"
+    ]
+  },
+  "bun-chia-ba-mo": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "banh-canh-co-lien": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "bun-do-hong": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "bun-do-co-thuy": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "nem-nuong-thanh-loan": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  },
+  "mnga-tang-bi": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+    ]
+  },
+  "quan-le-na": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+    ]
+  },
+  "ca-lang-phuong-dung": {
+    "sources": [
+      "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+      "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok"
+    ]
+  },
+  "y-lak-restaurant": {
+    "sources": [
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html",
+      "https://mia.vn/cam-nang-du-lich/den-lak-tented-camp-va-trai-nghiem-vo-van-hoat-dong-thu-vi-5680",
+      "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm",
+      "https://daklak360.vn/post/khu-du-lich-ho-lak"
+    ]
+  },
+  "pai-rlam": {
+    "sources": [
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+    ]
+  },
+  "thai-tri-ho-lak": {
+    "sources": [
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+    ]
+  },
+  "lak-leo": {
+    "sources": [
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+    ]
+  },
+  "quan-son-phuong": {
+    "sources": [
+      "https://tripi.vn/blog/vi/am-thuc/top-6-nha-hang-ngon-tai-huyen-buon-don-dak-lak-tripi",
+      "https://toplist.vn/top-list/quan-an-ngon-nhat-tai-buon-don-dak-lak-43045.htm"
+    ]
+  },
+  "nha-hang-san-si": {
+    "sources": [
+      "https://tripi.vn/blog/vi/am-thuc/top-6-nha-hang-ngon-tai-huyen-buon-don-dak-lak-tripi",
+      "https://saigonstartravel.com/ve-tham-quan-cau-treo-buon-don"
+    ]
+  },
+  "house-of-lens": {
+    "sources": [
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://wanderlog.com/place/details/3389413/house-of-lens",
+      "https://mia.vn/cam-nang-du-lich/den-house-of-lens-coffee-de-doi-lay-mot-mo-binh-yen-5365"
+    ]
+  },
+  "amour-bistro": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://wanderlog.com/place/details/9954622/amour-bistro--cafe",
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+    ]
+  },
+  "di-oi-2": {
+    "sources": [
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+    ]
+  }
+}

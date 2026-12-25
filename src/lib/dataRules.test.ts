@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
+import details from '../data/placeDetails.json';
 import { PLACES, VISIBLE_PLACES } from '../data/places';
 import { CLUSTERS } from '../data/types';
 import { DEFAULT_PLANS } from './defaultPlans';
@@ -32,7 +33,7 @@ describe('data rules', () => {
 
   it('has a source behind every price', () => {
     for (const p of PLACES.filter((x) => x.priceFrom !== undefined || x.ticket)) {
-      expect(p.sources.length, p.id).toBeGreaterThan(0);
+      expect(details[p.id as keyof typeof details].sources.length, p.id).toBeGreaterThan(0);
       expect(p.verifiedAt, p.id).toMatch(/^2026-/);
     }
     // Câu giá trong Cẩm nang cũng phải chỉ ra nguồn.

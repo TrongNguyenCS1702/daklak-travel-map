@@ -58,8 +58,11 @@ export function validatePlaces(
         if (isStr(ph?.sourceUrl) && !isHttps(ph.sourceUrl)) err(`photos[${j}] sourceUrl phải là https`);
         if (ph?.alt !== undefined && !isStr(ph.alt)) err(`photos[${j}] alt sai`);
       });
-    if (!Array.isArray(p.sources) || p.sources.length === 0 || p.sources.some((s) => !isStr(s))) err('thiếu sources');
-    else if (!p.sources.every(isHttps)) err('sources phải là URL https');
+    // Không ghi ở đây thì nằm ở placeDetails.json (placeDetails.test.ts đòi đủ cho mọi điểm).
+    if (p.sources !== undefined) {
+      if (!Array.isArray(p.sources) || p.sources.length === 0 || p.sources.some((s) => !isStr(s))) err('thiếu sources');
+      else if (!p.sources.every(isHttps)) err('sources phải là URL https');
+    }
     if (!isStr(p.verifiedAt) || !DATE_RE.test(p.verifiedAt)) err('verifiedAt phải là YYYY-MM-DD');
     for (const k of ['januaryNote', 'ticket', 'hours', 'address', 'phone'])
       if (p[k] !== undefined && !isStr(p[k])) err(`${k} sai`);

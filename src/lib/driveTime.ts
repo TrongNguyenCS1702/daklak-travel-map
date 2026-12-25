@@ -1,6 +1,7 @@
 import { BMT_ORIGIN, type Place } from '../data/types';
 import matrixJson from '../data/driveMatrix.json';
 import { PLACES } from '../data/places';
+import { unpackMatrix } from './driveMatrixPack';
 
 export interface DriveMatrix {
   generatedAt: string | null;
@@ -36,5 +37,5 @@ export function createDriveTime(matrix: DriveMatrix, places: Pick<Place, 'id' | 
   return { driveMinutes };
 }
 
-const defaultInstance = createDriveTime(matrixJson as DriveMatrix, PLACES);
+const defaultInstance = createDriveTime({ generatedAt: matrixJson.generatedAt, minutes: unpackMatrix(matrixJson) }, PLACES);
 export const driveMinutes = defaultInstance.driveMinutes;

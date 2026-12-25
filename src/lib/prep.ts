@@ -4,8 +4,9 @@ import { PLACES } from '../data/places';
 import type { Place, Slot } from '../data/types';
 import { MAX_AMOUNT, MAX_TIMES, type BudgetRow } from './budget';
 import { activeSlotKeys, placeAt, type DayNumber, type Plan } from './itinerary';
-import { openAt } from './openHours';
-import { dayDate, dayLabel } from './tripDate';
+import { dayLabel } from './tripDate';
+
+export { closedVisits, type ClosedVisit } from './closedVisits';
 
 export type ListKey = 'dat' | 'mang';
 export interface OwnItem { id: string; list: ListKey; text: string }
@@ -97,29 +98,6 @@ export function packingItems(plan: Plan): Task[] {
     const why = here.length ? `Cho: ${here.map((id) => shortName(PLACE.get(id)!)).join(', ')}.` : '';
     const detail = [item.detail, why].filter(Boolean).join(' ');
     return [{ id: `mang:${slug(item.label)}`, title: item.label, detail: detail || undefined, sectionId: 'do-mang-theo' }];
-  });
-}
-
-export interface ClosedVisit { placeId: string; name: string; day: DayNumber; label: string; weekday: string }
-
-export function closedVisits(plan: Plan): ClosedVisit[] {
-  return activeSlotKeys(plan.days).flatMap((key) => {
-    const day = Number(key.split('-')[0]) as DayNumber;
-    const date = dayDate(plan, day);
-    if (!date) return [];
-    return (plan.slots[key] ?? [])
-      .filter((id) => {
-        const place = PLACE.get(id);
-        const at = place && openAt(place, date.getDay(), 720);
-        return at?.state === 'dong' && at.closedAllDay;
-      })
-      .map((id) => ({
-        placeId: id,
-        name: PLACE.get(id)!.name,
-        day,
-        label: dayLabel(plan, day),
-        weekday: date.getDay() === 0 ? 'Chủ nhật' : `thứ ${['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy'][date.getDay() - 1]}`,
-      }));
   });
 }
 

@@ -1,4 +1,5 @@
 import type { CultureSectionId, Place } from '../../data/types';
+import PlaceSources from './PlaceSources';
 
 export const CULTURE_LABEL: Record<CultureSectionId, string> = {
   'nha-dai': 'Nhà dài Ê Đê và chế độ mẫu hệ',
@@ -10,13 +11,6 @@ export const CULTURE_LABEL: Record<CultureSectionId, string> = {
 };
 
 const ASK = 'Hỏi lại trước khi đi.';
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-};
 const viDate = (iso: string) => iso.split('-').reverse().join('/');
 
 /** Phần chữ của trang chi tiết, theo đúng thứ tự trong bản thiết kế. */
@@ -80,15 +74,7 @@ export default function PlaceFacts({ place, onOpenCulture }: { place: Place; onO
       )}
       <h3>Nguồn</h3>
       <p className="ct__phu">Kiểm tra ngày {viDate(place.verifiedAt)}</p>
-      <ul className="ct__nguon">
-        {place.sources.map((s) => (
-          <li key={s}>
-            <a className="ct__lien" href={s} target="_blank" rel="noreferrer noopener">
-              {host(s)}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <PlaceSources place={place} />
     </>
   );
 }

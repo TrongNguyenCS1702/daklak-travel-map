@@ -1,5 +1,6 @@
 // Chạy: npm run build:matrix  (node --experimental-strip-types)
 import { readFileSync, writeFileSync } from 'node:fs';
+import { packMatrix } from '../src/lib/driveMatrixPack.ts';
 import { ROUTE_POINTS } from './route-points.ts';
 
 // Sao chép từ src/data/types.ts (BMT_ORIGIN) vì script chạy bằng Node thuần, không qua Vite.
@@ -54,7 +55,7 @@ for (const k of Object.keys(minutes)) {
   else minutes[k] += a + b;
 }
 
-writeFileSync('src/data/driveMatrix.json', JSON.stringify({ generatedAt: new Date().toISOString(), minutes }, null, 0) + '\n');
+writeFileSync('src/data/driveMatrix.json', JSON.stringify({ generatedAt: new Date().toISOString(), ...packMatrix(minutes) }) + '\n');
 console.log(`Wrote ${Object.keys(minutes).length} pairs`);
 for (const id of ['ho-lak', 'dray-nur', 'yok-don-voi']) {
   console.log(`BMT -> ${id}: ${minutes[key('bmt', id)] ?? 'n/a'} min`);

@@ -42,7 +42,8 @@ export interface Place {
   why: string;
   tips: string[];
   photos: Photo[];
-  sources: string[];
+  /** Dữ liệu thật nằm ở placeDetails.json (tải khi mở trang chi tiết); điểm tự dựng trong test ghi thẳng ở đây. */
+  sources?: string[];
   verifiedAt: string; // YYYY-MM-DD
   januaryNote?: string;
   ticket?: string;
