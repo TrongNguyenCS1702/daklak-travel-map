@@ -89,6 +89,10 @@ describe('the suggested plans', () => {
     for (const plan of Object.values(DEFAULT_PLANS))
       for (const id of Object.values(plan.slots).flat()) expect(boat, `${plan.days}`).not.toContain(id);
   });
+
+  it('eat at Lak Leo, on the lake, on the second day', () => {
+    for (const plan of Object.values(DEFAULT_PLANS)) expect(plan.slots['2-trua'], `${plan.days}`).toEqual(['lak-leo']);
+  });
 });
 
 describe('drive times between close places', () => {
