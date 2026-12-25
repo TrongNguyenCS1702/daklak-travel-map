@@ -77,6 +77,12 @@ const REGION: Record<Cluster, string | null> = {
   'ho-lak': 'Hồ Lắk',
   xa: null,
 };
+/** Nơi mang tên vùng: nhãn ghi đường tới đúng nơi đó, không phải tới điểm gần nhất trong vùng. */
+const NAMESAKE: Record<string, string> = {
+  'Buôn Đôn': 'cau-treo-buon-don',
+  'Thác Dray Nur': 'dray-nur',
+  'Hồ Lắk': 'ho-lak',
+};
 const TIER_RANK = { 'goi-y': 0, them: 1, 'lan-sau': 2 };
 
 export const shortName = (name: string): string => name.split(/[:(]/)[0].trim();
@@ -185,9 +191,9 @@ function nameRegions(pins: Pin[], input: PinInput) {
     const [region] = regions;
     if (regions.size !== 1 || !region || taken.has(region)) continue;
     taken.add(region);
-    const minutes = pin.ids.map(input.drive);
     pin.name = region;
-    pin.sub = region === 'Buôn Ma Thuột' ? `trong ${Math.max(...minutes)} phút` : `${Math.min(...minutes)} phút`;
+    // Nơi mang tên vùng đang bị lọc khỏi bản đồ thì ma trận vẫn có đường tới đó.
+    pin.sub = NAMESAKE[region] ? `${input.drive(NAMESAKE[region])} phút` : `trong ${Math.max(...pin.ids.map(input.drive))} phút`;
   }
 }
 

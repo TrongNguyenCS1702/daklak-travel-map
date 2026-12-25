@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PLACES } from '../data/places';
 import type { Place } from '../data/types';
+import { driveMinutes } from '../lib/driveTime';
 import { buildPins, clusterName, shortName, stopText, type PinInput } from './clusters';
 
 const place = (id: string, x: number, y: number, over: Partial<Place> = {}): Place =>
@@ -202,5 +204,23 @@ describe('hearted places and dots', () => {
       const list = pins({ places: close, zoom, dots: ['a', 'b', 'c'] });
       expect(list.map((p) => [p.kind, p.dot])).toEqual(Array(3).fill(['place', true]));
     }
+  });
+});
+
+describe('region labels on the real data', () => {
+  const namesakes = { 'Thác Dray Nur': 'dray-nur', 'Hồ Lắk': 'ho-lak', 'Buôn Đôn': 'cau-treo-buon-don' };
+  const drive = (id: string) => driveMinutes('bmt', id);
+  const labels = (places: Place[]) =>
+    new Map(run(places, { zoom: 9, drive, project: ([x, y]) => ({ x: x * 1000, y: y * 1000 }) }).map((p) => [p.name, p.sub]));
+
+  it('states the drive to the place the region is named after, not to its nearest point', () => {
+    const got = labels(PLACES);
+    for (const [name, id] of Object.entries(namesakes)) expect(got.get(name), name).toBe(`${drive(id)} phút`);
+  });
+
+  it('keeps that time when the namesake is filtered off the map', () => {
+    const gone = new Set(Object.values(namesakes));
+    const got = labels(PLACES.filter((p) => !gone.has(p.id)));
+    for (const [name, id] of Object.entries(namesakes)) expect(got.get(name), name).toBe(`${drive(id)} phút`);
   });
 });
