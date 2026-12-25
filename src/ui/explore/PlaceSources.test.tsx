@@ -19,7 +19,21 @@ describe('the sources on a place page', () => {
     const PlaceSources = await load();
     render(<PlaceSources place={place} />);
     const links = await screen.findAllByRole('link');
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(details['ho-lak'].sources);
+    expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([...details['ho-lak'].sources].sort());
+  });
+
+  it('fold two pages of one site into one entry that opens to each page', async () => {
+    const PlaceSources = await load();
+    const sources = ['https://a.vn/en/q-a', 'https://www.b.vn/x', 'https://a.vn/', 'https://c.vn/y'];
+    render(<PlaceSources place={{ ...place, sources }} />);
+    const summary = screen.getByText('a.vn (2 trang)');
+    expect(summary.tagName).toBe('SUMMARY');
+    expect([...summary.parentElement!.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['q-a', 'https://a.vn/en/q-a'],
+      ['trang chủ', 'https://a.vn/'],
+    ]);
+    expect([...document.querySelectorAll('.ct__nguon > li > a')].map((a) => a.textContent)).toEqual(['b.vn', 'c.vn']);
+    expect(screen.queryByText('a.vn')).toBeNull();
   });
 
   it('say so and offer a retry when the file does not load', async () => {

@@ -41,6 +41,8 @@
 .ct__meo { margin: 0; padding-left: 20px; }
 .ct__lien { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; overflow-wrap: anywhere; }
 .ct__nguon { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.ct__nhom summary { min-height: 44px; line-height: 44px; color: var(--xanh); cursor: pointer; }
+.ct__nhom ul { margin: 0; padding: 0 0 0 16px; list-style: none; }
 .ct__gmaps { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -6px 0 10px; font-weight: 600; font-size: 15px; }
 .ct__than .cn-goi-so { font-weight: 600; white-space: nowrap; }
 .ct__than .ct__dong { color: var(--canh-bao); font-weight: 600; }
