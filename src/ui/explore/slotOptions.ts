@@ -1,8 +1,9 @@
 /** Số liệu cho lớp chọn buổi, tính bằng đúng các hàm mà lịch trình dùng. */
 import type { Place, Slot } from '../../data/types';
 import { addsProblem, dayHealth, dayOf, weekdayOf, type Health } from '../../lib/daySummary';
-import { activeSlotKeys, addToSlot, placeAt, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
+import { activeSlotKeys, placeAt, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { closedSince, openAt, openDuring } from '../../lib/openHours';
+import { addBeforeSunset, isSunsetSpot } from '../../lib/sunset';
 import { fmtClock, slotTimeline } from '../../lib/timeline';
 import { WEEKDAYS } from '../../lib/tripDate';
 
@@ -59,6 +60,7 @@ export function slotOptions(
   const at = placeAt(plan, place.id);
   const base = removeFromPlan(plan, place.id);
   const ctx = { places: known.filter((p) => p.id === place.id || placeAt(base, p.id) !== null), drive };
+  const sunset = isSunsetSpot(place);
   const keys = activeSlotKeys(plan.days);
   const days = [...new Set(keys.map(dayOf))] as DayNumber[];
   // Đổi chỗ ngủ hay điểm cuối ngày thì cả ngày khác cũng đổi: đo hết các ngày.
@@ -66,7 +68,7 @@ export function slotOptions(
   const before = measure(base);
   return keys.map((key) => {
     const now = before.flatMap((h) => h.walk).find((w) => w.key === key)!.load;
-    const added = addToSlot(base, place.id, key);
+    const added = addBeforeSunset(base, place.id, key, known);
     const after = measure(added);
     // Giờ mở cửa của chính điểm này đã có câu riêng (`shut`, `opens`).
     for (const h of after) h.closed.delete(place.id);
@@ -76,7 +78,8 @@ export function slotOptions(
       freeMin: now.capacityMin - now.usedMin,
       count: base.slots[key]?.length ?? 0,
       fits,
-      clean: fits && after.every((h, i) => !addsProblem(before[i], h)),
+      // Điểm hoàng hôn xếp giữa chiều thì không kịp ngắm: để ngày khác tốt hơn.
+      clean: fits && after.every((h, i) => !addsProblem(before[i], h)) && (!sunset || !key.endsWith('-chieu') || after.some((h) => h.seen.has(place.id))),
       addedMin: after.reduce((sum, h, i) => sum + h.drive - before[i].drive, 0),
       current: at === key,
       ...shutText(added, key, place, known, drive),

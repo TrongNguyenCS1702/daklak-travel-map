@@ -1,6 +1,7 @@
 /** Ở lại tới lúc mặt trời lặn, bằng dữ liệu thật quanh ngày 16/1/2027 (lặn khoảng 17:42). */
 import { describe, expect, it } from 'vitest';
 import { PLACES } from '../data/places';
+import { applySuggested } from './applySuggested';
 import { addsProblem, dayHealth, dayWarnings, type PlanContext } from './daySummary';
 import { DEFAULT_PLANS } from './defaultPlans';
 import { driveMinutes } from './driveTime';
@@ -8,9 +9,10 @@ import { openAt } from './openHours';
 import { addCustom, addToSlot, movePlace, type Plan, type SlotKey } from './itinerary';
 import { driveOf, mk, planOf, todayState } from './planFixtures';
 import { ideasForSlot, insertIdea } from './suggest';
-import { sunsetOf } from './sunset';
+import { addBeforeSunset, endIndex, sunsetOf } from './sunset';
 import { fmtClock, slotLoad, slotTimeline, startNote } from './timeline';
 import { tripDays } from './tripDate';
+import { warningText } from './warningText';
 
 const real: PlanContext = { places: PLACES, drive: driveMinutes };
 const START = '2027-01-16';
@@ -172,5 +174,35 @@ describe('an afternoon packed right up to the sunset', () => {
     const places = [mk('v', { category: 'ca-phe', goodFor: ['hoang-hon'], bestSlot: 'chieu', durationMin: 60 }), mk('x', { category: 'ca-phe', tier: 'goi-y', durationMin: 200 })];
     const [w] = dayWarnings(plan, 1, { places, drive: () => 10 });
     expect(w).toMatchObject({ kind: 'qua-gio', dropId: 'x' });
+  });
+});
+
+describe('adding by button to an afternoon that ends with a sunset', () => {
+  const plan = trip({ '1-chieu': ['dohoho-cafe'], '1-toi': ['ca-te-quan'], '2-chieu': ['dray-nur'] });
+  it('goes in just before the sunset place, own items too', () => {
+    expect(addBeforeSunset(plan, 'chua-sac-tu', '1-chieu', PLACES).slots['1-chieu']).toEqual(['chua-sac-tu', 'dohoho-cafe']);
+    expect(addCustom(plan, '1-chieu', { title: 'Nghỉ', durationMin: 30 }, endIndex(plan, '1-chieu', PLACES)).slots['1-chieu']).toEqual(['c_1', 'dohoho-cafe']);
+    expect(addBeforeSunset(plan, 'chua-sac-tu', '2-chieu', PLACES).slots['2-chieu']).toEqual(['dray-nur', 'chua-sac-tu']);
+    expect(addBeforeSunset(plan, 'dohoho-cafe', '1-chieu', PLACES)).toBe(plan);
+    expect(addBeforeSunset(plan, 'dohoho-cafe', 'unscheduled', PLACES).unscheduled).toEqual(['dohoho-cafe']);
+  });
+
+  it('keeps own items before the sunset when a suggested plan is taken', () => {
+    const own = addCustom(trip({}), '2-chieu', { title: 'Gọi về nhà', durationMin: 10 });
+    const next = applySuggested(own, trip({ '2-chieu': ['dohoho-cafe'] }), PLACES, driveMinutes);
+    expect(next.slots['2-chieu']).toEqual(['c_1', 'dohoho-cafe']);
+  });
+
+  it('dragged behind it instead, says so once and lightly', () => {
+    const dragged = movePlace(plan, 'chua-sac-tu', '1-chieu', 1);
+    const [w, ...rest] = dayWarnings(dragged, 1, real);
+    expect(rest).toEqual([]);
+    expect(w).toMatchObject({ kind: 'som-hoang-hon', placeId: 'dohoho-cafe' });
+    const { title, detail } = warningText(w, dragged, 1);
+    expect(`${title} ${detail}`).toMatch(/^Đưa xuống cuối buổi chiều để kịp mặt trời lặn \(17:4\d\)\.$/);
+  });
+
+  it('says nothing when the sunset is watched somewhere else that day', () => {
+    expect(dayWarnings(trip({ '1-chieu': ['ho-ea-kao', 'dohoho-cafe'] }), 1, real)).toEqual([]);
   });
 });

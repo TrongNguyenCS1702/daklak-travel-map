@@ -3,7 +3,6 @@ import type { Place, Slot } from '../data/types';
 import {
   activeSlotKeys,
   DEFAULT_PEOPLE,
-  addToSlot,
   removeFromPlan,
   type DayNumber,
   type Plan,
@@ -12,7 +11,7 @@ import {
 import { servesMeal } from './meals';
 import { groupCost, placeCosts, splitMoney } from './costTable';
 import { closedSince, openAt, openDuring } from './openHours';
-import { isSunsetSpot, sunsetOf } from './sunset';
+import { addBeforeSunset, isSunsetSpot, sunsetOf } from './sunset';
 import { daySlots, type DaySlot } from './timeline';
 import { dayDate } from './tripDate';
 
@@ -36,7 +35,9 @@ export type DayWarning =
   | ({ kind: 'dong-cua'; placeId: string; slot: SlotKey; closedAllDay: boolean; fix?: SlotKey } & ClosedTimes)
   | { kind: 'qua-gio'; slot: SlotKey; overMin: number; minor: boolean; dropId?: string }
   | { kind: 'lai-nhieu'; driveMin: number }
-  | { kind: 'mat-hoang-hon'; placeId: string; slot: SlotKey; sunsetMin: number; startMin: number };
+  | { kind: 'mat-hoang-hon'; placeId: string; slot: SlotKey; sunsetMin: number; startMin: number }
+  /** Điểm hoàng hôn ở buổi chiều mà còn điểm khác đứng sau, nên rời đi trước khi mặt trời lặn. */
+  | { kind: 'som-hoang-hon'; placeId: string; slot: SlotKey; sunsetMin: number };
 
 const LONG_DRIVE_MIN = 240;
 const MINOR_OVER_MIN = 15;
@@ -65,6 +66,8 @@ export interface Health {
   /** Phút trễ tour giờ cố định. */
   late: Map<string, number>;
   missedSunset: Map<string, { slot: SlotKey; sunsetMin: number; startMin: number }>;
+  /** Điểm hoàng hôn giữa buổi chiều: rời đi trước lúc lặn. */
+  tooEarly: Map<string, { slot: SlotKey; sunsetMin: number }>;
   /** Điểm hoàng hôn đang ngồi lúc mặt trời lặn. */
   seen: Set<string>;
   /** Còn ở chỗ không đèn khi trời đã tối. Không thành cảnh báo, nhưng không ai được đề nghị tạo ra nó. */
@@ -74,7 +77,7 @@ export interface Health {
 export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health {
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const weekday = weekdayOf(plan, day);
-  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map(), seen: new Set(), dark: new Set() };
+  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map(), tooEarly: new Map(), seen: new Set(), dark: new Set() };
   for (const { key, load, line } of h.walk) {
     for (const leg of load.legs) h.drive += leg.minutes;
     if (load.overloaded) h.over.set(key, load.usedMin - load.capacityMin);
@@ -91,11 +94,15 @@ export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health 
       else if (isSunsetSpot(place)) {
         const sunsetMin = sunsetOf(plan, day, place.lngLat);
         if (t.startMin > sunsetMin) h.missedSunset.set(t.id, { slot: key, sunsetMin, startMin: t.startMin });
+        else if (key.endsWith('-chieu') && t !== line.at(-1)) h.tooEarly.set(t.id, { slot: key, sunsetMin });
       }
     }
   }
   // Đã ngắm ở điểm trước rồi thì điểm sau là chỗ ăn tối, không phải lỡ hoàng hôn.
-  if (h.seen.size) h.missedSunset.clear();
+  if (h.seen.size) {
+    h.missedSunset.clear();
+    h.tooEarly.clear();
+  }
   return h;
 }
 
@@ -108,6 +115,7 @@ export function addsProblem(before: Health, after: Health): boolean {
     [...after.over].some(([k, min]) => min > (before.over.get(k) ?? 0)) ||
     [...after.late].some(([id, min]) => min > (before.late.get(id) ?? 0)) ||
     [...after.missedSunset.keys()].some((id) => !before.missedSunset.has(id)) ||
+    [...after.tooEarly.keys()].some((id) => !before.tooEarly.has(id)) ||
     // Đang được ngắm hoàng hôn thì không đổi thành ngồi đó lúc giữa chiều (bỏ hẳn điểm thì được).
     [...before.seen].some((id) => !after.seen.has(id) && has(after, id)) ||
     [...after.dark].some((id) => !before.dark.has(id)) ||
@@ -148,7 +156,7 @@ export function daySummary(plan: Plan, day: DayNumber, ctx: PlanContext): DaySum
   return { driveMin, playMin, cost: priced ? cost : null, endMin: endMin === null ? null : endMin + home };
 }
 
-/** Buổi khác để dời tới: cùng ngày trước. Điểm xếp cuối buổi (`addToSlot`) phải mở trọn và không sinh cảnh báo mới. */
+/** Buổi khác để dời tới: cùng ngày trước. Điểm xếp cuối buổi (`addBeforeSunset`) phải mở trọn và không sinh cảnh báo mới. */
 function fixSlot(plan: Plan, slot: SlotKey, place: Place, ctx: PlanContext): SlotKey | undefined {
   const day = dayOf(slot);
   const others = activeSlotKeys(plan.days).filter((k) => k !== slot);
@@ -158,7 +166,7 @@ function fixSlot(plan: Plan, slot: SlotKey, place: Place, ctx: PlanContext): Slo
     // Buổi trưa để ăn, như luật gợi ý: không dời bảo tàng hay thác vào giờ cơm. Quán chỉ dời tới bữa nó bán.
     const meal = key.split('-')[1] as Slot;
     if ((meal === 'trua' || place.category === 'an-uong') && !servesMeal(place, meal)) return false;
-    const next = addToSlot(plan, place.id, key);
+    const next = addBeforeSunset(plan, place.id, key, ctx.places);
     const target = dayOf(key);
     const after = dayHealth(next, target, ctx);
     const here = after.walk.find((w) => w.key === key)!;
@@ -230,6 +238,8 @@ export function dayWarnings(plan: Plan, day: DayNumber, ctx: PlanContext): DayWa
     for (const t of line) {
       const missed = health.missedSunset.get(t.id);
       if (missed?.slot === key) warnings.push({ kind: 'mat-hoang-hon', placeId: t.id, ...missed });
+      const early = health.tooEarly.get(t.id);
+      if (early?.slot === key) warnings.push({ kind: 'som-hoang-hon', placeId: t.id, ...early });
     }
   }
   if (health.drive >= LONG_DRIVE_MIN) warnings.push({ kind: 'lai-nhieu', driveMin: health.drive });

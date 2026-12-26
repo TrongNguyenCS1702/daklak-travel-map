@@ -1,18 +1,19 @@
 /** Cảnh báo nằm ngay dưới một điểm: giờ đóng cửa, lỡ hoàng hôn. */
 import type { DayView } from '../../lib/dayView';
-import { addToSlot, type DayNumber } from '../../lib/itinerary';
+import type { DayNumber } from '../../lib/itinerary';
+import { addBeforeSunset } from '../../lib/sunset';
 import { itemName, movedText, useBoard } from './board';
 import { fixLabel, warningText } from './dayText';
 import { WarningBox } from './Warning';
 
 export default function ItemWarnings({ id, day, view }: { id: string; day: DayNumber; view: DayView }) {
-  const { plan, byId, canFix, move, remove, setSwapId, swapId } = useBoard();
+  const { plan, places, byId, canFix, move, remove, setSwapId, swapId } = useBoard();
   return (
     <>
       {view.warnings.map((w) => {
-        if ((w.kind !== 'dong-cua' && w.kind !== 'mat-hoang-hon') || w.placeId !== id) return null;
+        if ((w.kind !== 'dong-cua' && w.kind !== 'mat-hoang-hon' && w.kind !== 'som-hoang-hon') || w.placeId !== id) return null;
         const text = warningText(w, plan, day, view.times.get(id));
-        if (w.kind === 'mat-hoang-hon') return <WarningBox key={w.kind} icon="mat-troi" text={text} />;
+        if (w.kind !== 'dong-cua') return <WarningBox key={w.kind} icon="mat-troi" text={text} />;
         const { fix } = w;
         const swappable = !!view.swaps.get(id)?.length;
         return (
@@ -20,7 +21,7 @@ export default function ItemWarnings({ id, day, view }: { id: string; day: DayNu
             {canFix && (
               <>
                 {fix && (
-                  <button type="button" className="nut-nho bao__sua" onClick={() => move(id, addToSlot(plan, id, fix), movedText(itemName(plan, byId, id), fix))}>
+                  <button type="button" className="nut-nho bao__sua" onClick={() => move(id, addBeforeSunset(plan, id, fix, places), movedText(itemName(plan, byId, id), fix))}>
                     {fixLabel(w.slot, fix)}
                   </button>
                 )}

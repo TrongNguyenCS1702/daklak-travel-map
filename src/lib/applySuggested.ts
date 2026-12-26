@@ -1,6 +1,7 @@
 /** Nhận lịch gợi ý vào lịch đang có. */
 import type { Place } from '../data/types';
 import { activeSlotKeys, addToSlot, emptyPlan, isCustom, placeAt, withDayStart, type Plan } from './itinerary';
+import { addBeforeSunset } from './sunset';
 import { slotLoad } from './timeline';
 
 /**
@@ -25,7 +26,7 @@ export function applySuggested(
   for (const id of Object.keys(plan.custom)) {
     const was = placeAt(plan, id);
     const slot = was && was !== 'unscheduled' ? was : null;
-    const kept = slot ? addToSlot(next, id, slot) : next;
+    const kept = slot ? addBeforeSunset(next, id, slot, places) : next;
     next = slot && !slotLoad(kept, slot, places, drive).overloaded ? kept : addToSlot(next, id, 'unscheduled');
   }
   return next;

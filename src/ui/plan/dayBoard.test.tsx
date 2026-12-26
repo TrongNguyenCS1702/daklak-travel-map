@@ -393,3 +393,19 @@ describe('day buttons on a phone', () => {
     expect(document.querySelector('.ngay-nut')).toBeNull();
   });
 });
+
+describe('an afternoon that ends with a sunset', () => {
+  const cafe = mk('hh', 'Quán Ngắm Chiều', { category: 'ca-phe', bestSlot: 'chieu', goodFor: ['hoang-hon'] });
+  it('takes an own item before the sunset place', () => {
+    show(planOf({ '1-sang': ['a'], '1-chieu': ['hh'] }), { places: [mk('a', 'Điểm A'), cafe], drive: flat });
+    click('Thêm việc riêng');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Buổi' }), { target: { value: '1-chieu' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ngủ trưa' } });
+    click('Thêm');
+    expect(latest.slots['1-chieu']).toEqual(['c_1', 'hh']);
+  });
+  it('shows one light line when something was put behind it', () => {
+    show(planOf({ '1-chieu': ['hh', 'a'] }), { places: [mk('a', 'Điểm A'), cafe], drive: flat });
+    expect(screen.getByText('Đưa xuống cuối buổi chiều').closest('.bao')).toHaveClass('bao--nhe');
+  });
+});

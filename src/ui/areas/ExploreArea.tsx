@@ -4,7 +4,8 @@ import { driveMinutes } from '../../lib/driveTime';
 import { focusSoon } from '../../lib/focusSoon';
 import type { Filters, SortKey } from '../../lib/filters';
 import type { Likes } from '../../lib/likes';
-import { addToSlot, placeAt, removeFromPlan, type Plan, type SlotKey } from '../../lib/itinerary';
+import { placeAt, removeFromPlan, type Plan, type SlotKey } from '../../lib/itinerary';
+import { addBeforeSunset } from '../../lib/sunset';
 import ExploreView from '../explore/ExploreView';
 import { NoticeContext } from '../explore/HeartButton';
 import MatchView from '../explore/MatchView';
@@ -95,7 +96,7 @@ export default function ExploreArea(props: ExploreAreaProps) {
 
   const pick = (place: Place, slot: SlotKey) => {
     const verb = placeAt(plan, place.id) === null ? 'thêm vào' : 'chuyển sang';
-    props.onChangePlan(addToSlot(plan, place.id, slot), `Đã ${verb} ${slotText(slot)}.`);
+    props.onChangePlan(addBeforeSunset(plan, place.id, slot, props.allPlaces), `Đã ${verb} ${slotText(slot)}.`);
   };
   const remove = (place: Place) => {
     const at = placeAt(plan, place.id);

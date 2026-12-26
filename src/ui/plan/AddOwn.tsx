@@ -1,6 +1,7 @@
 /** Nút "Thêm việc riêng" ở cuối mỗi ngày; chọn buổi ngay trong mẫu nhập. */
 import { useEffect, useRef, useState } from 'react';
 import { addCustom, MAX_CUSTOM, type SlotKey } from '../../lib/itinerary';
+import { endIndex } from '../../lib/sunset';
 import { slotLoad } from '../../lib/timeline';
 import { slotText } from '../explore/planText';
 import Icon from '../Icon';
@@ -48,7 +49,7 @@ export default function AddOwn({ slots }: { slots: SlotKey[] }) {
       error={full && Object.keys(plan.custom).length >= MAX_CUSTOM ? `Đã đủ ${MAX_CUSTOM} việc riêng. Bỏ bớt một việc rồi thêm.` : undefined}
       onCancel={close}
       onSubmit={(item, slot) => {
-        const next = addCustom(plan, slot!, item);
+        const next = addCustom(plan, slot!, item, endIndex(plan, slot!, places));
         // Không thêm được (đầy, hoặc đang chỉ xem) thì giữ nguyên chữ đã gõ.
         if (next === plan) return setFull(true);
         if (edit(next, `Đã thêm ${item.title.trim()} vào ${slotText(slot!)}.`)) close();

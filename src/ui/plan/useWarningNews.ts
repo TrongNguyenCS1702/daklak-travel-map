@@ -21,7 +21,7 @@ export function useWarningNews(plan: Plan, places: Place[], drive: (a: string, b
       for (const w of warnings) {
         // "Sát giờ" không phải cảnh báo; bỏ ở đây thì lúc thành quá giờ thật mới được đọc.
         if (w.kind === 'qua-gio' && w.minor) continue;
-        const id = w.kind === 'dong-cua' || w.kind === 'mat-hoang-hon' ? w.placeId : undefined;
+        const id = 'placeId' in w ? w.placeId : undefined;
         const { title, detail } = warningText(w, plan, day, id ? times.get(id) : undefined);
         const about = id ? `, ${itemName(plan, byId, id)}` : '';
         now.set(`${w.kind}:${day}:${id ?? ('slot' in w ? w.slot : '')}`, `Ngày ${day}${about}: ${title} ${detail ?? ''}`.trim());

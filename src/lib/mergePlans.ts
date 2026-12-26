@@ -10,6 +10,7 @@ import {
   type Plan,
   type SlotKey,
 } from './itinerary';
+import { endIndex } from './sunset';
 import { slotLoad } from './timeline';
 import type { PlanContext } from './daySummary';
 
@@ -190,7 +191,7 @@ export function mergePlan(mine: Plan, theirs: Plan, accept: ReadonlySet<string>,
     const list = (next.slots[c.to] ?? []).filter((x) => x !== c.id);
     const prev = order.slice(0, at).reverse().find((x) => list.includes(x));
     const after = order.slice(at + 1).find((x) => list.includes(x));
-    const index = prev !== undefined ? list.indexOf(prev) + 1 : after !== undefined ? list.indexOf(after) : list.length;
+    const index = prev !== undefined ? list.indexOf(prev) + 1 : after !== undefined ? list.indexOf(after) : endIndex(next, c.to, ctx.places, c.id);
     next = movePlace(next, c.id, c.to, index);
     added.push(c.id);
   }

@@ -1,7 +1,8 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { durationLabel } from '../../lib/format';
 import { stayText } from '../../lib/placeText';
-import { activeSlotKeys, addToSlot, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
+import { activeSlotKeys, isCustom, placeAt, stepPlace, type SlotKey } from '../../lib/itinerary';
+import { addBeforeSunset } from '../../lib/sunset';
 import { fmtClock, startNote, type TimelineEntry } from '../../lib/timeline';
 import PlacePhoto from '../explore/PlacePhoto';
 import Icon from '../Icon';
@@ -45,7 +46,7 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore, warn
       const same = `${day}-${at.slice(2)}` as SlotKey;
       const keys = activeSlotKeys(plan.days);
       const to = keys.includes(same) ? same : keys.find((k) => k === `${day}-sang`);
-      if (to) next = addToSlot(plan, id, to);
+      if (to) next = addBeforeSunset(plan, id, to, board.places);
     } else return;
     e.preventDefault();
     if (next === plan) return;

@@ -16,6 +16,7 @@ export function warningText(w: DayWarning, plan: Plan, day: DayNumber, time?: Ti
     const early = Math.ceil((w.startMin - w.sunsetMin) / 5) * 5;
     return { title: `Tới sau khi mặt trời lặn (${fmtClock(w.sunsetMin)}).`, detail: `Đi sớm hơn ${fmtMinutes(early)} mới kịp.` };
   }
+  if (w.kind === 'som-hoang-hon') return { title: 'Đưa xuống cuối buổi chiều', detail: `để kịp mặt trời lặn (${fmtClock(w.sunsetMin)}).` };
   const arrive = time ? `bạn tới ${fmtClock(time.startMin)}.` : undefined;
   if (w.closedAllDay) {
     const date = dayDate(plan, day);

@@ -88,7 +88,7 @@ export function printData(
     /** Cảnh báo của riêng một điểm, như ô ngay dưới nó trên màn. Nghỉ cả ngày đã ghi sẵn ở dưới. */
     const under = (t: TimelineEntry) =>
       found.flatMap((w) => {
-        if ((w.kind !== 'dong-cua' && w.kind !== 'mat-hoang-hon') || w.placeId !== t.id) return [];
+        if ((w.kind !== 'dong-cua' && w.kind !== 'mat-hoang-hon' && w.kind !== 'som-hoang-hon') || w.placeId !== t.id) return [];
         if (w.kind === 'dong-cua' && w.closedAllDay && closed.some((v) => v.placeId === t.id)) return [];
         const { title, detail } = warningText(w, plan, day, t);
         return [detail ? `${title} ${detail}` : title];

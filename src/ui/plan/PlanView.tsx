@@ -7,7 +7,6 @@ import { driveMinutes } from '../../lib/driveTime';
 import { focusSoon } from '../../lib/focusSoon';
 import {
   activeSlotKeys,
-  addToSlot,
   movePlace,
   placeAt,
   removeFromPlan,
@@ -17,6 +16,7 @@ import {
   type Plan,
   type SlotKey,
 } from '../../lib/itinerary';
+import { addBeforeSunset } from '../../lib/sunset';
 import { slotText } from '../explore/planText';
 import BuildButton from '../build/BuildButton';
 import SlotPicker from '../explore/SlotPicker';
@@ -303,7 +303,7 @@ export default function PlanView(props: PlanViewProps) {
             setPicking(null);
             const slot = picked.current;
             picked.current = null;
-            if (slot) move(picking.id, addToSlot(plan, picking.id, slot), movedText(picking.name, slot));
+            if (slot) move(picking.id, addBeforeSunset(plan, picking.id, slot, places), movedText(picking.name, slot));
           }}
           fallbackFocus={() => root.current?.querySelector<HTMLElement>(`[data-handle="${picking.id}"]`)}
         />

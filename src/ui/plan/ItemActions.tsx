@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   activeSlotKeys,
-  addToSlot,
   isCustom,
   placeAt,
   setNote,
@@ -9,6 +8,7 @@ import {
   updateCustom,
   type CustomId,
 } from '../../lib/itinerary';
+import { addBeforeSunset } from '../../lib/sunset';
 import { slotText, type Where } from '../explore/planText';
 import Icon from '../Icon';
 import { itemName, movedText, useBoard } from './board';
@@ -19,7 +19,7 @@ let typing = 0;
 
 /** Các nút của một mục: thay cho kéo thả, và là chỗ viết ghi chú. */
 export default function ItemActions({ id }: { id: string }) {
-  const { plan, byId, edit, move, remove, pickSlot, setSwapId, setOpenId, readOnly } = useBoard();
+  const { plan, places, byId, edit, move, remove, pickSlot, setSwapId, setOpenId, readOnly } = useBoard();
   const [editing, setEditing] = useState(false);
   const session = useRef(++typing);
   const rename = useRef<HTMLButtonElement>(null);
@@ -52,7 +52,7 @@ export default function ItemActions({ id }: { id: string }) {
       </button>
     );
   };
-  const send = (to: Where) => move(id, addToSlot(plan, id, to), movedText(name, to));
+  const send = (to: Where) => move(id, addBeforeSunset(plan, id, to, places), movedText(name, to));
 
   return (
     <div className="viecdong" data-nodrag>

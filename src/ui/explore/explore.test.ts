@@ -6,7 +6,7 @@ import { dayHealth } from '../../lib/daySummary';
 import { DEFAULT_PLANS } from '../../lib/defaultPlans';
 import { driveMinutes } from '../../lib/driveTime';
 import { activeSlotKeys, placeAt, type Plan } from '../../lib/itinerary';
-import { isSunsetSpot } from '../../lib/sunset';
+import { addBeforeSunset, isSunsetSpot } from '../../lib/sunset';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
@@ -139,9 +139,9 @@ describe('the preselected cell on the suggested plans', () => {
       if (placeAt(plan, p.id)) continue;
       const options = slotOptions(plan, p, VISIBLE_PLACES, driveMinutes);
       const chosen = suggestSlot(options, p.bestSlot, p.durationMin, isSunsetSpot(p));
-      if (overMin(addToSlot(plan, p.id, chosen)) <= before) continue;
+      if (overMin(addBeforeSunset(plan, p.id, chosen, VISIBLE_PLACES)) <= before) continue;
       // Ô không quá giờ mà tới nơi đã đóng cửa thì không phải ô tốt hơn.
-      const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addToSlot(plan, p.id, k)) <= before);
+      const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addBeforeSunset(plan, p.id, k, VISIBLE_PLACES)) <= before);
       if (calm.length) bad.push(`${p.id} ${chosen} thay vì ${calm}`);
     }
     expect(bad).toEqual([]);
@@ -166,5 +166,11 @@ describe('the preselected cell for a sunset place', () => {
 
   it('puts Sêrêpốk Essence in an afternoon of each suggested plan', () => {
     for (const plan of Object.values(DEFAULT_PLANS)) expect(pick(plan, 'serepok-essence').chosen, `${plan.days}`).toMatch(/-chieu$/);
+  });
+
+  it('is another day when the only afternoon with room already ends with a sunset', () => {
+    const base = { ...emptyPlan(2), startDate: '2027-01-16', slots: { ...emptyPlan(2).slots, '1-chieu': ['dohoho-cafe'], '2-chieu': ['dray-nur'] } };
+    expect(pick(base, 'serepok-essence').chosen).toBe('2-chieu');
+    expect(pick(base, 'pine-soul-coffee').chosen).toBe('2-chieu');
   });
 });

@@ -106,7 +106,7 @@ export function addToSlot(plan: Plan, id: string, slot: SlotKey | 'unscheduled')
   return movePlace(plan, id, slot, Infinity);
 }
 
-export function addCustom(plan: Plan, slot: SlotKey | 'unscheduled', item: CustomItem): Plan {
+export function addCustom(plan: Plan, slot: SlotKey | 'unscheduled', item: CustomItem, index = Infinity): Plan {
   const title = cleanTitle(item.title);
   if (!title || !Number.isFinite(item.durationMin)) return plan;
   if (!isTarget(plan, slot) || Object.keys(plan.custom).length >= MAX_CUSTOM) return plan;
@@ -114,7 +114,7 @@ export function addCustom(plan: Plan, slot: SlotKey | 'unscheduled', item: Custo
   while (Object.hasOwn(plan.custom, `c_${n}`)) n++;
   const id: CustomId = `c_${n}`;
   const custom = { ...plan.custom, [id]: { title, durationMin: cleanDuration(item.durationMin) } };
-  return movePlace({ ...plan, custom }, id, slot, Infinity);
+  return movePlace({ ...plan, custom }, id, slot, index);
 }
 
 export function updateCustom(plan: Plan, id: CustomId, patch: Partial<CustomItem>): Plan {
