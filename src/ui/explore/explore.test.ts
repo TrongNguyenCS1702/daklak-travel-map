@@ -6,6 +6,7 @@ import { dayHealth } from '../../lib/daySummary';
 import { DEFAULT_PLANS } from '../../lib/defaultPlans';
 import { driveMinutes } from '../../lib/driveTime';
 import { activeSlotKeys, placeAt, type Plan } from '../../lib/itinerary';
+import { isSunsetSpot } from '../../lib/sunset';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
@@ -137,7 +138,7 @@ describe('the preselected cell on the suggested plans', () => {
     for (const p of VISIBLE_PLACES) {
       if (placeAt(plan, p.id)) continue;
       const options = slotOptions(plan, p, VISIBLE_PLACES, driveMinutes);
-      const chosen = suggestSlot(options, p.bestSlot, p.durationMin);
+      const chosen = suggestSlot(options, p.bestSlot, p.durationMin, isSunsetSpot(p));
       if (overMin(addToSlot(plan, p.id, chosen)) <= before) continue;
       // Ô không quá giờ mà tới nơi đã đóng cửa thì không phải ô tốt hơn.
       const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addToSlot(plan, p.id, k)) <= before);
@@ -145,4 +146,25 @@ describe('the preselected cell on the suggested plans', () => {
     }
     expect(bad).toEqual([]);
   }, 20_000);
+});
+
+describe('the preselected cell for a sunset place', () => {
+  const pick = (plan: Plan, id: string) => {
+    const p = VISIBLE_PLACES.find((x) => x.id === id)!;
+    const options = slotOptions(plan, p, VISIBLE_PLACES, driveMinutes);
+    return { options, chosen: suggestSlot(options, p.bestSlot, p.durationMin, isSunsetSpot(p)) };
+  };
+
+  it('is an afternoon with room, never the evening, on every suggested plan', () => {
+    for (const plan of Object.values(DEFAULT_PLANS))
+      for (const p of VISIBLE_PLACES.filter((x) => isSunsetSpot(x) && !placeAt(plan, x.id))) {
+        const { options, chosen } = pick({ ...plan, startDate: '2027-01-16' }, p.id);
+        const room = options.filter((o) => o.key.endsWith('-chieu') && o.fits && !o.shut);
+        if (room.length) expect(room.map((o) => o.key), `${plan.days} ${p.id}`).toContain(chosen);
+      }
+  });
+
+  it('puts Sêrêpốk Essence in an afternoon of each suggested plan', () => {
+    for (const plan of Object.values(DEFAULT_PLANS)) expect(pick(plan, 'serepok-essence').chosen, `${plan.days}`).toMatch(/-chieu$/);
+  });
 });

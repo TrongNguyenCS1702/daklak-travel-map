@@ -4,6 +4,7 @@ import { SLOTS, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { placeAt, type Plan, type SlotKey } from '../../lib/itinerary';
 import { stayText } from '../../lib/placeText';
+import { isSunsetSpot } from '../../lib/sunset';
 import { tourNote } from '../../lib/timeline';
 import { dayOf, slotText, SLOT_NAME } from './planText';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
@@ -40,7 +41,7 @@ const cellLabel = (o: SlotOption) =>
 /** Lớp chọn buổi: lưới ngày x buổi. Ô không đủ giờ vẫn chọn được. */
 export default function SlotPicker({ place, plan, known, drive, onPick, onClose, fallbackFocus, trial }: SlotPickerProps) {
   const options = slotOptions(plan, place, known, drive);
-  const [chosen, setChosen] = useState<SlotKey>(() => suggestSlot(options, place.bestSlot, place.durationMin));
+  const [chosen, setChosen] = useState<SlotKey>(() => suggestSlot(options, place.bestSlot, place.durationMin, isSunsetSpot(place)));
   const close = useBackLayer(onClose);
   const dialog = useRef<HTMLDivElement>(null);
   const moving = placeAt(plan, place.id) !== null;

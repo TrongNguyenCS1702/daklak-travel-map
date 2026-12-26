@@ -92,9 +92,10 @@ const WRONG_EVENING = 90;
  * Ô chọn sẵn: không làm buổi nào quá giờ khi còn ô khác vừa; trong các ô vừa thì ít lái thêm nhất, có
  * tính buổi hợp nhất. Không ô nào vừa: lấy ô còn đủ giờ chơi (`need` phút), rồi tới ô hợp buổi còn rộng
  * nhất, để không chọn sẵn một ô đã kín. Buổi trưa để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác. Ô mà
- * điểm đang nghỉ hay đóng cửa chỉ được chọn khi không còn ô mở cửa nào.
+ * điểm đang nghỉ hay đóng cửa chỉ được chọn khi không còn ô mở cửa nào. Điểm hoàng hôn (`sunset`) thì buổi chiều
+ * nào còn vừa cũng đứng trước mọi buổi khác, dù phải lái thêm.
  */
-export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0): SlotKey {
+export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0, sunset = false): SlotKey {
   const free = options.filter((o) => !o.current);
   const open = free.filter((o) => !o.shut);
   const others = open.length ? open : free;
@@ -103,7 +104,10 @@ export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need =
   const cost = (o: SlotOption) => o.addedMin + (suits(o) ? 0 : o.key.endsWith('-toi') ? WRONG_EVENING : WRONG_SLOT);
   const cheapest = (list: SlotOption[]) => [...list].sort((a, b) => cost(a) - cost(b))[0];
   const roomy = (o: SlotOption) => o.freeMin >= need;
+  const afternoons = sunset ? open.filter((o) => o.key.endsWith('-chieu') && o.fits) : [];
   const pick =
+    cheapest(afternoons.filter((o) => o.clean)) ??
+    cheapest(afternoons) ??
     cheapest(day.filter((o) => o.clean)) ??
     cheapest(day.filter((o) => o.fits)) ??
     cheapest(others.filter((o) => o.fits)) ??
