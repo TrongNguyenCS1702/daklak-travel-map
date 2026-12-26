@@ -51,6 +51,6 @@ describe('places that count as a meal', () => {
   it('keeps Arul for its food and leaves the coffee-only places as places to sit', () => {
     const ids = eats.map((p) => p.id);
     expect(ids).toContain('arul-coffee');
-    for (const id of ['lang-ca-phe-trung-nguyen', 'soul-roastery', 'amour-bistro']) expect(ids).not.toContain(id);
+    for (const id of ['lang-ca-phe-trung-nguyen', 'soul-roastery']) expect(ids).not.toContain(id);
   });
 });

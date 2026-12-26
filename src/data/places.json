@@ -560,7 +560,8 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "gia-long",
@@ -652,7 +653,7 @@
       "Giá vé mỗi nơi ghi một khác, hỏi lại tại quầy."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "ticket": "Người lớn khoảng 150.000-165.000đ, trẻ em khoảng 40.000đ (các nguồn ghi khác nhau); người cư trú tại Đắk Lắk được giá thấp hơn.",
     "hours": "07:00–18:00",
     "open": [
@@ -661,7 +662,7 @@
         "to": "18:00"
       }
     ],
-    "address": "Đường Nguyễn Đình Chiểu, phường Tân Lợi",
+    "address": "163 Nguyễn Đình Chiểu, phường Tân Lợi, Buôn Ma Thuột",
     "phone": "0899 355 368",
     "cultureSection": "ca-phe",
     "highlights": [
@@ -673,7 +674,8 @@
       "chup-anh",
       "it-di-bo",
       "tre-em"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "banh-uot-ba-tui",
@@ -687,14 +689,28 @@
     ],
     "durationMin": 45,
     "bestSlot": "sang",
-    "why": "Món bánh ướt chồng đĩa đặc trưng Buôn Ma Thuột, ăn sáng nóng hổi với thịt nướng và chả. Quán cần chủ dự án xác nhận còn mở.",
+    "why": "Bánh ướt tráng nóng dọn từng đĩa nhỏ chồng lên nhau, ăn với thịt nướng, chả và rau; quán có cả bánh xèo tôm mực.",
     "tips": [
-      "Gọi đĩa nhỏ để thử nhiều món.",
-      "Quán chưa xác minh được, nên hỏi người địa phương."
+      "Ngay cạnh siêu thị Co.opmart, biển vàng \"Ba Tui\".",
+      "Chưa biết giờ mở và giá, hỏi tại quán."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-08",
-    "hidden": true
+    "verifiedAt": "2026-12-26",
+    "address": "16 Lý Tự Trọng, Buôn Ma Thuột",
+    "highlights": [
+      "Bánh ướt chồng đĩa, thịt nướng than.",
+      "Có thêm bánh xèo và tré trộn."
+    ],
+    "dishes": [
+      "Bánh ướt chồng đĩa",
+      "Bánh xèo",
+      "Thịt nướng"
+    ],
+    "meals": [
+      "sang",
+      "trua",
+      "chieu"
+    ]
   },
   {
     "id": "cho-dem-bmt",
@@ -781,7 +797,8 @@
     ],
     "photos": [],
     "verifiedAt": "2026-12-24",
-    "address": "Đường Trần Quý Cáp, phường Tân Lập, Buôn Ma Thuột (bên hồ Ông Giám)"
+    "address": "Đường Trần Quý Cáp, phường Tân Lập, Buôn Ma Thuột (bên hồ Ông Giám)",
+    "checkin": true
   },
   {
     "id": "com-camp",
@@ -941,7 +958,7 @@
     "bestSlot": "chieu",
     "why": "Tô bún sợi to màu cam đỏ, ăn kèm trứng cút và rau, món rất riêng của Buôn Ma Thuột. Quán Thu là tên quen, trước ở đường Phan Đình Giót.",
     "tips": [
-      "Tìm đúng số 26 Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
+      "Tìm đúng số 26A Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
     ],
     "photos": [
       {
@@ -953,7 +970,7 @@
         "illustrative": true
       }
     ],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "06:00–22:30",
     "open": [
       {
@@ -961,7 +978,7 @@
         "to": "22:30"
       }
     ],
-    "address": "26 Đinh Tiên Hoàng, Buôn Ma Thuột",
+    "address": "26A Đinh Tiên Hoàng, Buôn Ma Thuột",
     "highlights": [
       "Sợi to màu cam, trứng cút, rau.",
       "Chi nhánh Thu 1 ở 05 Lê Hồng Phong (0913 982 738)."
@@ -1036,7 +1053,8 @@
     "bestSlot": "sang",
     "why": "Tô bún với khúc giò heo to hầm mềm, ăn một tô là no tới trưa.",
     "tips": [
-      "Ăn không nhiều thì hỏi phần nhỏ hoặc chia nhau."
+      "Ăn không nhiều thì hỏi phần nhỏ hoặc chia nhau.",
+      "Quán Cô Chua ở số 222–226 kế bên là quán khác."
     ],
     "photos": [],
     "verifiedAt": "2026-12-25",
@@ -1071,10 +1089,11 @@
     "bestSlot": "toi",
     "why": "Gà nướng than ăn với cơm lam ống tre, kiểu bữa Tây Nguyên không cần ra tận buôn xa.",
     "tips": [
-      "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi."
+      "Cách trung tâm chừng 6 km về phía đông, đi xe hoặc gọi taxi.",
+      "Có nguồn ghi địa chỉ 05 Nguyễn Văn Tố ngay gần đó, nên gọi hỏi đường trước."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "09:00–21:30",
     "open": [
       {
@@ -1111,10 +1130,11 @@
     "bestSlot": "bat-ky",
     "why": "Quán rang xay có vườn nhỏ, chuyên robusta ngon; uống ly phin rồi mua hạt mang về.",
     "tips": [
-      "Đóng cửa 18:00, nên ghé ban ngày."
+      "Các nguồn ghi giờ đóng cửa khác nhau (18:00 hoặc 21:00), nên ghé ban ngày.",
+      "Một ly khoảng 35.000–55.000đ (mới có một nguồn)."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "07:00–18:00",
     "open": [
       {
@@ -1154,16 +1174,16 @@
     "why": "Cà phê và món Ê Đê trong nhà dài gỗ giữa vườn, ở buôn Akô Dhông. Ngồi buổi tối đèn vàng rất dễ chịu.",
     "tips": [
       "Muốn ăn gà nướng cơm lam thì gọi trước: 0916 434 478.",
-      "Đóng cửa 22:00, nên tới trước 21:30.",
+      "Các nguồn ghi đóng cửa 21:30 hoặc 22:00, nên tới trước 21:00.",
       "Một khách ghi quán tính thêm phí phục vụ và VAT."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
-    "hours": "06:30–22:00",
+    "verifiedAt": "2026-12-26",
+    "hours": "06:30–21:30",
     "open": [
       {
         "from": "06:30",
-        "to": "22:00"
+        "to": "21:30"
       }
     ],
     "address": "188-190 Trần Nhật Duật (nối dài), buôn Akô Dhông, Buôn Ma Thuột",
@@ -1188,7 +1208,8 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "aeroco-farm",
@@ -1224,7 +1245,8 @@
     ],
     "dishes": [
       "Nếm cà phê đặc sản"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "da-voi-me",
@@ -1441,7 +1463,8 @@
       "tre-em",
       "chup-anh"
     ],
-    "singleSource": true
+    "singleSource": true,
+    "checkin": true
   },
   {
     "id": "buon-tong-ju",
@@ -2084,18 +2107,18 @@
     ],
     "durationMin": 40,
     "bestSlot": "bat-ky",
-    "why": "Bánh canh bán suốt từ sáng tới tối, tiện khi đói lỡ giờ.",
+    "why": "Bánh canh bột lọc sợi dai, ăn với chả cá và giò heo; bán suốt từ sáng tới tối, tiện khi đói lỡ giờ.",
     "tips": [
-      "Chưa biết giá, hỏi tại quán.",
+      "Một tô từ khoảng 15.000đ (mới có một nguồn).",
       "Ghim bản đồ chỉ đúng tới đường."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
-    "hours": "06:00–21:00",
+    "verifiedAt": "2026-12-26",
+    "hours": "06:00–20:00",
     "open": [
       {
         "from": "06:00",
-        "to": "21:00"
+        "to": "20:00"
       }
     ],
     "address": "10 Lê Đại Hành, Buôn Ma Thuột",
@@ -2108,15 +2131,16 @@
       "tre-em"
     ],
     "dishes": [
-      "Bánh canh"
+      "Bánh canh bột lọc",
+      "Chả cá",
+      "Giò heo"
     ],
     "meals": [
       "sang",
       "trua",
       "chieu",
       "toi"
-    ],
-    "singleSource": true
+    ]
   },
   {
     "id": "bun-do-hong",
@@ -2231,7 +2255,8 @@
     "bestSlot": "toi",
     "why": "Nem nướng cuốn bánh tráng rau sống chấm tương, ăn chung một mẹt rất vui.",
     "tips": [
-      "Chưa biết giá, hỏi tại quán."
+      "Biển đỏ ghi \"Nem nướng Ninh Hòa Thanh Loan\", số 220.",
+      "Một phần khoảng 50.000đ (mới có một nguồn)."
     ],
     "photos": [
       {
@@ -2243,7 +2268,7 @@
         "illustrative": true
       }
     ],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "10:30–21:30",
     "open": [
       {
@@ -2251,7 +2276,7 @@
         "to": "21:30"
       }
     ],
-    "address": "226 Y Jút, Buôn Ma Thuột",
+    "address": "220 Y Jút, Buôn Ma Thuột",
     "highlights": [
       "Tự cuốn tại bàn."
     ],
@@ -2265,8 +2290,7 @@
       "trua",
       "chieu",
       "toi"
-    ],
-    "singleSource": true
+    ]
   },
   {
     "id": "mnga-tang-bi",
@@ -2327,14 +2351,16 @@
     "bestSlot": "bat-ky",
     "why": "Quán cơm món đồng bào Ê Đê trong buôn, thêm một lựa chọn ăn trưa gần Arul House.",
     "tips": [
-      "Chưa biết giờ mở và giá; ghé vào giờ cơm trưa."
+      "Quán tự ghi hai giờ mở khác nhau (9:00–21:00 và 10:00–22:00), nên ghé vào giờ cơm.",
+      "Mẹt cơm cho 3–4 người khoảng 200.000đ (mới có một nguồn)."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "address": "21 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột",
     "coordPrecision": "duong",
     "highlights": [
-      "Cơm kiểu nhà Ê Đê."
+      "Quầy món đồng bào tự chọn.",
+      "Có cơm lam, gà nướng."
     ],
     "dishes": [
       "Cơm món Ê Đê",
@@ -2343,7 +2369,8 @@
     ],
     "meals": [
       "trua"
-    ]
+    ],
+    "phone": "0966 670 061"
   },
   {
     "id": "ca-lang-phuong-dung",
@@ -2644,24 +2671,25 @@
   },
   {
     "id": "house-of-lens",
-    "name": "House Of Lens",
+    "name": "Lens Boutique House",
     "category": "ca-phe",
     "tier": "them",
     "cluster": "trung-tam",
     "lngLat": [
-      108.041559,
-      12.668004
+      108.05969,
+      12.70963
     ],
     "durationMin": 60,
     "bestSlot": "chieu",
-    "why": "Quán nhỏ trong hẻm, trang trí hoài cổ, nhiều cây, góc ngồi riêng để nghỉ chân.",
+    "why": "Quán nhỏ trang trí gỗ và mây tre, cửa sổ lớn nhìn ra vườn. Chỗ cũ ở Cù Chính Lan nay là homestay cùng tên.",
     "tips": [
-      "Nằm trong hẻm, đi theo bản đồ.",
-      "Chưa biết giờ mở và giá."
+      "Tới số 65 Trịnh Tố Tâm, đừng theo địa chỉ cũ 14/19 Cù Chính Lan.",
+      "Chưa biết giờ mở và giá.",
+      "Ghim bản đồ chỉ đúng tới đường."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
-    "address": "14/19 Cù Chính Lan, Buôn Ma Thuột",
+    "verifiedAt": "2026-12-26",
+    "address": "65 Trịnh Tố Tâm, Buôn Ma Thuột",
     "cultureSection": "ca-phe",
     "highlights": [
       "Yên tĩnh.",
@@ -2677,7 +2705,8 @@
       "chieu",
       "toi"
     ],
-    "singleSource": true
+    "checkin": true,
+    "coordPrecision": "duong"
   },
   {
     "id": "amour-bistro",
@@ -2693,10 +2722,11 @@
     "bestSlot": "bat-ky",
     "why": "Quán rộng nội thất gỗ, vừa uống cà phê vừa ăn được.",
     "tips": [
+      "Quán đang có thêm cơ sở ở 08 Tú Xương, gọi hỏi trước nên tới chỗ nào.",
       "Muốn đến buổi sáng thì gọi hỏi trước."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "10:00–22:00",
     "open": [
       {
@@ -2704,7 +2734,7 @@
         "to": "22:00"
       }
     ],
-    "address": "75A Nguyễn Đình Chiểu, Buôn Ma Thuột",
+    "address": "71A Nguyễn Đình Chiểu, Buôn Ma Thuột",
     "phone": "0262 6262 628",
     "highlights": [
       "Không gian rộng.",
@@ -2714,8 +2744,10 @@
       "mua-mua"
     ],
     "dishes": [
-      "Cà phê robusta",
-      "Cà phê arabica"
+      "Cà phê",
+      "Bít tết",
+      "Pizza",
+      "Mì Ý"
     ],
     "meals": [
       "trua",
@@ -2725,30 +2757,31 @@
   },
   {
     "id": "di-oi-2",
-    "name": "Tiệm cà phê Dí Ơi 2",
+    "name": "Tiệm cà phê Dí Ơi",
     "category": "ca-phe",
     "tier": "them",
     "cluster": "trung-tam",
     "lngLat": [
-      108.03966,
-      12.65904
+      108.03959,
+      12.66505
     ],
     "durationMin": 60,
     "bestSlot": "bat-ky",
-    "why": "Quán cà phê mở từ sáng sớm tới khuya ở khu Ea Tam.",
+    "why": "Quán cà phê sân vườn mở từ sáng sớm, gần trung tâm.",
     "tips": [
+      "Cơ sở 17 Mai Thị Lựu không còn thấy ai nhắc tới, tới số 30 Y Nuê.",
       "Ghim bản đồ chỉ đúng tới đường; chưa có giá."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
-    "hours": "06:15–23:15",
+    "verifiedAt": "2026-12-26",
+    "hours": "06:15–22:15",
     "open": [
       {
         "from": "06:15",
-        "to": "23:15"
+        "to": "22:15"
       }
     ],
-    "address": "17 Mai Thị Lựu, phường Ea Tam, Buôn Ma Thuột",
+    "address": "30 Y Nuê, Buôn Ma Thuột",
     "coordPrecision": "duong",
     "highlights": [
       "Giờ mở dài."
@@ -2759,8 +2792,7 @@
     "meals": [
       "sang",
       "chieu",
-      "toi",
-      "khuya"
+      "toi"
     ],
     "singleSource": true
   }

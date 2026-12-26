@@ -235,7 +235,8 @@
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450",
       "https://wanderlog.com/list/geoCategory/282969",
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@haniemakeupbmt/video/7459357440639765781"
     ],
     "photos": [
       {
@@ -252,7 +253,15 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entry_Sign.jpg",
         "alt": "Tảng đá khắc tên Làng cà phê Trung Nguyên"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Hiên nhà gỗ, cửa tối màu (đứng sát cửa)",
+        "Vách đá và lối bậc đá có cây phủ",
+        "Bệ đá tròn giữa mảng cây, cầm ô"
+      ],
+      "fee": "Vào cổng miễn phí (mới có một nguồn)"
+    }
   },
   "gia-long": {
     "sources": [
@@ -285,12 +294,26 @@
       "https://mia.vn/cam-nang-du-lich/bao-tang-the-gioi-ca-phe-voi-khong-gian-doc-dao-noi-tay-nguyen-gio-long-5620",
       "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html",
       "https://wanderlog.com/list/geoCategory/282969",
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
-    ]
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@nhanhthichvivu/video/7697455009969032466",
+      "https://www.tiktok.com/@nppisamco/video/7709778412449058069"
+    ],
+    "checkin": {
+      "spots": [
+        "Sân trước, hàng cờ và các mái nhà dài làm nền",
+        "Trong sảnh, khe sáng trên mái bê tông cao",
+        "Bức tường chữ \"coffee\" nhiều thứ tiếng"
+      ],
+      "light": "ngày nắng trời xanh, mái nhà nổi rõ",
+      "fee": "vé tham quan khoảng 150.000đ"
+    }
   },
   "banh-uot-ba-tui": {
     "sources": [
-      "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348"
+      "https://mia.vn/cam-nang-du-lich/banh-uot-dia-chong-buon-ma-thuot-15348",
+      "https://www.tiktok.com/@soixam.bmt/video/7605456713235352840",
+      "https://www.tiktok.com/@banhuotchongdiabatuibmt/video/7632700236347034901",
+      "https://www.tiktok.com/@banhuotchongdiabatuibmt/video/7707508449285770516"
     ]
   },
   "cho-dem-bmt": {
@@ -303,7 +326,8 @@
     "sources": [
       "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://wanderlog.com/place/details/2684180/bò-nhúng-me-cà-te-quán"
+      "https://wanderlog.com/place/details/2684180/bò-nhúng-me-cà-te-quán",
+      "https://www.tiktok.com/@cabeos__/video/7636655362594131207"
     ]
   },
   "antenna-glamping": {
@@ -313,7 +337,17 @@
       "https://caonguyentravel.com/glamping-buon-ma-thuot-trai-nghiem-dinh-cao-giua-rung-ca-phe/",
       "https://www.tiktok.com/@longdichill47/video/7470450846933814536",
       "https://www.threads.com/@anten.dichill"
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Bàn gỗ sát mép hồ, lấy mặt nước làm nền",
+        "Cầu thang đá đỏ giữa cây",
+        "Tường đá có chữ antenna",
+        "Sàn gỗ ghế lười nhìn qua hàng cau ra hồ"
+      ],
+      "light": "xế chiều tới chạng vạng, lúc đốt lửa trại",
+      "fee": "gọi nước, chưa rõ giá"
+    }
   },
   "com-camp": {
     "sources": [
@@ -367,27 +401,34 @@
     "sources": [
       "https://wanderlog.com/place/details/11210799",
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://wanderlog.com/place/details/6629059/bún-đỏ-thu-1"
+      "https://wanderlog.com/place/details/6629059/bún-đỏ-thu-1",
+      "https://www.tiktok.com/@nguyenvlogpy/video/7682015113129233685",
+      "https://www.tiktok.com/@hanquocbros/video/7673845394203217170"
     ]
   },
   "banh-uot-ban-me": {
     "sources": [
       "https://wanderlog.com/place/details/11576557",
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@longdichill47/video/7512294194048765191"
     ]
   },
   "bun-chia-co-cuc": {
     "sources": [
       "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://wanderlog.com/place/details/7524386/bún-giò-chìa-cô-cúc"
+      "https://wanderlog.com/place/details/7524386/bún-giò-chìa-cô-cúc",
+      "https://www.tiktok.com/@bunchiacocuc_since1992/video/7323273240338631938"
     ]
   },
   "ga-nuong-linh": {
     "sources": [
       "https://wanderlog.com/list/geoCategory/367485/best-restaurants-to-have-dinner-in-buon-ma-thuot",
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://wanderlog.com/place/details/7524387/gà-nướng-cơm-lam-lĩnh"
+      "https://wanderlog.com/place/details/7524387/gà-nướng-cơm-lam-lĩnh",
+      "https://www.tiktok.com/@ganuongcomlam0932514226/video/7687199022934805780",
+      "https://www.tiktok.com/@amthucdaklak.vn/video/7552375884422974727",
+      "https://www.tiktok.com/@ganuongcomlam0932514226"
     ]
   },
   "soul-roastery": {
@@ -396,7 +437,9 @@
       "https://wanderlog.com/place/details/5809719",
       "https://wanderlog.com/place/details/5809719/soul-fine-robusta-bmt",
       "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
-      "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx"
+      "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
+      "https://www.tiktok.com/@soulspecialtycoffeevn/video/7506792749438340359",
+      "https://mia.vn/cam-nang-du-lich/ghe-soul-roastery-bmt-de-thuong-thuc-huong-vi-ca-phe-phin-chuan-ban-me-5606"
     ]
   },
   "arul-coffee": {
@@ -404,15 +447,37 @@
       "https://arulhouse.vn/pages/lien-lac",
       "https://wanderlog.com/place/details/7144592/arul-house",
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
-    ]
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://www.tiktok.com/@nhatkhaophuyen/video/7700876128352734484",
+      "https://www.tiktok.com/@buonmathuotreview/video/7679815572699303189"
+    ],
+    "checkin": {
+      "spots": [
+        "Cột đá khắc chữ ARUL ở lối vào",
+        "Ngồi giữa hai cầu thang gỗ trước nhà sàn nhỏ",
+        "Lối đá trong vườn cạnh tượng gỗ",
+        "Trong nhà dài, giữa hàng cột gỗ"
+      ],
+      "light": "ban ngày có nắng; buổi tối đèn vàng",
+      "fee": "gọi nước hoặc món ăn"
+    }
   },
   "aeroco-farm": {
     "sources": [
       "https://aeroco.vn/trai-nghiem",
       "https://wanderlog.com/place/details/10841478/aeroco-specialty-coffee-farm",
-      "https://wanderlog.com/list/geoCategory/282969"
-    ]
+      "https://wanderlog.com/list/geoCategory/282969",
+      "https://www.tiktok.com/@langthangbuonme/video/7498363514268994824"
+    ],
+    "checkin": {
+      "spots": [
+        "Tảng đá logo Aeroco trước nhà kính",
+        "Lối ván gỗ giữa hàng cây và luống hoa",
+        "Ghế gỗ cạnh luống hoa trắng, hồng",
+        "Cành cà phê có quả chín"
+      ],
+      "fee": "gọi nước"
+    }
   },
   "da-voi-me": {
     "sources": [
@@ -454,8 +519,16 @@
     "sources": [
       "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
       "https://daklak360.vn/post/duong-sach-ca-phe-buon-ma-thuot",
-      "https://www.openstreetmap.org/way/160721227"
-    ]
+      "https://www.openstreetmap.org/way/160721227",
+      "https://www.tiktok.com/@haiquaybangdienthoai/video/7507238118957845767"
+    ],
+    "checkin": {
+      "spots": [
+        "Lối đi vẽ ô nhảy lò cò giữa hai dãy quán",
+        "Mặt tiền quán màu cam và biển hiệu gỗ"
+      ],
+      "fee": "đi dạo miễn phí"
+    }
   },
   "buon-tong-ju": {
     "sources": [
@@ -588,7 +661,8 @@
   "pho-kho-99": {
     "sources": [
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://mia.vn/cam-nang-du-lich/thuong-thuc-ngay-pho-kho-hai-to-99-khi-du-lich-buon-ma-thuot-5452"
+      "https://mia.vn/cam-nang-du-lich/thuong-thuc-ngay-pho-kho-hai-to-99-khi-du-lich-buon-ma-thuot-5452",
+      "https://www.tiktok.com/@kiwituean/video/7641459883396713735"
     ]
   },
   "bun-chia-ba-mo": {
@@ -598,12 +672,15 @@
   },
   "banh-canh-co-lien": {
     "sources": [
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@chuhuybanme/video/7659699922484153608",
+      "https://toplist.vn/top-list/quan-bun-banh-canh-cha-ca-ngon-nhat-tai-buon-ma-thuot-40614.htm"
     ]
   },
   "bun-do-hong": {
     "sources": [
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@amthucmuonnoi.fat/video/7380540112188230929"
     ]
   },
   "bun-do-co-thuy": {
@@ -613,25 +690,32 @@
   },
   "nem-nuong-thanh-loan": {
     "sources": [
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@phuongbdsdaklak/video/7596291486279306503",
+      "https://www.tiktok.com/@vannemchill/video/7544010595721415954"
     ]
   },
   "mnga-tang-bi": {
     "sources": [
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html",
+      "https://www.tiktok.com/@haphan1625/video/7601505169075047688"
     ]
   },
   "quan-le-na": {
     "sources": [
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
-      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html"
+      "https://baolamdong.vn/trai-nghiem-van-hoa-e-de-voi-mot-ngay-o-buon-trong-long-pho-405728.html",
+      "https://www.tiktok.com/@huongsenbanme/video/7522421353769602322",
+      "https://www.tiktok.com/@hrulnie1991/video/7688645810749312263",
+      "https://www.tiktok.com/@ngonkhendoche/video/7443797285261167880"
     ]
   },
   "ca-lang-phuong-dung": {
     "sources": [
       "https://travel.com.vn/kinh-nghiem-du-lich/du-lich-tay-nguyen.aspx",
-      "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok"
+      "https://wanderlog.com/place/details/14030411/cá-lăng-sông-phương-dung-sêrepok",
+      "https://www.tiktok.com/@chudiep37/video/7392936490692611336"
     ]
   },
   "y-lak-restaurant": {
@@ -643,7 +727,8 @@
   },
   "pai-rlam": {
     "sources": [
-      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html"
+      "https://luhanhvietnam.com.vn/du-lich/quan-an-ngon-gan-ho-lak.html",
+      "https://www.tiktok.com/@bmtangi47/video/7520135859417451794"
     ]
   },
   "thai-tri-ho-lak": {
@@ -672,19 +757,35 @@
     "sources": [
       "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
       "https://wanderlog.com/place/details/3389413/house-of-lens",
-      "https://mia.vn/cam-nang-du-lich/den-house-of-lens-coffee-de-doi-lay-mot-mo-binh-yen-5365"
-    ]
+      "https://mia.vn/cam-nang-du-lich/den-house-of-lens-coffee-de-doi-lay-mot-mo-binh-yen-5365",
+      "https://www.tiktok.com/@meii__102/video/7705446099779194132",
+      "https://www.tiktok.com/@mr.ban.banme/video/7649299089259072786"
+    ],
+    "checkin": {
+      "spots": [
+        "Bàn cạnh cửa sổ khung gỗ nhìn ra vườn",
+        "Góc ghế gỗ dưới rèm trắng ngoài hiên"
+      ],
+      "light": "ban ngày có nắng qua cửa sổ",
+      "fee": "gọi nước"
+    }
   },
   "amour-bistro": {
     "sources": [
       "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
       "https://wanderlog.com/place/details/9954622/amour-bistro--cafe",
-      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/"
+      "https://hello5.vn/top-10-quan-ca-phe-ngon-nhat-buon-ma-thuot-2026-goi-y-dang-thu/",
+      "https://www.tiktok.com/@amour.bistro.steak/video/7718779085886852358",
+      "https://www.tiktok.com/@amour.bistro.steak/video/7441924779826760978",
+      "https://www.tiktok.com/@amour.bistro.steak/video/7723250786494385415",
+      "https://www.tiktok.com/@amour.bistro.steak/video/7716553484450942226"
     ]
   },
   "di-oi-2": {
     "sources": [
-      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+      "https://blog.vexere.com/buon-ma-thuot-co-gi-an/",
+      "https://www.tiktok.com/@dioicoffeebmt/video/7714678915947613461",
+      "https://www.tiktok.com/@dioicoffeebmt/video/7681095507401346325"
     ]
   }
 }

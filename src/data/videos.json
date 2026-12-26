@@ -49,26 +49,53 @@
   "title": "Hành trình về Nhà đày Buôn Ma Thuột – Đừng chỉ đọc lịch sử, hãy một lần đến và cảm nhận",
   "channel": "Người Tây Nguyên"
  },
- "lang-ca-phe-trung-nguyen": {
-  "id": "2L08Kt0T2tY",
-  "title": "Làng Cà Phê Trung Nguyên – Một góc Tây Nguyên giữa lòng Buôn Ma Thuột | Trung Nguyen Coffee Village",
-  "channel": "Nguyen Walking Tours"
- },
+ "lang-ca-phe-trung-nguyen": [
+  {
+   "nguon": "tiktok",
+   "id": "7459357440639765781",
+   "user": "haniemakeupbmt",
+   "title": "Chụp áo dài trong Làng cà phê Trung Nguyên",
+   "postedAt": "2025-01-13"
+  },
+  {
+   "id": "2L08Kt0T2tY",
+   "title": "Làng Cà Phê Trung Nguyên – Một góc Tây Nguyên giữa lòng Buôn Ma Thuột | Trung Nguyen Coffee Village",
+   "channel": "Nguyen Walking Tours"
+  }
+ ],
  "ho-ea-kao": {
   "id": "b0eSBdUCZcA",
   "title": "Hồ Đẹp Nhất Ở Buôn Ma Thuột Sẽ Như Thế Nào ?",
   "channel": "Duong Trinh TV"
  },
- "bao-tang-the-gioi-ca-phe": {
-  "id": "ZhNcz7p2QEs",
-  "title": "Bảo Tàng Thế Giới Cà Phê Trung Nguyên, Buôn Ma Thuột Đắk Lắk | Vui Music & Travel",
-  "channel": "Vui Travel"
- },
- "ca-te-quan": {
-  "id": "yX_UGFjjNxk",
-  "title": "Cách thưởng thức món bò nhúng me Cà Te chuẩn vị - Cà Te Quán Buôn Ma Thuột",
-  "channel": "Kha Huynh"
- },
+ "bao-tang-the-gioi-ca-phe": [
+  {
+   "nguon": "tiktok",
+   "id": "7697455009969032466",
+   "user": "nhanhthichvivu",
+   "title": "Bên trong Bảo tàng Thế giới Cà phê",
+   "postedAt": "2026-10-17"
+  },
+  {
+   "id": "ZhNcz7p2QEs",
+   "title": "Bảo Tàng Thế Giới Cà Phê Trung Nguyên, Buôn Ma Thuột Đắk Lắk | Vui Music & Travel",
+   "channel": "Vui Travel"
+  }
+ ],
+ "ca-te-quan": [
+  {
+   "nguon": "tiktok",
+   "id": "7636655362594131207",
+   "user": "cabeos__",
+   "title": "Cà Te Quán: bò nhúng me, thấy biển quán",
+   "postedAt": "2026-05-06"
+  },
+  {
+   "id": "yX_UGFjjNxk",
+   "title": "Cách thưởng thức món bò nhúng me Cà Te chuẩn vị - Cà Te Quán Buôn Ma Thuột",
+   "channel": "Kha Huynh"
+  }
+ ],
  "com-camp": {
   "id": "MlpJFMt5EeQ",
   "title": "Cốm Camping - Buôn Mê Thuật - Daklak",
@@ -94,31 +121,67 @@
   "title": "Full Hành trình chinh phục đỉnh Chư Yang Lăk với nhiều cung bậc cảm xúc của nhóm Trekking Newbie",
   "channel": "Li Ti Vi Vu"
  },
- "bun-do-thu": {
-  "id": "sZjluOHpHyc",
-  "title": "Bún đỏ cô Thu Buôn Ma Thuột: ăn gì, giá bao nhiêu?",
-  "channel": "ĐI ĂN CÙNG QUỐC"
- },
- "banh-uot-ban-me": {
-  "id": "U_EMyj4ZQhg",
-  "title": "Đặc sản Ban Mê Thuột Bánh ướt chồng dĩa | Du Lịch Tây Nguyên",
-  "channel": "Cuộc sống hằng ngày 75"
- },
+ "bun-do-thu": [
+  {
+   "nguon": "tiktok",
+   "id": "7682015113129233685",
+   "user": "nguyenvlogpy",
+   "title": "Bún đỏ Thu, 26A Đinh Tiên Hoàng",
+   "postedAt": "2026-09-05"
+  },
+  {
+   "id": "sZjluOHpHyc",
+   "title": "Bún đỏ cô Thu Buôn Ma Thuột: ăn gì, giá bao nhiêu?",
+   "channel": "ĐI ĂN CÙNG QUỐC"
+  }
+ ],
+ "banh-uot-ban-me": [
+  {
+   "nguon": "tiktok",
+   "id": "7512294194048765191",
+   "user": "longdichill47",
+   "title": "Bánh ướt Ban Mê, 125 Nguyễn Khuyến",
+   "postedAt": "2025-06-05"
+  },
+  {
+   "id": "U_EMyj4ZQhg",
+   "title": "Đặc sản Ban Mê Thuột Bánh ướt chồng dĩa | Du Lịch Tây Nguyên",
+   "channel": "Cuộc sống hằng ngày 75"
+  }
+ ],
  "bun-chia-ba-mo": {
   "id": "EkE8L94bRpY",
   "title": "Bún chìa Bà Mô ở Buôn Ma Thuột khác bún bò Huế chỗ nào?",
   "channel": "ĐI ĂN CÙNG QUỐC"
  },
- "soul-roastery": {
-  "id": "dYzfdYiKSgE",
-  "title": "Soul Specialty Coffee, Buon Ma Thuot | From Farm to Cup in Vietnam’s Coffee Capital",
-  "channel": "SHYGHOST OFFICIAL"
- },
- "arul-coffee": {
-  "id": "yXKyNhHouSU",
-  "title": "Chuyện văn hoá gia đình Ê Đê ở Buôn Mê | Cafe Arul",
-  "channel": "COME MINH VIETNAM"
- },
+ "soul-roastery": [
+  {
+   "nguon": "tiktok",
+   "id": "7506792749438340359",
+   "user": "soulspecialtycoffeevn",
+   "title": "Quầy pha Soul Roastery Buôn Ma Thuột (quán tự đăng)",
+   "postedAt": "2025-05-21"
+  },
+  {
+   "id": "dYzfdYiKSgE",
+   "title": "Soul Specialty Coffee, Buon Ma Thuot | From Farm to Cup in Vietnam’s Coffee Capital",
+   "channel": "SHYGHOST OFFICIAL"
+  }
+ ],
+ "arul-coffee": [
+  {
+   "nguon": "tiktok",
+   "id": "7700876128352734484",
+   "user": "nhatkhaophuyen",
+   "title": "Arul House 2026: nhà dài, vườn, món Ê Đê",
+   "postedAt": "2026-10-26"
+  },
+  {
+   "id": "yXKyNhHouSU",
+   "title": "Chuyện văn hoá gia đình Ê Đê ở Buôn Mê | Cafe Arul",
+   "channel": "COME MINH VIETNAM"
+  }
+ ],
  "thac-dray-sap": {
   "id": "a2vXCe2Pv3g",
   "title": "Tham quan cụm Thác Dray Nur - Dray Sap - biểu tượng của Đắk Lắk",
@@ -154,11 +217,20 @@
   "title": "Dệt thổ cẩm Buôn Tơng Jŭ, phường Ea Kao, tỉnh Đắk Lắk",
   "channel": "Ban Mê TV"
  },
- "duong-sach": {
-  "id": "_DVkAgT2gy8",
-  "title": "Review Đường sách Cà phê Buôn Ma Thuột I Buôn Ma Thuột I Daklak I Vietnam I Vũ Thắng",
-  "channel": "Vũ Thắng TV"
- },
+ "duong-sach": [
+  {
+   "nguon": "tiktok",
+   "id": "7507238118957845767",
+   "user": "haiquaybangdienthoai",
+   "title": "Đi dọc Đường sách cà phê",
+   "postedAt": "2025-05-22"
+  },
+  {
+   "id": "_DVkAgT2gy8",
+   "title": "Review Đường sách Cà phê Buôn Ma Thuột I Buôn Ma Thuột I Daklak I Vietnam I Vũ Thắng",
+   "channel": "Vũ Thắng TV"
+  }
+ ],
  "nha-san-co-vua-voi": {
   "id": "6U0bBsqVGmM",
   "title": "Ngôi nhà sàn hơn 130 năm tuổi của vua săn voi | Tiền Phong TV",
@@ -179,24 +251,135 @@
   "title": "PHIM NGẮN ĐIỆN GIÓ EA NAM - ĐẮK LẮK | TRUNGNAM GROUP",
   "channel": "TRUNGNAM"
  },
- "quan-le-na": {
-  "id": "Kqc6WN7yQ5g",
-  "title": "QUÁN CƠM LÊNA NGƯỜI ĐỒNG BÀO BUÔN MA THUỘT",
-  "channel": "NGƯỜI CHỈ TOUR"
- },
- "pai-rlam": {
-  "id": "HEI-LN9iY9w",
-  "title": "Các Hot tiktoker và Youtuber về quán mình Pai R'lăm ẩm thực Bản Địa Hồ Lăk",
-  "channel": "Đăng Hồ Lăk"
- },
- "pho-kho-99": {
-  "id": "A5AkZxgvtiM",
-  "title": "#1236 Nước sốt trộn khô của phở khô 2 tô ngon xỉu ở Buôn Ma Thuột",
-  "channel": "Đi Cùng Phúc"
- },
+ "quan-le-na": [
+  {
+   "nguon": "tiktok",
+   "id": "7522421353769602322",
+   "user": "huongsenbanme",
+   "title": "Cơm Ê Đê Lê Na, 21 Trịnh Công Sơn",
+   "postedAt": "2025-07-02"
+  },
+  {
+   "id": "Kqc6WN7yQ5g",
+   "title": "QUÁN CƠM LÊNA NGƯỜI ĐỒNG BÀO BUÔN MA THUỘT",
+   "channel": "NGƯỜI CHỈ TOUR"
+  }
+ ],
+ "pai-rlam": [
+  {
+   "nguon": "tiktok",
+   "id": "7520135859417451794",
+   "user": "bmtangi47",
+   "title": "Pai R’lăm: cơm lam gà nướng bên hồ Lắk",
+   "postedAt": "2025-06-26"
+  },
+  {
+   "id": "HEI-LN9iY9w",
+   "title": "Các Hot tiktoker và Youtuber về quán mình Pai R'lăm ẩm thực Bản Địa Hồ Lăk",
+   "channel": "Đăng Hồ Lăk"
+  }
+ ],
+ "pho-kho-99": [
+  {
+   "nguon": "tiktok",
+   "id": "7641459883396713735",
+   "user": "kiwituean",
+   "title": "Phở khô hai tô 99 Nguyễn Công Trứ",
+   "postedAt": "2026-05-19"
+  },
+  {
+   "id": "A5AkZxgvtiM",
+   "title": "#1236 Nước sốt trộn khô của phở khô 2 tô ngon xỉu ở Buôn Ma Thuột",
+   "channel": "Đi Cùng Phúc"
+  }
+ ],
  "gia-long": {
   "id": "CF0v-mbp3qY",
   "title": "Khám Phá Thác Gia Long . Nơi từng dc Vua Bảo Đại chọn làm nơi nghĩ dưỡng #travel #tâynguyên #vietnam",
   "channel": "Lang Thang Cùng Huy"
+ },
+ "banh-uot-ba-tui": {
+  "nguon": "tiktok",
+  "id": "7605456713235352840",
+  "user": "soixam.bmt",
+  "title": "Ba Tui: bánh ướt chồng dĩa và bánh xèo",
+  "postedAt": "2026-02-11"
+ },
+ "antenna-glamping": {
+  "nguon": "tiktok",
+  "id": "7470450846933814536",
+  "user": "longdichill47",
+  "title": "Antenna Glamping bên hồ Ông Giám ban ngày",
+  "postedAt": "2025-02-12"
+ },
+ "bun-chia-co-cuc": {
+  "nguon": "tiktok",
+  "id": "7323273240338631938",
+  "user": "bunchiacocuc_since1992",
+  "title": "Bún chìa Cô Cúc, 230 Nguyễn Tất Thành (quán tự đăng)",
+  "postedAt": "2024-01-12"
+ },
+ "ga-nuong-linh": {
+  "nguon": "tiktok",
+  "id": "7687199022934805780",
+  "user": "ganuongcomlam0932514226",
+  "title": "Gà nướng cơm lam Lĩnh (quán tự đăng)",
+  "postedAt": "2026-09-19"
+ },
+ "aeroco-farm": {
+  "nguon": "tiktok",
+  "id": "7498363514268994824",
+  "user": "langthangbuonme",
+  "title": "Aeroco Coffee: vườn hoa, lối ván gỗ, chỗ ngồi dưới cây",
+  "postedAt": "2025-04-28"
+ },
+ "banh-canh-co-lien": {
+  "nguon": "tiktok",
+  "id": "7659699922484153608",
+  "user": "chuhuybanme",
+  "title": "Bánh canh bột lọc Cô Liên, 10 Lê Đại Hành",
+  "postedAt": "2026-07-07"
+ },
+ "bun-do-hong": {
+  "nguon": "tiktok",
+  "id": "7380540112188230929",
+  "user": "amthucmuonnoi.fat",
+  "title": "Bún đỏ, bún riêu Cô Hồng, 31–33 Lê Hồng Phong",
+  "postedAt": "2024-06-15"
+ },
+ "nem-nuong-thanh-loan": {
+  "nguon": "tiktok",
+  "id": "7596291486279306503",
+  "user": "phuongbdsdaklak",
+  "title": "Nem nướng Thanh Loan, thấy rõ biển và quán",
+  "postedAt": "2026-01-17"
+ },
+ "mnga-tang-bi": {
+  "nguon": "tiktok",
+  "id": "7601505169075047688",
+  "user": "haphan1625",
+  "title": "Nhà sàn M’Nga Tăng Bi: cơm mẹt Ê Đê",
+  "postedAt": "2026-01-31"
+ },
+ "ca-lang-phuong-dung": {
+  "nguon": "tiktok",
+  "id": "7392936490692611336",
+  "user": "chudiep37",
+  "title": "Lẩu cá lăng nhà hàng Phương Dung",
+  "postedAt": "2024-07-18"
+ },
+ "house-of-lens": {
+  "nguon": "tiktok",
+  "id": "7705446099779194132",
+  "user": "meii__102",
+  "title": "Cà phê ở Lens Boutique House, 65 Trịnh Tố Tâm",
+  "postedAt": "2026-11-07"
+ },
+ "amour-bistro": {
+  "nguon": "tiktok",
+  "id": "7718779085886852358",
+  "user": "amour.bistro.steak",
+  "title": "Amour Bistro trang trí Noel 2026 (quán tự đăng)",
+  "postedAt": "2026-12-13"
  }
 }

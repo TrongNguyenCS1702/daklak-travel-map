@@ -139,7 +139,7 @@ describe('real data: places', () => {
 
   it('flags unverified, hidden and roughly located places', () => {
     expect(where((p) => p.unverified)).toEqual(['chu-yang-lak', 'com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
-    expect(where((p) => p.hidden)).toEqual(['banh-uot-ba-tui', 'cho-dem-bmt']);
+    expect(where((p) => p.hidden)).toEqual(['cho-dem-bmt']);
     expect(where((p) => p.coordPrecision === 'xa')).toEqual([
       'ben-nuoc-kli-a', 'buon-tong-ju', 'chu-yang-lak', 'com-camp', 'dien-gio-ea-nam', 'gom-yang-tao', 'mo-vua-voi',
       'nha-san-co-vua-voi', 'vuon-troh-bu',
@@ -151,6 +151,7 @@ describe('real data: places', () => {
       'bun-do-hong',
       'di-oi-2',
       'don-ganh-homestay',
+      'house-of-lens',
       'kbin-camp',
       'ks-buon-ma-thuot',
       'lak-leo',

@@ -1579,7 +1579,7 @@
           "items": [
             {
               "label": "Bún đỏ Thu",
-              "detail": "26 Đinh Tiên Hoàng, 6:00-22:30. Có chi nhánh ở 05 Lê Hồng Phong.",
+              "detail": "26A Đinh Tiên Hoàng, 6:00-22:30. Có chi nhánh ở 05 Lê Hồng Phong.",
               "sourceIds": [
                 "vexere-an",
                 "an-gi-q15"
@@ -1603,6 +1603,17 @@
               "phones": [
                 "0943 345 335"
               ]
+            },
+            {
+              "label": "Bánh ướt chồng đĩa Ba Tui",
+              "detail": "16 Lý Tự Trọng, cạnh Co.opmart. Có cả bánh xèo, giờ chưa rõ.",
+              "sourceIds": [
+                "tt-ba-tui"
+              ],
+              "placeIds": [
+                "banh-uot-ba-tui"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Cà Te Quán (bò nhúng me)",
@@ -1694,14 +1705,15 @@
             },
             {
               "label": "Bánh canh Cô Liên",
-              "detail": "10 Lê Đại Hành, Buôn Ma Thuột, 6:00-21:00. Bánh canh. (Một nguồn.)",
+              "detail": "10 Lê Đại Hành, Buôn Ma Thuột, 6:00-20:00. Bánh canh bột lọc.",
               "placeIds": [
                 "banh-canh-co-lien"
               ],
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "tt-co-lien"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bún đỏ Hồng",
@@ -1727,7 +1739,7 @@
             },
             {
               "label": "Nem nướng Thanh Loan",
-              "detail": "226 Y Jút, Buôn Ma Thuột, 10:30-21:30. Nem nướng. (Một nguồn.)",
+              "detail": "220 Y Jút, Buôn Ma Thuột, 10:30-21:30. Nem nướng.",
               "placeIds": [
                 "nem-nuong-thanh-loan"
               ],
@@ -1777,7 +1789,7 @@
             },
             {
               "label": "Amour Bistro & Cafe",
-              "detail": "75A Nguyễn Đình Chiểu, Buôn Ma Thuột, 10:00-22:00. Cà phê và đồ ăn.",
+              "detail": "71A Nguyễn Đình Chiểu, Buôn Ma Thuột, 10:00-22:00. Cà phê và đồ ăn.",
               "phones": [
                 "0262 6262 628"
               ],
@@ -1791,8 +1803,8 @@
               "checkedAt": "2026-12-25"
             },
             {
-              "label": "House Of Lens",
-              "detail": "14/19 Cù Chính Lan, Buôn Ma Thuột. Cà phê trong hẻm, giờ chưa rõ. (Một nguồn.)",
+              "label": "Lens Boutique House",
+              "detail": "65 Trịnh Tố Tâm, Buôn Ma Thuột. Cà phê nhiều góc chụp, giờ chưa rõ.",
               "placeIds": [
                 "house-of-lens"
               ],
@@ -1803,8 +1815,8 @@
               "checkedAt": "2026-12-25"
             },
             {
-              "label": "Tiệm cà phê Dí Ơi 2",
-              "detail": "17 Mai Thị Lựu, phường Ea Tam, Buôn Ma Thuột, 6:15-23:15. Cà phê mở sớm, đóng muộn. (Một nguồn.)",
+              "label": "Tiệm cà phê Dí Ơi",
+              "detail": "30 Y Nuê, Buôn Ma Thuột, 6:15-22:15. Cà phê mở sớm. (Một nguồn.)",
               "placeIds": [
                 "di-oi-2"
               ],
@@ -2120,6 +2132,16 @@
           "id": "an-gi-boat-31",
           "title": "VnEconomy: Lak Tented Camp (2019)",
           "url": "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm"
+        },
+        {
+          "id": "tt-ba-tui",
+          "title": "TikTok @soixam.bmt: Ba Tui",
+          "url": "https://www.tiktok.com/@soixam.bmt/video/7605456713235352840"
+        },
+        {
+          "id": "tt-co-lien",
+          "title": "TikTok @chuhuybanme: Cô Liên",
+          "url": "https://www.tiktok.com/@chuhuybanme/video/7659699922484153608"
         }
       ],
       "photos": [
@@ -2158,7 +2180,7 @@
           "items": [
             {
               "label": "Tối ở buôn Akô Dhông",
-              "detail": "Ăn món Ê Đê và uống cà phê trong nhà dài ở Arul House. Quán đóng 22:00, nên tới trước 21:30.",
+              "detail": "Ăn món Ê Đê và uống cà phê trong nhà dài ở Arul House. Quán đóng khoảng 21:30 hoặc 22:00, nên tới trước 21:00.",
               "sourceIds": [
                 "toi-1",
                 "toi-2"
