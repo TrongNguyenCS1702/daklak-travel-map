@@ -7,6 +7,7 @@ import HeartButton from './HeartButton';
 import PlacePhoto from './PlacePhoto';
 import { badgeText, dayOf, type Where } from './planText';
 import { CATEGORY_LABEL } from './SearchFilter';
+import { videoInsteadOfPhoto } from './VideoBox';
 
 export interface PlaceCardProps {
   place: Place;
@@ -69,6 +70,12 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
               <span className={`nhan nhan--${day}`}>
                 <span className="sr-only">Đã có trong lịch: </span>
                 {badgeText(at)}
+              </span>
+            )}
+            {videoInsteadOfPhoto(place.id) && (
+              <span className="nhan nhan--video">
+                <Icon name="phat" size={16} />
+                Có video
               </span>
             )}
             {place.unverified && <span className="nhan nhan--luu-y">Chưa xác minh</span>}

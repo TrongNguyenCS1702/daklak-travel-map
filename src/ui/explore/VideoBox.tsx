@@ -2,11 +2,12 @@
  * Video đã duyệt của một điểm (TikTok, YouTube). Danh sách nằm ở file riêng, tải khi mở trang chi tiết.
  * Trước khi bấm không có yêu cầu nào tới TikTok hay YouTube, kể cả ảnh bìa.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import videoOnly from 'virtual:video-thay-anh';
 import { useOnline } from '../../offline/useOnline';
 import { day } from '../guide/day';
 
-type Video =
+export type Video =
   | { nguon?: undefined; id: string; title: string; channel: string }
   | { nguon: 'tiktok'; id: string; user: string; title: string; postedAt: string };
 
@@ -43,37 +44,52 @@ function Frame({ video }: { video: Video }) {
   );
 }
 
-export default function VideoBox({ placeId }: { placeId: string }) {
-  const [videos, setVideos] = useState(() => listOf(loaded, placeId));
-  const [playing, setPlaying] = useState<string | null>(null);
-  const online = useOnline();
+const ONLY_VIDEO = new Set(videoOnly);
+/** Điểm không có ảnh mà có video: khối video đứng ở chỗ của ảnh. */
+export const videoInsteadOfPhoto = (placeId: string): boolean => ONLY_VIDEO.has(placeId);
+
+/** Video của một điểm, tải khi mở trang: null là đang tải; không có, hay mất mạng trước khi tải được, thì rỗng. */
+export function useVideos(placeId: string): Video[] | null {
+  const [all, setAll] = useState<Videos | null>(loaded);
   useEffect(() => {
     let live = true;
     import('../../data/videos.json').then(
       (m) => {
         loaded = m.default as unknown as Videos;
-        if (live) setVideos(listOf(loaded, placeId));
+        if (live) setAll(loaded);
       },
-      () => {}, // mất mạng trước khi tải được danh sách: bỏ khối này
+      () => live && setAll((now) => now ?? {}),
     );
     return () => {
       live = false;
     };
-  }, [placeId]);
-  if (!videos.length) return null;
+  }, []);
+  return useMemo(() => all && listOf(all, placeId), [all, placeId]);
+}
+
+export interface VideoListProps {
+  videos: Video[];
+  /** Mỗi lúc chỉ một video chạy trong cả trang. */
+  playing: string | null;
+  onPlay: (id: string) => void;
+  /** Đứng ở chỗ của ảnh đầu trang: ô lớn. */
+  hero?: boolean;
+}
+
+export function VideoList({ videos, playing, onPlay, hero }: VideoListProps) {
+  const online = useOnline();
   return (
     <>
-      <h3>Video</h3>
       {videos.map((video) => {
         const tiktok = video.nguon === 'tiktok';
         // Ô TikTok chưa bấm thì thấp, kẻo khung dọc đẩy hết phần còn lại xuống.
-        const tile = `ct__video ct__xem${tiktok ? ' ct__xem--thap' : ''}`;
+        const tile = `ct__video ct__xem${hero ? ' ct__xem--dau' : tiktok ? ' ct__xem--thap' : ''}`;
         return (
           <div key={video.id}>
             {playing === video.id ? (
               <Frame video={video} />
             ) : online ? (
-              <button type="button" className={tile} aria-label={`Xem video: ${video.title}`} onClick={() => setPlaying(video.id)}>
+              <button type="button" className={tile} aria-label={`Xem video: ${video.title}`} onClick={() => onPlay(video.id)}>
                 <svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true">
                   <circle cx="12" cy="12" r="11" fill="currentColor" opacity=".18" />
                   <path d="M9.5 7.5v9l7.5-4.5z" fill="currentColor" />
@@ -103,6 +119,17 @@ export default function VideoBox({ placeId }: { placeId: string }) {
           </div>
         );
       })}
+    </>
+  );
+}
+
+/** Khối video dưới tên điểm. `title` đổi khi video đầu đã đứng ở chỗ của ảnh. */
+export default function VideoBox({ title = 'Video', ...list }: VideoListProps & { title?: string }) {
+  if (!list.videos.length) return null;
+  return (
+    <>
+      <h3>{title}</h3>
+      <VideoList {...list} />
     </>
   );
 }

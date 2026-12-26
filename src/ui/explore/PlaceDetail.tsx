@@ -10,7 +10,7 @@ import PlaceFacts from './PlaceFacts';
 import { usePlaceDetails } from './placeDetails';
 import PlacePhoto from './PlacePhoto';
 import PlanStatus from './PlanStatus';
-import VideoBox from './VideoBox';
+import VideoBox, { useVideos, videoInsteadOfPhoto, VideoList } from './VideoBox';
 import './detail.css';
 
 export interface PlaceDetailProps {
@@ -92,10 +92,18 @@ export default function PlaceDetail(props: PlaceDetailProps) {
   }, [planned, showsMap, props.compact]);
 
   const stay = stayText(place);
+  const videos = useVideos(place.id);
+  const [playing, setPlaying] = useState<string | null>(null);
+  // Tấm hạ xuống mức thấp thì khung video đầu trang mất: kéo lên lại không tự phát tiếp.
+  useEffect(() => {
+    if (props.compact) setPlaying(null);
+  }, [props.compact]);
+  // Không có ảnh mà có video: video đầu đứng ở chỗ của ảnh. Không tải được danh sách thì vẫn là hình vẽ.
+  const videoFirst = videoInsteadOfPhoto(place.id) && videos?.length !== 0;
   // Ảnh đã cuộn qua hàng nút thì hàng nút cần nền riêng.
   const [past, setPast] = useState(false);
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const photo = e.currentTarget.querySelector<HTMLElement>('.anh--hero');
+    const photo = e.currentTarget.querySelector<HTMLElement>('.anh--hero, .ct__dau-video');
     setPast(!!photo && e.currentTarget.scrollTop > photo.offsetHeight - 56);
   };
   const solid = past && !props.compact;
@@ -127,7 +135,12 @@ export default function PlaceDetail(props: PlaceDetailProps) {
         </span>
       </div>
       <div className="ct__cuon khu__cuon" ref={scroller} onScroll={onScroll}>
-        {!props.compact && <Gallery place={place} />}
+        {!props.compact &&
+          (videoFirst ? (
+            <div className="ct__dau-video">{videos && <VideoList hero videos={videos.slice(0, 1)} playing={playing} onPlay={setPlaying} />}</div>
+          ) : (
+            <Gallery place={place} />
+          ))}
         <div className="ct__than">
           <h2 className="ct__ten">{place.name}</h2>
           <ul className="ct__gio">
@@ -144,7 +157,12 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               </li>
             )}
           </ul>
-          <VideoBox placeId={place.id} />
+          <VideoBox
+            title={videoFirst ? 'Video khác' : 'Video'}
+            videos={(videos ?? []).slice(videoFirst ? 1 : 0)}
+            playing={playing}
+            onPlay={setPlaying}
+          />
           <a className="ct__gmaps" href={photosUrl(place)} target="_blank" rel="noreferrer noopener">
             <Icon name="kham-pha" size={20} />
             Xem ảnh trên Google Maps

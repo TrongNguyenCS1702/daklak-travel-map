@@ -103,6 +103,7 @@
 .nhan--1 { background: var(--n1); color: var(--tren-dam); }
 .nhan--2 { background: var(--n2); color: var(--tren-dam); }
 .nhan--3 { background: var(--n3); color: var(--tren-nghe); }
+.nhan--video { gap: 5px; }
 .nhan--luu-y { background: var(--luu-y); }
 
 .btn--phu { gap: 8px; background: var(--xanh-nhat); border-color: var(--xanh-nhat); color: var(--xanh); }

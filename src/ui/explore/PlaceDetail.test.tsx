@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLACES } from '../../data/places';
 import { driveMinutes } from '../../lib/driveTime';
 import { addToSlot, emptyPlan, type Plan } from '../../lib/itinerary';
+import videoIds from 'virtual:video-thay-anh';
 import videos from '../../data/videos.json';
 import PlaceCard from './PlaceCard';
 import PlaceDetail from './PlaceDetail';
@@ -165,13 +166,26 @@ describe('video', () => {
   it('says it needs the network when offline', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     show('ho-lak');
-    expect(await screen.findByText('Cần mạng để xem video')).toBeInTheDocument();
+    expect((await screen.findAllByText('Cần mạng để xem video')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^Xem video/ })).toBeNull();
     vi.restoreAllMocks();
   });
 
+  it('stands where the photo would be when there is no photo, without the big drawing', async () => {
+    const id = videoIds.find((x) => [videos[x as keyof typeof videos]].flat().length > 0)!;
+    show(id);
+    const list = [videos[id as keyof typeof videos]].flat() as { title: string }[];
+    const tiles = await screen.findAllByRole('button', { name: /^Xem video/ });
+    expect(tiles).toHaveLength(list.length);
+    expect(tiles[0].closest('.ct__dau-video')).not.toBeNull();
+    expect(document.querySelector('.anh--hero')).toBeNull();
+    expect(screen.queryByText('Chưa có ảnh')).toBeNull();
+    expect(document.querySelectorAll('iframe, img')).toHaveLength(0);
+    expect(tiles[0].compareDocumentPosition(document.querySelector('.ct__ten')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('has no video block for a place without one', async () => {
-    show('banh-canh-co-lien');
+    show(PLACES.find((p) => !p.hidden && !(p.id in videos))!.id);
     await act(async () => void (await import('../../data/videos.json')));
     expect(heading('Video')).toBeNull();
   });

@@ -55,6 +55,11 @@
 button.ct__xem { cursor: pointer; }
 .ct__than .ct__xem--thap { flex-direction: row; justify-content: flex-start; gap: 12px; aspect-ratio: auto; min-height: 72px; text-align: left; }
 .ct__xem--thap svg { flex: none; }
+/* Không có ảnh: video đứng ở chỗ của ảnh, chừa hàng nút nổi bên trên. */
+.ct__dau-video { min-height: 230px; padding: 64px 16px 0; background: var(--suong); }
+.ct__dau-video .ct__video { background-color: var(--giay); }
+.ct__dau-video .ct__xem--dau { aspect-ratio: auto; width: 100%; min-height: 128px; border: 1.5px solid var(--ke); font: 600 17px/1.35 var(--chu); }
+.ct__dau-video .ct__kenh { margin: 0; }
 /* Video dọc: 9:16, không cao quá 70% màn, nằm giữa. */
 .ct__video--doc { width: min(100%, calc(70vh * 9 / 16)); aspect-ratio: 9 / 16; margin-inline: auto; }
 .ct__kenh { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--muc-2); font-size: 14px; }

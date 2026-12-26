@@ -7,6 +7,7 @@ import HeartButton from './HeartButton';
 import Icon from '../Icon';
 import PlacePhoto from './PlacePhoto';
 import { badgeText, dayOf, type Where } from './planText';
+import { videoInsteadOfPhoto } from './VideoBox';
 
 export interface PlaceRowProps {
   place: Place;
@@ -46,6 +47,7 @@ export default function PlaceRow({ place, drive, onOpen, at, marked, eager, onHo
               {[travelText(fmtMinutes(drive(BMT_ORIGIN.id, place.id)), undefined, place), stayText(place)].filter(Boolean).join(', ')}
             </span>
             {place.photos[0]?.illustrative && <span>Ảnh món</span>}
+            {videoInsteadOfPhoto(place.id) && <span>Có video</span>}
             {place.unverified && <span>Chưa xác minh còn mở</span>}
           </span>
         </span>

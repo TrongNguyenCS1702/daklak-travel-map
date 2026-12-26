@@ -2,10 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import serviceWorker from './scripts/sw-plugin.ts';
+import videoFlags from './scripts/video-flag-plugin.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), videoFlags(), serviceWorker()],
   test: {
     // Mặc định node cho nhanh; file cần DOM ghi `// @vitest-environment jsdom` ở dòng đầu.
     environment: 'node',

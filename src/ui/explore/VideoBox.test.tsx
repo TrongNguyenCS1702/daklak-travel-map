@@ -14,8 +14,17 @@ afterEach(() => {
 
 async function show(entry: unknown) {
   vi.doMock('../../data/videos.json', () => ({ default: { x: entry } }));
-  const VideoBox = (await import('./VideoBox')).default;
-  render(<VideoBox placeId="x" />);
+  const Block = await load();
+  render(<Block />);
+}
+/** Khối video như trang chi tiết dựng. */
+async function load() {
+  const { default: VideoBox, useVideos } = await import('./VideoBox');
+  const { useState } = await import('react');
+  return function Block() {
+    const [playing, setPlaying] = useState<string | null>(null);
+    return <VideoBox videos={useVideos('x') ?? []} playing={playing} onPlay={setPlaying} />;
+  };
 }
 const remote = () => [...document.querySelectorAll('iframe, [src], [srcset], link[href]')];
 const play = (title: string) => screen.findByRole('button', { name: `Xem video: ${title}` });
@@ -52,11 +61,11 @@ describe('a TikTok video', () => {
 
   it('takes focus once when it starts, not on every redraw', async () => {
     vi.doMock('../../data/videos.json', () => ({ default: { x: tiktok } }));
-    const VideoBox = (await import('./VideoBox')).default;
+    const Block = await load();
     const page = () => (
       <>
         <button type="button">Thêm vào lịch</button>
-        <VideoBox placeId="x" />
+        <Block />
       </>
     );
     const { rerender } = render(page());

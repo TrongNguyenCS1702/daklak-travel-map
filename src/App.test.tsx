@@ -599,7 +599,7 @@ describe('first visit', () => {
   });
   it('puts no day badge on cards or pins while the plan is only a trial', () => {
     render(<App />);
-    expect(document.querySelector('.the__nhan .nhan:not(.nhan--luu-y)')).toBeNull();
+    expect(document.querySelector('.the__nhan .nhan:not(.nhan--luu-y, .nhan--video)')).toBeNull();
     expect(map.props.stops).toEqual([]);
     fireEvent.click(screen.getByRole('link', { name: 'Lịch trình' }));
     expect(map.props.stops.length).toBeGreaterThan(0);
@@ -997,4 +997,11 @@ describe('asking the travel date', () => {
     press('Dùng lịch này');
     expect(field()).toBeNull();
   });
+});
+
+it('marks a card without a photo that has a video, and only those', () => {
+  render(<App />);
+  const marked = [...document.querySelectorAll('.the')].filter((c) => c.querySelector('.nhan--video')).map((c) => c.getAttribute('data-id')!);
+  expect(marked.length).toBeGreaterThan(0);
+  for (const id of marked) expect(PLACES.find((p) => p.id === id)!.photos, id).toEqual([]);
 });
