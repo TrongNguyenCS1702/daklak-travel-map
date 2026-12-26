@@ -66,8 +66,11 @@
 .hn__ngay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .hn__ngay button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--vien); border-radius: var(--bo-nut); background: var(--giay); font-weight: 600; }
 
+.hn__khac { margin-top: 8px; }
+.hn__khac > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; background: none; font-size: 17px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hn .hn__khac > button { color: var(--xanh); }
 .hn__hoi { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; text-align: center; }
-.hn__hoi > p { font: 700 30px/1.2 var(--bien); }
+.hn__hoi > p { font: 700 24px/1.2 var(--bien); }
 .hn__hoi ul { display: flex; flex-direction: column; gap: 14px; }
 .hn__hoi li { display: flex; flex-direction: column; gap: 2px; }
 .hn .hn__hoi-nut { flex: none; width: 100%; min-height: 60px; padding: 8px 14px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }

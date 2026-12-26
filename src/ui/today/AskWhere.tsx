@@ -1,6 +1,4 @@
-/** Mở giữa ngày mà chưa bấm gì: hỏi đang ở đâu, thay vì tính như chưa rời chỗ ngủ. */
-import type { Ref } from 'react';
-
+/** Danh sách trả lời "Bạn đang ở đâu?", mở từ dưới thẻ điểm theo giờ trong lịch. */
 export interface AskWhereProps {
   /** Điểm của hôm nay, điểm hợp giờ nhất đứng đầu. */
   ids: string[];
@@ -8,13 +6,12 @@ export interface AskWhereProps {
   onNowhere: () => void;
   onHere: (id: string) => void;
   onTheWay: (id: string) => void;
-  boxRef?: Ref<HTMLDivElement>;
 }
 
-export default function AskWhere({ ids, nameOf, onNowhere, onHere, onTheWay, boxRef }: AskWhereProps) {
+export default function AskWhere({ ids, nameOf, onNowhere, onHere, onTheWay }: AskWhereProps) {
   return (
-    <div className="hn__hoi" ref={boxRef}>
-      <p tabIndex={-1}>Bạn đang ở đâu?</p>
+    <div className="hn__hoi">
+      <p>Bạn đang ở đâu?</p>
       <button type="button" className="btn hn__hoi-nut" onClick={onNowhere}>
         Chưa đi đâu cả
       </button>
