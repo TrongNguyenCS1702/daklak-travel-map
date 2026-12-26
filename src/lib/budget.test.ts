@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
-import { defaultTimes, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow, planCosts } from './budget';
+import { defaultTimes, defOf, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow, planCosts } from './budget';
 import { PLACES } from '../data/places';
 import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan } from './itinerary';
 
@@ -181,6 +181,29 @@ describe('tickets written on a place page', () => {
   it('leaves out only what the data says is free', () => {
     const { missing } = planCosts(addToSlot(addToSlot(addToSlot(emptyPlan(2), 'da-voi-me', '1-sang'), 'buon-jun', '1-sang'), 'bun-do-thu', '1-toi'), 2);
     expect(missing).toEqual(['Buôn Jun (nhà dài M\'Nông bên hồ Lắk)', 'Bún đỏ Thu']);
+  });
+});
+
+describe('every price the list can show', () => {
+  const all = [...SUGGESTIONS, ...PLACES.flatMap((p) => defOf(`diem:${p.id}`) ?? [])];
+
+  it('has no NaN, no undefined and no backwards range', () => {
+    for (const def of all) {
+      for (const people of [1, 2, 3, 7, 11, 20]) {
+        const s = resolveSuggestion(def, people);
+        const row = priceRow({ id: 'x', name: s.name, amount: s.amount, per: s.per, goiY: s.id, auto: s.auto }, people, 3);
+        const said = `${s.hint} ${s.note} ${row.price?.join() ?? ''} ${row.total?.join() ?? ''}`;
+        expect(said, def.id).not.toMatch(/NaN|undefined|null|Infinity/);
+        for (const [, low, high] of said.matchAll(/([\d.]+)[-–]([\d.]+)đ/g)) {
+          expect(Number(low.replace(/\./g, '')), `${def.id}: ${low}-${high}`).toBeLessThan(Number(high.replace(/\./g, '')));
+        }
+        if (row.total) expect(row.total[0], def.id).toBeLessThanOrEqual(row.total[1]);
+      }
+    }
+  });
+
+  it('prints a single price as one number', () => {
+    expect(resolveSuggestion(SUGGESTIONS.find((s) => s.id === 'phong-kha')!, 2).hint).toContain('Tham khảo 1.050.000đ một đêm');
   });
 });
 

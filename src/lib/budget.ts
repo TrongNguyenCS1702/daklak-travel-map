@@ -134,7 +134,7 @@ export interface SuggestionDef {
   retired?: true;
 }
 
-const range = ([low, high]: number[]) => `${number.format(low)}-${formatMoney(high)}`;
+const range = ([low, high = low]: number[]) => (low === high ? formatMoney(low) : `${number.format(low)}-${formatMoney(high)}`);
 
 export const SUGGESTIONS: SuggestionDef[] = [
   {
