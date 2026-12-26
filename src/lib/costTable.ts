@@ -44,7 +44,7 @@ export const SUGGESTIONS: SuggestionDef[] = [
   { id: 'bao-tang-dak-lak', name: 'Vé Bảo tàng Đắk Lắk', per: 'moi', placeId: 'bao-tang-dak-lak', sourceId: 'bt-daklak', numbers: [30_000], amount: () => 30_000, note: 'người lớn, biểu phí 2019' },
   { id: 'nha-day', name: 'Vé Nhà đày Buôn Ma Thuột', per: 'moi', placeId: 'nha-day-buon-ma-thuot', sourceId: 'bt-daklak', numbers: [30_000], amount: () => 30_000, note: 'người lớn, biểu phí 2019' },
   { id: 'bao-tang-ca-phe', name: 'Vé Bảo tàng Thế giới Cà phê', per: 'moi', placeId: 'bao-tang-the-gioi-ca-phe', sourceId: 'wcm-faq', numbers: [150_000, 165_000], note: 'các nguồn ghi khác nhau' },
-  { id: 'dray-nur', name: 'Vé thác Dray Nur', per: 'moi', placeId: 'dray-nur', sourceId: 'vexere-2026', numbers: [30_000, 40_000] },
+  { id: 'dray-nur', name: 'Vé thác Dray Nur', per: 'moi', placeId: 'dray-nur', sourceId: 'tt-dray-nur', numbers: [50_000], amount: () => 50_000, note: 'người lớn, bảng giá tại cổng 7/2026', checkedAt: '2026-12-26' },
   { id: 'cau-treo', name: 'Vé cổng cầu treo Buôn Đôn', per: 'moi', placeId: 'cau-treo-buon-don', sourceId: 'ticketgo-bandon', numbers: [40_000, 50_000], note: 'lễ Tết có thể cao hơn' },
   { id: 'ea-kao', name: 'Vé khu du lịch hồ Ea Kao', per: 'moi', placeId: 'ho-ea-kao', sourceId: 'vexere-eakao', numbers: [30_000], amount: () => 30_000 },
   { id: 'dray-sap', name: 'Vé thác Dray Sáp', per: 'moi', placeId: 'thac-dray-sap', sourceId: 'chi-phi-n19', numbers: [40_000, 60_000], note: 'giá ghi chung cho cụm Dray Nur - Dray Sáp', checkedAt: '2026-12-26' },

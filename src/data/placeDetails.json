@@ -6,7 +6,9 @@
       "https://yokdonnationalpark.vn/Tours/Detail/2",
       "https://vietnam.travel/vi/node/880",
       "https://www.vietnamplus.vn/den-yok-don-ngam-voi-song-tu-do-giua-dai-ngan-post1145871.vnp",
-      "https://tienphong.vn/tour-du-lich-ngam-voi-doc-nhat-vo-nhi-viet-nam-post1890704.tpo"
+      "https://tienphong.vn/tour-du-lich-ngam-voi-doc-nhat-vo-nhi-viet-nam-post1890704.tpo",
+      "https://www.tiktok.com/@lamlam_bi.coromi/video/7711656569926159623",
+      "https://www.tiktok.com/@thuelephant.buondon/video/7690014758166170932"
     ],
     "photos": [
       {
@@ -35,7 +37,8 @@
       "https://vietsensetravel.com/trung-tam-du-lich-buon-don-n.html",
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://nhandan.vn/ocop/buon-don-diem-den-than-thien-cua-nguoi-va-voi-post890082.html",
-      "https://www.greensm.com/vn-vi/news/cau-treo-buon-don-dak-lak"
+      "https://www.greensm.com/vn-vi/news/cau-treo-buon-don-dak-lak",
+      "https://www.tiktok.com/@chang.since2001/video/7661570202659736852"
     ],
     "photos": [
       {
@@ -45,7 +48,15 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bandon02.JPG",
         "alt": "Thuyền độc mộc trên sông Sêrêpốk đoạn qua Bản Đôn"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Cổng gỗ có chữ \"Cầu Treo Buôn Đôn\"",
+        "Giữa cầu tre, rễ si rủ hai bên",
+        "Lối cầu trong rừng si cổ thụ"
+      ],
+      "fee": "cần vé vào cổng, xem mục Vé"
+    }
   },
   "mo-vua-voi": {
     "sources": [
@@ -81,7 +92,8 @@
       "https://mia.vn/cam-nang-du-lich/ho-lak-voi-ve-dep-mo-mang-khien-bao-nguoi-thuong-nho-giua-chon-dai-ngan-5624",
       "https://www.greensm.com/vn-vi/news/ho-lak-dak-lak",
       "https://daklak360.vn/post/khu-du-lich-ho-lak",
-      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/"
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/",
+      "https://www.tiktok.com/@boyphonui47e1/video/7682004140796562696"
     ],
     "photos": [
       {
@@ -90,15 +102,32 @@
         "license": "CC BY-SA 3.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lak_Lake.jpg"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Bến thuyền: hàng thuyền độc mộc xếp cạnh bờ, núi làm nền",
+        "Bờ hồ chụp ngang một thuyền giữa mặt nước"
+      ],
+      "light": "sáng sớm hoặc hoàng hôn",
+      "fee": "ngắm miễn phí, đi thuyền trả riêng"
+    }
   },
   "buon-jun": {
     "sources": [
       "https://mydaklak.vn/du-lich-ho-lak/",
       "https://www.greensm.com/vn-vi/news/buon-jun-dak-lak",
       "https://mia.vn/cam-nang-du-lich/du-lich-buon-jun-dak-lak-14140",
-      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html"
-    ]
+      "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
+      "https://www.tiktok.com/@ponnguyenduy/video/7678226401249545489",
+      "https://www.tiktok.com/@didaklakcunghung/video/7679298592800034056"
+    ],
+    "checkin": {
+      "spots": [
+        "Bậc bê tông sát mép nước đón hoàng hôn",
+        "Đường bờ kè ven hồ"
+      ],
+      "light": "hoàng hôn"
+    }
   },
   "dray-nur": {
     "sources": [
@@ -109,7 +138,9 @@
       "https://vi.wikipedia.org/wiki/Th%C3%A1c_%C4%90ray_Nur",
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091",
-      "https://fptshop.com.vn/tin-tuc/danh-gia/thac-dray-nur-182657"
+      "https://fptshop.com.vn/tin-tuc/danh-gia/thac-dray-nur-182657",
+      "https://www.tiktok.com/@reviewbmt47/video/7722714282978200839",
+      "https://www.tiktok.com/@nppisamco/video/7709778419013176597"
     ],
     "photos": [
       {
@@ -125,13 +156,23 @@
         "license": "CC BY 2.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dray_Nur_Waterfall_(49483244536).jpg"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Sàn gỗ sát nước đối diện mặt thác",
+        "Ghế đá bên bờ, thác phía sau",
+        "Lối bậc đá có lan can xuống chân thác"
+      ],
+      "fee": "cần vé vào cổng, xem mục Vé"
+    }
   },
   "ako-dhong": {
     "sources": [
       "https://baodaklak.vn/van-hoa-xa-hoi/202607/de-xuat-giai-phap-phat-trien-du-lich-cong-dong-buon-ako-dhong-3480f4e/",
       "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan",
-      "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html"
+      "https://vnexpress.net/48-gio-o-buon-ma-thuot-4623540.html",
+      "https://www.tiktok.com/@chungden47t1/video/7704927122317495583",
+      "https://www.tiktok.com/@buonmathuotreview/video/7679815572699303189"
     ],
     "photos": [
       {
@@ -147,7 +188,15 @@
         "license": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buon_ako_dhong.JPG"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Đường buôn rợp cây",
+        "Hàng ché trước nhà hàng Yăng Sing",
+        "Cầu thang gỗ nhà sàn (nhà dân thì xin phép trước)"
+      ],
+      "light": "nắng chiều vàng"
+    }
   },
   "biet-dien-bao-dai-ho-lak": {
     "sources": [
@@ -155,8 +204,16 @@
       "https://nhanghitaynguyen.com/ho-lak/",
       "https://mydaklak.vn/du-lich-ho-lak/",
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
-      "https://www.vietnambooking.com/du-lich/blog-du-lich/ho-lak.html"
-    ]
+      "https://www.vietnambooking.com/du-lich/blog-du-lich/ho-lak.html",
+      "https://www.tiktok.com/@chuhuybanme/video/7681523691984882952"
+    ],
+    "checkin": {
+      "spots": [
+        "Sân đồi nhìn xuống hồ và thị trấn Liên Sơn",
+        "Mặt tiền nhà tường hồng, mái hiên gỗ",
+        "Trong phòng gỗ cạnh cửa sổ"
+      ]
+    }
   },
   "bao-tang-dak-lak": {
     "sources": [
@@ -168,7 +225,8 @@
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
       "https://mia.vn/cam-nang-du-lich/bao-tang-dak-lak-diem-tham-quan-lich-su-vua-dep-vua-y-nghia-5678",
       "https://vnexpress.net/noi-luu-giu-dau-an-thu-phu-ca-phe-4243288.html",
-      "https://nhandan.vn/ocop/trung-tuong-doan-sinh-huong-trao-tang-mot-so-hien-vat-quy-gia-ve-chien-thang-buon-ma-thuot-cho-bao-tang-dak-lak-post863206.html"
+      "https://nhandan.vn/ocop/trung-tuong-doan-sinh-huong-trao-tang-mot-so-hien-vat-quy-gia-ve-chien-thang-buon-ma-thuot-cho-bao-tang-dak-lak-post863206.html",
+      "https://www.tiktok.com/@myyhonngg/video/7716192996978396417"
     ],
     "photos": [
       {
@@ -185,7 +243,14 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_tang_Dak_Lak_5.JPG",
         "alt": "Lối vào và ngôi nhà trong khuôn viên Bảo tàng Đắk Lắk"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Sân trước dưới tán cây cổ thụ",
+        "Nhà dài phục dựng trong phòng trưng bày"
+      ],
+      "fee": "cần vé vào cổng, xem mục Vé"
+    }
   },
   "chua-sac-tu": {
     "sources": [
@@ -194,7 +259,8 @@
       "https://www.openstreetmap.org/way/241740050",
       "https://commons.wikimedia.org/wiki/File:Khaidoan.jpg",
       "https://mia.vn/cam-nang-du-lich/buon-ma-thuot/diem-tham-quan",
-      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/"
+      "https://blog.vexere.com/du-lich-buon-ma-thuot-tu-tuc/",
+      "https://www.tiktok.com/@emberstudio01/video/7586676761606278420"
     ],
     "photos": [
       {
@@ -203,7 +269,15 @@
         "license": "Public domain",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khaidoan.jpg"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Hành lang cột gỗ",
+        "Lan can đá chạm, mái gỗ phía sau"
+      ],
+      "light": "nắng xế chiếu xiên",
+      "fee": "miễn phí"
+    }
   },
   "nha-day-buon-ma-thuot": {
     "sources": [
@@ -213,7 +287,8 @@
       "https://mia.vn/cam-nang-du-lich/nha-day-buon-ma-thuot-14092",
       "https://vov.vn/van-hoa/nguoi-dan-dak-lak-ve-di-tich-de-hieu-hon-gia-tri-cua-hoa-binh-post1329321.vov",
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
-      "https://baovanhoa.vn/di-san/nha-day-buon-ma-thuot-don-nhan-bang-xep-hang-di-tich-quoc-gia-dac-biet-38570.html"
+      "https://baovanhoa.vn/di-san/nha-day-buon-ma-thuot-don-nhan-bang-xep-hang-di-tich-quoc-gia-dac-biet-38570.html",
+      "https://www.tiktok.com/@buonmathuotreview/video/7672387151799029012"
     ],
     "photos": [
       {
@@ -273,7 +348,8 @@
       "https://www.openstreetmap.org/node/8620572874",
       "https://www.diadanh.net/2026/03/du-lich-lat-bat-ngo-sut-giam.html",
       "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG",
-      "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091"
+      "https://mia.vn/cam-nang-du-lich/thac-dray-nur-buon-ma-thuot-14091",
+      "https://www.tiktok.com/@baraytn/video/7716917945154276616"
     ]
   },
   "ho-ea-kao": {
@@ -283,8 +359,18 @@
       "https://www.openstreetmap.org/way/161021638",
       "https://english.vov.vn/en/travel/what-awaits-travellers-in-buon-ma-thuot-vietnams-coffee-capital-post1297437.vov",
       "https://vtcnews.vn/trai-nghiem-ho-ea-kao-o-buon-ma-thuot-ar921843.html",
-      "https://mia.vn/cam-nang-du-lich/ho-ea-kao-buon-ma-thuot-14071"
-    ]
+      "https://mia.vn/cam-nang-du-lich/ho-ea-kao-buon-ma-thuot-14071",
+      "https://www.tiktok.com/@supbuonme/video/7660477394817404178",
+      "https://www.tiktok.com/@voideptrai102/video/7650724693397359893"
+    ],
+    "checkin": {
+      "spots": [
+        "Cây cô đơn trên bãi cỏ sát mép hồ",
+        "Bãi cỏ ven nước, núi làm nền",
+        "Trên ván SUP giữa hồ"
+      ],
+      "light": "bình minh hoặc hoàng hôn"
+    }
   },
   "bao-tang-the-gioi-ca-phe": {
     "sources": [
@@ -356,14 +442,16 @@
   "com-camp": {
     "sources": [
       "https://mia.vn/cam-nang-du-lich/com-camp-glamping-buon-ma-thuot-14082",
-      "https://mytour.vn/vi/blog/bai-viet/com-camp-and-glamping-diem-cam-trai-hot-nhat-tai-buon-ma-thuot.html"
+      "https://mytour.vn/vi/blog/bai-viet/com-camp-and-glamping-diem-cam-trai-hot-nhat-tai-buon-ma-thuot.html",
+      "https://www.tiktok.com/@ponnguyenduy/video/7143593934571179291"
     ]
   },
   "kbin-camp": {
     "sources": [
       "https://vn.trip.com/travel-guide/attraction/buon-ma-thuot/k-bin-camp-147529734/",
       "https://mia.vn/cam-nang-du-lich/review-k-pin-camp-noi-cam-trai-sang-chanh-tai-buon-ma-thuot-6063",
-      "https://gody.vn/chau-a/viet-nam/dak-lak/kbin-camp"
+      "https://gody.vn/chau-a/viet-nam/dak-lak/kbin-camp",
+      "https://www.tiktok.com/@huytourbuonme/video/7434118222233767188"
     ]
   },
   "lak-tented-camp": {
@@ -373,14 +461,16 @@
       "https://vneconomy.vn/mot-tay-nguyen-dung-di-tai-lak-tented-camp.htm",
       "https://www.laktentedcamp.com/room/dur-kman/",
       "https://daklak360.vn/post/khu-du-lich-ho-lak",
-      "https://cungphuot.info/khach-san-nha-nghi-tai-lak-dak-lak-post5831.cp"
+      "https://cungphuot.info/khach-san-nha-nghi-tai-lak-dak-lak-post5831.cp",
+      "https://www.tiktok.com/@laktentedcamp/video/7661155239034227989"
     ]
   },
   "ma-thien": {
     "sources": [
       "https://exotrails.com/routes/dinh-ma-thien-krong-nang-dak-lak",
       "https://luhanhvietnam.com.vn/du-lich/dinh-ma-thien-krong-nang-daklak.html",
-      "https://daklak.me/du-lich/dinh-ma-thien-tai-dak-lak/"
+      "https://daklak.me/du-lich/dinh-ma-thien-tai-dak-lak/",
+      "https://www.tiktok.com/@boyphonui47e1/video/7686493467278609682"
     ]
   },
   "chu-yang-lak": {
@@ -389,7 +479,10 @@
       "https://www.openstreetmap.org/node/12050880317",
       "https://mia.vn/cam-nang-du-lich/trai-nghiem-hanh-trinh-san-may-buon-ma-thuot-va-nhung-ki-niem-dang-nho-5614",
       "https://bloganchoi.com/trekking-chu-yang-lak",
-      "https://tienphong.vn/cam-trekking-tu-phat-tai-noc-nha-dak-lak-post1842343.tpo"
+      "https://tienphong.vn/cam-trekking-tu-phat-tai-noc-nha-dak-lak-post1842343.tpo",
+      "https://www.tiktok.com/@leonuicuoituan/video/7717614006667595015",
+      "https://www.tiktok.com/@thuyphamflower/video/7719327682475068673",
+      "https://www.tiktok.com/@chuyanglak/video/7722663172779412737"
     ],
     "photos": [
       {
@@ -489,14 +582,25 @@
       "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
       "https://www.vietnamplus.vn/ky-thu-da-voi-me-voi-truyen-thuyet-ve-tinh-yeu-giua-dai-ngan-dak-lak-post1135313.vnp",
       "https://mia.vn/cam-nang-du-lich/chinh-phuc-da-voi-me-tang-da-nguyen-khoi-lon-nhat-viet-nam-5411",
-      "https://www.openstreetmap.org/node/14316461561"
-    ]
+      "https://www.openstreetmap.org/node/14316461561",
+      "https://www.tiktok.com/@hungnguyen.daklak2/video/7674993475489647890"
+    ],
+    "checkin": {
+      "spots": [
+        "Trên lưng đá, rừng và hồ phía sau",
+        "Mỏm đá nhìn xuống đồng lúa và núi",
+        "Dưới chân đá, nhìn lối mòn lên lưng voi"
+      ],
+      "light": "chiều muộn, nắng vàng trên đồng",
+      "fee": "miễn phí"
+    }
   },
   "gom-yang-tao": {
     "sources": [
       "https://www.vietnamplus.vn/dak-lak-doc-dao-nghe-thuat-nan-gom-thu-cong-cua-nguoi-mnong-post1150178.vnp",
       "https://tuoitre.vn/gin-vang-giu-ngoc-nghe-gom-co-yang-tao-20250306110859963.htm",
-      "https://www.openstreetmap.org/node/12046939667"
+      "https://www.openstreetmap.org/node/12046939667",
+      "https://www.tiktok.com/@holakcovoi/video/7655745769143536912"
     ]
   },
   "kotam": {
@@ -580,7 +684,9 @@
       "https://mia.vn/cam-nang-du-lich/chinh-phuc-thac-dray-sap-13058",
       "https://www.openstreetmap.org/node/8620572905",
       "https://tuoitre.vn/du-lich-dak-lak-khoi-sac-dau-nam-binh-ngo-20260221114811517.htm",
-      "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm"
+      "https://thanhnien.vn/thac-dray-nur-hoi-sinh-ngoan-muc-sau-bao-lu-185260223170950504.htm",
+      "https://www.tiktok.com/@chang.since2001/video/7714538040277994804",
+      "https://www.tiktok.com/@tannie1003/video/7723128213932657927"
     ],
     "photos": [
       {
@@ -590,7 +696,14 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Draysap02.JPG",
         "alt": "Thác Dray Sáp mùa nước đục"
       }
-    ]
+    ],
+    "checkin": {
+      "spots": [
+        "Lan can gỗ trên lối đi nhìn sang thác",
+        "Lối mòn dưới tán rừng"
+      ],
+      "fee": "cần vé vào cổng, xem mục Vé"
+    }
   },
   "nha-san-co-vua-voi": {
     "sources": [
@@ -852,5 +965,247 @@
       "https://www.tiktok.com/@dioicoffeebmt/video/7714678915947613461",
       "https://www.tiktok.com/@dioicoffeebmt/video/7681095507401346325"
     ]
+  },
+  "pine-soul-coffee": {
+    "sources": [
+      "https://www.tiktok.com/@ongchubuonme/video/7674226359463431432",
+      "https://www.tiktok.com/@lilythichdichoi/video/7715068794581929236",
+      "https://www.tiktok.com/@pine.n.soul.coffe/video/7671511570073013512",
+      "https://www.tiktok.com/@di.roi.biet/video/7695263421809429781"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Lối đất đỏ xuyên giữa hàng thông",
+        "Bàn dù trắng trên bãi cỏ dưới tán thông",
+        "Ô cửa kính lớn trên tường trắng",
+        "Biển neon Pine & Soul"
+      ],
+      "light": "chiều, nắng xiên qua thân thông",
+      "fee": "gọi nước"
+    }
+  },
+  "doi-ca-phe": {
+    "sources": [
+      "https://www.tiktok.com/@soixam.bmt/video/7664953215082974482",
+      "https://www.tiktok.com/@2o_review/video/7647029604514925845",
+      "https://www.tiktok.com/@meii__102/video/7693923930016451841",
+      "https://www.tiktok.com/@doicaphebmt/video/7714705977584438548"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Ghế gỗ giữa dàn hoa trước cửa",
+        "Biển gỗ ĐÔI cà phê",
+        "Góc tường gạch trong phòng máy lạnh"
+      ],
+      "light": "trong nhà, chụp giờ nào cũng được",
+      "fee": "gọi nước"
+    }
+  },
+  "serepok-essence": {
+    "sources": [
+      "https://www.tiktok.com/@mebanme/video/7625112585981021447",
+      "https://www.tiktok.com/@longdichill47/video/7674411023767457042",
+      "https://www.tiktok.com/@serepok.essence/video/7709825387181788436",
+      "https://www.tiktok.com/@lunahuyene/video/7490532105835908360",
+      "https://www.tiktok.com/@trinhchibmt/video/7498966423692266772"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Cầu gỗ vươn ra sông",
+        "Nhà dài mái tranh và lối vườn",
+        "Tường gỗ đen cổng vào",
+        "Cầu 14 làm hậu cảnh từ mặt nước"
+      ],
+      "light": "cuối chiều, mặt trời lặn trên sông",
+      "fee": "gọi nước"
+    }
+  },
+  "doi-thong-19-5": {
+    "sources": [
+      "https://www.tiktok.com/@nhatreviewbmt/video/7643669699783331093",
+      "https://www.tiktok.com/@vu.anh.ng/video/7600985218132053266",
+      "https://www.tiktok.com/@hungnguyen.daklak2/video/7602303175290359047",
+      "https://www.tiktok.com/@vu.anh.ng/video/7666324964152233233"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Giữa hai hàng thông, chụp ngược nắng"
+      ],
+      "light": "cuối chiều"
+    }
+  },
+  "duong-ton-duc-thang": {
+    "sources": [
+      "https://www.tiktok.com/@2o_review/video/7702264569883888897",
+      "https://www.tiktok.com/@thangdaklakreview/video/7706820319331241217",
+      "https://www.tiktok.com/@npnt27788/video/7705027078743231752",
+      "https://www.tiktok.com/@trucdodaklak/video/7711551499096165652",
+      "https://www.tiktok.com/@reviewdaklak47/video/7712260763196427521"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Vỉa hè cạnh hàng rào và cỏ lau",
+        "Đứng trên vỉa hè, chụp dọc theo hai hàng cây"
+      ],
+      "light": "chiều và hoàng hôn",
+      "fee": "miễn phí"
+    }
+  },
+  "the-canopy-coffee": {
+    "sources": [
+      "https://www.tiktok.com/@2o_review/video/7658244029309766932",
+      "https://www.tiktok.com/@soraeunique/video/7658181978428247314",
+      "https://www.tiktok.com/@the.canopy.coffee/video/7717962151658343688",
+      "https://www.tiktok.com/@sunshine.0295/video/7718052331224435986",
+      "https://www.tiktok.com/@the.canopy.coffee/video/7700077535450696978"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Cổng gỗ Canopy",
+        "Cầu và hồ cá koi",
+        "Dãy ghế sát mép nhìn xuống thung xanh"
+      ],
+      "light": "chiều muộn, hoặc tối khi lên đèn",
+      "fee": "gọi nước"
+    }
+  },
+  "klei-cafe": {
+    "sources": [
+      "https://www.tiktok.com/@longdichill47/video/7720823917308316929",
+      "https://www.tiktok.com/@kimlocreviewbmt/video/7719464460842224916",
+      "https://www.tiktok.com/@kleicafe.bmt/video/7719158215409241365",
+      "https://www.tiktok.com/@kevinnguyen666/video/7720988044387470612"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Cổng biển KLEI",
+        "Kệ ché gốm",
+        "Mái ngói lên đèn buổi tối"
+      ],
+      "light": "chạng vạng, lúc vừa lên đèn",
+      "fee": "gọi nước"
+    }
+  },
+  "tiem-nuong-doc-hoang-hon": {
+    "sources": [
+      "https://www.tiktok.com/@chuhuybanme/video/7720659340624956679",
+      "https://www.tiktok.com/@thch.review7966/video/7720167110558747925",
+      "https://www.tiktok.com/@dochoanghonbmt/video/7723455640592583988",
+      "https://www.tiktok.com/@dochoanghonbmt/video/7699704590853328146"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Sân ngoài trời mép dốc",
+        "Dãy đèn dây phía trên bàn"
+      ],
+      "light": "hoàng hôn"
+    }
+  },
+  "kpan-house": {
+    "sources": [
+      "https://www.tiktok.com/@tuanha.duky/video/7723237762916240647",
+      "https://www.tiktok.com/@kimlocreviewbmt/video/7723210443518512405",
+      "https://www.tiktok.com/@longdichill47/video/7692300064429067538",
+      "https://www.tiktok.com/@bapbungbuonmathuot/video/7523817275896466695"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Cầu gỗ giữa ruộng lúa",
+        "Xích đu gỗ",
+        "Bếp lửa buổi tối"
+      ],
+      "light": "cuối chiều"
+    }
+  },
+  "bun-do-101-le-hong-phong": {
+    "sources": [
+      "https://www.tiktok.com/@chuhuybanme/video/7670387119541521672",
+      "https://www.tiktok.com/@bapbungbuonmathuot/video/7471495590862425351",
+      "https://www.tiktok.com/@bmtcogi47/video/7458172018404396309",
+      "https://www.tiktok.com/@callme_dannie/video/7611809329016032520"
+    ],
+    "photos": []
+  },
+  "bun-chia-co-chua": {
+    "sources": [
+      "https://www.tiktok.com/@dulichbuonmethuot/video/7670344833004834069",
+      "https://www.tiktok.com/@nhun_____/video/7671511580026195208",
+      "https://www.tiktok.com/@quocthinh.lam94/video/7531587400288554248",
+      "https://www.tiktok.com/@ongchulangthang1982/video/7676871332600237333",
+      "https://www.tiktok.com/@laothoimedia/video/7694636747002613000"
+    ],
+    "photos": []
+  },
+  "dohoho-cafe": {
+    "sources": [
+      "https://www.tiktok.com/@ongchulangthangbmt/video/7692026124028775701",
+      "https://www.tiktok.com/@dohohocafe/video/7708710024930921749",
+      "https://www.tiktok.com/@missnu13/video/7601835579856162069",
+      "https://www.tiktok.com/@dohohocafe/video/7722432324482157844"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Lan can trắng nhìn xuống phố",
+        "Cột biển chỉ đường bằng gỗ",
+        "Bàn sắt trắng dưới tán cây"
+      ],
+      "light": "hoàng hôn",
+      "fee": "gọi nước"
+    }
+  },
+  "cham-coffee": {
+    "sources": [
+      "https://www.tiktok.com/@di.roi.biet/video/7684880051053088020",
+      "https://www.tiktok.com/@banmehaychill/video/7605829704737672455",
+      "https://www.tiktok.com/@kimlocreviewbmt/video/7595770407584828692",
+      "https://www.tiktok.com/@nhatreviewbmt/video/7596147370174319880"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Hồ sen và lối đá",
+        "Cầu thang, ban công gỗ",
+        "Góc ô giấy trắng",
+        "Trần đèn lồng"
+      ],
+      "light": "chiều tới tối, lúc lên đèn",
+      "fee": "gọi nước"
+    }
+  },
+  "am-thuc-mai-las": {
+    "sources": [
+      "https://www.tiktok.com/@nhivustoree/video/7723058905290525972",
+      "https://www.tiktok.com/@di.roi.biet/video/7656396185455955221",
+      "https://www.tiktok.com/@ngonkhendoche/video/7449590620819262728",
+      "https://www.tiktok.com/@amthucmailas/video/7703384775087656210"
+    ],
+    "photos": [],
+    "checkin": {
+      "spots": [
+        "Cầu gỗ ngang ao",
+        "Bến câu cá",
+        "Dãy chòi lá soi nước"
+      ],
+      "light": "sáng hoặc xế chiều"
+    }
+  },
+  "me-garden": {
+    "sources": [
+      "https://www.tiktok.com/@di.roi.biet/video/7697862702953155860",
+      "https://www.tiktok.com/@nhatreviewbmt/video/7678994186087025940",
+      "https://www.tiktok.com/@ongchulangthangbmt/video/7596699210607529234",
+      "https://www.tiktok.com/@soixam.bmt/video/7598782807523069191"
+    ],
+    "photos": []
   }
 }

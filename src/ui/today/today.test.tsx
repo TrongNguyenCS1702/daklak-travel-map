@@ -361,7 +361,7 @@ describe('the column', () => {
     expect(column()).toContain('Xong Ngày 114:50về tới Buôn Ma Thuột');
     expect(column()).toContain('Mai rời đi lúc 7:30, đi Hồ Lắk.');
     const home = screen.getByRole('link', { name: 'Chỉ đường về' });
-    expect(home.getAttribute('href')).toContain('/maps/dir/?api=1&destination=12.6676,108.0381');
+    expect(home.getAttribute('href')).toContain('/maps/dir/?api=1&destination=12.67981,108.04466');
     expect(home.getAttribute('href')).toContain('dir_action=navigate');
     expect(screen.queryByRole('link', { name: 'Gọi' })).toBeNull();
   });

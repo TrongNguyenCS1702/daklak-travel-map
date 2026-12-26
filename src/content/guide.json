@@ -2318,6 +2318,30 @@
               ]
             },
             {
+              "label": "Ngắm hoàng hôn rồi ăn nướng",
+              "detail": "Lên đường Nguyễn Hữu Thấu trước 17:00: uống nước ở Dohoho Cafe hoặc ngồi luôn ở Tiệm Nướng Dốc Hoàng Hôn, xem mặt trời lặn xuống phố.",
+              "sourceIds": [
+                "tt-dohoho",
+                "tt-doc-hoang-hon"
+              ],
+              "placeIds": [
+                "dohoho-cafe",
+                "tiem-nuong-doc-hoang-hon"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Nhạc acoustic ở The Canopy",
+              "detail": "Quán sân vườn hát tối thứ Sáu, thứ Bảy, Chủ nhật, vé từ khoảng 79.000đ (quán đăng). Xem lịch trên kênh của quán trước khi đi.",
+              "sourceIds": [
+                "tt-canopy"
+              ],
+              "placeIds": [
+                "the-canopy-coffee"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
               "label": "Bún đỏ rồi dạo quảng trường 10/3",
               "detail": "Ăn tô bún đỏ Thu (bán tới 22:30) rồi ra quảng trường 10/3 hóng gió. Quảng trường vào cửa tự do, đông từ khoảng 19h.",
               "sourceIds": [
@@ -2446,6 +2470,21 @@
           "id": "am-thuc-2",
           "title": "TikTok @trucdodaklak (25/12/2026)",
           "url": "https://www.tiktok.com/@trucdodaklak/video/7723131178588556564"
+        },
+        {
+          "id": "tt-dohoho",
+          "title": "TikTok @ongchulangthangbmt: hoàng hôn ở Dohoho (2/10/2026)",
+          "url": "https://www.tiktok.com/@ongchulangthangbmt/video/7692026124028775701"
+        },
+        {
+          "id": "tt-doc-hoang-hon",
+          "title": "TikTok @chuhuybanme: Tiệm Nướng Dốc Hoàng Hôn (18/12/2026)",
+          "url": "https://www.tiktok.com/@chuhuybanme/video/7720659340624956679"
+        },
+        {
+          "id": "tt-canopy",
+          "title": "TikTok @the.canopy.coffee: lịch acoustic (2026-12-11)",
+          "url": "https://www.tiktok.com/@the.canopy.coffee/video/7717962151658343688"
         }
       ],
       "photos": [
@@ -2709,13 +2748,14 @@
             },
             {
               "label": "Thác Dray Nur",
-              "detail": "Khoảng 30.000-40.000đ (theo nguồn 2026).",
+              "detail": "Người lớn 50.000đ, trẻ em 30.000đ (bảng giá tại cổng, 7/2026). Giữ xe máy 10.000đ, ô tô từ 30.000đ.",
               "sourceIds": [
-                "vexere-2026"
+                "tt-dray-nur"
               ],
               "placeIds": [
                 "dray-nur"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bảo tàng Đắk Lắk, Nhà đày",
@@ -2904,6 +2944,11 @@
           "url": "https://baotangthegioicaphe.com/en-US/q-a"
         },
         {
+          "id": "tt-dray-nur",
+          "title": "TikTok @nppisamco: bảng giá vé tại cổng thác Dray Nur (đăng 19/11/2026)",
+          "url": "https://www.tiktok.com/@nppisamco/video/7709778419013176597"
+        },
+        {
           "id": "vexere-2026",
           "title": "Vexere: cẩm nang Buôn Ma Thuột 2026",
           "url": "https://blog.vexere.com/cam-nang-du-lich-buon-ma-thuot-2026-tu-a-z/",
@@ -3035,7 +3080,6 @@
               "detail": "Đá trơn ở thác, đường đất ở rừng khộp.",
               "placeIds": [
                 "dray-nur",
-                "gia-long",
                 "yok-don-voi"
               ]
             },
@@ -3311,7 +3355,6 @@
               "detail": "Đá trơn, dòng chảy khó đoán. Không tắm chỗ có biển cấm, không ra mép thác để chụp ảnh, mặc áo phao khi đi thuyền.",
               "placeIds": [
                 "dray-nur",
-                "gia-long",
                 "ho-lak"
               ]
             },

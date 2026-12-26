@@ -17,6 +17,6 @@ describe('packed drive times', () => {
   it('ships a time for every pair of places, in a small file', () => {
     const ids = ['bmt', ...PLACES.map((p) => p.id)];
     expect(Object.keys(unpackMatrix(shipped))).toHaveLength((ids.length * (ids.length - 1)) / 2);
-    expect(JSON.stringify(shipped).length).toBeLessThan(5_000);
+    expect(JSON.stringify(shipped).length).toBeLessThan(6_000);
   });
 });

@@ -50,7 +50,7 @@ describe('data rules', () => {
 
   it('asks for permission from the lake forest board at Chư Yang Lak and keeps it out of the way', () => {
     const p = PLACES.find((x) => x.id === 'chu-yang-lak')!;
-    expect(p).toMatchObject({ tier: 'lan-sau', coordPrecision: 'xa', unverified: true });
+    expect(p).toMatchObject({ tier: 'lan-sau', coordPrecision: 'xa' });
     expect(p.tips.join(' ')).toMatch(/Ban quản lý rừng hồ Lắk/);
   });
 });

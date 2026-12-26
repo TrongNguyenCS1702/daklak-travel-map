@@ -1,5 +1,6 @@
 // Chạy: npm run build:routes  (node --experimental-strip-types). Chạy lại được: cặp đã có thì bỏ qua.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { BMT_ORIGIN } from '../src/data/types.ts';
 import { simplify } from '../src/map/polyline.ts';
 import { packRoutes, routeLookup } from '../src/map/routePack.ts';
 import { ROUTE_POINTS } from './route-points.ts';
@@ -7,8 +8,7 @@ import { ROUTE_POINTS } from './route-points.ts';
 type LngLat = [number, number];
 interface P { id: string; lngLat: LngLat; cluster: string; hidden?: true; coordPrecision?: string }
 
-// Sao chép từ src/data/types.ts (BMT_ORIGIN) vì script chạy bằng Node thuần, không qua Vite.
-const BMT: P = { id: 'bmt', lngLat: [108.0381, 12.6676], cluster: 'trung-tam' };
+const BMT: P = { id: BMT_ORIGIN.id, lngLat: BMT_ORIGIN.lngLat, cluster: 'trung-tam' };
 const OUT = 'src/data/routeLines.json';
 
 /** Cụm kề nhau: những cặp một ngày đi chơi có thể nối liền. */
@@ -34,13 +34,16 @@ const pairs = nodes.flatMap((a, i) =>
   nodes.slice(i + 1).filter((b) => a.id === 'bmt' || b.id === 'bmt' || near(a.cluster, b.cluster)).map((b) => [a, b] as const),
 );
 
+/** Đường cũ chỉ dùng lại khi hai đầu vẫn ở chỗ cũ (đường nào cũng bắt đầu và kết thúc đúng ở toạ độ điểm). */
+const at = (p: LngLat, q: LngLat) => Math.abs(p[0] - q[0]) < 2e-5 && Math.abs(p[1] - q[1]) < 2e-5;
+
 // Đọc lại những đường đã có; cặp app không còn vẽ (điểm bị xoá, ẩn, đổi cụm) thì bỏ luôn ở đây.
 const lines: Record<string, LngLat[]> = {};
 if (existsSync(OUT)) {
   const road = routeLookup(JSON.parse(readFileSync(OUT, 'utf8')));
   for (const [a, b] of pairs) {
     const line = road(a.id, b.id);
-    if (line) lines[`${a.id}|${b.id}`] = line;
+    if (line && at(line[0], a.lngLat) && at(line[line.length - 1], b.lngLat)) lines[`${a.id}|${b.id}`] = line;
   }
 }
 const save = () =>

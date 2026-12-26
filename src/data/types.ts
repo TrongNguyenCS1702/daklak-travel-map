@@ -106,9 +106,9 @@ export const CULTURE_SECTION_IDS: CultureSectionId[] = [
   'nen-va-khong-nen',
 ];
 
-/** Ngã Sáu, tượng đài Chiến thắng Buôn Ma Thuột (OSM). */
+/** Ngã Sáu, tượng đài Chiến thắng Buôn Ma Thuột (OSM relation 18478694). */
 export const BMT_ORIGIN: { id: 'bmt'; name: string; lngLat: [number, number] } = {
   id: 'bmt',
   name: 'Ngã Sáu Buôn Ma Thuột',
-  lngLat: [108.0381, 12.6676],
+  lngLat: [108.04466, 12.67981],
 };

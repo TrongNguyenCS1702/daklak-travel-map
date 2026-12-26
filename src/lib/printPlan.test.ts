@@ -69,14 +69,14 @@ describe('print data', () => {
   it('gives the phone when there is one, and flags what to check before going', () => {
     const p: Plan = { ...emptyPlan(2), startDate: '2027-01-18' }; // thứ Hai
     p.slots['1-sang'] = ['ca-te-quan', 'bao-tang-dak-lak'];
-    p.slots['1-chieu'] = ['gia-long', 'banh-uot-ba-tui'];
+    p.slots['1-chieu'] = ['com-camp', 'cho-dem-bmt'];
     p.slots['2-sang'] = ['mo-vua-voi'];
     const [day1, day2] = printData(p, PLACES, BASE, drive).days;
-    expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', '0983 593 779', undefined, undefined]);
+    expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', '0983 593 779', '0823 722 766', undefined]);
     expect(day1.items.map((i) => i.flags)).toEqual([
       ['Mở lúc 10:30, bạn tới 7:50.'],
       ['Nghỉ thứ Hai, đổi ngày'],
-      ['Chưa xác minh còn mở'],
+      ['Chưa xác minh còn mở', 'Vị trí ước chừng'],
       ['Chưa xác minh còn hoạt động, nên đổi điểm khác'],
     ]);
     // Thứ Ba bảo tàng mở lại.

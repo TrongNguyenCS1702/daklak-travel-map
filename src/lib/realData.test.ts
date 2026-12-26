@@ -138,33 +138,54 @@ describe('real data: places', () => {
   const where = (f: (p: Place) => unknown) => PLACES.filter(f).map((p) => p.id).sort();
 
   it('flags unverified, hidden and roughly located places', () => {
-    expect(where((p) => p.unverified)).toEqual(['chu-yang-lak', 'com-camp', 'gia-long', 'kbin-camp', 'ma-thien']);
-    expect(where((p) => p.hidden)).toEqual(['cho-dem-bmt']);
+    expect(where((p) => p.unverified)).toEqual(['com-camp', 'gia-long', 'kbin-camp']);
+    expect(where((p) => p.hidden)).toEqual(['cho-dem-bmt', 'gia-long']);
     expect(where((p) => p.coordPrecision === 'xa')).toEqual([
-      'ben-nuoc-kli-a', 'buon-tong-ju', 'chu-yang-lak', 'com-camp', 'dien-gio-ea-nam', 'gom-yang-tao', 'mo-vua-voi',
-      'nha-san-co-vua-voi', 'vuon-troh-bu',
+      'am-thuc-mai-las',
+      'ben-nuoc-kli-a',
+      'buon-tong-ju',
+      'chu-yang-lak',
+      'com-camp',
+      'dien-gio-ea-nam',
+      'gom-yang-tao',
+      'mo-vua-voi',
+      'nha-san-co-vua-voi',
+      'vuon-troh-bu',
     ]);
     expect(where((p) => p.coordPrecision === 'duong')).toEqual([
       'banh-canh-co-lien',
       'bun-chia-ba-mo',
+      'bun-chia-co-chua',
+      'bun-do-101-le-hong-phong',
       'bun-do-co-thuy',
       'bun-do-hong',
+      'cham-coffee',
       'di-oi-2',
+      'dohoho-cafe',
+      'doi-ca-phe',
+      'doi-thong-19-5',
       'don-ganh-homestay',
+      'duong-ton-duc-thang',
       'house-of-lens',
       'kbin-camp',
+      'klei-cafe',
+      'kpan-house',
       'ks-buon-ma-thuot',
       'lak-leo',
       'lak-resort',
       'ma-thien',
+      'me-garden',
       'mnga-tang-bi',
       'nha-day-buon-ma-thuot',
       'nha-hang-san-si',
       'pho-kho-99',
       'quan-le-na',
       'quan-son-phuong',
+      'serepok-essence',
       'suoi-ong',
       'thai-tri-ho-lak',
+      'the-canopy-coffee',
+      'tiem-nuong-doc-hoang-hon',
       'zan-homestay',
     ]);
   });

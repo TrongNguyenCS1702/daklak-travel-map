@@ -1,14 +1,32 @@
 {
- "yok-don-voi": {
-  "id": "EIvWCw_vspk",
-  "title": "Ethical Elephant Tour | Yok Don National Park | Du Lịch Thân Thiện Với Voi",
-  "channel": "Y Thien Adrong"
- },
- "cau-treo-buon-don": {
-  "id": "l9UUxekPEVI",
-  "title": "Review Khu du lịch cầu treo Buôn Đôn Đak Lak",
-  "channel": "Văn Thi Vlog"
- },
+ "yok-don-voi": [
+  {
+   "nguon": "tiktok",
+   "id": "7711656569926159623",
+   "user": "lamlam_bi.coromi",
+   "title": "Một ngày đạp xe, đi rừng và ngắm voi ở Yok Đôn",
+   "postedAt": "2026-11-24"
+  },
+  {
+   "id": "EIvWCw_vspk",
+   "title": "Ethical Elephant Tour | Yok Don National Park | Du Lịch Thân Thiện Với Voi",
+   "channel": "Y Thien Adrong"
+  }
+ ],
+ "cau-treo-buon-don": [
+  {
+   "nguon": "tiktok",
+   "id": "7661570202659736852",
+   "user": "chang.since2001",
+   "title": "Đi cầu treo tre trong rừng si, xem văn nghệ",
+   "postedAt": "2026-07-12"
+  },
+  {
+   "id": "l9UUxekPEVI",
+   "title": "Review Khu du lịch cầu treo Buôn Đôn Đak Lak",
+   "channel": "Văn Thi Vlog"
+  }
+ ],
  "mo-vua-voi": [
   {
    "nguon": "tiktok",
@@ -23,41 +41,104 @@
    "channel": "Hoàng Phi lủi"
   }
  ],
- "ho-lak": {
-  "id": "u1pq4pGE2Uw",
-  "title": "Về với Hồ Lắk,để nghe gió hát trên mặt hồ xanh biếc,ngắm thuyền độc mộc lướt nhẹ giữa hoàng hôn",
-  "channel": "DU LỊCH VIỆT NAM & Du Lịch Tây Nguyên"
- },
- "dray-nur": {
-  "id": "ohAYLzYlTHM",
-  "title": "Hùng Vĩ Thác Dray Nur Đắk Lắk Giữa Đại Ngàn Tây Nguyên | Vui Travel",
-  "channel": "Vui Travel"
- },
- "ako-dhong": {
-  "id": "i1mReJCZpHM",
-  "title": "Buôn AKô Dhông: Nơi “phố và rừng” giao hòa ở Ban Mê | Khám Phá Tây Nguyên Đại Ngàn",
-  "channel": "Khám Phá Tây Nguyên Đại Ngàn"
- },
- "biet-dien-bao-dai-ho-lak": {
-  "id": "GuRCCJr4Rkc",
-  "title": "Chiêm ngưỡng biệt điện Bảo Đại ở hồ Lắk",
-  "channel": "Du lich 5.1"
- },
- "bao-tang-dak-lak": {
-  "id": "5ww5ZiWqA0A",
-  "title": "Trải nghiệm văn hóa tại Bảo tàng Đắk Lắk| Truyền hình Đắk Lắk",
-  "channel": "Truyền hình Đắk Lắk"
- },
- "chua-sac-tu": {
-  "id": "NhE45W9xR1s",
-  "title": "Buôn Ma Thuộc: Chùa Sắc Tứ Khải Đoan - ngôi chùa nổi tiếng nhất BMT / Trinhdidaydido",
-  "channel": "Trinh đi đây đi đó…!"
- },
- "nha-day-buon-ma-thuot": {
-  "id": "LaDCjOvNQVM",
-  "title": "Hành trình về Nhà đày Buôn Ma Thuột – Đừng chỉ đọc lịch sử, hãy một lần đến và cảm nhận",
-  "channel": "Người Tây Nguyên"
- },
+ "ho-lak": [
+  {
+   "nguon": "tiktok",
+   "id": "7682004140796562696",
+   "user": "boyphonui47e1",
+   "title": "Thuyền độc mộc trên hồ Lắk và bến thuyền",
+   "postedAt": "2026-09-05"
+  },
+  {
+   "id": "u1pq4pGE2Uw",
+   "title": "Về với Hồ Lắk,để nghe gió hát trên mặt hồ xanh biếc,ngắm thuyền độc mộc lướt nhẹ giữa hoàng hôn",
+   "channel": "DU LỊCH VIỆT NAM & Du Lịch Tây Nguyên"
+  }
+ ],
+ "dray-nur": [
+  {
+   "nguon": "tiktok",
+   "id": "7722714282978200839",
+   "user": "reviewbmt47",
+   "title": "Đường đá và toàn cảnh thác Dray Nur",
+   "postedAt": "2026-12-24"
+  },
+  {
+   "id": "ohAYLzYlTHM",
+   "title": "Hùng Vĩ Thác Dray Nur Đắk Lắk Giữa Đại Ngàn Tây Nguyên | Vui Travel",
+   "channel": "Vui Travel"
+  }
+ ],
+ "ako-dhong": [
+  {
+   "nguon": "tiktok",
+   "id": "7704927122317495583",
+   "user": "chungden47t1",
+   "title": "Đường vào buôn Akô Dhông và nhà sàn",
+   "postedAt": "2026-11-06"
+  },
+  {
+   "id": "i1mReJCZpHM",
+   "title": "Buôn AKô Dhông: Nơi “phố và rừng” giao hòa ở Ban Mê | Khám Phá Tây Nguyên Đại Ngàn",
+   "channel": "Khám Phá Tây Nguyên Đại Ngàn"
+  }
+ ],
+ "biet-dien-bao-dai-ho-lak": [
+  {
+   "nguon": "tiktok",
+   "id": "7681523691984882952",
+   "user": "chuhuybanme",
+   "title": "Dinh Bảo Đại trên đồi nhìn xuống hồ Lắk",
+   "postedAt": "2026-09-04"
+  },
+  {
+   "id": "GuRCCJr4Rkc",
+   "title": "Chiêm ngưỡng biệt điện Bảo Đại ở hồ Lắk",
+   "channel": "Du lich 5.1"
+  }
+ ],
+ "bao-tang-dak-lak": [
+  {
+   "nguon": "tiktok",
+   "id": "7716192996978396417",
+   "user": "myyhonngg",
+   "title": "Một vòng Bảo tàng Đắk Lắk",
+   "postedAt": "2026-12-06"
+  },
+  {
+   "id": "5ww5ZiWqA0A",
+   "title": "Trải nghiệm văn hóa tại Bảo tàng Đắk Lắk| Truyền hình Đắk Lắk",
+   "channel": "Truyền hình Đắk Lắk"
+  }
+ ],
+ "chua-sac-tu": [
+  {
+   "nguon": "tiktok",
+   "id": "7586676761606278420",
+   "user": "emberstudio01",
+   "title": "Chụp áo dài ở chùa Khải Đoan",
+   "postedAt": "2025-12-22"
+  },
+  {
+   "id": "NhE45W9xR1s",
+   "title": "Buôn Ma Thuộc: Chùa Sắc Tứ Khải Đoan - ngôi chùa nổi tiếng nhất BMT / Trinhdidaydido",
+   "channel": "Trinh đi đây đi đó…!"
+  }
+ ],
+ "nha-day-buon-ma-thuot": [
+  {
+   "nguon": "tiktok",
+   "id": "7672387151799029012",
+   "user": "buonmathuotreview",
+   "title": "Nhà đày xưa và nay",
+   "postedAt": "2026-08-10"
+  },
+  {
+   "id": "LaDCjOvNQVM",
+   "title": "Hành trình về Nhà đày Buôn Ma Thuột – Đừng chỉ đọc lịch sử, hãy một lần đến và cảm nhận",
+   "channel": "Người Tây Nguyên"
+  }
+ ],
  "lang-ca-phe-trung-nguyen": [
   {
    "nguon": "tiktok",
@@ -72,11 +153,20 @@
    "channel": "Nguyen Walking Tours"
   }
  ],
- "ho-ea-kao": {
-  "id": "b0eSBdUCZcA",
-  "title": "Hồ Đẹp Nhất Ở Buôn Ma Thuột Sẽ Như Thế Nào ?",
-  "channel": "Duong Trinh TV"
- },
+ "ho-ea-kao": [
+  {
+   "nguon": "tiktok",
+   "id": "7660477394817404178",
+   "user": "supbuonme",
+   "title": "Cây cô đơn trên bãi cỏ hồ Ea Kao",
+   "postedAt": "2026-07-09"
+  },
+  {
+   "id": "b0eSBdUCZcA",
+   "title": "Hồ Đẹp Nhất Ở Buôn Ma Thuột Sẽ Như Thế Nào ?",
+   "channel": "Duong Trinh TV"
+  }
+ ],
  "bao-tang-the-gioi-ca-phe": [
   {
    "nguon": "tiktok",
@@ -105,31 +195,76 @@
    "channel": "Kha Huynh"
   }
  ],
- "com-camp": {
-  "id": "MlpJFMt5EeQ",
-  "title": "Cốm Camping - Buôn Mê Thuật - Daklak",
-  "channel": "HH Review 99"
- },
- "kbin-camp": {
-  "id": "AEZUnLWnFQ8",
-  "title": "K’Bin Camp | Buôn Ma Thuột",
-  "channel": "BLACK & WHITE MEDIA"
- },
- "lak-tented-camp": {
-  "id": "1csOdz89gRc",
-  "title": "NGỦ LỀU giữa rừng với khu cắm trại HOT nhất Buôn Mê Thuột : LAK TENDED CAMP!",
-  "channel": "PanhTR"
- },
- "ma-thien": {
-  "id": "DlosQFm-cdI",
-  "title": "Đỉnh Ma Thiên - Daklak",
-  "channel": "Viva Vivu"
- },
- "chu-yang-lak": {
-  "id": "q0a40qRlk9c",
-  "title": "Full Hành trình chinh phục đỉnh Chư Yang Lăk với nhiều cung bậc cảm xúc của nhóm Trekking Newbie",
-  "channel": "Li Ti Vi Vu"
- },
+ "com-camp": [
+  {
+   "nguon": "tiktok",
+   "id": "7143593934571179291",
+   "user": "ponnguyenduy",
+   "title": "Flycam Cốm Camp bên suối",
+   "postedAt": "2022-09-15"
+  },
+  {
+   "id": "MlpJFMt5EeQ",
+   "title": "Cốm Camping - Buôn Mê Thuật - Daklak",
+   "channel": "HH Review 99"
+  }
+ ],
+ "kbin-camp": [
+  {
+   "nguon": "tiktok",
+   "id": "7434118222233767188",
+   "user": "huytourbuonme",
+   "title": "K'Bin Camp lên đèn bên hồ",
+   "postedAt": "2024-11-06"
+  },
+  {
+   "id": "AEZUnLWnFQ8",
+   "title": "K’Bin Camp | Buôn Ma Thuột",
+   "channel": "BLACK & WHITE MEDIA"
+  }
+ ],
+ "lak-tented-camp": [
+  {
+   "nguon": "tiktok",
+   "id": "7661155239034227989",
+   "user": "laktentedcamp",
+   "title": "Một ngày mưa ở Lak Tented Camp",
+   "postedAt": "2026-07-11"
+  },
+  {
+   "id": "1csOdz89gRc",
+   "title": "NGỦ LỀU giữa rừng với khu cắm trại HOT nhất Buôn Mê Thuột : LAK TENDED CAMP!",
+   "channel": "PanhTR"
+  }
+ ],
+ "ma-thien": [
+  {
+   "nguon": "tiktok",
+   "id": "7686493467278609682",
+   "user": "boyphonui47e1",
+   "title": "Lên đồi Ma Thiên, đường đất đỏ và thung lũng",
+   "postedAt": "2026-09-17"
+  },
+  {
+   "id": "DlosQFm-cdI",
+   "title": "Đỉnh Ma Thiên - Daklak",
+   "channel": "Viva Vivu"
+  }
+ ],
+ "chu-yang-lak": [
+  {
+   "nguon": "tiktok",
+   "id": "7717614006667595015",
+   "user": "leonuicuoituan",
+   "title": "Sống lưng khủng long đỉnh Chư Yang Lak",
+   "postedAt": "2026-12-10"
+  },
+  {
+   "id": "q0a40qRlk9c",
+   "title": "Full Hành trình chinh phục đỉnh Chư Yang Lăk với nhiều cung bậc cảm xúc của nhóm Trekking Newbie",
+   "channel": "Li Ti Vi Vu"
+  }
+ ],
  "bun-do-thu": [
   {
    "nguon": "tiktok",
@@ -191,16 +326,34 @@
    "channel": "COME MINH VIETNAM"
   }
  ],
- "thac-dray-sap": {
-  "id": "a2vXCe2Pv3g",
-  "title": "Tham quan cụm Thác Dray Nur - Dray Sap - biểu tượng của Đắk Lắk",
-  "channel": "Quân Cận Adventure"
- },
- "da-voi-me": {
-  "id": "Z9_AI_lInso",
-  "title": "Đá Voi Mẹ, Yang Tao Đak Lak 2026",
-  "channel": "Văn Ba Pham"
- },
+ "thac-dray-sap": [
+  {
+   "nguon": "tiktok",
+   "id": "7714538040277994804",
+   "user": "chang.since2001",
+   "title": "Thác Dray Sáp và lối vào giữa rừng",
+   "postedAt": "2026-12-02"
+  },
+  {
+   "id": "a2vXCe2Pv3g",
+   "title": "Tham quan cụm Thác Dray Nur - Dray Sap - biểu tượng của Đắk Lắk",
+   "channel": "Quân Cận Adventure"
+  }
+ ],
+ "da-voi-me": [
+  {
+   "nguon": "tiktok",
+   "id": "7674993475489647890",
+   "user": "hungnguyen.daklak2",
+   "title": "Flycam và đường sống lưng Đá Voi Mẹ",
+   "postedAt": "2026-08-17"
+  },
+  {
+   "id": "Z9_AI_lInso",
+   "title": "Đá Voi Mẹ, Yang Tao Đak Lak 2026",
+   "channel": "Văn Ba Pham"
+  }
+ ],
  "kotam": [
   {
    "nguon": "tiktok",
@@ -243,11 +396,20 @@
    "channel": "Cỏ Nhỏ"
   }
  ],
- "gom-yang-tao": {
-  "id": "q9o39epM8Lc",
-  "title": "Gốm đen Yang Tao và những điệu vũ nguyên thủy giữa đại ngàn",
-  "channel": "Báo Phụ Nữ Việt Nam"
- },
+ "gom-yang-tao": [
+  {
+   "nguon": "tiktok",
+   "id": "7655745769143536912",
+   "user": "holakcovoi",
+   "title": "Nặn gốm Yang Tao không bàn xoay",
+   "postedAt": "2026-06-26"
+  },
+  {
+   "id": "q9o39epM8Lc",
+   "title": "Gốm đen Yang Tao và những điệu vũ nguyên thủy giữa đại ngàn",
+   "channel": "Báo Phụ Nữ Việt Nam"
+  }
+ ],
  "buon-tong-ju": [
   {
    "nguon": "tiktok",
@@ -495,5 +657,117 @@
   "user": "leilaplannervn",
   "title": "Vườn cây và hồ bơi khách sạn Đam San",
   "postedAt": "2025-10-16"
+ },
+ "buon-jun": {
+  "nguon": "tiktok",
+  "id": "7678226401249545489",
+  "user": "ponnguyenduy",
+  "title": "Flycam buôn Jun và bờ kè hồ Lắk",
+  "postedAt": "2026-08-26"
+ },
+ "pine-soul-coffee": {
+  "nguon": "tiktok",
+  "id": "7674226359463431432",
+  "user": "ongchubuonme",
+  "title": "Quán tường trắng bên đồi thông 19/5",
+  "postedAt": "2026-08-15"
+ },
+ "doi-ca-phe": {
+  "nguon": "tiktok",
+  "id": "7664953215082974482",
+  "user": "soixam.bmt",
+  "title": "Dàn hoa, phòng gạch và menu quán Đôi",
+  "postedAt": "2026-07-21"
+ },
+ "serepok-essence": {
+  "nguon": "tiktok",
+  "id": "7625112585981021447",
+  "user": "mebanme",
+  "title": "Hoàng hôn trên sông Sêrêpốk",
+  "postedAt": "2026-04-05"
+ },
+ "doi-thong-19-5": {
+  "nguon": "tiktok",
+  "id": "7643669699783331093",
+  "user": "nhatreviewbmt",
+  "title": "Nắng chiều trong đồi thông Y Nuê",
+  "postedAt": "2026-05-25"
+ },
+ "duong-ton-duc-thang": {
+  "nguon": "tiktok",
+  "id": "7702264569883888897",
+  "user": "2o_review",
+  "title": "Đại lộ giữa hai hàng rừng",
+  "postedAt": "2026-10-30"
+ },
+ "the-canopy-coffee": {
+  "nguon": "tiktok",
+  "id": "7658244029309766932",
+  "user": "2o_review",
+  "title": "Nhà gỗ, hồ cá và sân ngồi ở Canopy",
+  "postedAt": "2026-07-03"
+ },
+ "klei-cafe": {
+  "nguon": "tiktok",
+  "id": "7720823917308316929",
+  "user": "longdichill47",
+  "title": "Nhà ngói, kệ ché và góc ngồi bệt",
+  "postedAt": "2026-12-19"
+ },
+ "tiem-nuong-doc-hoang-hon": {
+  "nguon": "tiktok",
+  "id": "7720659340624956679",
+  "user": "chuhuybanme",
+  "title": "Đêm lên đèn, menu và bàn nướng",
+  "postedAt": "2026-12-18"
+ },
+ "kpan-house": {
+  "nguon": "tiktok",
+  "id": "7723237762916240647",
+  "user": "tuanha.duky",
+  "title": "Ăn tối giữa đồng lúa bên bếp lửa",
+  "postedAt": "2026-12-25"
+ },
+ "bun-do-101-le-hong-phong": {
+  "nguon": "tiktok",
+  "id": "7670387119541521672",
+  "user": "chuhuybanme",
+  "title": "Nồi bún đỏ và tô đầy đủ topping",
+  "postedAt": "2026-08-05"
+ },
+ "bun-chia-co-chua": {
+  "nguon": "tiktok",
+  "id": "7670344833004834069",
+  "user": "dulichbuonmethuot",
+  "title": "Tô bún chìa ở quán Cô Chua",
+  "postedAt": "2026-08-05"
+ },
+ "dohoho-cafe": {
+  "nguon": "tiktok",
+  "id": "7692026124028775701",
+  "user": "ongchulangthangbmt",
+  "title": "Mặt trời lặn nhìn từ sân Dohoho",
+  "postedAt": "2026-10-02"
+ },
+ "cham-coffee": {
+  "nguon": "tiktok",
+  "id": "7684880051053088020",
+  "user": "di.roi.biet",
+  "title": "Nhà gỗ, hồ sen và đèn lồng ở Chạm",
+  "postedAt": "2026-09-13"
+ },
+ "am-thuc-mai-las": {
+  "nguon": "tiktok",
+  "id": "7723058905290525972",
+  "user": "nhivustoree",
+  "title": "Cầu gỗ, ao câu cá và chòi lá",
+  "postedAt": "2026-12-25"
+ },
+ "me-garden": {
+  "nguon": "tiktok",
+  "id": "7697862702953155860",
+  "user": "di.roi.biet",
+  "title": "Lối vườn và bàn ăn lên đèn",
+  "postedAt": "2026-10-18"
  }
 }

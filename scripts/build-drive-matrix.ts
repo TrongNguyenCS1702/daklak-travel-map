@@ -1,10 +1,10 @@
 // Chạy: npm run build:matrix  (node --experimental-strip-types)
+import { BMT_ORIGIN } from '../src/data/types.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { packMatrix } from '../src/lib/driveMatrixPack.ts';
 import { ROUTE_POINTS } from './route-points.ts';
 
-// Sao chép từ src/data/types.ts (BMT_ORIGIN) vì script chạy bằng Node thuần, không qua Vite.
-const BMT = { id: 'bmt', lngLat: [108.0381, 12.6676] as [number, number] };
+const BMT = { id: BMT_ORIGIN.id, lngLat: BMT_ORIGIN.lngLat };
 
 interface P { id: string; lngLat: [number, number] }
 const places: P[] = JSON.parse(readFileSync('src/data/places.json', 'utf8'));

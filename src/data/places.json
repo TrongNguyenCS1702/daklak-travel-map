@@ -19,7 +19,8 @@
       "Tour sáng bắt đầu 8:00, từ Buôn Ma Thuột nên đi sớm.",
       "Đặt trước qua yokdonnationalpark.vn hoặc hotline 0961 382 323 vì số khách mỗi ngày tuỳ số voi.",
       "Mặc đồ thoáng, đi giày kín và mang nước.",
-      "Giữ yên lặng và đứng đúng khoảng cách để voi không bị làm phiền."
+      "Giữ yên lặng và đứng đúng khoảng cách để voi không bị làm phiền.",
+      "Trong vườn còn đường rừng để đạp xe, hỏi khi đặt tour."
     ],
     "photos": [
       {
@@ -29,7 +30,7 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yokdon8.JPG"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Tháng 1 là mùa khô, rừng khộp thưa lá nên dễ quan sát hơn, nhưng đường đất nhiều bụi. Cần đặt tour trước vì số voi và số khách mỗi ngày có hạn.",
     "ticket": "Tour voi nửa ngày: người lớn đầu tiên 850.000đ, mỗi người lớn thêm 650.000đ, trẻ em 350.000đ. Tour cả ngày (giá khác): người lớn đầu tiên 1.500.000đ, mỗi người lớn thêm 1.300.000đ, trẻ em 650.000đ. Chưa gồm vé vào vườn 60.000đ một người lớn.",
     "hours": "Nửa ngày 08:00–11:00 hoặc 13:30–16:00; cả ngày 08:00–16:30",
@@ -97,7 +98,8 @@
     "goodFor": [
       "mua-nang",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "mo-vua-voi",
@@ -178,7 +180,8 @@
       "hoang-hon",
       "binh-minh",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "buon-jun",
@@ -192,8 +195,9 @@
     ],
     "durationMin": 50,
     "bestSlot": "sang",
-    "why": "Làng M'Nông nhỏ bên hồ Lắk, vẫn giữ những ngôi nhà dài truyền thống. Đi dạo trong buôn, xem nhà dài và nghe người dân kể về cuộc sống bên hồ.",
+    "why": "Làng M'Nông bên hồ Lắk, có bờ kè đi dạo ngắm hồ và bến thuyền độc mộc. Trong buôn còn nhà dài, nhưng phần lớn nay là nhà mái tôn, mái ngói.",
     "tips": [
+      "Đừng kỳ vọng cả làng nhà dài. Muốn đi giữa nhiều nhà dài thì ghé buôn Akô Dhông trong thành phố.",
       "Xin phép trước khi chụp ảnh người dân hoặc vào sân nhà.",
       "Mua đồ lưu niệm hay dịch vụ của người trong buôn là cách ủng hộ tốt nhất.",
       "Kết hợp với chèo thuyền độc mộc trong cùng buổi sáng."
@@ -206,7 +210,7 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buonjuin.jpg"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "cultureSection": "nguoi-mnong-ho-lak",
     "highlights": [
       "Đi bộ trong buôn xem nhà dài M'Nông.",
@@ -214,7 +218,8 @@
     ],
     "goodFor": [
       "it-di-bo"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "dray-nur",
@@ -232,7 +237,8 @@
     "tips": [
       "Đi giày có độ bám vì đá quanh thác trơn.",
       "Cầu treo ở thác bị lũ cuốn cuối 2025 (báo đăng 2/2026), đừng tính đi qua cầu.",
-      "Không leo qua hàng rào hoặc xuống sát dòng nước."
+      "Không leo qua hàng rào hoặc xuống sát dòng nước.",
+      "Mang đồ ăn vào thác bị tính phí 50.000-200.000đ (bảng giá tại cổng)."
     ],
     "photos": [
       {
@@ -243,9 +249,9 @@
         "alt": "Thác Dray Nur nhìn gần qua tán lá"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Tháng 1 vào mùa khô nên nước ít hơn mùa mưa, thác hiền hơn nhưng không hùng vĩ như tháng 8–10.",
-    "ticket": "Khoảng 30.000-40.000đ (theo nguồn 2026).",
+    "ticket": "Người lớn 50.000đ, trẻ em 6-12 tuổi 30.000đ (bảng giá tại cổng, 7/2026). Giữ xe máy 10.000đ, ô tô từ 30.000đ.",
     "hours": "06:00-18:00",
     "open": [
       {
@@ -259,7 +265,8 @@
     "goodFor": [
       "mua-nang",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "ako-dhong",
@@ -277,7 +284,8 @@
     "tips": [
       "Xin phép trước khi chụp ảnh và không tự ý vào nhà.",
       "Nên ghé buổi sáng, chủ nhà thường dậy sớm và dễ trò chuyện.",
-      "Nếu được mời rượu cần, cứ lịch sự nhấp thử."
+      "Nếu được mời rượu cần, cứ lịch sự nhấp thử.",
+      "Dọc đường buôn có cà phê và quán cơm, ghé ăn trưa luôn được."
     ],
     "photos": [
       {
@@ -288,7 +296,7 @@
         "alt": "Nhà dài mái ngói trong buôn Akô Dhông"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "cultureSection": "nha-dai",
     "highlights": [
       "Dạo giữa những nhà dài Ê Đê."
@@ -296,7 +304,8 @@
     "goodFor": [
       "chup-anh",
       "it-di-bo"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "biet-dien-bao-dai-ho-lak",
@@ -332,7 +341,8 @@
     "goodFor": [
       "hoang-hon",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "bao-tang-dak-lak",
@@ -393,7 +403,8 @@
       "mua-mua",
       "tre-em",
       "it-di-bo"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "chua-sac-tu",
@@ -438,7 +449,8 @@
       "mien-phi",
       "it-di-bo",
       "mua-mua"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "nha-day-buon-ma-thuot",
@@ -575,10 +587,10 @@
     ],
     "durationMin": 60,
     "bestSlot": "chieu",
-    "why": "Thác nhỏ hơn ở bờ bên kia sông Sêrêpốk, gần Dray Nur, có dấu tích cầu cổ giữa sông. Hợp nếu còn thời gian và muốn xem thêm một thác.",
+    "why": "Thác ở bờ bên kia sông Sêrêpốk, gần Dray Nur. Khách ghé tháng 12/2026 nói khu du lịch đã ngừng hoạt động.",
     "tips": [
-      "Thác nay thuộc Lâm Đồng, đường vào riêng, không đi chung cổng Dray Nur.",
-      "Hỏi trước xem khu tham quan có đang mở không."
+      "Khách ghé 8/12/2026 nói khu du lịch đã ngừng hoạt động, lối đi cỏ rậm và có rắn. Đừng tính vào lịch.",
+      "Thác nay thuộc Lâm Đồng, đường vào riêng, không đi chung cổng Dray Nur."
     ],
     "photos": [
       {
@@ -588,7 +600,7 @@
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thacgialong01.JPG"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô nước ít, thác khá yếu.",
     "unverified": true,
     "highlights": [
@@ -596,7 +608,8 @@
     ],
     "goodFor": [
       "chup-anh"
-    ]
+    ],
+    "hidden": true
   },
   {
     "id": "ho-ea-kao",
@@ -613,7 +626,8 @@
     "why": "Hồ nhân tạo rộng cách trung tâm chừng 12 km, mặt nước êm, hợp đi dạo ven bờ và ngắm hoàng hôn.",
     "tips": [
       "Đến trước hoàng hôn khoảng một giờ.",
-      "Khu du lịch ở cuối đường Y Wang; hỏi giá thuê thuyền tại chỗ."
+      "Khu du lịch ở cuối đường Y Wang; hỏi giá thuê thuyền tại chỗ.",
+      "Có chỗ cho thuê ván SUP, hỏi giá trước."
     ],
     "photos": [
       {
@@ -624,7 +638,7 @@
         "alt": "Đường đê bên hồ Ea Kao lúc nắng chiều"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "ticket": "Khu du lịch ven hồ: khoảng 30.000đ (theo nguồn 2024-2026).",
     "highlights": [
       "Đi dạo ven hồ lúc chiều.",
@@ -633,7 +647,8 @@
     "goodFor": [
       "hoang-hon",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "bao-tang-the-gioi-ca-phe",
@@ -814,15 +829,17 @@
     "bestSlot": "toi",
     "why": "Điểm cắm trại cạnh con suối, có nướng BBQ. Hợp để ngủ lều một đêm giữa thiên nhiên mà vẫn gần thành phố.",
     "tips": [
+      "Clip gần nhất tìm được là năm 2023, nên gọi hỏi còn đón khách không trước khi tính vào lịch.",
       "Đặt cọc giữ lều trước.",
       "Mang thuốc chống muỗi, đồ ăn thức uống mua riêng."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô ban đêm trời mát lạnh, mang theo áo ấm.",
     "address": "242 Thôn 13, xã Hòa Khánh",
     "unverified": true,
-    "coordPrecision": "xa"
+    "coordPrecision": "xa",
+    "phone": "0823 722 766"
   },
   {
     "id": "kbin-camp",
@@ -836,12 +853,12 @@
     ],
     "durationMin": 180,
     "bestSlot": "toi",
-    "why": "Khu cắm trại gần thành phố cho đêm ngủ lều và nướng đồ ngoài trời. Vị trí chính xác cần xác nhận.",
+    "why": "Khu cắm trại bên hồ gần thành phố: lều, nướng đồ, chèo SUP, lên đèn lúc chập tối.",
     "tips": [
-      "Gọi trước để xác nhận vị trí và còn chỗ."
+      "Clip gần nhất tìm được là cuối 2024, nên hỏi còn đón khách không trước khi tính vào lịch."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "address": "Thôn 4, Cư Êbur, Buôn Ma Thuột",
     "unverified": true,
     "coordPrecision": "duong"
@@ -898,16 +915,16 @@
     "bestSlot": "sang",
     "why": "Đỉnh núi xa để săn mây và đi bộ ngắn lên đỉnh, ở phía đông bắc, cách trung tâm vài giờ đi về. Chỉ hợp khi có đủ 3 ngày.",
     "tips": [
+      "Đồi tự nhiên, đường đất đỏ, không thấy quầy vé hay dịch vụ. Mưa thì đừng lên.",
       "Đi xa, dành nguyên một ngày và lên kế hoạch kỹ.",
       "Hỏi người địa phương về đường lên trước khi đi.",
       "Mang theo đồ ăn trưa, quanh đây chưa có quán nào xác minh được."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô là mùa săn mây, nhưng sáng sớm rất lạnh.",
-    "address": "Xã Cư Klông (huyện Krông Năng cũ)",
+    "address": "Xã Tam Giang (Cư Klông, huyện Krông Năng cũ)",
     "unlockAt3Days": true,
-    "unverified": true,
     "coordPrecision": "duong"
   },
   {
@@ -924,6 +941,7 @@
     "bestSlot": "sang",
     "why": "Hành trình trekking dài cho người thích leo núi, săn mây và cắm trại. Quá nặng cho chuyến này nên để dành lần sau.",
     "tips": [
+      "Đỉnh cao 1.643 m, cung khoảng 18 km, đi trong ngày hoặc 2 ngày 1 đêm.",
       "Đỉnh thuộc rừng lịch sử, văn hoá, môi trường hồ Lắk, không phải Vườn quốc gia Chư Yang Sin. Hỏi Ban quản lý rừng hồ Lắk để xin phép trước khi leo.",
       "Không tự đi: đi theo đoàn có người dẫn đường địa phương.",
       "Mang đủ nước, đèn pin và lều.",
@@ -940,9 +958,7 @@
     ],
     "verifiedAt": "2026-12-26",
     "januaryNote": "Mùa khô là thời điểm săn mây thuận lợi.",
-    "unverified": true,
-    "coordPrecision": "xa",
-    "singleSource": true
+    "coordPrecision": "xa"
   },
   {
     "id": "bun-do-thu",
@@ -1231,7 +1247,7 @@
     "photos": [],
     "verifiedAt": "2026-12-25",
     "januaryNote": "Tháng 1 là mùa khô, đi vườn thuận tiện.",
-    "ticket": "250.000đ/khách (tour)",
+    "ticket": "Vào uống nước thì trả tiền nước. Tour nông trại 250.000đ/khách.",
     "address": "161 Tổ 6 Cao Thành, phường Ea Kao",
     "phone": "0847 389 779",
     "cultureSection": "ca-phe",
@@ -1280,7 +1296,8 @@
       "mua-nang",
       "chup-anh",
       "mien-phi"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "gom-yang-tao",
@@ -1516,7 +1533,8 @@
     "tips": [
       "Cầu treo nối với Dray Nur bị lũ cuốn tháng 11/2025, không đi bộ qua lại hai thác được. Đi đường bộ vòng sang và hỏi lối vào trước.",
       "Thác thuộc phía Lâm Đồng (Đắk Nông cũ).",
-      "Đá trơn, không lội xuống chỗ nước xiết."
+      "Đá trơn, không lội xuống chỗ nước xiết.",
+      "Từ Dray Nur vòng đường bộ sang khoảng 24 km, chừng 40 phút (một nguồn)."
     ],
     "photos": [
       {
@@ -1544,7 +1562,8 @@
     "goodFor": [
       "mua-nang",
       "chup-anh"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "nha-san-co-vua-voi",
@@ -2804,5 +2823,487 @@
       "toi"
     ],
     "singleSource": true
+  },
+  {
+    "id": "pine-soul-coffee",
+    "name": "Pine & Soul Coffee",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.05617,
+      12.65015
+    ],
+    "durationMin": 75,
+    "bestSlot": "chieu",
+    "why": "Cà phê tường trắng cạnh đồi thông, bàn kê rải dưới tán cây. Ngồi uống nước rồi đi bộ sang rừng thông chụp ảnh.",
+    "tips": [
+      "Có đoạn đường vào xấu, chạy chậm.",
+      "Khác với Soul Coffee ở Nguyễn Khuyến."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "Khoảng 07:30-20:30 (quán đăng)",
+    "open": [
+      {
+        "from": "07:30",
+        "to": "20:30"
+      }
+    ],
+    "address": "122 Đường 19 Tháng 5, phường Ea Kao",
+    "goodFor": [
+      "chup-anh",
+      "mua-nang",
+      "hoang-hon"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "doi-ca-phe",
+    "name": "Đôi Cà Phê",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.06387,
+      12.68403
+    ],
+    "durationMin": 60,
+    "bestSlot": "trua",
+    "why": "Quán nổi lên trong năm 2026: dàn hoa trước cửa, phòng tường gạch có máy lạnh, sân sau ngồi mát. Tiện ghé giữa trưa nắng.",
+    "tips": [
+      "Quán hay đổi trang trí, góc chụp tháng 1 có thể khác clip."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "346 Hùng Vương, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "mua-mua",
+      "it-di-bo"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "serepok-essence",
+    "name": "Sêrêpốk Essence (cà phê ven sông)",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "nam-serepok",
+    "lngLat": [
+      107.92932,
+      12.6131
+    ],
+    "durationMin": 90,
+    "bestSlot": "chieu",
+    "why": "Cà phê vườn sát sông Sêrêpốk, nhà mái tranh, cầu gỗ vươn ra mặt nước. Chỗ ngồi chờ mặt trời lặn trên sông.",
+    "tips": [
+      "Gần đường đi thác Dray Nur, ghép chung một buổi chiều.",
+      "Quán có thuyền gỗ đi dạo trên sông, hỏi giá trước.",
+      "Ghim ở cầu 14, tới nơi nhìn biển quán."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "07:00-18:00 (một nguồn, 4/2025), hỏi lại nếu định ngồi tới tối",
+    "address": "Chân cầu 14, thôn 1, Hòa Phú",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "hoang-hon",
+      "chup-anh",
+      "it-di-bo"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "doi-thong-19-5",
+    "name": "Đồi thông đường 19/5",
+    "category": "thien-nhien",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.05863,
+      12.64815
+    ],
+    "durationMin": 45,
+    "bestSlot": "chieu",
+    "why": "Rừng thông thẳng tắp ngay rìa phố, cuối chiều nắng xuyên qua thân cây.",
+    "tips": [
+      "Đất đỏ, mang giày kín.",
+      "Không nhóm lửa trong rừng.",
+      "Quán Pine & Soul ở ngay bên."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "januaryNote": "Mùa khô dễ cháy rừng: tuyệt đối không hút thuốc, nhóm lửa.",
+    "address": "Đường 19 Tháng 5, phường Ea Kao",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "mua-nang"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "duong-ton-duc-thang",
+    "name": "Đường Tôn Đức Thắng",
+    "category": "thien-nhien",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0724,
+      12.7059
+    ],
+    "durationMin": 30,
+    "bestSlot": "chieu",
+    "why": "Con đường mới hai bên là rừng cây cao, được nhiều người trong phố ra chụp ảnh từ tháng 10/2026.",
+    "tips": [
+      "Đường lớn, xe chạy nhiều: đứng trên vỉa hè, đừng ra giữa làn để chụp.",
+      "Đường dài, chạy tới đoạn có rừng hai bên. Ghim chỉ là ước chừng."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "Đường Tôn Đức Thắng, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "mien-phi",
+      "hoang-hon"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "the-canopy-coffee",
+    "name": "The Canopy Coffee",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.0604,
+      12.6663
+    ],
+    "durationMin": 120,
+    "bestSlot": "toi",
+    "why": "Khu cà phê sân vườn rất rộng mở tháng 7/2026, có hồ cá koi và vườn thú nhỏ. Tối cuối tuần có nhạc acoustic, thêm một chỗ chơi buổi tối.",
+    "tips": [
+      "Nhạc acoustic tối thứ Sáu, thứ Bảy, Chủ nhật, xem lịch trên kênh của quán.",
+      "Vườn thú mở 07:00-19:00."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "ticket": "Vào cổng miễn phí khi gọi nước (quán đăng).",
+    "address": "02 Đại lộ Đông Tây, vòng xoay Trần Quý Cáp",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "tre-em",
+      "it-di-bo"
+    ],
+    "checkin": true,
+    "priceFrom": 30000,
+    "priceNote": "Giá nước quán đăng; tối có nhạc acoustic vé từ khoảng 79.000đ."
+  },
+  {
+    "id": "klei-cafe",
+    "name": "KLEI Cà Phê",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.04545,
+      12.69726
+    ],
+    "durationMin": 75,
+    "bestSlot": "chieu",
+    "why": "Quán mới mở tháng 12/2026 ngay buôn Akô Dhông: nhà gỗ mái ngói, kệ ché gốm. Hợp ghé sau khi dạo buôn.",
+    "tips": [
+      "Quán mới, tối cuối tuần dễ hết chỗ."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "37 Trịnh Công Sơn, buôn Akô Dhông",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "it-di-bo"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "tiem-nuong-doc-hoang-hon",
+    "name": "Tiệm Nướng Dốc Hoàng Hôn",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.06271,
+      12.71508
+    ],
+    "durationMin": 90,
+    "bestSlot": "toi",
+    "why": "Quán nướng, lẩu trên dốc: ngồi ngoài trời xem mặt trời lặn rồi ăn tối khi phố lên đèn.",
+    "tips": [
+      "Tới trước 17:00 để có bàn mép ngoài.",
+      "Tối tháng 1 se lạnh, mang áo khoác.",
+      "Món nướng khoảng 89.000-179.000đ, lẩu khoảng 240.000đ (đọc từ menu trong clip 12/2026)."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "16:00-22:00 (quán đăng)",
+    "open": [
+      {
+        "from": "16:00",
+        "to": "22:00"
+      }
+    ],
+    "address": "279K Nguyễn Hữu Thấu, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "hoang-hon",
+      "chup-anh"
+    ],
+    "dishes": [
+      "Bò nướng",
+      "Nọng heo nướng",
+      "Lẩu"
+    ],
+    "meals": [
+      "chieu",
+      "toi"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "kpan-house",
+    "name": "K'Pan House",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.011,
+      12.68408
+    ],
+    "durationMin": 90,
+    "bestSlot": "toi",
+    "why": "Quán sân vườn giữa đồng lúa, có cầu gỗ và bếp lửa, bán đồ nướng và lẩu.",
+    "tips": [
+      "Tới lúc còn nắng để ngắm ruộng rồi ở lại ăn tối.",
+      "Ruộng xanh hay không tuỳ vụ, tháng 1 có thể khác clip.",
+      "Chưa biết giá món, hỏi trước khi gọi."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "08:30-22:30 (một nguồn, 7/2025)",
+    "address": "56/2/8 Nguyễn Thị Định, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "hoang-hon"
+    ],
+    "dishes": [
+      "Bò ướp muối sả nướng",
+      "Gà nướng",
+      "Lẩu"
+    ],
+    "meals": [
+      "trua",
+      "chieu",
+      "toi"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "bun-do-101-le-hong-phong",
+    "name": "Bún đỏ 101 Lê Hồng Phong (Cô Tú)",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0414,
+      12.6783
+    ],
+    "durationMin": 40,
+    "bestSlot": "toi",
+    "why": "Bún đỏ bán từ chiều tối tới khuya, tô nhiều đồ: giò, trứng cút, riêu. Hợp ăn đêm sau khi đi chơi.",
+    "tips": [
+      "Chỉ bán từ chiều tối.",
+      "Cùng đường có nhiều quán bún đỏ khác, nhìn đúng số 101."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "17:30-00:00 (một nguồn, 2/2025)",
+    "open": [
+      {
+        "from": "17:30",
+        "to": "00:00"
+      }
+    ],
+    "address": "101 Lê Hồng Phong, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Bún đỏ"
+    ],
+    "meals": [
+      "toi",
+      "khuya"
+    ],
+    "priceFrom": 25000,
+    "priceTo": 40000,
+    "priceNote": "Theo một clip năm 2026."
+  },
+  {
+    "id": "bun-chia-co-chua",
+    "name": "Bún chìa Cô Chua",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.06164,
+      12.69094
+    ],
+    "durationMin": 40,
+    "bestSlot": "sang",
+    "why": "Bún giò chìa nhiều người quay, trong tô có khúc giò to còn nguyên xương.",
+    "tips": [
+      "Khác quán cô Cúc ở số 230 cùng đường, nhìn đúng số nhà.",
+      "Có hôm hết hàng sớm.",
+      "Chưa biết giờ mở và giá, hỏi tại quán."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "222-224 Nguyễn Tất Thành, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Bún giò chìa",
+      "Bún bò"
+    ],
+    "meals": [
+      "sang",
+      "trua"
+    ]
+  },
+  {
+    "id": "dohoho-cafe",
+    "name": "Dohoho Cafe",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.06271,
+      12.71508
+    ],
+    "durationMin": 75,
+    "bestSlot": "chieu",
+    "why": "Quán trên đồi nhìn trọn phố và rặng núi xa, bàn kê sát lan can để ngắm hoàng hôn.",
+    "tips": [
+      "Tới trước 17:00 để có bàn sát lan can.",
+      "Cùng đường với Tiệm Nướng Dốc Hoàng Hôn, ngắm xong qua ăn tối."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "279/12 Nguyễn Hữu Thấu, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "hoang-hon",
+      "chup-anh",
+      "it-di-bo"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "cham-coffee",
+    "name": "Chạm Coffee",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.03124,
+      12.68361
+    ],
+    "durationMin": 75,
+    "bestSlot": "chieu",
+    "why": "Quán dựng kiểu nhà gỗ Á Đông hai tầng, có hồ sen và đèn lồng, nhiều góc chụp áo dài.",
+    "tips": [
+      "Trang trí đổi theo mùa, tháng 1 có thể đang lên đồ Tết.",
+      "Quán có thể có cơ sở khác, nhìn đúng địa chỉ 04 Trương Hán Siêu."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "04 Trương Hán Siêu, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "goodFor": [
+      "chup-anh",
+      "it-di-bo"
+    ],
+    "priceFrom": 23000,
+    "priceTo": 68000,
+    "priceNote": "Giá nước theo một clip 2/2026.",
+    "checkin": true
+  },
+  {
+    "id": "am-thuc-mai-las",
+    "name": "Ẩm thực Mái Lá",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.01963,
+      12.71341
+    ],
+    "durationMin": 90,
+    "bestSlot": "trua",
+    "why": "Chòi lá quanh ao giữa hàng dừa, ngồi ăn gà nướng cơm lam và câu cá. Hợp một bữa trưa thong thả.",
+    "tips": [
+      "Ở rìa phố, ghim chỉ là ước chừng nên gọi hoặc hỏi đường trước.",
+      "Chưa biết giá món, hỏi trước khi gọi."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "08:00-22:00 (một nguồn, 12/2024)",
+    "address": "65/15 Tỉnh lộ 5 (Phạm Ngũ Lão nối dài), Cư Êbur",
+    "coordPrecision": "xa",
+    "goodFor": [
+      "chup-anh",
+      "tre-em",
+      "it-di-bo"
+    ],
+    "dishes": [
+      "Gà nướng cơm lam"
+    ],
+    "meals": [
+      "trua",
+      "toi"
+    ],
+    "checkin": true
+  },
+  {
+    "id": "me-garden",
+    "name": "Mê Garden",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "ven-bmt",
+    "lngLat": [
+      108.03092,
+      12.63782
+    ],
+    "durationMin": 90,
+    "bestSlot": "toi",
+    "why": "Quán nướng, lẩu trong vườn cây rậm, tối giăng đèn khắp vườn.",
+    "tips": [
+      "Nằm trong hẻm, mở bản đồ khi đi.",
+      "Tối cuối tuần có khi có tiệc đông.",
+      "Chưa biết giờ mở và giá, hỏi trước."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "Hẻm 303 Y Wang, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Đồ nướng",
+      "Lẩu"
+    ],
+    "meals": [
+      "toi"
+    ]
   }
 ]

@@ -13,8 +13,8 @@ describe('mapsLink', () => {
   });
   it('dayRouteUrl starts and ends at bmt', () => {
     const { url, omitted } = dayRouteUrl([mk(1)]);
-    expect(url).toContain('origin=12.6676,108.0381');
-    expect(url).toContain('destination=12.6676,108.0381');
+    expect(url).toContain('origin=12.67981,108.04466');
+    expect(url).toContain('destination=12.67981,108.04466');
     expect(omitted).toBe(0);
   });
   it('dayRouteUrl caps waypoints at 9', () => {
@@ -69,6 +69,6 @@ describe('directionsUrl', () => {
         `https://www.google.com/maps/dir/?api=1&destination=${query}&travelmode=driving&dir_action=navigate`,
       );
     }
-    expect(HOME_DIRECTIONS_URL).toContain('destination=12.6676,108.0381&');
+    expect(HOME_DIRECTIONS_URL).toContain('destination=12.67981,108.04466&');
   });
 });

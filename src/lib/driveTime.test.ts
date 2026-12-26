@@ -3,7 +3,7 @@ import { createDriveTime, estimateMinutes } from './driveTime';
 import type { Place } from '../data/types';
 
 const mk = (id: string, lngLat: [number, number]) => ({ id, lngLat }) as Place;
-const places = [mk('a', [108.0381, 12.6676]), mk('dray', [108.0, 12.5]), mk('far', [108.2, 12.9])];
+const places = [mk('a', [108.04466, 12.67981]), mk('dray', [108.0, 12.5]), mk('far', [108.2, 12.9])];
 
 describe('driveTime', () => {
   it('driveMinutes returns 0 for same id', () => {
@@ -24,7 +24,7 @@ describe('driveTime', () => {
   });
 
   it('estimateMinutes rounds up to 5 and BMT->Dray Nur is 35-50', () => {
-    const m = estimateMinutes([108.0381, 12.6676], [108.0, 12.5]);
+    const m = estimateMinutes([108.04466, 12.67981], [108.0, 12.5]);
     expect(m).toBeGreaterThanOrEqual(35);
     expect(m).toBeLessThanOrEqual(50);
     expect(m % 5).toBe(0);
