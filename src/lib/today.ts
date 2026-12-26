@@ -543,6 +543,8 @@ function catchUp(
       if (i < next || done.has(e.id) || !place || ctx.liked?.has(e.id)) return [];
       if (place.category === 'an-uong' || place.category === 'luu-tru' || e.slot.endsWith('-trua')) return [];
       if (at.eta !== null && i === next && !lost(e, at.arrive!)) return [];
+      // Còn kịp lúc mặt trời lặn thì trễ mấy cũng đáng tới.
+      if (e.sunsetMin !== undefined && at.projected[i] <= e.sunsetMin) return [];
       const following = saved ?? list.findIndex((x, j) => j > i && !done.has(x.id));
       if (following <= i) return [];
       const target = list[following];

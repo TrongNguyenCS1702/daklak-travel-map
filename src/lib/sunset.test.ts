@@ -139,3 +139,21 @@ describe('the suggested plans', () => {
         }
   });
 });
+
+describe('running late on the day itself', () => {
+  const plan = trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur', 'serepok-essence'], '1-toi': ['ca-te-quan'] });
+  const at = (min: number) => {
+    const state = todayState(plan, { date: START, min }, { done: ['lak-leo'], at: 'dray-nur', leftAt: 730 }, real);
+    if (state.phase !== 'dang-di') throw new Error(state.phase);
+    return state;
+  };
+
+  it('never offers to drop a sunset place that can still be reached before sunset', () => {
+    const state = at(1020);
+    expect(state.stops[state.nextIndex!]).toMatchObject({ id: 'serepok-essence', projectedStartMin: 1040 });
+    expect(state.dropToCatchUp).toBeUndefined();
+  });
+  it('may offer it once the sun will be down', () => {
+    expect(at(1048).dropToCatchUp).toBe('serepok-essence');
+  });
+});
