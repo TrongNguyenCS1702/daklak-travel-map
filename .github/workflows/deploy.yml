@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,8 +22,6 @@ jobs:
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
-      # Tạm thời: /ban-cu/ là bản trước đợt 3, để so sánh. Chọn xong thì xoá dòng này.
-      - run: bash scripts/old-version.sh 28ff7f825d91604fec267a0c02b3555533c1451e
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -65,4 +65,4 @@ Chủ dự án nhờ tự quyết hết nên ghi lại ở đây để xem và �
 | Vẫn giữ tour voi Yok Đôn | Không lịch nào trong 15 lịch có đi, nhưng đây là cách gặp voi mà không cưỡi | Xoá khỏi ngày 1 trong lịch |
 | Điện thoại: thay ba dải hoa văn bằng ba nút ngày có tên điểm | Người dùng thử không hiểu dải hoa văn nói gì | Máy tính vẫn giữ dải |
 | Giữ nút 3D dù người dùng thử nói ít cần | Nhỏ, không vướng, và web có hứa bản đồ 3D | Bỏ nút ở góc bản đồ |
-| Bản cũ ở `/ban-cu/` lưu lịch riêng, không xem được khi mất mạng | Để chung thì bản cũ xoá mất điểm mới trong lịch | Gỡ khi so sánh xong |
+| Bản cũ ở `/ban-cu/` lưu lịch riêng, không xem được khi mất mạng | Để chung thì bản cũ xoá mất điểm mới trong lịch | Đã gỡ tối 26/12: chủ dự án chọn bản mới |
