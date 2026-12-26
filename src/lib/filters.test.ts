@@ -114,3 +114,22 @@ describe('the editor list against the real data', () => {
     for (const id of EDITOR_ORDER) expect(VISIBLE_PLACES.map((p) => p.id)).toContain(id);
   });
 });
+
+describe('evening and lunch filters', () => {
+  const list = [
+    place('hotel', { category: 'luu-tru', bestSlot: 'toi' }),
+    place('bar', { category: 'ca-phe', bestSlot: 'toi' }),
+    place('rice', { category: 'an-uong' }),
+    place('lunch-cafe', { category: 'ca-phe', meals: ['trua'] }),
+    place('park', { meals: ['trua'] }),
+  ];
+  const found = (need: 'toi' | 'trua') => filterBy(list, '', { ...NO_FILTERS, needs: [need] }, ctx()).map((p) => p.id);
+
+  it('never offers a place to sleep as an evening out', () => {
+    expect(found('toi')).toEqual(['bar']);
+  });
+
+  it('counts for lunch only what serves it, as the plan does', () => {
+    expect(found('trua')).toEqual(['rice', 'lunch-cafe']);
+  });
+});

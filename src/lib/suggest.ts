@@ -102,7 +102,12 @@ export function ideasForSlot(
     return !!p && servesMeal(p, name);
   });
 
+  // Vừa ăn trưa thì buổi chiều không rủ thêm một bữa no; cà phê vẫn được.
+  const lunched =
+    name === 'chieu' && sameAs === undefined && (base.slots[`${day}-trua`] ?? []).some((id) => byId.has(id) && servesMeal(byId.get(id)!, 'trua'));
+
   const fits = (p: Place): boolean => {
+    if (lunched && p.category === 'an-uong') return false;
     if (p.id === sameAs || placeAt(base, p.id) !== null || !reliable(p) || needsBoat(p, ctx.liked) || p.category === 'luu-tru') return false;
     if (category !== undefined && p.category !== category) return false;
     if (name === 'trua' && !servesMeal(p, 'trua')) return false;

@@ -365,3 +365,18 @@ describe('lunch where the traveller is', () => {
     expect(found.slice(0, 2).sort()).toEqual(['nha-hang-san-si', 'quan-son-phuong']);
   });
 });
+
+describe('right after lunch', () => {
+  const places = [
+    mk('lunch', { category: 'an-uong', meals: ['trua'] }),
+    mk('noodles', { category: 'an-uong' }),
+    mk('coffee', { category: 'ca-phe' }),
+  ];
+
+  it('the afternoon offers coffee, not another full meal', () => {
+    expect(ids(ideasForSlot(planOf({ '1-trua': ['lunch'] }), '1-chieu', ctx(places)))).toEqual(['coffee']);
+    expect(ids(ideasForSlot(empty, '1-chieu', ctx(places)))).toContain('noodles');
+    // Đổi một quán đã xếp thì vẫn gợi ý quán khác.
+    expect(ids(ideasForSlot(planOf({ '1-trua': ['lunch'], '1-chieu': ['noodles'] }), '1-chieu', ctx([...places, mk('pho', { category: 'an-uong' })]), { sameAs: 'noodles' }))).toContain('pho');
+  });
+});

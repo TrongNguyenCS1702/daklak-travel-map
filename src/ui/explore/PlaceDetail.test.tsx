@@ -268,3 +268,26 @@ describe('the opening line of a timed tour', () => {
     expect(screen.queryByText(/Mở cửa vào giờ bạn tới/)).toBeNull();
   });
 });
+
+describe('food nearby is food within reach', () => {
+  const nothing = () => {};
+  const at = (minutes: number) =>
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={() => minutes} onClose={nothing}
+        onPickSlot={nothing} onRemove={nothing} onOpenCulture={nothing} />,
+    );
+
+  it('lists places up to 25 minutes away', () => {
+    at(25);
+    expect(within(screen.getByRole('list', { name: 'Ăn gì gần đây' })).getAllByRole('button')).toHaveLength(3);
+    expect(screen.queryByText(/Quanh đây chưa biết quán nào/)).toBeNull();
+  });
+
+  it('says there is none and names the closest one', () => {
+    at(35);
+    expect(screen.getByText('Quanh đây chưa biết quán nào.')).toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Ăn gì gần đây' })).getAllByRole('button');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toMatch(/^Gần nhất: .+35 phút lái/);
+  });
+});

@@ -1,6 +1,7 @@
 /** Lọc, sắp xếp, gợi ý bộ lọc. Hàm thuần: nơi gọi đưa vào tim, lịch và giờ lái. */
 import { EDITOR_ORDER } from '../data/editorOrder';
 import { BMT_ORIGIN, TIERS, type Category, type Cluster, type Place } from '../data/types';
+import { servesMeal } from './meals';
 import { matchesQuery, normalizeVi } from './search';
 
 export type Need = 'tim' | 'chua-lich' | 'trua' | 'gan' | 'mien-phi' | 'toi' | 'mua';
@@ -43,10 +44,10 @@ export { EDITOR_ORDER };
 const MEETS: Record<Need, (p: Place, ctx: Ctx) => boolean> = {
   tim: (p, c) => c.liked.has(p.id),
   'chua-lich': (p, c) => !c.planned.has(p.id),
-  trua: (p) => !!p.meals?.includes('trua'),
+  trua: (p) => servesMeal(p, 'trua'),
   gan: (p, c) => p.coordPrecision !== 'xa' && c.drive(BMT_ORIGIN.id, p.id) <= NEAR_MIN,
   'mien-phi': (p) => !!p.goodFor?.includes('mien-phi'),
-  toi: (p) => p.bestSlot === 'toi' || !!p.meals?.includes('toi'),
+  toi: (p) => p.category !== 'luu-tru' && (p.bestSlot === 'toi' || !!p.meals?.includes('toi')),
   mua: (p) => !!p.goodFor?.includes('mua-mua'),
 };
 
