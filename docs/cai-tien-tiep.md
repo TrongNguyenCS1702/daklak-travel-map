@@ -1,29 +1,43 @@
 # Việc cải tiến tiếp
 
-Ghi ngày 25/12/2026, sau đợt nâng cấp trên nhánh `nang-cap-trai-nghiem`. Đây là những chỗ đã biết là chưa tối ưu nhưng chưa làm. Xếp theo mức đáng làm trước.
+Cập nhật ngày 26/12/2026, sau đợt 2 trên nhánh `nang-cap-trai-nghiem`. Đây là những chỗ đã biết là chưa tối ưu nhưng chưa làm. Xếp theo mức đáng làm trước.
 
 ## Nên làm trước chuyến đi (tháng 1/2027)
 
-1. **Thử trên điện thoại thật.** Từ trước tới giờ chỉ thử bằng trình duyệt giả lập. Cần thử: kéo thả bằng ngón tay, xoay ngang, máy có tai thỏ, Safari trên iPhone (in lịch, mở khi mất sóng).
-2. **Kiểm tra link sau khi đưa lên web.** Gửi link vào Zalo và Facebook xem có hiện ảnh và tiêu đề không. Phần này chỉ kiểm được khi bản mới đã lên web.
-3. **Xác minh lại giá, giờ mở cửa và chỗ ngủ gần ngày đi.** Mỗi thông tin đều có ngày kiểm tra. Điểm nào ghi "Chưa xác minh" thì gọi hỏi trước.
-4. **Thêm ảnh cho 16 điểm chưa có ảnh.** Không tìm được ảnh có giấy phép mở. Nhanh nhất là dùng ảnh tự chụp: Hồ Ea Kao, Bảo tàng Thế giới Cà phê, Cà Te Quán, Antenna Glamping, Cốm Camp, K'Bin Camp, Lak Tented Camp, Đỉnh Ma Thiên, Đỉnh Chư Yang Lak, Bún đỏ Thu, Bánh ướt chồng đĩa Ban Mê, Bún giò chìa cô Cúc, Gà nướng cơm lam Lĩnh, Soul Coffee, Arul House, Aeroco Coffee Farm.
+1. **Thử trên điện thoại thật.** Từ trước tới giờ chỉ thử bằng trình duyệt giả lập. Cần thử: kéo thả bằng ngón tay, xoay ngang, máy có tai thỏ, Safari trên iPhone (in lịch, mở khi mất mạng), nút Chỉ đường mở Google Maps rồi quay lại màn Hôm nay, nhìn màn ngoài nắng.
+2. **Thêm vào lịch điện thoại (.ics).** Mới kiểm bằng cách đọc file, chưa nhập thử vào Google Calendar hay lịch iPhone.
+3. **Mỗi người mở web mới một lần lúc mạng tốt trước khi gửi link cho nhau.** Máy còn giữ bản cũ sẽ mở link bằng bản cũ, không thấy buổi trưa và điểm mới.
+4. **Kiểm tra link trong Zalo và Facebook** xem có hiện ảnh và tiêu đề không.
+5. **Gọi hỏi lại gần ngày đi.** Giá, giờ mở cửa, chỗ ngủ, suất tour voi, thuyền sang Lak Tented Camp. Chỗ ghi "Chưa rõ giờ mở" hoặc "Mới có một nguồn" thì gọi trước.
+6. **Năm điểm còn ghi "Chưa xác minh":** Thác Gia Long, Cốm Camp, K'Bin Camp, Đỉnh Ma Thiên, Đỉnh Chư Yang Lak.
+7. **48 trên 71 điểm chưa có ảnh thật**, đang dùng hình vẽ và nút "Xem ảnh trên Google Maps". Nhanh nhất là ảnh tự chụp trong chuyến đi.
 
 ## Trải nghiệm
 
-5. **Hoàn tác mất khi tải lại trang.** Lịch vẫn còn, nhưng không bấm "Hoàn tác" về bước trước khi tải lại được.
-6. **Kéo điểm sang ngày khác thì màn hình vẫn ở ngày cũ.** Nên có nút nhảy tới ngày vừa thả.
-7. **Link chia sẻ khá dài.** Lịch nằm hết trong link vì site không có máy chủ. Muốn link ngắn thì phải có chỗ lưu.
-8. **Hai người sửa cùng một lịch theo thời gian thực.** Cần máy chủ, ví dụ Firebase hoặc Supabase, và phải tính lại chuyện riêng tư. Hiện tại gửi link qua lại.
-9. **Số giờ trống của buổi sáng không đổi theo giờ xuất phát.** Xuất phát muộn thì buổi sáng vẫn tính đủ 4 giờ.
-10. **Cỡ chữ đang đặt theo px.** Người chỉnh cỡ chữ mặc định của trình duyệt lớn hơn sẽ không thấy chữ to lên. Phóng to trang thì vẫn được. Đổi sang rem; kèm theo sửa ô "Ngày đi" bị cắt mất năm khi phóng trang 200%.
-11. **Tên điểm đè lên chữ "Buôn Ma Thuột" trên bản đồ** ở vài mức phóng.
-- **Bàn phím không nhảy được theo ngày ở Lịch trình.** Cần khoảng 45 lần Tab mới tới một điểm ở ngày 3; thêm lối nhảy tới từng ngày.
+8. **Hoàn tác mất khi tải lại trang.** Lịch vẫn còn, nhưng không bấm "Hoàn tác" về bước trước khi tải lại được.
+9. **Link chia sẻ khá dài.** Lịch nằm hết trong link vì site không có máy chủ. Muốn link ngắn thì phải có chỗ lưu.
+10. **Hai người sửa cùng một lịch theo thời gian thực.** Cần máy chủ, ví dụ Firebase hoặc Supabase, và phải tính lại chuyện riêng tư. Hiện tại gửi link rồi gộp.
+11. **Cỡ chữ đang đặt theo px.** Người chỉnh cỡ chữ mặc định của trình duyệt lớn hơn sẽ không thấy chữ to lên. Đổi sang rem; kèm theo sửa ô "Ngày đi" bị cắt mất năm khi phóng trang 200%.
+12. **Bàn phím không nhảy được theo ngày ở Lịch trình.** Cần khoảng 45 lần Tab mới tới một điểm ở ngày 3.
+13. **Tới sớm hơn giờ mở cửa thì hai nơi ghi khác nhau.** Lịch và bản in ghi giờ tới (7:35) kèm "Mở lúc 8:00"; Hôm nay và file .ics ghi 8:00. Muốn một số thì dòng thời gian phải tự chờ giờ mở.
+14. **"Xem thêm gợi ý" từ Hôm nay** mở gợi ý tính theo giờ trong lịch, không theo giờ đang đứng.
+15. **Lịch tự xếp luôn ngủ ở Buôn Ma Thuột.** Muốn một đêm ở hồ Lắk thì tự thêm chỗ ngủ, lịch sẽ tính lại đường đi.
+16. **Đêm cuối ngủ ngoài phố thì lịch không có chặng về Buôn Ma Thuột.**
+17. **Chưa có số km.** Chỉ có phút lái, ước tính cộng thêm 20%.
+18. **Tên điểm đè lên chữ "Buôn Ma Thuột" trên bản đồ** ở vài mức phóng.
 
 ## Kỹ thuật
 
-12. **Lần mở đầu tải thêm khoảng 600 KB** (chạy ngầm, sau khi màn đầu đã hiện) để dùng được khi mất sóng. Máy bật tiết kiệm dữ liệu thì bỏ phần ảnh, riêng iPhone không báo chế độ này.
-13. **Thay ảnh thì phải đổi tên file.** Máy đã lưu ảnh cũ sẽ còn hiện ảnh cũ nếu tên giữ nguyên.
-14. **Tắt phần chạy khi mất sóng nếu gặp trục trặc:** đổi `src/offline/switch.json` thành `{"off": true}`, commit rồi đưa lên web. Máy đã cài sẽ tự gỡ.
-15. **Bản đồ nền cần mạng.** Khi mất sóng vẫn xem được lịch, cẩm nang và chi tiết điểm, còn bản đồ thì chỉ hiện phần trình duyệt còn giữ.
-16. **Ba lỗi hiếm còn lại từ lần soát cuối.** (a) Máy đầy bộ nhớ, đang sửa lịch rồi mở một link lịch khác trong cùng tab và bấm "Giữ lịch của mình" thì mất phần chưa lưu được (`usePlanSession.ts`). (b) Sửa cùng một ô giá ở hai tab thì ô ở tab cũ còn hiện số cũ, tổng tiền vẫn đúng (`BudgetRowItem.tsx`). (c) Bấm "Hoàn tác" rồi chạm ngay vào ô nhập trong tích tắc thì có thể bị mất con trỏ (`focusSoon.ts`).
+19. **Lần đầu mở Lịch trình mất khoảng 1,1 giây ở máy yếu** (đo bằng cách làm chậm CPU 4 lần). Phần còn lại chủ yếu là dựng màn hình.
+20. **Gói code chính 132 kB (đã nén).** Muốn giảm tiếp: tải lười phần gộp lịch, chuyển `highlights` và `dishes` sang `placeDetails.json`.
+21. **Mất mạng thì chỉ có ảnh đầu của mỗi điểm.** Ảnh thứ hai trở đi chỉ xem được nếu đã từng mở. Bản đồ nền cần mạng.
+22. **Thay ảnh thì phải đổi tên file.** Máy đã lưu ảnh cũ sẽ còn hiện ảnh cũ nếu tên giữ nguyên.
+23. **Tắt phần chạy khi mất mạng nếu gặp trục trặc:** đổi `src/offline/switch.json` thành `{"off": true}`, commit rồi đưa lên web. Máy đã cài sẽ tự gỡ.
+24. **Chưa chạy lại `npm run build:matrix`** sau khi đổi cách đóng gói phút lái. Dữ liệu hiện tại đã so đủ từng cặp; lần tới chạy lại thì kiểm lại.
+25. **Ba lỗi hiếm còn lại từ đợt trước.** (a) Máy đầy bộ nhớ, đang sửa lịch rồi mở một link lịch khác trong cùng tab và bấm "Giữ lịch của mình" thì mất phần chưa lưu được (`usePlanSession.ts`). (b) Sửa cùng một ô giá ở hai tab thì ô ở tab cũ còn hiện số cũ, tổng tiền vẫn đúng (`BudgetRowItem.tsx`). (c) Bấm "Hoàn tác" rồi chạm ngay vào ô nhập trong tích tắc thì có thể bị mất con trỏ (`focusSoon.ts`).
+
+## Thêm dữ liệu mới thì để đâu
+
+- Thẻ, lọc, bản đồ, xếp lịch cần: `src/data/places.json`. Chỉ trang điểm cần (nguồn, ảnh thứ hai trở đi): `src/data/placeDetails.json`. Thêm điểm mới thì thêm cả hai file, test sẽ nhắc.
+- Mục Cẩm nang mới: `src/content/guide.json` và `src/content/guideIds.ts`.
+- Đường đi và phút lái: chạy `npm run build:matrix`, `npm run build:routes`, không sửa tay.
