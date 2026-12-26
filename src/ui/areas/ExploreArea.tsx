@@ -51,6 +51,10 @@ export interface ExploreAreaProps {
   onHoverPlace: (id: string | null) => void;
   onFocusPlace: (id: string) => void;
   onOpenPlace: (id: string) => void;
+  /** Mở một điểm từ trong trang điểm khác (quán gần đây). */
+  onOpenNearby?: (id: string, scrolled: number) => void;
+  /** Chỗ cuộn cần trả lại cho trang điểm đang mở. */
+  detailScroll?: number;
   onClosePlace: () => void;
   /** Thêm, đổi buổi, bỏ: `message` là câu báo. */
   onChangePlan: (plan: Plan, message: string) => void;
@@ -167,7 +171,8 @@ export default function ExploreArea(props: ExploreAreaProps) {
             onPickSlot={() => setPicking(selected)}
             onRemove={() => remove(selected)}
             onOpenCulture={props.onOpenCulture}
-            onOpenPlace={props.onOpenPlace}
+            onOpenPlace={props.onOpenNearby ?? props.onOpenPlace}
+            scrollTo={props.detailScroll}
           />
         </div>
       )}

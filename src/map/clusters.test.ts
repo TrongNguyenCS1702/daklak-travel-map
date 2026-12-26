@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { PLACES } from '../data/places';
 import type { Place } from '../data/types';
+import { driveMinutes } from '../lib/driveTime';
+import { groupByArea } from '../lib/filters';
+import { fmtMinutes } from '../lib/format';
 import { buildPins, clusterName, shortName, stopText, type PinInput } from './clusters';
 
 const place = (id: string, x: number, y: number, over: Partial<Place> = {}): Place =>
@@ -201,6 +205,43 @@ describe('hearted places and dots', () => {
     for (const zoom of [8, 10]) {
       const list = pins({ places: close, zoom, dots: ['a', 'b', 'c'] });
       expect(list.map((p) => [p.kind, p.dot])).toEqual(Array(3).fill(['place', true]));
+    }
+  });
+});
+
+describe('region labels on the real data', () => {
+  const namesakes = { 'Thác Dray Nur': 'dray-nur', 'Hồ Lắk': 'ho-lak', 'Buôn Đôn': 'cau-treo-buon-don' };
+  const drive = (id: string) => driveMinutes('bmt', id);
+  const labels = (places: Place[]) =>
+    new Map(run(places, { zoom: 9, drive, project: ([x, y]) => ({ x: x * 1000, y: y * 1000 }) }).map((p) => [p.name, p.sub]));
+
+  it('states the drive to the place the region is named after, not to its nearest point', () => {
+    const got = labels(PLACES);
+    for (const [name, id] of Object.entries(namesakes)) expect(got.get(name), name).toBe(fmtMinutes(drive(id)));
+  });
+
+  it('keeps that time when the namesake is filtered off the map', () => {
+    const gone = new Set(Object.values(namesakes));
+    const got = labels(PLACES.filter((p) => !gone.has(p.id)));
+    for (const [name, id] of Object.entries(namesakes)) expect(got.get(name), name).toBe(fmtMinutes(drive(id)));
+  });
+});
+
+describe('region times', () => {
+  it('are written like every other length of time', () => {
+    const [pin] = run([place('a', 1, 1, { cluster: 'ven-bmt' }), place('b', 2, 2, { cluster: 'ven-bmt' })], { zoom: 9, drive: () => 80 });
+    expect(pin.sub).toBe('trong 1 giờ 20');
+  });
+});
+
+describe('the count on a region', () => {
+  it('matches the compact list, places without an exact spot included', () => {
+    const shown = PLACES.filter((p) => !p.hidden);
+    const pins = run(shown, { zoom: 9, project: ([x, y]) => ({ x: x * 1000, y: y * 1000 }) });
+    const groups = new Map(groupByArea(shown).map((g) => [g.name, g.places.length]));
+    for (const [pinName, listName] of [['Hồ Lắk', 'Hồ Lắk'], ['Buôn Đôn', 'Buôn Đôn'], ['Thác Dray Nur', 'Phía thác Dray Nur'], ['Buôn Ma Thuột', 'Buôn Ma Thuột']]) {
+      const pin = pins.find((p) => p.name === pinName)!;
+      expect([pin.ids.length, pin.text], pinName).toEqual([groups.get(listName), String(groups.get(listName))]);
     }
   });
 });

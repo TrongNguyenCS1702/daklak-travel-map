@@ -15,6 +15,8 @@ interface Entry {
   cao?: boolean;
   /** Số mục phải lùi để đóng màn này, khi ngay dưới nó còn một bản cũ của chính màn đó. */
   lui?: number;
+  /** Chỗ đã cuộn của trang chi tiết khi rời nó sang một trang chi tiết khác. */
+  cuon?: number;
 }
 
 const isMatch = (route: Route) => route.area === 'kham-pha' && !!route.hopY;
@@ -31,7 +33,7 @@ function read() {
   const { hash } = window.location;
   const route = parseRoute(hash);
   if (!isShareHash(hash) && !isLikesHash(hash) && hash !== formatRoute(route)) replaceEntry(entry(), formatRoute(route));
-  return { route, expanded: !!entry().cao, from: entry().from };
+  return { route, expanded: !!entry().cao, from: entry().from, scroll: entry().cuon };
 }
 
 /** `home`: nơi mở khi trang được mở không kèm địa chỉ. */
@@ -41,7 +43,7 @@ export function useRoute(home?: () => Route | null) {
     const route = !window.location.hash && home?.();
     if (route) replaceEntry(entry(), formatRoute(route));
   });
-  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from }));
+  const [view, setView] = useState(() => ({ route: parseRoute(window.location.hash), expanded: !!entry().cao, from: entry().from, scroll: entry().cuon }));
   /** Câu báo khi địa chỉ trỏ tới thứ không có. */
   const [missing, setMissing] = useState('');
   /** Mục đang đứng ở lần đọc gần nhất, để biết link dán vào được chồng lên đâu. */
@@ -99,7 +101,9 @@ export function useRoute(home?: () => Route | null) {
       const stays = current.area === route.area && !isDetail(current) && !isDetail(route) && !toPage;
       const write = () => {
         const { i, from, cao, lui } = entry();
-        replaceEntry({ i, from, cao: cao && stays, lui: isMatch(route) && (isMatch(current) || isLikesHash(window.location.hash)) ? lui : undefined }, formatRoute(route));
+        // Đổi điểm ngay trên bản đồ vẫn là lớp đó: Đóng vẫn về nơi xuất phát.
+        const keep = (isDetail(route) && isDetail(current)) || (isMatch(route) && (isMatch(current) || isLikesHash(window.location.hash)));
+        replaceEntry({ i, from, cao: cao && stays, lui: keep ? lui : undefined }, formatRoute(route));
         sync();
       };
       const { i, cao } = entry();
@@ -110,8 +114,9 @@ export function useRoute(home?: () => Route | null) {
     [go, sync],
   );
 
+  /** `cuon`: mở một điểm từ trong trang điểm khác; thêm lịch sử để Back về đúng chỗ đang đọc. */
   const navigate = useCallback(
-    (target: Route) => {
+    (target: Route, cuon?: number) => {
       if (leaving.current) return;
       const current = parseRoute(window.location.hash);
       const here = formatRoute(current);
@@ -126,7 +131,11 @@ export function useRoute(home?: () => Route | null) {
       // Hôm nay mở từ Cả chuyến là một màn nằm trên nó: Back, "Cả chuyến", "Xem thêm gợi ý" đều lùi về.
       const opensToday = isToday(target) && isBoard(current);
       const leavesToday = isBoard(target) && isToday(current) && i > 0 && !!from && isBoard(parseRoute(from));
-      if (current.area !== target.area || opensDetail || opensMatch || opensBuild || opensToday) {
+      if (cuon !== undefined && isDetail(current) && isDetail(target)) {
+        replaceEntry({ ...entry(), cuon });
+        pushEntry({ i: i + 1, from, lui: (lui ?? 1) + (cao ? 1 : 0) + 1 }, there);
+        sync();
+      } else if (current.area !== target.area || opensDetail || opensMatch || opensBuild || opensToday) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
       } else if (leavesToday) {

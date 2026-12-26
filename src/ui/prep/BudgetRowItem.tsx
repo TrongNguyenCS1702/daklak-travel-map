@@ -11,13 +11,15 @@ interface Props {
   index: number;
   people: number;
   days: DayLength;
+  /** Câu nhắc riêng của khoản này, tuỳ lịch. */
+  warning?: string;
   onEdit: (patch: RowPatch) => void;
   onRemove: (button: HTMLButtonElement) => void;
 }
 
 const shown = (amount: number | null) => (amount === null ? '' : formatMoney(amount));
 
-export default function BudgetRowItem({ row, index, people, days, onEdit, onRemove }: Props) {
+export default function BudgetRowItem({ row, index, people, days, warning, onEdit, onRemove }: Props) {
   const [text, setText] = useState(shown(row.amount));
   const [wrong, setWrong] = useState(false);
   const money = useRef<HTMLInputElement>(null);
@@ -125,6 +127,7 @@ export default function BudgetRowItem({ row, index, people, days, onEdit, onRemo
           )}
         </p>
       )}
+      {warning && <p className="cbi-phu cbi-khoan__goi-y">{warning}</p>}
     </li>
   );
 }

@@ -143,6 +143,57 @@ describe('useRoute', () => {
   });
 });
 
+describe('a place opened from the food list of another place', () => {
+  const list = { area: 'kham-pha' } as const;
+  const lake = { area: 'kham-pha', placeId: 'ho-lak' } as const;
+  const food = { area: 'kham-pha', placeId: 'pai-rlam' } as const;
+  const other = { area: 'kham-pha', placeId: 'dray-nur' } as const;
+  const opened = () => {
+    const r = mount();
+    act(() => r.current.navigate({ area: 'lich-trinh' }));
+    act(() => r.current.navigate(lake));
+    act(() => r.current.navigate(food, 640));
+    return r;
+  };
+
+  it('Back returns to the first place, scrolled where it was', async () => {
+    const r = opened();
+    expect(r.current.scroll).toBeUndefined();
+    act(() => window.history.back());
+    await settled('#/kham-pha/ho-lak');
+    await waitFor(() => expect(r.current.scroll).toBe(640));
+    expect(r.current.from).toBe('#/lich-trinh');
+  });
+
+  it('close still returns to where the first place was opened from', async () => {
+    const r = opened();
+    expect(r.current.from).toBe('#/lich-trinh');
+    act(() => r.current.close());
+    await settled('#/lich-trinh');
+  });
+
+  it('a third place picked on the map replaces the second, and close still goes to the start', async () => {
+    const r = opened();
+    act(() => r.current.navigate(other));
+    act(() => r.current.close());
+    await settled('#/lich-trinh');
+  });
+
+  it('from a raised page, Back raises it again and close drops every layer', async () => {
+    const r = mount();
+    act(() => r.current.navigate(lake));
+    act(() => r.current.expand());
+    act(() => r.current.navigate(food, 80));
+    expect(r.current.expanded).toBe(false);
+    act(() => window.history.back());
+    await waitFor(() => expect([r.current.expanded, r.current.scroll]).toEqual([true, 80]));
+    act(() => r.current.navigate(food, 80));
+    act(() => r.current.close());
+    await settled('#/kham-pha');
+    await waitFor(() => expect(r.current.route).toEqual(list));
+  });
+});
+
 describe('a place raised to the high level', () => {
   const list = { area: 'kham-pha' } as const;
   const place = { area: 'kham-pha', placeId: 'ho-lak' } as const;

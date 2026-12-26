@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { validatePlaces } from './validatePlaces';
 import raw from './places.json';
 import { PLACES } from './places';
+import { SLOTS } from './types';
+import { servesMeal } from '../lib/meals';
 
 describe('place dataset', () => {
   it('dataset passes validatePlaces', () => {
@@ -35,4 +37,20 @@ describe('place dataset', () => {
     }
   });
 
+});
+
+describe('places that count as a meal', () => {
+  const drink = /^(nếm )?(cà phê|cold brew|trà|sinh tố|nước)/i;
+  const eats = PLACES.filter((p) => !p.hidden && SLOTS.some((s) => (s === 'trua' || s === 'toi') && servesMeal(p, s)));
+
+  it('has at least one dish that is not a drink', () => {
+    expect(eats.filter((p) => p.dishes && !p.dishes.some((d) => !drink.test(d))).map((p) => p.id)).toEqual([]);
+    expect(eats.filter((p) => !p.dishes?.length).map((p) => p.id)).toEqual([]);
+  });
+
+  it('keeps Arul for its food and leaves the coffee-only places as places to sit', () => {
+    const ids = eats.map((p) => p.id);
+    expect(ids).toContain('arul-coffee');
+    for (const id of ['lang-ca-phe-trung-nguyen', 'soul-roastery', 'amour-bistro']) expect(ids).not.toContain(id);
+  });
 });

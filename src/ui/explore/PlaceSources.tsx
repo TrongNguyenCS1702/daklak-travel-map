@@ -11,6 +11,29 @@ const host = (url: string) => {
   }
 };
 
+/** Phần phân biệt hai trang của cùng một nơi: đoạn cuối đường dẫn. */
+const pageName = (url: string) => {
+  try {
+    return decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() ?? 'trang chủ');
+  } catch {
+    return url;
+  }
+};
+
+function byHost(sources: string[]): [string, string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const s of sources) groups.set(host(s), [...(groups.get(host(s)) ?? []), s]);
+  return [...groups];
+}
+
+function SourceLink({ url, text }: { url: string; text: string }) {
+  return (
+    <a className="ct__lien" href={url} target="_blank" rel="noreferrer noopener">
+      {text}
+    </a>
+  );
+}
+
 const viDate = (iso: string) => iso.split('-').reverse().join('/');
 
 export default function PlaceSources({ place }: { place: Place }) {
@@ -61,13 +84,26 @@ export default function PlaceSources({ place }: { place: Place }) {
   } else {
     body = (
       <ul className="ct__nguon">
-        {sources.map((s) => (
-          <li key={s}>
-            <a className="ct__lien" href={s} target="_blank" rel="noreferrer noopener">
-              {host(s)}
-            </a>
-          </li>
-        ))}
+        {byHost(sources).map(([site, urls]) =>
+          urls.length === 1 ? (
+            <li key={site}>
+              <SourceLink url={urls[0]} text={site} />
+            </li>
+          ) : (
+            <li key={site}>
+              <details className="ct__nhom">
+                <summary>{`${site} (${urls.length} trang)`}</summary>
+                <ul>
+                  {urls.map((url) => (
+                    <li key={url}>
+                      <SourceLink url={url} text={pageName(url)} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ),
+        )}
       </ul>
     );
   }

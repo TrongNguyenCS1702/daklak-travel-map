@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BMT_ORIGIN, type CultureSectionId, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { stayText } from '../../lib/placeText';
@@ -27,7 +27,10 @@ export interface PlaceDetailProps {
   onPickSlot: () => void;
   onRemove: () => void;
   onOpenCulture: (id: CultureSectionId) => void;
-  onOpenPlace?: (id: string) => void;
+  /** `scrolled`: chỗ đang cuộn của trang này, để Back về đúng đó. */
+  onOpenPlace?: (id: string, scrolled: number) => void;
+  /** Quay lại trang này thì cuộn về đây. */
+  scrollTo?: number;
 }
 
 /** Ảnh vuốt ngang, mỗi ảnh một dòng ghi công. */
@@ -75,6 +78,10 @@ export default function PlaceDetail(props: PlaceDetailProps) {
   const back = useRef<HTMLButtonElement>(null);
   const planned = placeAt(plan, place.id) !== null;
   useEffect(() => back.current?.focus({ preventScroll: true }), []);
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (props.scrollTo) scroller.current!.scrollTop = props.scrollTo;
+  }, []);
   // "Bỏ khỏi lịch", "Xem trên bản đồ" và ảnh tự biến mất khi dùng: kéo focus về để Escape vẫn đóng được.
   const showsMap = !!props.onShowOnMap;
   useEffect(() => {
@@ -109,15 +116,16 @@ export default function PlaceDetail(props: PlaceDetailProps) {
         )}
         <span className="ct__phai">
           {props.onShowOnMap && !props.compact && (
-            <button type="button" className="ct__noi" onClick={props.onShowOnMap}>
+            <button type="button" className="ct__noi" aria-label="Xem trên bản đồ" onClick={props.onShowOnMap}>
               <Icon name="kham-pha" size={20} />
-              Xem trên bản đồ
+              {/* Hàng nút đã đặc thì chỗ đó dành cho tên điểm. */}
+              {solid ? 'Bản đồ' : 'Xem trên bản đồ'}
             </button>
           )}
           <HeartButton id={place.id} name={place.name} className="ct__noi" />
         </span>
       </div>
-      <div className="ct__cuon khu__cuon" onScroll={onScroll}>
+      <div className="ct__cuon khu__cuon" ref={scroller} onScroll={onScroll}>
         {!props.compact && <Gallery place={place} />}
         <div className="ct__than">
           <h2 className="ct__ten">{place.name}</h2>
@@ -146,7 +154,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
             known={props.known}
             drive={drive}
             onOpenCulture={props.onOpenCulture}
-            onOpenPlace={props.onOpenPlace ?? (() => {})}
+            onOpenPlace={(id) => props.onOpenPlace?.(id, scroller.current!.scrollTop)}
           />
           {place.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
         </div>

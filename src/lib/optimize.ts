@@ -14,7 +14,7 @@
  */
 import { addsProblem, dayHealth, dayKeys, weekdayOf, type Health, type PlanContext } from './daySummary';
 import { dayEnds, DEFAULT_DAY_START, isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
-import { openDuring } from './openHours';
+import { openAt, openDuring } from './openHours';
 
 export interface Reorder { plan: Plan; savedMin: number }
 
@@ -122,7 +122,36 @@ function pullsSunsetEarlier(plan: Plan, next: Plan, keys: SlotKey[], ctx: PlanCo
   );
 }
 
+/** Đề nghị thứ tự đỡ lái. Nơi nghỉ cả ngày hôm đó không tính vào và không bị đổi chỗ. */
 export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorder | null {
+  const weekday = weekdayOf(plan, day);
+  const resting = new Set(
+    ctx.places.filter((p) => {
+      const at = weekday === null ? null : openAt(p, weekday, 720);
+      return at?.state === 'dong' && at.closedAllDay;
+    }).map((p) => p.id),
+  );
+  const keys = dayKeys(plan, day);
+  if (!keys.some((k) => plan.slots[k]?.some((id) => resting.has(id)))) return shortest(plan, day, ctx);
+
+  const without = { ...plan, slots: { ...plan.slots } };
+  for (const k of keys) without.slots[k] = plan.slots[k]?.filter((id) => !resting.has(id));
+  const found = shortest(without, day, ctx);
+  if (!found) return null;
+  const slots = { ...found.plan.slots };
+  for (const k of keys) {
+    const list = [...(slots[k] ?? [])];
+    plan.slots[k]?.forEach((id, i) => resting.has(id) && list.splice(i, 0, id));
+    slots[k] = list;
+  }
+  const next = { ...plan, slots };
+  const before = dayHealth(plan, day, ctx);
+  const after = dayHealth(next, day, ctx);
+  const savedMin = before.drive - after.drive;
+  return savedMin >= MIN_SAVED && !addsProblem(before, after) ? { plan: next, savedMin } : null;
+}
+
+function shortest(plan: Plan, day: DayNumber, ctx: PlanContext): Reorder | null {
   const keys: SlotKey[] = dayKeys(plan, day).filter((k) => plan.slots[k]?.some((id) => !isCustom(plan, id)));
   if (!keys.length) return null;
 

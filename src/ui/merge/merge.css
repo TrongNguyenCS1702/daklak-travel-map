@@ -4,3 +4,4 @@
 .gop li + li { border-top: 1px solid var(--ke); }
 .gop label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 2px; cursor: pointer; line-height: 1.4; }
 .gop input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--xanh); }
+.gop__day { margin: -4px 0 6px 34px; color: var(--canh-bao); font-size: 14px; font-weight: 600; }

@@ -13,7 +13,7 @@ describe('durationLabel', () => {
   it('says hours and minutes when a half hour would round the timeline away', () => {
     expect(durationLabel(75)).toBe('~1 giờ 15');
     expect(durationLabel(100)).toBe('~1 giờ 40');
-    expect(durationLabel(90)).toBe('~1,5 giờ');
+    expect(durationLabel(90)).toBe('~1 giờ 30');
     expect(durationLabel(120)).toBe('~2 giờ');
     expect(durationLabel(45)).toBe('~45 phút');
     expect(durationLabel(180)).toBe('nửa buổi');

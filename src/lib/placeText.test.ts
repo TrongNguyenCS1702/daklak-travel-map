@@ -5,7 +5,7 @@ describe('stayText', () => {
   it('says eating, sitting or playing, and nothing for a place to sleep', () => {
     expect(stayText({ category: 'an-uong', durationMin: 45 })).toBe('ăn 45 phút');
     expect(stayText({ category: 'ca-phe', durationMin: 60 })).toBe('ngồi 1 giờ');
-    expect(stayText({ category: 'thien-nhien', durationMin: 90 })).toBe('chơi 1,5 giờ');
+    expect(stayText({ category: 'thien-nhien', durationMin: 90 })).toBe('chơi 1 giờ 30');
     expect(stayText({ category: 'luu-tru', durationMin: 180 })).toBeNull();
   });
 });

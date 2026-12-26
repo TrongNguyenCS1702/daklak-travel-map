@@ -8,6 +8,7 @@ import {
   RIDES,
   shortList,
   suggestionsFor,
+  ticketWarning,
   totals,
   type BudgetRow,
   type Ride,
@@ -95,6 +96,7 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
             index={i}
             people={people}
             days={plan.days}
+            warning={ticketWarning(row.goiY, fromPlan.rows)}
             onEdit={(patch) => onEdit(row.id, patch, unsaved(row.id))}
             onRemove={(button) => {
               focusNear(button, '.cbi-xoa', addButton.current);
@@ -126,7 +128,8 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
           </dd>
         </div>
       </dl>
-      {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing)}</p>}
+      {shown.some((r) => RIDES.some((ride) => ride.goiY && ride.goiY === r.goiY)) && <p className="cbi-phu">Chưa tính xăng.</p>}
+      {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing, sum.missing.length ? 'khoản' : 'nơi')}</p>}
 
       {offers.length > 0 && (
         <details className="cbi-goi-y" open={open}>

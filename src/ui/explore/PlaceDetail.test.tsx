@@ -126,7 +126,7 @@ describe('facts', () => {
     const rank = ids.map((id) => (place(id).open ? 0 : 1000) + driveMinutes('dray-nur', id));
     expect(rank).toEqual([...rank].sort((a, b) => a - b));
     fireEvent.click(items[0]);
-    expect(openPlace).toHaveBeenCalledWith(ids[0]);
+    expect(openPlace).toHaveBeenCalledWith(ids[0], 0);
     cleanup();
     show('bun-do-thu');
     expect(screen.queryByRole('list', { name: 'Ăn gì gần đây' })).toBeNull();
@@ -214,6 +214,21 @@ describe('the top buttons on a scrolled page', () => {
   });
 });
 
+describe('the map button on the solid bar', () => {
+  it('shrinks to "Bản đồ" so the name has room, and keeps its full name', () => {
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={driveMinutes} onClose={() => {}}
+        onPickSlot={() => {}} onRemove={() => {}} onOpenCulture={() => {}} onShowOnMap={() => {}} />,
+    );
+    const button = screen.getByRole('button', { name: 'Xem trên bản đồ' });
+    expect(button).toHaveTextContent('Xem trên bản đồ');
+    Object.defineProperty(document.querySelector('.anh--hero'), 'offsetHeight', { value: 286 });
+    fireEvent.scroll(document.querySelector('.ct__cuon')!, { target: { scrollTop: 260 } });
+    expect(button.textContent).toBe('Bản đồ');
+    expect(screen.getByRole('button', { name: 'Xem trên bản đồ' })).toBe(button);
+  });
+});
+
 describe('compact list', () => {
   it('says a small dish photo is a dish photo', () => {
     render(<PlaceRow place={place('bun-do-hong')} drive={driveMinutes} onOpen={() => {}} />);
@@ -221,5 +236,68 @@ describe('compact list', () => {
     cleanup();
     render(<PlaceRow place={place('ho-lak')} drive={driveMinutes} onOpen={() => {}} />);
     expect(screen.queryByText('Ảnh món')).toBeNull();
+  });
+});
+
+describe('going to a nearby eatery and back', () => {
+  const nothing = () => {};
+  const detail = (props: { scrollTo?: number; onOpenPlace?: (id: string, scrolled: number) => void }) =>
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={driveMinutes} onClose={nothing}
+        onPickSlot={nothing} onRemove={nothing} onOpenCulture={nothing} {...props} />,
+    );
+
+  it('reports how far the page was scrolled, and can be opened there again', () => {
+    const open = vi.fn();
+    detail({ onOpenPlace: open });
+    document.querySelector('.ct__cuon')!.scrollTop = 512;
+    const first = document.querySelector<HTMLButtonElement>('.ct__quan button')!;
+    fireEvent.click(first);
+    expect(open).toHaveBeenCalledWith(first.dataset.id, 512);
+    cleanup();
+    detail({ scrollTo: 512 });
+    expect(document.querySelector('.ct__cuon')!.scrollTop).toBe(512);
+  });
+});
+
+describe('the opening line of a timed tour', () => {
+  it('is left out when the plan already says to wait for the tour', () => {
+    // Rời 7:30, lái 50 phút thì tới sau 8:00; đi sớm hơn để phải chờ.
+    show('yok-don-voi', { ...planned('yok-don-voi', '1-sang', '2027-01-16'), dayStart: { 1: 420 } });
+    expect(screen.getByText('đến 7:50, chờ 10 phút')).toBeInTheDocument();
+    expect(screen.queryByText(/Mở cửa vào giờ bạn tới/)).toBeNull();
+  });
+});
+
+describe('food nearby is food within reach', () => {
+  const nothing = () => {};
+  const at = (minutes: number) =>
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={() => minutes} onClose={nothing}
+        onPickSlot={nothing} onRemove={nothing} onOpenCulture={nothing} />,
+    );
+
+  it('lists places up to 25 minutes away', () => {
+    at(25);
+    expect(within(screen.getByRole('list', { name: 'Ăn gì gần đây' })).getAllByRole('button')).toHaveLength(3);
+    expect(screen.queryByText(/Quanh đây chưa biết quán nào/)).toBeNull();
+  });
+
+  it('says there is none and names the closest one', () => {
+    at(35);
+    expect(screen.getByText('Quanh đây chưa biết quán nào.')).toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Ăn gì gần đây' })).getAllByRole('button');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toMatch(/^Gần nhất: .+35 phút lái/);
+  });
+});
+
+describe('coming back to a page', () => {
+  it('has the video block in place at once, so the scroll position lands right', async () => {
+    show('ho-lak');
+    await screen.findByRole('heading', { name: 'Video' });
+    cleanup();
+    show('ho-lak');
+    expect(screen.getByRole('heading', { name: 'Video' })).toBeInTheDocument();
   });
 });

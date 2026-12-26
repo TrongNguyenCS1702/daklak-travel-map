@@ -203,7 +203,7 @@ describe('buildPlan rules', () => {
   });
 
   it('counts the café at lunch in the half-day limit', () => {
-    const places = [spot('ca-sang', 'trung-tam', 'ca-phe', { bestSlot: 'sang' }), spot('ca-trua', 'trung-tam', 'ca-phe', { meals: ['trua'], open: [{ from: '11:00', to: '13:00' }] })];
+    const places = [spot('ca-sang', 'trung-tam', 'ca-phe', { bestSlot: 'sang' }), spot('ca-trua', 'trung-tam', 'ca-phe', { meals: ['trua'], dishes: ['Cơm lam'], open: [{ from: '11:00', to: '13:00' }] })];
     const { plan } = buildPlan(input({ pace: 'thong-tha' }), { places, drive: minutes });
     const morning = [...plan.slots['1-sang']!, ...plan.slots['1-trua']!];
     expect(morning).toHaveLength(1);
@@ -351,6 +351,15 @@ describe('buildPlan reads like a day someone would take', () => {
       const afternoon = (plan.slots[`${d}-chieu` as '1-chieu'] ?? []).filter((id) => byId.get(id)!.category !== 'an-uong');
       expect(afternoon.length, `day ${d}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('buildPlan and coffee-only places', () => {
+  it('still seats someone at one in the evening, without calling it dinner', () => {
+    const bar = spot('bar', 'trung-tam', 'ca-phe', { meals: ['trua', 'toi'], dishes: ['Cà phê robusta'], open: [{ from: '18:00', to: '23:00' }] });
+    const { plan } = buildPlan(input({ tastes: ['ca-phe'] }), { places: [spot('t1', 'trung-tam'), bar], drive: minutes });
+    const slots = Object.entries(plan.slots).filter(([, ids]) => ids.includes('bar')).map(([k]) => k.split('-')[1]);
+    expect(slots).toEqual(['toi']);
   });
 });
 

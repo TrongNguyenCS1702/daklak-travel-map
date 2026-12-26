@@ -158,11 +158,50 @@ describe('freeTime: chỉ rủ khi không đẩy lùi gì', () => {
     expect(see(760, atA, removeFromPlan(added, 'g'))!.ideas).toEqual(first.ideas);
   });
 
+  describe('when the next stop sits before this one in the plan', () => {
+    // a đã đi trước, b còn lại là điểm kế.
+    const nextAfterAdding = (s: ReturnType<typeof see>, c: PlanContext, min: number) => {
+      const log = { date: day, done: ['a'], leftAt: min };
+      const after = todayState(s!.ideas[0].plan, { date: day, min }, log, c) as Extract<TodayState, { phase: 'dang-di' }>;
+      return after.stops[after.nextIndex!].id;
+    };
+
+    it('puts the added place in front of it, so it becomes the next stop', () => {
+      // b là tour 9:00 nên chen trước nó không đẩy nó đi đâu.
+      const p = planOf({ '1-sang': ['b', 'a'] }, 2, { startDate: day });
+      const c = world(mk('a', { durationMin: 30 }), mk('b', { startsAt: '09:00', open: open('22:00') }), cand({ durationMin: 30 }));
+      const free = see(440, { done: ['a'], leftAt: 440 }, p, c)!;
+      expect([free.next, offered(free)]).toEqual(['b', ['g']]);
+      expect(free.ideas[0].plan.slots['1-sang']).toEqual(['g', 'b', 'a']);
+      expect(nextAfterAdding(free, c, 440)).toBe('g');
+    });
+
+    it('uses an earlier slot when the time is still earlier', () => {
+      const p = planOf({ '1-chieu': ['b'], '1-toi': ['a'] }, 2, { startDate: day });
+      const c = world(a, b, cand());
+      const free = see(455, { done: ['a'], leftAt: 455 }, p, c)!;
+      expect([free.next, offered(free)]).toEqual(['b', ['g']]);
+      expect(free.ideas[0].plan.slots['1-sang']).toEqual(['g']);
+      expect(nextAfterAdding(free, c, 455)).toBe('g');
+    });
+
+    it('offers nothing rather than add behind it when being in front would push it back', () => {
+      const p = planOf({ '1-chieu': ['b', 'a'] }, 2, { startDate: day });
+      expect(offered(see(795, { done: ['a'], leftAt: 795 }, p, world(a, mk('b', { open: [{ from: '16:00', to: '22:00' }] }), cand())))).toEqual([]);
+    });
+  });
+
   describe('going early', () => {
     const p = planOf({ '1-chieu': ['a'], '1-toi': ['b'] }, 2, { startDate: day });
 
     it('says so, with the closing time, when the next stop is open anyway', () => {
       expect(see(760, atA, p, world(a, b, cand()))!.early).toEqual({ until: 1320 });
+    });
+
+    it('tells round-the-clock and past-midnight places from unknown hours', () => {
+      const early = (hours: { from: string; to: string }) => see(760, atA, p, world(a, mk('b', { open: [hours] }), cand()))!.early;
+      expect(early({ from: '00:00', to: '00:00' })).toEqual({ allDay: true });
+      expect(early({ from: '10:00', to: '02:00' })).toEqual({ until: 1560 });
     });
 
     it('says when the hours are unknown', () => {

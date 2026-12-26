@@ -32,9 +32,11 @@ export default function FreeBlock({ free, next, placeOf, onAdd, onOpenPlace, onM
       </p>
       {free.early && (
         <p>
-          {free.early.until === undefined
-            ? `Đi sớm cũng được, nhưng chưa rõ giờ mở của ${next}.`
-            : `Đi sớm cũng được, ${next} mở tới ${fmtClock(free.early.until)}.`}
+          {free.early.allDay
+            ? `Đi sớm cũng được, ${next} mở cả ngày.`
+            : free.early.until === undefined
+              ? `Đi sớm cũng được, nhưng chưa rõ giờ mở của ${next}.`
+              : `Đi sớm cũng được, ${next} mở tới ${fmtClock(free.early.until)}.`}
         </p>
       )}
       {rows.length > 0 && <IdeaRows rows={rows} onOpen={onOpenPlace} addText="Thêm" />}

@@ -75,7 +75,8 @@ function slotsFor(p: Place): Slot[] {
     if (p.category === 'an-uong') return SLOTS.filter((s) => servesMeal(p, s) && (p.meals || s === 'trua' || s === 'toi' || s === p.bestSlot));
     if (p.bestSlot === 'toi') return ['toi'];
     if (p.category !== 'ca-phe') return ['sang', 'chieu'];
-    return SLOTS.filter((s) => s === 'sang' || s === 'chieu' || servesMeal(p, s));
+    // Buổi tối vẫn mời ngồi quán chỉ bán đồ uống; buổi trưa thì phải ăn được.
+    return SLOTS.filter((s) => s === 'sang' || s === 'chieu' || (s === 'toi' && !!p.meals?.includes(s)) || servesMeal(p, s));
   })();
   return [...list].sort((a, b) => Number(b === p.bestSlot) - Number(a === p.bestSlot));
 }

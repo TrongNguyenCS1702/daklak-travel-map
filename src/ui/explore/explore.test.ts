@@ -48,6 +48,52 @@ describe('slotOptions', () => {
   });
 });
 
+describe('a place that is shut at that time', () => {
+  // 16/1/2027 là thứ Bảy, ngày 3 là thứ Hai.
+  const museum = place('m', {
+    durationMin: 60,
+    open: [{ from: '07:00', to: '17:00', days: [0, 2, 3, 4, 5, 6] }],
+  });
+  const options = slotOptions({ ...emptyPlan(3), startDate: '2027-01-16' }, museum, [museum], () => 20);
+  const shut = Object.fromEntries(options.map((o) => [o.key, o.shut]));
+
+  it('says so on the cell: closed that day, closed by then', () => {
+    expect([shut['1-sang'], shut['1-chieu']]).toEqual([undefined, undefined]);
+    expect(shut['1-toi']).toBe('Đóng 17:00');
+    expect([shut['3-sang'], shut['3-trua'], shut['3-chieu'], shut['3-toi']]).toEqual(Array(4).fill('Nghỉ thứ Hai'));
+  });
+
+  it('says when it opens later, and nothing without opening hours', () => {
+    const late = place('l', { open: [{ from: '09:00', to: '22:00' }] });
+    expect(slotOptions(emptyPlan(2), late, [late], () => 20)[0].shut).toBe('Mở 9:00');
+    expect(slotOptions(emptyPlan(2), place('u'), [place('u')], () => 20).every((o) => o.shut === undefined)).toBe(true);
+  });
+
+  it('keeps a cell good when the wait at the door is an hour or less', () => {
+    const at = (from: string) => {
+      const p = place('w', { open: [{ from, to: '22:00' }] });
+      return slotOptions(emptyPlan(2), p, [p], () => 20)[0];
+    };
+    const soon = at('08:30');
+    expect([soon.shut, soon.opens]).toEqual([undefined, 'Mở 8:30']);
+    expect(suggestSlot([soon, { ...soon, key: '1-chieu', opens: undefined }], 'sang', 60)).toBe('1-sang');
+    expect(at('10:30')).toMatchObject({ shut: 'Mở 10:30' });
+    expect(at('10:30').opens).toBeUndefined();
+  });
+
+  it('without a travel date does not call a day off what is only closed for the night', () => {
+    expect(slotOptions(emptyPlan(2), museum, [museum], () => 20).find((o) => o.key === '1-toi')!.shut).toBe('Đóng 17:00');
+  });
+
+  it('is never the preselected cell while an open one is left', () => {
+    const cell = (key: string, over: Partial<SlotOption> = {}) => ({ key, freeMin: 200, count: 0, fits: true, current: false, ...over }) as SlotOption;
+    expect(suggestSlot([cell('3-sang', { shut: 'Nghỉ thứ Hai' }), cell('1-chieu')], 'sang', 60)).toBe('1-chieu');
+    // Ô mở mà chật vẫn hơn ô rộng mà đóng cửa.
+    expect(suggestSlot([cell('1-toi', { shut: 'Đóng 17:00' }), cell('2-chieu', { fits: false, freeMin: 0 })], 'toi', 60)).toBe('2-chieu');
+    expect(suggestSlot([cell('3-sang', { shut: 'Nghỉ thứ Hai' })], 'sang', 60)).toBe('3-sang');
+  });
+});
+
 describe('suggestSlot and noon', () => {
   const option = (key: string, fits = true) => ({ key, freeMin: fits ? 200 : 0, count: 0, fits, current: false }) as SlotOption;
   const options = [option('1-sang', false), option('1-trua'), option('1-chieu', false)];

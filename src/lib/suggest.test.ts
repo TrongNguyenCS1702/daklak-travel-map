@@ -126,7 +126,7 @@ describe('ideasForSlot', () => {
     const places = [
       mk('view', { tier: 'goi-y' }),
       mk('cafe', { category: 'ca-phe' }),
-      mk('lunchcafe', { category: 'ca-phe', meals: ['trua'] }),
+      mk('lunchcafe', { category: 'ca-phe', meals: ['trua'], dishes: ['Cơm lam'] }),
       mk('com', { category: 'an-uong' }),
       mk('pho', { category: 'an-uong', meals: ['sang'] }),
     ];
@@ -278,7 +278,7 @@ describe('on the real data', () => {
     for (const plan of [full, sparse]) {
       lookups = 0;
       for (const slot of activeSlotKeys(3)) ideasForSlot(plan, slot, { places: many, drive });
-      expect(lookups).toBeLessThan(10_000);
+      expect(lookups).toBeLessThan(8_000);
     }
   }, 20_000);
 });
@@ -324,7 +324,7 @@ describe('meals and driving limits', () => {
   const eat = (id: string, patch: Partial<Place> = {}) => mk(id, { category: 'an-uong', ...patch });
 
   it('counts a lunch cafe as the meal of the slot', () => {
-    const places = [mk('cafe', { category: 'ca-phe', meals: ['toi'] }), eat('com'), mk('bar', { category: 'ca-phe' })];
+    const places = [mk('cafe', { category: 'ca-phe', meals: ['toi'], dishes: ['Gà nướng'] }), eat('com'), mk('bar', { category: 'ca-phe' })];
     expect(ids(ideasForSlot(planOf({ '1-toi': ['cafe'] }), '1-toi', ctx(places)))[0]).toBe('bar');
   });
 
@@ -363,5 +363,20 @@ describe('lunch where the traveller is', () => {
   it('offers Buon Don places after a morning in Yok Don', () => {
     const found = first({ '1-sang': ['yok-don-voi'] }, '1-trua');
     expect(found.slice(0, 2).sort()).toEqual(['nha-hang-san-si', 'quan-son-phuong']);
+  });
+});
+
+describe('right after lunch', () => {
+  const places = [
+    mk('lunch', { category: 'an-uong', meals: ['trua'] }),
+    mk('noodles', { category: 'an-uong' }),
+    mk('coffee', { category: 'ca-phe' }),
+  ];
+
+  it('the afternoon offers coffee, not another full meal', () => {
+    expect(ids(ideasForSlot(planOf({ '1-trua': ['lunch'] }), '1-chieu', ctx(places)))).toEqual(['coffee']);
+    expect(ids(ideasForSlot(empty, '1-chieu', ctx(places)))).toContain('noodles');
+    // Đổi một quán đã xếp thì vẫn gợi ý quán khác.
+    expect(ids(ideasForSlot(planOf({ '1-trua': ['lunch'], '1-chieu': ['noodles'] }), '1-chieu', ctx([...places, mk('pho', { category: 'an-uong' })]), { sameAs: 'noodles' }))).toContain('pho');
   });
 });

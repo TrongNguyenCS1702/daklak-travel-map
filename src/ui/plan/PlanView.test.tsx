@@ -72,6 +72,11 @@ afterEach(() => {
 });
 
 describe('board', () => {
+  it('writes a long leg in hours, like every other length of time', () => {
+    show(planOf({ '1-sang': ['a'] }), { drive: () => 80 });
+    expect(screen.getByText('1 giờ 20 lái từ Buôn Ma Thuột')).toBeInTheDocument();
+  });
+
   it('shows times that agree with the duration, drive legs, order numbers and time left', () => {
     show(planOf({ '1-sang': ['a', 'b'] }));
     expect(screen.getByText('7:50–9:05')).toBeInTheDocument();

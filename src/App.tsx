@@ -186,10 +186,22 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
     if (arrived.current === null) arrived.current = at;
     else if (arrived.current !== at) nav.dismissMissing();
   }, [nav.missing, route.area, selected?.id, nav.dismissMissing]);
+  // Câu báo thuộc về trang vừa đứng: sang trang khác thì cất, trừ Lịch trình vì ở đó hoàn tác được đúng việc ấy.
+  const page = [route.area, selected?.id, today, building, matching].join();
+  const lastPage = useRef(page);
+  useEffect(() => {
+    if (lastPage.current === page) return;
+    lastPage.current = page;
+    if (route.area !== 'lich-trinh' || today || building) session.clearMessage();
+  }, [page]);
   const openPlace = (id: string) => {
     openedFromBoard.current = route.area === 'lich-trinh' ? id : null;
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
+  };
+  const openNearby = (id: string, scrolled: number) => {
+    sheet.resetDetail();
+    nav.navigate({ area: 'kham-pha', placeId: id }, scrolled);
   };
   useEffect(() => {
     const id = openedFromBoard.current;
@@ -345,6 +357,8 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
           onHoverPlace={setHoveredId}
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
+          onOpenNearby={openNearby}
+          detailScroll={nav.scroll}
           onClosePlace={nav.close}
           backLabel={backLabel}
           trial={session.trial}

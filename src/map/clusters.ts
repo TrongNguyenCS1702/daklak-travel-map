@@ -3,6 +3,7 @@
  * chạm nhau và quyết định tên nằm bên nào. Hàm thuần, chỉ gọi khi bản đồ đã đứng yên.
  */
 import type { Category, Cluster, Place } from '../data/types';
+import { fmtMinutes } from '../lib/format';
 import { placeLabels } from './labels';
 
 export type Day = 1 | 2 | 3;
@@ -76,6 +77,12 @@ const REGION: Record<Cluster, string | null> = {
   'nam-serepok': 'Thác Dray Nur',
   'ho-lak': 'Hồ Lắk',
   xa: null,
+};
+/** Nơi mang tên vùng: nhãn ghi đường tới đúng nơi đó, không phải tới điểm gần nhất trong vùng. */
+const NAMESAKE: Record<string, string> = {
+  'Buôn Đôn': 'cau-treo-buon-don',
+  'Thác Dray Nur': 'dray-nur',
+  'Hồ Lắk': 'ho-lak',
 };
 const TIER_RANK = { 'goi-y': 0, them: 1, 'lan-sau': 2 };
 
@@ -185,9 +192,13 @@ function nameRegions(pins: Pin[], input: PinInput) {
     const [region] = regions;
     if (regions.size !== 1 || !region || taken.has(region)) continue;
     taken.add(region);
-    const minutes = pin.ids.map(input.drive);
     pin.name = region;
-    pin.sub = region === 'Buôn Ma Thuột' ? `trong ${Math.max(...minutes)} phút` : `${Math.min(...minutes)} phút`;
+    // Nơi mang tên vùng đang bị lọc khỏi bản đồ thì ma trận vẫn có đường tới đó.
+    pin.sub = NAMESAKE[region] ? fmtMinutes(input.drive(NAMESAKE[region])) : `trong ${fmtMinutes(Math.max(...pin.ids.map(input.drive)))}`;
+    // Điểm chỉ biết tới xã không cắm cột nhưng danh sách của vùng vẫn liệt kê: đếm cả, cho hai số khớp nhau.
+    if (input.mode !== 'kham-pha') continue;
+    pin.ids = [...pin.ids, ...input.places.filter((p) => !p.hidden && p.coordPrecision === 'xa' && REGION[p.cluster] === region).map((p) => p.id)];
+    pin.text = String(pin.ids.length);
   }
 }
 

@@ -1,13 +1,17 @@
-/** Lớp "Gộp hai lịch": mỗi chỗ khác nhau một ô tích; mặc định chỉ lấy những gì được thêm (điểm, ghi chú). */
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+/** Lớp "Gộp hai lịch": mỗi chỗ khác nhau một ô tích; mặc định chỉ lấy ghi chú và điểm thêm còn chỗ (`defaultTicks`). */
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { PLACES } from '../../data/places';
+import { driveMinutes } from '../../lib/driveTime';
 import type { Plan } from '../../lib/itinerary';
-import { changeKey, planDiff } from '../../lib/mergePlans';
+import { bumped, changeKey, defaultTicks, planDiff } from '../../lib/mergePlans';
 import { samePlan } from '../../lib/planLink';
 import { useBackLayer } from '../explore/useBackLayer';
 import { changeText } from './mergeText';
 import '../explore/picker.css';
 import './merge.css';
+
+const CTX = { places: PLACES, drive: driveMinutes };
 
 export interface MergePanelProps {
   mine: Plan;
@@ -21,7 +25,8 @@ const FOCUSABLE = 'button:not(:disabled), input';
 
 export default function MergePanel({ mine, theirs, onMerge, onClose }: MergePanelProps) {
   const [changes] = useState(() => planDiff(mine, theirs));
-  const [ticked, setTicked] = useState(() => new Set(changes.filter((c) => c.kind === 'them' || c.kind === 'ghi').map(changeKey)));
+  const [ticked, setTicked] = useState(() => defaultTicks(mine, theirs, CTX));
+  const full = useMemo(() => bumped(mine, theirs, ticked, CTX), [mine, theirs, ticked]);
   const close = useBackLayer(onClose);
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -66,14 +71,27 @@ export default function MergePanel({ mine, theirs, onMerge, onClose }: MergePane
           <>
             <p className="chon__mo">Tích chỗ nào muốn lấy vào lịch của mình.</p>
             <ul className="gop">
-              {changes.map((c) => (
-                <li key={changeKey(c)}>
-                  <label>
-                    <input type="checkbox" checked={ticked.has(changeKey(c))} onChange={() => toggle(changeKey(c))} />
-                    {changeText(c, mine.days)}
-                  </label>
-                </li>
-              ))}
+              {changes.map((c, i) => {
+                const noRoom = c.kind !== 'ghi' && full.has(c.id);
+                return (
+                  <li key={changeKey(c)}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={ticked.has(changeKey(c))}
+                        aria-describedby={noRoom ? `gop-day-${i}` : undefined}
+                        onChange={() => toggle(changeKey(c))}
+                      />
+                      {changeText(c, mine.days)}
+                    </label>
+                    {noRoom && (
+                      <p className="gop__day" id={`gop-day-${i}`}>
+                        Buổi đó hết chỗ, sẽ vào Chưa xếp
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <button
               type="button"

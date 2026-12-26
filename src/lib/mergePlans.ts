@@ -114,6 +114,53 @@ export function planDiff(mine: Plan, theirs: Plan): PlanChange[] {
   return [...added, ...moved, ...removed, ...noted];
 }
 
+/** Trong những dòng được tích (và dòng đang hỏi), mục nào định vào một buổi mà sẽ rơi sang "Chưa xếp". */
+export function bumped(mine: Plan, theirs: Plan, accept: ReadonlySet<string>, ctx: PlanContext): Set<string> {
+  const changes = planDiff(mine, theirs);
+  const all = new Set<string>();
+  const run = (keys: ReadonlySet<string>, only?: string) => {
+    const merged = mergePlan(mine, theirs, keys, ctx);
+    for (const c of changes) {
+      if (c.to === null || !keys.has(changeKey(c)) || (only && changeKey(c) !== only)) continue;
+      if (placeAt(merged, c.id) === 'unscheduled') all.add(c.id);
+    }
+  };
+  run(accept);
+  // Dòng chưa tích: thử tích riêng nó thêm vào.
+  for (const c of changes) if (!accept.has(changeKey(c))) run(new Set([...accept, changeKey(c)]), changeKey(c));
+  return all;
+}
+
+const dayPart = (slot: SlotKey) => slot.split('-')[0];
+const CITY = new Set(['trung-tam', 'ven-bmt']);
+
+/**
+ * Dòng tích sẵn: ghi chú, và điểm được thêm mà còn chỗ. Không tích sẵn dòng đổi thứ đang có (chuyển, bỏ),
+ * cũng không tích điểm thêm đi cùng vùng xa với một điểm bạn kia chuyển sang ngày đó: thêm một mình thì
+ * lạc cụm. Không chắc thì để trống.
+ */
+export function defaultTicks(mine: Plan, theirs: Plan, ctx: PlanContext): Set<string> {
+  const changes = planDiff(mine, theirs);
+  const cluster = (id: string) => ctx.places.find((p) => p.id === id)?.cluster;
+  const moves = changes.filter((c) => c.kind === 'doi' && c.to !== null);
+  const ticked = new Set(changes.filter((c) => c.kind === 'ghi').map(changeKey));
+  for (const c of changes) {
+    if (c.kind !== 'them' || c.beyond) continue;
+    const area = cluster(c.id);
+    const split =
+      c.to !== null &&
+      area !== undefined &&
+      !CITY.has(area) &&
+      moves.some((m) => cluster(m.id) === area && dayPart(m.to!) === dayPart(c.to!) && dayPart(m.from!) !== dayPart(c.to!));
+    if (split) continue;
+    const next = new Set([...ticked, c.id]);
+    const merged = mergePlan(mine, theirs, next, ctx);
+    const full = changes.some((x) => x.to !== null && next.has(changeKey(x)) && placeAt(merged, x.id) === 'unscheduled');
+    if (!full) ticked.add(c.id);
+  }
+  return ticked;
+}
+
 export function mergePlan(mine: Plan, theirs: Plan, accept: ReadonlySet<string>, ctx: PlanContext): Plan {
   const ids = customIds(mine, theirs);
   const rename = (id: string) => ids.get(id) ?? id;

@@ -37,7 +37,7 @@ export function ideaText(idea: FillIdea, place: Place, from?: Place): string {
   const boat = byBoat(from, place);
   const way = place.board ? 'Đi' : 'Lái';
   const detour = idea.addedDriveMin > 0 ? `${way} thêm ${fmtMinutes(idea.addedDriveMin)}${boat ? ', gồm thuyền' : ''}` : 'Không phải vòng';
-  return `${detour}, tới ${fmtClock(idea.startMin)}, ${stay(place)}.${hoursNote(place)}`;
+  return `${detour}, đến nơi ${fmtClock(idea.startMin)}, ${stay(place)}.${hoursNote(place)}`;
 }
 
 /** Điểm đứng ngay trước chỗ chèn trong ngày, để biết chặng tới đó có đi thuyền không. */
