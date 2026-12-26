@@ -6,6 +6,7 @@ import { dayWarnings, daySummary, type PlanContext } from './daySummary';
 import { driveMinutes } from './driveTime';
 import { activeSlotKeys, addCustom, applySuggested, setDays, setNote, type DayLength, type DayNumber, type Plan } from './itinerary';
 import { driveOf, mk, planOf } from './planFixtures';
+import { isSunsetSpot } from './sunset';
 import { slotTimeline } from './timeline';
 import { tripDays } from './tripDate';
 
@@ -410,4 +411,28 @@ describe('buildPlan sends people to the places worth the trip', () => {
           }
         }
   }, 20_000);
+});
+
+describe('buildPlan and sunset places', () => {
+  const sunsets = PLACES.filter((p) => !p.hidden && isSunsetSpot(p)).map((p) => p.id);
+  const at = (plan: Plan, id: string) => activeSlotKeys(plan.days).find((k) => plan.slots[k]?.includes(id));
+
+  it('never puts one in the morning or at noon, whatever is asked for', () => {
+    for (const days of LENGTHS)
+      for (const pace of PACES)
+        for (const id of sunsets) {
+          const { plan, left } = buildPlan(input({ days, pace, must: [id], startDate: '2027-01-16' }), { ...real, liked: new Set([id]) });
+          for (const s of sunsets) expect(at(plan, s) ?? '-chieu', `${days} ${pace} must ${id}: ${s}`).toMatch(/-(chieu|toi)$/);
+          expect(!!at(plan, id) !== left.some((l) => l.id === id), `${days} ${pace} ${id}`).toBe(true);
+        }
+  }, 30_000);
+
+  it('says there is no time left rather than using a morning', () => {
+    const cafes = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => spot(`hh${i}`, 'trung-tam', 'ca-phe', { goodFor: ['hoang-hon'], bestSlot: 'chieu', durationMin: 120 }));
+    const must = cafes.map((p) => p.id);
+    const { plan, left } = buildPlan(input({ must }), fake(cafes));
+    expect(left.length).toBeGreaterThan(0);
+    for (const l of left) expect(l.why).toBe('het-gio');
+    for (const id of must) expect(at(plan, id) ?? '-chieu').toMatch(/-chieu$/);
+  });
 });

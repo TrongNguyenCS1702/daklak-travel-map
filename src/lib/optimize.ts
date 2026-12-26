@@ -15,6 +15,7 @@
 import { addsProblem, dayHealth, dayKeys, weekdayOf, type Health, type PlanContext } from './daySummary';
 import { dayEnds, DEFAULT_DAY_START, isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
 import { openAt, openDuring } from './openHours';
+import { isSunsetSpot } from './sunset';
 
 export interface Reorder { plan: Plan; savedMin: number }
 
@@ -116,8 +117,7 @@ function pullsSunsetEarlier(plan: Plan, next: Plan, keys: SlotKey[], ctx: PlanCo
   return keys.some((k) =>
     plan.slots[k]!.some((id) => {
       const place = byId.get(id);
-      const sunset = place?.goodFor?.includes('hoang-hon') && (place.bestSlot === 'chieu' || place.bestSlot === 'toi');
-      return sunset && !before.missedSunset.has(id) && ahead(next.slots[k]!, id) < ahead(plan.slots[k]!, id);
+      return !!place && isSunsetSpot(place) && !before.missedSunset.has(id) && ahead(next.slots[k]!, id) < ahead(plan.slots[k]!, id);
     }),
   );
 }

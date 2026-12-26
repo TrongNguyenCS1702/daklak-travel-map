@@ -11,10 +11,10 @@ import {
   type SlotKey,
   type SlotLoad,
 } from './itinerary';
-import { sunTimes } from './sun';
 import { servesMeal } from './meals';
 import { groupCost, placeCosts, splitMoney } from './costTable';
 import { closedSince, openAt, openDuring } from './openHours';
+import { isSunsetSpot, sunsetOf } from './sunset';
 import { slotTimeline, type TimelineEntry } from './timeline';
 import { dayDate } from './tripDate';
 
@@ -47,12 +47,7 @@ export const dayOf = (key: SlotKey): DayNumber => Number(key[0]) as DayNumber;
 export const dayKeys = (plan: Plan, day: DayNumber): SlotKey[] => activeSlotKeys(plan.days).filter((k) => dayOf(k) === day);
 export const weekdayOf = (plan: Plan, day: DayNumber): number | null => dayDate(plan, day)?.getDay() ?? null;
 
-/** Giờ mặt trời lặn ở một điểm; chưa chọn ngày đi thì lấy giữa tháng 1, mùa của chuyến. */
-export function sunsetOf(plan: Plan, day: DayNumber, lngLat: [number, number]): number {
-  const date = dayDate(plan, day);
-  const ymd = date ? { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() } : { y: 2027, m: 1, d: 15 };
-  return sunTimes(ymd, lngLat).setMin;
-}
+export { sunsetOf };
 
 export interface SlotWalk { key: SlotKey; load: SlotLoad; line: TimelineEntry[] }
 
@@ -96,8 +91,7 @@ export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health 
         if (t.leaveMin > sunsetOf(plan, day, place.lngLat) + DUSK_MIN) h.dark.add(t.id);
       }
       if (t.fixedMin !== undefined && t.arriveMin > t.fixedMin) h.late.set(t.id, t.arriveMin - t.fixedMin);
-      // Chỉ những điểm hẹn ngắm hoàng hôn: hợp hoàng hôn và nên đi chiều hoặc tối.
-      if (place.goodFor?.includes('hoang-hon') && (place.bestSlot === 'chieu' || place.bestSlot === 'toi')) {
+      if (isSunsetSpot(place)) {
         const sunsetMin = sunsetOf(plan, day, place.lngLat);
         if (t.startMin > sunsetMin) h.missedSunset.set(t.id, { slot: key, sunsetMin, startMin: t.startMin });
       }

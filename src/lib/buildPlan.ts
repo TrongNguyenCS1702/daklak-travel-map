@@ -14,6 +14,7 @@ import { servesMeal } from './meals';
 import { openAt, openDuring } from './openHours';
 import { reorderDay } from './optimize';
 import { ideasForSlot, insertIdea, type FillIdea } from './suggest';
+import { isSunsetSpot } from './sunset';
 import { slotTimeline } from './timeline';
 import { parseDate } from './tripDate';
 
@@ -66,7 +67,7 @@ const sameDish = (a: Place, b: Place) => {
 };
 const slotKey = (day: DayNumber, slot: Slot) => `${day}-${slot}` as SlotKey;
 
-/** Các buổi hợp với một điểm, buổi hợp nhất đứng đầu. */
+/** Các buổi hợp với một điểm, buổi hợp nhất đứng đầu. Điểm hoàng hôn không bao giờ vào sáng hay trưa. */
 function slotsFor(p: Place): Slot[] {
   const list = ((): Slot[] => {
     if (p.startsAt) return ['sang'];
@@ -78,7 +79,8 @@ function slotsFor(p: Place): Slot[] {
     // Buổi tối vẫn mời ngồi quán chỉ bán đồ uống; buổi trưa thì phải ăn được.
     return SLOTS.filter((s) => s === 'sang' || s === 'chieu' || (s === 'toi' && !!p.meals?.includes(s)) || servesMeal(p, s));
   })();
-  return [...list].sort((a, b) => Number(b === p.bestSlot) - Number(a === p.bestSlot));
+  const late = isSunsetSpot(p) ? list.filter((s) => s === 'chieu' || s === 'toi') : list;
+  return [...late].sort((a, b) => Number(b === p.bestSlot) - Number(a === p.bestSlot));
 }
 
 /** Chưa chọn ngày đi: không xếp vào giờ mà có ngày mở cửa nhưng lúc đó đã đóng. */
