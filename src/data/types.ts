@@ -77,6 +77,8 @@ export interface Place {
   priceTo?: number;
   priceNote?: string;
   singleSource?: true;
+  /** Chỗ hợp chụp ảnh check-in; góc chụp nằm ở placeDetails.json. */
+  checkin?: true;
 }
 
 export const CATEGORIES: Category[] = ['thien-nhien', 'buon-lang', 'an-uong', 'ca-phe', 'luu-tru'];

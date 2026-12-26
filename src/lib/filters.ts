@@ -4,8 +4,9 @@ import { BMT_ORIGIN, TIERS, type Category, type Cluster, type Place } from '../d
 import { servesMeal } from './meals';
 import { matchesQuery, normalizeVi } from './search';
 
-export type Need = 'tim' | 'chua-lich' | 'trua' | 'gan' | 'mien-phi' | 'toi' | 'mua';
+export type Need = 'checkin' | 'tim' | 'chua-lich' | 'trua' | 'gan' | 'mien-phi' | 'toi' | 'mua';
 export const NEED_LABEL: Record<Need, string> = {
+  checkin: 'Check-in',
   tim: 'Đã thả tim',
   'chua-lich': 'Chưa có trong lịch',
   trua: 'Ăn trưa',
@@ -42,6 +43,7 @@ export { EDITOR_ORDER };
 
 /** Thiếu dữ liệu thì không lọt, không đoán. */
 const MEETS: Record<Need, (p: Place, ctx: Ctx) => boolean> = {
+  checkin: (p) => !!p.checkin,
   tim: (p, c) => c.liked.has(p.id),
   'chua-lich': (p, c) => !c.planned.has(p.id),
   trua: (p) => servesMeal(p, 'trua'),

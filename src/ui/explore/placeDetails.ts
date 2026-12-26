@@ -5,7 +5,12 @@
 import { useSyncExternalStore } from 'react';
 import type { Photo } from '../../data/types';
 
-export type PlaceDetails = Record<string, { sources: string[]; photos?: Photo[] }>;
+export interface Checkin {
+  spots: string[];
+  light?: string;
+  fee?: string;
+}
+export type PlaceDetails = Record<string, { sources: string[]; photos?: Photo[]; checkin?: Checkin }>;
 
 /** Tải được một lần thì các trang sau hiện ngay, không chớp. */
 let loaded: PlaceDetails | null = null;

@@ -77,6 +77,7 @@ export function validatePlaces(
       if (p[k] !== undefined && !isStr(p[k])) err(`${k} sai`);
     if (p.cultureSection !== undefined && !CULTURE_SECTION_IDS.includes(p.cultureSection as never))
       err('cultureSection sai');
+    if (p.checkin !== undefined && p.checkin !== true) err('checkin sai');
     if (p.unlockAt3Days !== undefined && typeof p.unlockAt3Days !== 'boolean') err('unlockAt3Days sai');
     for (const k of ['unverified', 'hidden']) if (p[k] !== undefined && p[k] !== true) err(`${k} sai`);
     if (p.coordPrecision !== undefined && p.coordPrecision !== 'duong' && p.coordPrecision !== 'xa')

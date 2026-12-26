@@ -8,6 +8,7 @@ import { dayDate, dayLabel } from '../../lib/tripDate';
 import { linkPhones } from '../guide/phones';
 import { warningText } from '../plan/dayText';
 import NearbyFood from './NearbyFood';
+import { usePlaceDetails } from './placeDetails';
 import PlaceSources from './PlaceSources';
 
 export const CULTURE_LABEL: Record<CultureSectionId, string> = {
@@ -54,6 +55,7 @@ function plannedOpening(place: Place, plan: Plan, known: Place[], drive: (a: str
 /** Phần chữ của trang chi tiết, theo đúng thứ tự trong bản thiết kế. */
 export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, onOpenPlace }: PlaceFactsProps) {
   const opening = plannedOpening(place, plan, known, drive);
+  const checkin = usePlaceDetails()?.[place.id]?.checkin;
   const price = priceText(place);
   const doing = place.category === 'an-uong' || place.category === 'luu-tru' ? 'Đáng chú ý' : 'Nên làm';
   return (
@@ -85,6 +87,18 @@ export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, o
               <li key={d}>{d}</li>
             ))}
           </ul>
+        </>
+      )}
+      {checkin && (
+        <>
+          <h3>Góc chụp</h3>
+          <ul className="ct__meo">
+            {checkin.spots.map((spot) => (
+              <li key={spot}>{spot}</li>
+            ))}
+          </ul>
+          {checkin.light && <p>Giờ nắng đẹp: {checkin.light}</p>}
+          {checkin.fee && <p>Phí: {linkPhones(checkin.fee)}</p>}
         </>
       )}
       {place.januaryNote && (

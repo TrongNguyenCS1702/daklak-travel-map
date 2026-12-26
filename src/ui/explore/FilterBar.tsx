@@ -48,7 +48,9 @@ export function chipsOf({ value, onChange, pool, query, ctx }: FilterBarProps) {
       toggle: () => onChange(toggleCategory(value, c)),
     };
   });
-  const needs = NEEDS.map((n: Need): ChipInfo => {
+  // Chưa điểm nào đánh dấu check-in thì không bày nút.
+  const offered = NEEDS.filter((n) => n !== 'checkin' || value.needs.includes(n) || pool.some((p) => p.checkin));
+  const needs = offered.map((n: Need): ChipInfo => {
     const on = value.needs.includes(n);
     return {
       key: n,
@@ -120,6 +122,9 @@ export default function FilterBar(props: FilterBarProps) {
     />
   );
 
+  const checkin = needs.find((n) => n.key === 'checkin');
+  const others = needs.filter((n) => n !== checkin);
+
   if (props.wide) {
     return (
       <div className="loc-pc">
@@ -139,10 +144,16 @@ export default function FilterBar(props: FilterBarProps) {
               {c.label}
             </button>
           ))}
+          {checkin && (
+            <button type="button" className="o-loai" aria-pressed={checkin.on} disabled={checkin.dead} onClick={checkin.toggle}>
+              <Icon name="may-anh" size={22} />
+              {checkin.label}
+            </button>
+          )}
         </div>
         <div className="loc-pc__can" role="group" aria-label="Đang cần">
           {openButton}
-          {needs
+          {others
             .filter((c) => c.on)
             .map((c) => (
               <Chip
@@ -163,11 +174,16 @@ export default function FilterBar(props: FilterBarProps) {
     );
   }
 
-  const heart = needs.find((n) => n.key === 'tim')!;
-  const rest = needs.filter((n) => n !== heart);
+  const heart = others.find((n) => n.key === 'tim')!;
+  const rest = others.filter((n) => n !== heart);
   const all = [...(props.ctx.liked.size ? [heart] : []), ...categories, ...rest];
   // Đang bật đứng trước; chip không ra điểm nào thì không bày ra cho chật.
-  const row = [...[heart, ...categories, ...rest].filter((c) => c.on), ...all.filter((c) => !c.on && !c.dead)];
+  // "Check-in" luôn đứng ngay sau "Lọc".
+  const row = [
+    ...(checkin && !checkin.dead ? [checkin] : []),
+    ...[heart, ...categories, ...rest].filter((c) => c.on),
+    ...all.filter((c) => !c.on && !c.dead),
+  ];
   return (
     <>
       <div className="loc" role="group" aria-label="Lọc địa điểm">

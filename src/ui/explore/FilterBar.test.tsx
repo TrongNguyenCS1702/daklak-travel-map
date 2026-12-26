@@ -3,19 +3,24 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { VISIBLE_PLACES } from '../../data/places';
+import type { Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
-import { NO_FILTERS, type Filters, type SortKey } from '../../lib/filters';
+import { filterBy, NO_FILTERS, type Filters, type SortKey } from '../../lib/filters';
 import FilterBar from './FilterBar';
 
 afterEach(cleanup);
 
 const ctx = { liked: new Set<string>(), planned: new Set<string>(), drive: driveMinutes };
 
-function Harness({ wide = false, start = NO_FILTERS as Filters }) {
+/** Dữ liệu giả: không trông vào việc places.json đã có điểm check-in hay chưa. */
+const PLAIN = VISIBLE_PLACES.map(({ checkin: _, ...p }) => p as Place);
+const WITH_CHECKIN = PLAIN.map((p) => (p.id === 'ho-lak' || p.id === 'dray-nur' ? { ...p, checkin: true as const } : p));
+
+function Harness({ wide = false, start = NO_FILTERS as Filters, pool = PLAIN }) {
   const [filters, setFilters] = useState(start);
   const [sort, setSort] = useState<SortKey>('nen');
   return (
-    <FilterBar value={filters} onChange={setFilters} sort={sort} onSort={setSort} pool={VISIBLE_PLACES} query="" ctx={ctx} total={10} wide={wide} />
+    <FilterBar value={filters} onChange={setFilters} sort={sort} onSort={setSort} pool={pool} query="" ctx={ctx} total={10} wide={wide} />
   );
 }
 
@@ -45,5 +50,39 @@ describe('FilterBar on a wide screen', () => {
     const sheet = screen.getByRole('dialog', { name: 'Lọc điểm' });
     fireEvent.click(within(sheet).getByRole('button', { name: /^Miễn phí/ }));
     expect(button('Lọc (1)')).toBeInTheDocument();
+  });
+});
+
+describe('the "Check-in" filter', () => {
+  const names = () => screen.getAllByRole('button').map((b) => b.textContent);
+
+  it('is not there while no place has it', () => {
+    render(<Harness />);
+    expect(button(/^Check-in/)).toBeNull();
+    cleanup();
+    render(<Harness wide />);
+    expect(button(/^Check-in/)).toBeNull();
+  });
+
+  it('is the first chip after "Lọc" on a phone', () => {
+    render(<Harness pool={WITH_CHECKIN} start={{ categories: ['thien-nhien'], needs: [] }} />);
+    expect(names().slice(0, 2)).toEqual(['Lọc (1)', 'Check-in']);
+    fireEvent.click(button('Check-in')!);
+    expect(button('Check-in')).toHaveAttribute('aria-pressed', 'true');
+    expect(names().slice(0, 2)).toEqual(['Lọc (2)', 'Check-in']);
+  });
+
+  it('sits next to the five kinds on a wide screen, and only once', () => {
+    render(<Harness wide pool={WITH_CHECKIN} />);
+    const kinds = screen.getByRole('group', { name: 'Lọc địa điểm theo loại' });
+    expect(within(kinds).getAllByRole('button')).toHaveLength(6);
+    fireEvent.click(button('Check-in')!);
+    expect(screen.getAllByRole('button', { name: 'Check-in' })).toHaveLength(1);
+    expect(button('Lọc (1)')).toBeInTheDocument();
+  });
+
+  it('cuts across every kind', () => {
+    const got = filterBy(WITH_CHECKIN, '', { categories: [], needs: ['checkin'] }, ctx).map((p) => p.id);
+    expect(got.sort()).toEqual(['dray-nur', 'ho-lak']);
   });
 });
