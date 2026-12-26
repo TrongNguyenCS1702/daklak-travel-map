@@ -96,9 +96,10 @@ export function daySlots(
         if (stay && openDuring(spot, weekday, stay.startMin, stay.leaveMin) !== false) {
           Object.assign(entry, stay);
           if (early) plain = entry.leaveMin;
-          else held = true;
         }
         if (entry.startMin <= sunsetMin && sunsetMin <= entry.leaveMin) entry.sunsetMin = sunsetMin;
+        // Tới sớm phải chờ hay tới vừa kịp thì cũng là cố ý ngồi qua lúc lặn.
+        held = slot === 'chieu' && i === stops.length - 1 && entry.sunsetMin !== undefined;
       }
       free = entry.leaveMin;
       return entry;
@@ -107,7 +108,7 @@ export function daySlots(
     if (home) legs.push(home);
     const back = home?.minutes ?? 0;
     const load = (from: number, leave: number) => ({ startMin: from, usedMin: leave + back - from, capacityMin: Math.max(0, SLOT_END[slot] - from) });
-    // Đang chờ hoàng hôn thì khoảng chờ vẫn là giờ trống: chen thêm điểm trước đó được.
+    // Cuối chiều ngắm hoàng hôn thì khoảng chờ vẫn là giờ trống: chen thêm điểm trước đó được.
     const x = held ? load(plainStart, plain) : load(Math.min(startMin, line[0].arriveMin), free);
     // Trễ chỉ vì nán lại ngắm hoàng hôn thì là vừa đủ giờ, không phải quá giờ.
     const excused = held || (free > plain && plain + back - plainStart <= Math.max(0, SLOT_END[slot] - plainStart));

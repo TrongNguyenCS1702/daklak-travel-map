@@ -5,7 +5,7 @@ import { addsProblem, dayHealth, dayWarnings, type PlanContext } from './daySumm
 import { DEFAULT_PLANS } from './defaultPlans';
 import { driveMinutes } from './driveTime';
 import { openAt } from './openHours';
-import { addToSlot, movePlace, type Plan, type SlotKey } from './itinerary';
+import { addCustom, addToSlot, movePlace, type Plan, type SlotKey } from './itinerary';
 import { driveOf, mk, planOf, todayState } from './planFixtures';
 import { ideasForSlot, insertIdea } from './suggest';
 import { sunsetOf } from './sunset';
@@ -155,5 +155,22 @@ describe('running late on the day itself', () => {
   });
   it('may offer it once the sun will be down', () => {
     expect(at(1048).dropToCatchUp).toBe('serepok-essence');
+  });
+});
+
+describe('an afternoon packed right up to the sunset', () => {
+  const pack = (min: number, dinner: string[]) =>
+    addCustom(trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur'], '1-toi': dinner }), '1-chieu', { title: 'Nghỉ', durationMin: min });
+  it.each([[60, []], [65, []], [90, []], [90, ['ca-te-quan']]] as [number, string[]][])('is not too long after a %i minute break, dinner %j', (min, dinner) => {
+    const plan = addToSlot(pack(min, dinner), 'serepok-essence', '1-chieu');
+    expect(line(plan, '1-chieu').at(-1)!.sunsetMin).toBeDefined();
+    expect(dayWarnings(plan, 1, real)).toEqual([]);
+  });
+
+  it('never names the sunset place as the one to drop', () => {
+    const plan = planOf({ '1-toi': ['v', 'x'] }, 2, { startDate: START });
+    const places = [mk('v', { category: 'ca-phe', goodFor: ['hoang-hon'], bestSlot: 'chieu', durationMin: 60 }), mk('x', { category: 'ca-phe', tier: 'goi-y', durationMin: 200 })];
+    const [w] = dayWarnings(plan, 1, { places, drive: () => 10 });
+    expect(w).toMatchObject({ kind: 'qua-gio', dropId: 'x' });
   });
 });

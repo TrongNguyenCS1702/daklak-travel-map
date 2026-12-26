@@ -176,8 +176,8 @@ function dropCandidate(plan: Plan, slot: SlotKey, health: Health, ctx: PlanConte
   const meals = here.filter((p) => servesMeal(p, slot.split('-')[1] as Slot));
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   return here
-    // Bỏ chỗ ngủ không phải cách cho kịp giờ.
-    .filter((p) => p.category !== 'luu-tru' && !ctx.liked?.has(p.id) && !(meals.length === 1 && meals[0].id === p.id))
+    // Bỏ chỗ ngủ hay lúc ngắm hoàng hôn không phải cách cho kịp giờ.
+    .filter((p) => p.category !== 'luu-tru' && !health.seen.has(p.id) && !ctx.liked?.has(p.id) && !(meals.length === 1 && meals[0].id === p.id))
     .sort((a, b) => rank[a.tier] - rank[b.tier] || a.durationMin - b.durationMin || a.id.localeCompare(b.id))
     .find((p) => {
       const after = dayHealth(removeFromPlan(plan, p.id), dayOf(slot), ctx);
