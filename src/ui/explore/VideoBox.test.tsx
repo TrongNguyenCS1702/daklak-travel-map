@@ -50,6 +50,24 @@ describe('a TikTok video', () => {
     expect(await play(tiktok.title)).toBeInTheDocument();
   });
 
+  it('takes focus once when it starts, not on every redraw', async () => {
+    vi.doMock('../../data/videos.json', () => ({ default: { x: tiktok } }));
+    const VideoBox = (await import('./VideoBox')).default;
+    const page = () => (
+      <>
+        <button type="button">Thêm vào lịch</button>
+        <VideoBox placeId="x" />
+      </>
+    );
+    const { rerender } = render(page());
+    fireEvent.click(await play(tiktok.title));
+    expect(document.querySelector('iframe')).toHaveFocus();
+    const other = screen.getByRole('button', { name: 'Thêm vào lịch' });
+    other.focus();
+    rerender(page());
+    expect(other).toHaveFocus();
+  });
+
   it('says it needs the network, like YouTube', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await show([tiktok, youtube]);

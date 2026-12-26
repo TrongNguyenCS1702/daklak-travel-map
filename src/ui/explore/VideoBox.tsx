@@ -2,7 +2,7 @@
  * Video đã duyệt của một điểm (TikTok, YouTube). Danh sách nằm ở file riêng, tải khi mở trang chi tiết.
  * Trước khi bấm không có yêu cầu nào tới TikTok hay YouTube, kể cả ảnh bìa.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useOnline } from '../../offline/useOnline';
 import { day } from '../guide/day';
 
@@ -22,8 +22,12 @@ const listOf = (all: Videos | null, id: string): Video[] =>
 
 function Frame({ video }: { video: Video }) {
   const tiktok = video.nguon === 'tiktok';
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Một lần lúc bắt đầu phát; trang vẽ lại thì không giành tiêu điểm nữa.
+  useEffect(() => frame.current?.focus({ preventScroll: true }), []);
   return (
     <iframe
+      ref={frame}
       className={`ct__video${tiktok ? ' ct__video--doc' : ''}`}
       src={
         tiktok
@@ -35,7 +39,6 @@ function Frame({ video }: { video: Video }) {
       allowFullScreen
       // YouTube đòi biết trang nào nhúng, không có thì báo lỗi phát.
       referrerPolicy="strict-origin-when-cross-origin"
-      ref={(frame) => frame?.focus({ preventScroll: true })}
     />
   );
 }

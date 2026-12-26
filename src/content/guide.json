@@ -1491,11 +1491,13 @@
               "detail": "Sợi bún to màu đỏ cam, nước dùng cua và xương, có trứng cút, rau. Hợp ăn chiều tối ở quán vỉa hè.",
               "sourceIds": [
                 "vnn-bun-do",
-                "vna-dak-lak"
+                "vna-dak-lak",
+                "tt-thu"
               ],
               "placeIds": [
                 "bun-do-thu"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bánh ướt thịt nướng",
@@ -1582,12 +1584,13 @@
               "detail": "26A Đinh Tiên Hoàng, 6:00-22:30. Có chi nhánh ở 05 Lê Hồng Phong.",
               "sourceIds": [
                 "vexere-an",
-                "an-gi-q15"
+                "an-gi-q15",
+                "tt-thu"
               ],
               "placeIds": [
                 "bun-do-thu"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Bánh ướt chồng đĩa Ban Mê",
@@ -1662,7 +1665,7 @@
             },
             {
               "label": "Arul House",
-              "detail": "188-190 Trần Nhật Duật (nối dài), món Ê Đê và cà phê trong nhà dài, 6:30-22:00; nên tới trước 21:30.",
+              "detail": "188-190 Trần Nhật Duật (nối dài), món Ê Đê và cà phê trong nhà dài, 6:30-21:30 (có nguồn ghi 22:00); nên tới trước 21:00.",
               "sourceIds": [
                 "arul",
                 "an-gi-q18",
@@ -1744,9 +1747,10 @@
                 "nem-nuong-thanh-loan"
               ],
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "tt-thanh-loan"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Nhà sàn M'Nga Tăng Bi",
@@ -1798,9 +1802,10 @@
               ],
               "sourceIds": [
                 "vexere-an",
-                "an-gi-q23"
+                "an-gi-q23",
+                "tt-amour"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Lens Boutique House",
@@ -1810,9 +1815,10 @@
               ],
               "sourceIds": [
                 "an-gi-q24",
-                "an-gi-q25"
+                "an-gi-q25",
+                "tt-lens"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Tiệm cà phê Dí Ơi",
@@ -1821,9 +1827,10 @@
                 "di-oi-2"
               ],
               "sourceIds": [
-                "vexere-an"
+                "vexere-an",
+                "tt-di-oi"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -2142,6 +2149,31 @@
           "id": "tt-co-lien",
           "title": "TikTok @chuhuybanme: Cô Liên",
           "url": "https://www.tiktok.com/@chuhuybanme/video/7659699922484153608"
+        },
+        {
+          "id": "tt-thu",
+          "title": "TikTok @nguyenvlogpy: Bún đỏ Thu",
+          "url": "https://www.tiktok.com/@nguyenvlogpy/video/7682015113129233685"
+        },
+        {
+          "id": "tt-thanh-loan",
+          "title": "TikTok @phuongbdsdaklak: Nem nướng Thanh Loan",
+          "url": "https://www.tiktok.com/@phuongbdsdaklak/video/7596291486279306503"
+        },
+        {
+          "id": "tt-amour",
+          "title": "TikTok @amour.bistro.steak",
+          "url": "https://www.tiktok.com/@amour.bistro.steak/video/7441924779826760978"
+        },
+        {
+          "id": "tt-lens",
+          "title": "TikTok @meii__102: Lens Boutique House",
+          "url": "https://www.tiktok.com/@meii__102/video/7705446099779194132"
+        },
+        {
+          "id": "tt-di-oi",
+          "title": "TikTok @dioicoffeebmt",
+          "url": "https://www.tiktok.com/@dioicoffeebmt/video/7714678915947613461"
         }
       ],
       "photos": [
