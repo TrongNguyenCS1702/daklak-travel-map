@@ -76,6 +76,7 @@ export function Chip({ chip, count }: { chip: ChipInfo; count?: boolean }) {
       onClick={chip.toggle}
     >
       {chip.category && <Icon name={chip.category} size={20} />}
+      {chip.key === 'checkin' && <Icon name="may-anh" size={20} />}
       {chip.label}
       {count && chip.dead && <span className="chip__so">0</span>}
     </button>
