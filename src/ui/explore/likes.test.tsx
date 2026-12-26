@@ -29,6 +29,14 @@ const save = (ids: string[], name?: string) => localStorage.setItem(LIKES_KEY, J
 const saved = () => JSON.parse(localStorage.getItem(LIKES_KEY) ?? '{"ids":[]}').ids as string[];
 const open = (hash: string) => window.history.replaceState(null, '', `/${hash}`);
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
+/** Trên điện thoại các nhu cầu nằm trong bảng "Lọc". */
+const pick = async (need: string) => {
+  fireEvent.click(button(/^Lọc/));
+  const sheet = within(screen.getByRole('dialog', { name: 'Lọc điểm' }));
+  fireEvent.click(sheet.getByRole('button', { name: need }));
+  fireEvent.click(sheet.getByRole('button', { name: 'Đóng' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+};
 const dialog = () => screen.getByRole('dialog', { name: 'Lọc điểm' });
 
 beforeAll(() => preloadAreas());
@@ -72,10 +80,10 @@ describe('heart', () => {
     expect(saved()).toEqual([one.id]);
   });
 
-  it('moves focus to a neighbour when unhearting removes the card', () => {
+  it('moves focus to a neighbour when unhearting removes the card', async () => {
     save([one.id, two.id]);
     render(<App />);
-    fireEvent.click(button('Đã thả tim'));
+    await pick('Đã thả tim');
     const hearts = () => screen.getAllByRole('button', { name: /^Bỏ tim/ });
     const first = hearts()[0];
     first.focus();
@@ -123,9 +131,9 @@ describe('filters on the phone', () => {
     expect(within(dialog()).getByRole('radio', { name: 'Gần Buôn Ma Thuột' })).toBeChecked();
   });
 
-  it('does not count the suggested plan nobody accepted as "in the plan"', () => {
+  it('does not count the suggested plan nobody accepted as "in the plan"', async () => {
     render(<App />);
-    fireEvent.click(button('Chưa có trong lịch'));
+    await pick('Chưa có trong lịch');
     expect(screen.getByText(`${VISIBLE_PLACES.length} điểm`)).toBeInTheDocument();
   });
 
@@ -170,7 +178,7 @@ describe('sending', () => {
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share }));
     save([one.id, two.id]);
     render(<App />);
-    fireEvent.click(button('Đã thả tim'));
+    await pick('Đã thả tim');
     fireEvent.click(button('Mở rộng danh sách'));
     expect(button('Xếp lịch từ 2 điểm')).toBeInTheDocument();
     expect(screen.getByText('Link chỉ chứa danh sách điểm và tên bạn gõ.')).toBeInTheDocument();
@@ -188,7 +196,7 @@ describe('sending', () => {
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share: undefined, clipboard: { writeText } }));
     save([one.id]);
     render(<App />);
-    fireEvent.click(button('Đã thả tim'));
+    await pick('Đã thả tim');
     const box = () => button(/^(Gửi cho bạn|Gửi link)$/).closest('.gui')!;
     expect(box()).not.toHaveClass('gui--noi');
     fireEvent.click(button('Gửi cho bạn'));
@@ -203,7 +211,7 @@ describe('sending', () => {
     vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { share: undefined, clipboard: { writeText } }));
     save([one.id], 'Lan');
     render(<App />);
-    fireEvent.click(button('Đã thả tim'));
+    await pick('Đã thả tim');
     await act(async () => void fireEvent.click(button('Gửi cho bạn')));
     expect(writeText.mock.calls[0][0]).toContain('#t=');
     expect(screen.getByTestId('toast')).toHaveTextContent('Đã chép link');

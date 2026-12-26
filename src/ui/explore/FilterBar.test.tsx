@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { VISIBLE_PLACES } from '../../data/places';
@@ -84,5 +84,28 @@ describe('the "Check-in" filter', () => {
   it('cuts across every kind', () => {
     const got = filterBy(WITH_CHECKIN, '', { categories: [], needs: ['checkin'] }, ctx).map((p) => p.id);
     expect(got.sort()).toEqual(['dray-nur', 'ho-lak']);
+  });
+});
+
+describe('the row on a phone', () => {
+  const names = () => screen.getAllByRole('button').map((b) => b.textContent);
+  const FIXED = ['Check-in', 'Ăn uống', 'Cà phê', 'Thiên nhiên', 'Buôn làng'];
+
+  it('keeps to a few chips whose order never changes when pressed', () => {
+    render(<Harness pool={WITH_CHECKIN} />);
+    expect(names()).toEqual(['Lọc', ...FIXED]);
+    fireEvent.click(button('Thiên nhiên')!);
+    expect(names()).toEqual(['Lọc (1)', ...FIXED]);
+    fireEvent.click(button('Check-in')!);
+    expect(names()).toEqual(['Lọc (2)', ...FIXED]);
+  });
+
+  it('shows another filter only while it is on, at the end, and gives the focus back to "Lọc"', async () => {
+    render(<Harness pool={WITH_CHECKIN} start={{ categories: ['luu-tru'], needs: ['mien-phi'] }} />);
+    expect(names().slice(0, 6)).toEqual(['Lọc (2)', ...FIXED]);
+    expect(names().slice(6).map((n) => n!.toLowerCase())).toEqual(['chỗ ngủ', 'miễn phí']);
+    fireEvent.click(button('Miễn phí')!);
+    expect(button('Miễn phí')).toBeNull();
+    await waitFor(() => expect(button('Lọc (1)')).toHaveFocus());
   });
 });

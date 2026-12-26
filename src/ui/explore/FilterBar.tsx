@@ -1,4 +1,4 @@
-/** Hàng lọc: điện thoại một hàng cuộn ngang và nút "Lọc"; máy tính bày sẵn các loại, còn lại nằm sau nút "Lọc". */
+/** Hàng lọc: điện thoại một hàng vài chip hay dùng; máy tính bày sẵn các loại, còn lại nằm sau nút "Lọc". */
 import { useState } from 'react';
 import { CATEGORIES, type Place } from '../../data/types';
 import {
@@ -8,6 +8,9 @@ import { focusSoon } from '../../lib/focusSoon';
 import Icon from '../Icon';
 import FilterSheet from './FilterSheet';
 import { CATEGORY_LABEL } from './SearchFilter';
+
+/** Loại bày sẵn trên hàng của điện thoại, theo thứ tự này. */
+const PHONE_KINDS: Place['category'][] = ['an-uong', 'ca-phe', 'thien-nhien', 'buon-lang'];
 
 export interface FilterBarProps {
   value: Filters;
@@ -123,6 +126,11 @@ export default function FilterBar(props: FilterBarProps) {
     />
   );
 
+  /** Chip tắt là biến mất: focus về nút "Lọc". */
+  const turnOff = (c: ChipInfo, to: string) => {
+    c.toggle();
+    focusSoon(to, { preventScroll: true });
+  };
   const checkin = needs.find((n) => n.key === 'checkin');
   const others = needs.filter((n) => n !== checkin);
 
@@ -157,17 +165,7 @@ export default function FilterBar(props: FilterBarProps) {
           {others
             .filter((c) => c.on)
             .map((c) => (
-              <Chip
-                key={c.key}
-                chip={{
-                  ...c,
-                  toggle: () => {
-                    c.toggle();
-                    // Chip tắt là biến mất: focus về nút "Lọc".
-                    focusSoon('.loc-pc .chip--loc', { preventScroll: true });
-                  },
-                }}
-              />
+              <Chip key={c.key} chip={{ ...c, toggle: () => turnOff(c, '.loc-pc .chip--loc') }} />
             ))}
         </div>
         {sheet}
@@ -175,33 +173,19 @@ export default function FilterBar(props: FilterBarProps) {
     );
   }
 
-  const heart = others.find((n) => n.key === 'tim')!;
-  const rest = others.filter((n) => n !== heart);
-  const all = [...(props.ctx.liked.size ? [heart] : []), ...categories, ...rest];
-  // Đang bật đứng trước; chip không ra điểm nào thì không bày ra cho chật.
-  // "Check-in" luôn đứng ngay sau "Lọc".
-  const row = [
-    ...(checkin && !checkin.dead ? [checkin] : []),
-    ...[heart, ...categories, ...rest].filter((c) => c.on),
-    ...all.filter((c) => !c.on && !c.dead),
-  ];
+  // Vài chip hay dùng, thứ tự cố định: bấm không đổi chỗ. Chip khác nằm trong bảng "Lọc", đang bật mới hiện ở cuối.
+  const fixed = [checkin, ...PHONE_KINDS.map((k) => categories.find((c) => c.key === k))].filter((c) => c !== undefined);
+  const extra = [...categories, ...needs].filter((c) => c.on && !fixed.includes(c));
   return (
     <>
       <div className="loc" role="group" aria-label="Lọc địa điểm">
         {clusterChip}
         {openButton}
-        {row.map((c) => (
-          <Chip
-            key={c.key}
-            chip={{
-              ...c,
-              toggle: () => {
-                c.toggle();
-                // Chip đổi chỗ trong hàng: giữ focus ở đúng nó.
-                focusSoon(`.loc [data-loc="${c.key}"]`);
-              },
-            }}
-          />
+        {fixed.map((c) => (
+          <Chip key={c.key} chip={c} />
+        ))}
+        {extra.map((c) => (
+          <Chip key={c.key} chip={{ ...c, toggle: () => turnOff(c, '.loc .chip--loc') }} />
         ))}
       </div>
       {sheet}

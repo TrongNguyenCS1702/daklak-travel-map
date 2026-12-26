@@ -94,10 +94,15 @@ describe('list', () => {
     expect(card('Hồ Mẫu').querySelector('.anh--thay')).not.toBeNull();
   });
 
-  it('filters by several categories and by search at once, with no "Tất cả" chip', () => {
+  it('filters by several categories and by search at once, with no "Tất cả" chip', async () => {
     render(<Harness />);
     expect(screen.queryByRole('button', { name: 'Tất cả' })).toBeNull();
+    // Loại ít dùng nằm trong bảng "Lọc", đang bật thì mới có chip trên hàng.
+    expect(screen.queryByRole('button', { name: 'Chỗ ngủ' })).toBeNull();
+    fireEvent.click(chip('Lọc'));
     fireEvent.click(chip('Chỗ ngủ'));
+    fireEvent.click(chip('Đóng'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(chip('Chỗ ngủ')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('1 điểm')).toBeInTheDocument();
     fireEvent.click(chip('Thiên nhiên'));
@@ -108,7 +113,7 @@ describe('list', () => {
     expect(screen.getByText('Không có điểm nào tên "ho mau". Thử tên ngắn hơn hoặc bỏ bộ lọc.')).toBeInTheDocument();
     fireEvent.click(chip('Xoá tìm kiếm'));
     expect(screen.getByText('2 điểm')).toBeInTheDocument();
-    expect(chip('Chỗ ngủ')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: 'Chỗ ngủ' })).toBeNull();
     expect(search()).toHaveValue('');
   });
 
