@@ -163,6 +163,16 @@ describe('running late on the day itself', () => {
 describe('an afternoon packed right up to the sunset', () => {
   const pack = (min: number, dinner: string[]) =>
     addCustom(trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur'], '1-toi': dinner }), '1-chieu', { title: 'Nghỉ', durationMin: min });
+  it('is too long when the last stop is reached only minutes before sunset', () => {
+    const plan = addCustom(trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur', 'serepok-essence'] }), '1-chieu', { title: 'Nghỉ', durationMin: 140 }, 1);
+    const last = line(plan, '1-chieu').at(-1)!;
+    expect(last.sunsetMin! - last.arriveMin).toBeLessThan(30);
+    expect(last.arriveMin).toBeLessThanOrEqual(last.sunsetMin!);
+    const over = dayWarnings(plan, 1, real).filter((w) => w.kind === 'qua-gio');
+    expect(over).toHaveLength(1);
+    expect(over[0]).not.toHaveProperty('dropId', 'serepok-essence');
+  });
+
   it.each([[60, []], [65, []], [90, []], [90, ['ca-te-quan']]] as [number, string[]][])('is not too long after a %i minute break, dinner %j', (min, dinner) => {
     const plan = addToSlot(pack(min, dinner), 'serepok-essence', '1-chieu');
     expect(line(plan, '1-chieu').at(-1)!.sunsetMin).toBeDefined();

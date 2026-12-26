@@ -98,8 +98,8 @@ export function daySlots(
           if (early) plain = entry.leaveMin;
         }
         if (entry.startMin <= sunsetMin && sunsetMin <= entry.leaveMin) entry.sunsetMin = sunsetMin;
-        // Tới sớm phải chờ hay tới vừa kịp thì cũng là cố ý ngồi qua lúc lặn.
-        held = slot === 'chieu' && i === stops.length - 1 && entry.sunsetMin !== undefined;
+        // Tới sớm phải chờ hay tới thong thả trước lúc lặn thì là cố ý ngồi lại; tới sát giờ là chiều xếp quá dày.
+        held = slot === 'chieu' && i === stops.length - 1 && entry.sunsetMin !== undefined && entry.arriveMin <= sunsetMin - BEFORE_SUNSET;
       }
       free = entry.leaveMin;
       return entry;
