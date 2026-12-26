@@ -6,9 +6,10 @@ import { placeAt, type Plan } from '../../lib/itinerary';
 import { photosUrl, placeUrl } from '../../lib/mapsLink';
 import Icon from '../Icon';
 import HeartButton from './HeartButton';
-import PlaceFacts from './PlaceFacts';
+import PlaceFacts, { PhotoSpots } from './PlaceFacts';
 import { usePlaceDetails } from './placeDetails';
 import PlacePhoto from './PlacePhoto';
+import PlaceSummary from './PlaceSummary';
 import PlanStatus from './PlanStatus';
 import VideoBox, { useVideos, videoInsteadOfPhoto, VideoList } from './VideoBox';
 import './detail.css';
@@ -143,6 +144,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
           ))}
         <div className="ct__than">
           <h2 className="ct__ten">{place.name}</h2>
+          <PlaceSummary place={place} />
           <ul className="ct__gio">
             <li>
               <Icon name="o-to" size={18} />
@@ -157,12 +159,8 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               </li>
             )}
           </ul>
-          <VideoBox
-            title={videoFirst ? 'Video khác' : 'Video'}
-            videos={(videos ?? []).slice(videoFirst ? 1 : 0)}
-            playing={playing}
-            onPlay={setPlaying}
-          />
+          {!videoFirst && <VideoBox videos={(videos ?? []).slice(0, 1)} playing={playing} onPlay={setPlaying} />}
+          <PhotoSpots id={place.id} />
           <a className="ct__gmaps" href={photosUrl(place)} target="_blank" rel="noreferrer noopener">
             <Icon name="kham-pha" size={20} />
             Xem ảnh trên Google Maps
@@ -177,6 +175,8 @@ export default function PlaceDetail(props: PlaceDetailProps) {
             onOpenPlace={(id) => props.onOpenPlace?.(id, scroller.current!.scrollTop)}
           />
           {place.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
+          {/* Video còn lại xuống dưới phần thông tin; video đầu đã ở trên (hay ở chỗ của ảnh). */}
+          <VideoBox title="Video khác" videos={(videos ?? []).slice(1)} playing={playing} onPlay={setPlaying} />
         </div>
       </div>
       <div className="ct__nut">

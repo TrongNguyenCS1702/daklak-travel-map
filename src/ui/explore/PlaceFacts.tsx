@@ -10,6 +10,7 @@ import { warningText } from '../plan/dayText';
 import NearbyFood from './NearbyFood';
 import { usePlaceDetails } from './placeDetails';
 import PlaceSources from './PlaceSources';
+import { lightShort } from './PlaceSummary';
 
 export const CULTURE_LABEL: Record<CultureSectionId, string> = {
   'nha-dai': 'Nhà dài Ê Đê và chế độ mẫu hệ',
@@ -52,10 +53,27 @@ function plannedOpening(place: Place, plan: Plan, known: Place[], drive: (a: str
   return openDuring(place, date.getDay(), time.startMin, time.leaveMin) ? { closed: false, text: `${label}: Mở cửa vào giờ bạn tới.` } : null;
 }
 
+/** Mục "Góc chụp", đứng ngay sau video đầu trang. Giờ nắng đã nói trọn ở hàng tóm tắt thì không nhắc lại. */
+export function PhotoSpots({ id }: { id: string }) {
+  const checkin = usePlaceDetails()?.[id]?.checkin;
+  if (!checkin) return null;
+  return (
+    <>
+      <h3>Góc chụp</h3>
+      <ul className="ct__meo">
+        {checkin.spots.map((spot) => (
+          <li key={spot}>{spot}</li>
+        ))}
+      </ul>
+      {checkin.light && lightShort(checkin.light) !== checkin.light && <p>Giờ nắng đẹp: {checkin.light}</p>}
+      {checkin.fee && <p>Phí: {linkPhones(checkin.fee)}</p>}
+    </>
+  );
+}
+
 /** Phần chữ của trang chi tiết, theo đúng thứ tự trong bản thiết kế. */
 export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, onOpenPlace }: PlaceFactsProps) {
   const opening = plannedOpening(place, plan, known, drive);
-  const checkin = usePlaceDetails()?.[place.id]?.checkin;
   const price = priceText(place);
   const doing = place.category === 'an-uong' || place.category === 'luu-tru' ? 'Đáng chú ý' : 'Nên làm';
   return (
@@ -87,18 +105,6 @@ export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, o
               <li key={d}>{d}</li>
             ))}
           </ul>
-        </>
-      )}
-      {checkin && (
-        <>
-          <h3>Góc chụp</h3>
-          <ul className="ct__meo">
-            {checkin.spots.map((spot) => (
-              <li key={spot}>{spot}</li>
-            ))}
-          </ul>
-          {checkin.light && <p>Giờ nắng đẹp: {checkin.light}</p>}
-          {checkin.fee && <p>Phí: {linkPhones(checkin.fee)}</p>}
         </>
       )}
       {place.januaryNote && (

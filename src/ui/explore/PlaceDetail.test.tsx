@@ -134,6 +134,24 @@ describe('facts', () => {
   });
 });
 
+describe('the order of the page', () => {
+  it('puts the summary under the name, the photo spots after the first video, the rest of the videos last', async () => {
+    show('ho-lak');
+    await act(async () => void (await (await import('./placeDetails')).loadPlaceDetails()));
+    await act(async () => void (await import('../../data/videos.json')));
+    const before = (a: Node, b: Node) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const name = screen.getByRole('heading', { level: 2 });
+    expect(name.nextElementSibling).toHaveClass('ct__tomtat');
+    const spots = screen.getByRole('heading', { name: 'Góc chụp' });
+    const why = screen.getByText(place('ho-lak').why);
+    const [first, ...rest] = screen.getAllByRole('button', { name: /^Xem video/ });
+    expect(before(first, spots)).toBe(true);
+    expect(before(spots, why)).toBe(true);
+    expect(rest.length).toBeGreaterThan(0);
+    for (const video of rest) expect(before(why, video)).toBe(true);
+  });
+});
+
 describe('video', () => {
   const youtube = () => [...document.querySelectorAll('[src], [srcset], link[href]')].filter((e) => /youtu/.test(e.outerHTML));
 

@@ -34,6 +34,10 @@
 .ct__than p { margin: 0 0 6px; }
 .ct__than h3 { margin: 14px 0 2px; font: 700 17px/1.35 var(--chu); }
 .ct__than .ct__ten { margin: 0 0 6px; font: 700 32px/1.12 var(--bien); }
+.ct__tomtat { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 15px; font-weight: 600; }
+.ct__tomtat li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ct__tomtat .ic { flex: none; color: var(--muc-2); }
+.ct__tomtat span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ct__gio { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 15px; }
 .ct__gio li { display: inline-flex; align-items: center; gap: 6px; }
 .ct__than .ct__phu { color: var(--muc-2); font-size: 15px; }
