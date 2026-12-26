@@ -3,6 +3,7 @@ import { PLACES, VISIBLE_PLACES } from './data/places';
 import { decodeLikes, isLikesHash } from './lib/likesLink';
 import { keepFriend, readFriend } from './lib/friendLikes';
 import { filterBy, NO_FILTERS, sortPlaces, type Filters, type SortKey } from './lib/filters';
+import { nameFirst } from './lib/search';
 import { useLikes } from './lib/useLikes';
 import { driveMinutes } from './lib/driveTime';
 import { usePlanSession } from './lib/usePlanSession';
@@ -70,7 +71,7 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
   const sort = sortKey === 'lich' && !planned.size ? 'nen' : sortKey;
   const shown = useMemo(() => {
     const ctx = { liked, planned, drive: driveMinutes };
-    return sortPlaces(filterBy(VISIBLE_PLACES, query, filters, ctx), sort, ctx);
+    return nameFirst(sortPlaces(filterBy(VISIBLE_PLACES, query, filters, ctx), sort, ctx), query);
   }, [query, filters, sort, liked, planned]);
   const matching = route.area === 'kham-pha' && !!route.hopY;
   /** Điểm của cả hai danh sách tim; điểm chung đứng cột, còn lại là chấm. */
