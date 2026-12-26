@@ -1,0 +1,141 @@
+/** Ở lại tới lúc mặt trời lặn, bằng dữ liệu thật quanh ngày 16/1/2027 (lặn khoảng 17:42). */
+import { describe, expect, it } from 'vitest';
+import { PLACES } from '../data/places';
+import { addsProblem, dayHealth, dayWarnings, type PlanContext } from './daySummary';
+import { DEFAULT_PLANS } from './defaultPlans';
+import { driveMinutes } from './driveTime';
+import { openAt } from './openHours';
+import { addToSlot, movePlace, type Plan, type SlotKey } from './itinerary';
+import { driveOf, mk, planOf, todayState } from './planFixtures';
+import { ideasForSlot, insertIdea } from './suggest';
+import { sunsetOf } from './sunset';
+import { fmtClock, slotLoad, slotTimeline, startNote } from './timeline';
+import { tripDays } from './tripDate';
+
+const real: PlanContext = { places: PLACES, drive: driveMinutes };
+const START = '2027-01-16';
+const byId = new Map(PLACES.map((p) => [p.id, p]));
+const line = (plan: Plan, key: SlotKey, ctx = real) => slotTimeline(plan, key, ctx.places, ctx.drive);
+const trip = (slots: Plan['slots']) => planOf(slots, 2.5, { startDate: START });
+
+describe('a sunset place at the end of the afternoon', () => {
+  const falls = trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur', 'serepok-essence'], '1-toi': ['ca-te-quan'] });
+
+  it('is left about ten minutes after sunset, and dinner follows', () => {
+    const [, cafe] = line(falls, '1-chieu');
+    const sunset = sunsetOf(falls, 1, byId.get('serepok-essence')!.lngLat);
+    expect(cafe.leaveMin).toBe(sunset + 10);
+    expect(cafe.leaveMin - cafe.startMin).toBe(byId.get('serepok-essence')!.durationMin);
+    expect(cafe.arriveMin).toBeLessThan(cafe.startMin);
+    expect(startNote(byId.get('serepok-essence'), '1-chieu', cafe)).toEqual({ text: `đến ${fmtClock(cafe.arriveMin)}, ${fmtClock(sunset)} mặt trời lặn`, warn: false });
+    const [dinner] = line(falls, '1-toi');
+    expect(dinner.arriveMin).toBe(Math.max(1080, cafe.leaveMin + driveMinutes('serepok-essence', 'ca-te-quan')));
+    expect(dayWarnings(falls, 1, real)).toEqual([]);
+  });
+
+  it('keeps the wait as free time, so another stop can go in before it', () => {
+    const load = slotLoad(falls, '1-chieu', PLACES, driveMinutes);
+    expect(load.overloaded).toBe(false);
+    const [, cafe] = line(falls, '1-chieu');
+    expect(load.capacityMin - load.usedMin).toBeGreaterThanOrEqual(cafe.startMin - cafe.arriveMin);
+  });
+
+  it('as the only stop, is simply reached later', () => {
+    const [only] = line(trip({ '1-trua': ['mnga-tang-bi'], '1-chieu': ['dohoho-cafe'] }), '1-chieu');
+    expect(only.arriveMin).toBe(only.startMin);
+    expect(only.sunsetMin).toBeGreaterThan(only.startMin);
+  });
+
+  it('does not wait in the middle of an afternoon, in a morning, or at a place best seen early', () => {
+    expect(line(trip({ '1-chieu': ['dohoho-cafe', 'dray-nur'] }), '1-chieu')[0]).not.toHaveProperty('sunsetMin');
+    expect(line(trip({ '1-sang': ['dohoho-cafe'] }), '1-sang')[0].startMin).toBeLessThan(600);
+    expect(line(trip({ '1-chieu': ['ho-lak'] }), '1-chieu')[0].startMin).toBe(810);
+  });
+
+  it('never stays past closing, and does not wait for a sunset it would miss', () => {
+    const at = (to: string) => {
+      const p = mk('v', { category: 'ca-phe', goodFor: ['hoang-hon'], bestSlot: 'chieu', open: [{ from: '08:00', to }] });
+      return slotTimeline(trip({ '1-chieu': ['v'] }), '1-chieu', [p], () => 10)[0];
+    };
+    expect(at('17:45').leaveMin).toBe(1065);
+    expect(at('17:00')).toMatchObject({ startMin: 810, leaveMin: 870 });
+    expect(at('17:00')).not.toHaveProperty('sunsetMin');
+  });
+});
+
+describe('two sunset places in a row', () => {
+  const plan = trip({ '1-chieu': ['chua-sac-tu', 'dohoho-cafe'], '1-toi': ['tiem-nuong-doc-hoang-hon'] });
+  it('watches at the first and eats at the second', () => {
+    const cafe = line(plan, '1-chieu').at(-1)!;
+    const [dinner] = line(plan, '1-toi');
+    expect(cafe.sunsetMin).toBeDefined();
+    expect(dinner).not.toHaveProperty('sunsetMin');
+    expect(dinner.startMin).toBeGreaterThanOrEqual(1080);
+    expect(dinner.startMin).toBeLessThan(1110);
+    expect(dayWarnings(plan, 1, real)).toEqual([]);
+  });
+});
+
+describe('a sunset place that opens the evening', () => {
+  it('starts before sunset when the afternoon is empty', () => {
+    const plan = trip({ '1-trua': ['mnga-tang-bi'], '1-toi': ['tiem-nuong-doc-hoang-hon'] });
+    const [t] = line(plan, '1-toi');
+    expect(t.startMin).toBeLessThan(t.sunsetMin!);
+    expect(t.startMin).toBeGreaterThan(1020);
+    expect(dayWarnings(plan, 1, real)).toEqual([]);
+  });
+  it('can still run too late', () => {
+    const plan = trip({ '1-toi': ['tiem-nuong-doc-hoang-hon', 'arul-coffee', 'ca-te-quan'] });
+    expect(slotLoad(plan, '1-toi', PLACES, driveMinutes).overloaded).toBe(true);
+  });
+  it('is on time on the Today screen too', () => {
+    const plan = trip({ '1-trua': ['mnga-tang-bi'], '1-toi': ['tiem-nuong-doc-hoang-hon'] });
+    const state = todayState(plan, { date: START, min: 900 }, { done: ['mnga-tang-bi'] }, real);
+    if (state.phase !== 'dang-di') throw new Error(state.phase);
+    expect(state.lateMin).toBe(0);
+    const dinner = state.stops[state.nextIndex!];
+    expect(dinner.projectedStartMin).toBe(line(plan, '1-toi')[0].startMin);
+  });
+});
+
+describe('dinner after a late sunset', () => {
+  // Hè lặn muộn hơn 18:00: bữa tối lùi lại mà không ai bị báo quá giờ.
+  const places = [
+    mk('v', { category: 'ca-phe', goodFor: ['hoang-hon'], bestSlot: 'chieu' }),
+    mk('eat', { category: 'an-uong', durationMin: 190, meals: ['toi'], open: [{ from: '10:00', to: '23:00' }] }),
+  ];
+  const ctx = { places, drive: driveOf({}) };
+  it('moves back without an overrun warning', () => {
+    const plan = planOf({ '1-chieu': ['v'], '1-toi': ['eat'] }, 2, { startDate: '2027-07-10' });
+    expect(line(plan, '1-toi', ctx)[0].arriveMin).toBeGreaterThan(1080);
+    expect(dayWarnings(plan, 1, ctx)).toEqual([]);
+    expect(slotLoad(plan, '1-toi', places, ctx.drive)).toMatchObject({ overloaded: false });
+  });
+});
+
+describe('changes that would spoil the sunset', () => {
+  const plan = trip({ '1-chieu': ['dohoho-cafe'], '1-toi': ['ca-te-quan'] });
+  it('count as a problem, but removing the place does not', () => {
+    const before = dayHealth(plan, 1, real);
+    expect(addsProblem(before, dayHealth(addToSlot(plan, 'chua-sac-tu', '1-chieu'), 1, real))).toBe(true);
+    expect(addsProblem(before, dayHealth(movePlace(plan, 'chua-sac-tu', '1-chieu', 0), 1, real))).toBe(false);
+    expect(addsProblem(before, dayHealth(movePlace(plan, 'dohoho-cafe', 'unscheduled', 0), 1, real))).toBe(false);
+  });
+  it('are never suggested for the gap', () => {
+    const ideas = ideasForSlot(plan, '1-chieu', real, { limit: 6 });
+    expect(ideas.length).toBeGreaterThan(0);
+    for (const i of ideas) expect(dayHealth(insertIdea(plan, i), 1, real).seen.size, i.placeId).toBe(1);
+  });
+});
+
+describe('the suggested plans', () => {
+  it('have no overrun and no new closing problem', () => {
+    for (const plan of Object.values(DEFAULT_PLANS))
+      for (const startDate of [undefined, START])
+        for (const d of tripDays(plan)) {
+          const found = dayWarnings({ ...plan, startDate }, d, real);
+          expect(found.filter((w) => w.kind === 'qua-gio' || w.kind === 'mat-hoang-hon'), `${plan.days} day ${d}`).toEqual([]);
+          for (const w of found) if (w.kind === 'dong-cua') expect(openAt(byId.get(w.placeId)!, 1, 720).state, w.placeId).toBe('dong');
+        }
+  });
+});

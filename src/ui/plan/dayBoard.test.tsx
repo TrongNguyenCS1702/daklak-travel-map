@@ -342,9 +342,9 @@ describe('warnings', () => {
 
   it('warns about a long drive and about sunset without offering a fix', () => {
     const lake = mk('h', 'Hồ Chiều', { bestSlot: 'chieu', goodFor: ['hoang-hon'] });
-    show(planOf({ '1-sang': ['f'], '1-toi': ['h'] }), { places: [mk('f', 'Nơi Xa'), lake], drive: longDay });
+    show(planOf({ '1-sang': ['f'], '1-chieu': ['x'], '1-toi': ['h'] }), { places: [mk('f', 'Nơi Xa'), mk('x', 'Chỗ Nghỉ'), lake], drive: longDay });
     expect(screen.getByText(/^Tới sau khi mặt trời lặn \(17:\d\d\)\.$/).closest('.bao')).toHaveClass('bao--nhe');
-    expect(screen.getByText('Lái 4 giờ 5 trong ngày.').closest('.bao')).toHaveClass('bao--nhe');
+    expect(screen.getByText('Lái 4 giờ 10 trong ngày.').closest('.bao')).toHaveClass('bao--nhe');
     expect(screen.queryByRole('button', { name: /chỗ cần sửa|^Chuyển sang/ })).toBeNull();
   });
 

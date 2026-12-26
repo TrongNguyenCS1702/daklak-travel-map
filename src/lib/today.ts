@@ -208,11 +208,15 @@ const ASK_LATE = 60;
 /**
  * `shift`: giờ đã lùi so với lịch vì phải chờ mở cửa (ở đây hoặc ở điểm trước); `waits`: chính điểm này phải chờ.
  */
-interface Entry { id: string; slot: SlotKey; arriveMin: number; startMin: number; leaveMin: number; driveMin: number; fixedMin?: number; first: boolean; shift: number; waits?: true; tour?: true }
+interface Entry { id: string; slot: SlotKey; arriveMin: number; startMin: number; leaveMin: number; driveMin: number; fixedMin?: number; sunsetMin?: number; first: boolean; shift: number; waits?: true; tour?: true }
 
 /** Giờ nên rời đi để tới `e`; chờ giờ mở cửa thì tròn xuống 5 phút. */
 const leaveFor = ({ startMin, driveMin, waits }: Entry) =>
   waits ? Math.floor((startMin - driveMin) / 5) * 5 : startMin - driveMin;
+
+/** Giờ tới `e` khi rảnh từ `free`; điểm hoàng hôn mở màn buổi tối thì không phải đợi tới 18:00. */
+const arriveAt = (e: Entry, free: number): number =>
+  e.sunsetMin !== undefined && e.fixedMin !== undefined && e.slot.endsWith('-toi') ? free + e.driveMin : arrivalAt(e.slot.split('-')[1] as Slot, e.first, free, e.driveMin);
 
 function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
   const list: Entry[] = (['sang', 'trua', 'chieu', 'toi'] as Slot[]).flatMap((slot) => {
@@ -242,7 +246,7 @@ function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
       moved.push({ ...e, tour: true, fixedMin: at, startMin, leaveMin: e.leaveMin + startMin - e.startMin });
       continue;
     }
-    const pushed = prev && delay ? Math.min(delay, Math.max(0, arrivalAt(slot, e.first, prev.leaveMin, e.driveMin) - e.startMin)) : 0;
+    const pushed = prev && delay ? Math.min(delay, Math.max(0, arriveAt(e, prev.leaveMin) - e.startMin)) : 0;
     const open = place && openAt(place, weekdayOf(plan, day), e.startMin + pushed);
     const opensAt = open?.state === 'dong' ? open.opensAt : undefined;
     const shift = opensAt === undefined ? pushed : opensAt - e.startMin;
@@ -309,11 +313,10 @@ function project(list: Entry[], log: Progress, now: number, fullStay = false): W
   let arrive: number | null = null;
   for (const i of todo) {
     const e = list[i];
-    const slot = e.slot.split('-')[1] as Slot;
     // Đang trên đường thì tính từ lúc rời, nhưng không tới trước bây giờ. Chưa đi đâu thì không đi sớm hơn lịch.
     if (i === road) free = Math.max(leftAt!, now - e.driveMin);
     else if (untouched && i === todo[0]) free = Math.max(now, e.arriveMin - e.driveMin);
-    const at = arrivalAt(slot, e.first, free, e.driveMin);
+    const at = arriveAt(e, free);
     arrive ??= at;
     projected[i] = Math.max(at, e.fixedMin ?? 0);
     free = projected[i] + (e.leaveMin - e.startMin);

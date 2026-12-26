@@ -129,7 +129,7 @@ describe('lai-nhieu and mat-hoang-hon', () => {
   });
 
   it('warns when you reach a sunset spot after sunset, using 15 January without a date', () => {
-    const warnings = dayWarnings(planOf({ '1-toi': ['v'] }), 1, ctx([sunset]));
+    const warnings = dayWarnings(planOf({ '1-chieu': ['x'], '1-toi': ['v'] }), 1, ctx([mk('x'), sunset]));
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toMatchObject({ kind: 'mat-hoang-hon', placeId: 'v', slot: '1-toi', startMin: 1080 });
     const set = (warnings[0] as { sunsetMin: number }).sunsetMin;

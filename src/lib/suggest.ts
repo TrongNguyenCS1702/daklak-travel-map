@@ -13,6 +13,7 @@ import {
 } from './itinerary';
 import { servesMeal } from './meals';
 import { openDuring } from './openHours';
+import { isSunsetSpot } from './sunset';
 import { arrivalAt, slotStart, slotTimeline } from './timeline';
 
 export type { PlanContext };
@@ -152,6 +153,8 @@ export function ideasForSlot(
       if (here.load.overloaded) continue;
       // Gồm cả chính điểm này đóng cửa, trễ tour, hoàng hôn, và điểm khác bị đẩy lùi.
       if (addsProblem(before, after)) continue;
+      // Rủ tới điểm hoàng hôn vào buổi chiều thì phải ngắm được mặt trời lặn.
+      if (name === 'chieu' && isSunsetSpot(place) && !after.seen.has(place.id)) continue;
       const t = here.line.find((x) => x.id === place.id)!;
       return { index, added, next, freeAfterMin: here.load.capacityMin - here.load.usedMin, start: t.startMin, leave: t.leaveMin };
     }

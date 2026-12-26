@@ -245,7 +245,8 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
   for (const p of mustPlaces.filter((x) => slotsFor(x).join() === 'toi' && todo(x))) placeMust(p);
   // Quán bắt buộc hợp buổi tối nhất thì chính nó là bữa tối.
   for (const p of mustPlaces.filter((x) => x.category === 'an-uong' && slotsFor(x)[0] === 'toi' && todo(x))) placeMust(p);
-  const dinners = usable.filter((p) => p.category === 'an-uong' && isTown(p) && !must.includes(p.id));
+  // Quán hoàng hôn không tự làm bữa tối: tới lúc đó trời đã tối.
+  const dinners = usable.filter((p) => p.category === 'an-uong' && isTown(p) && !isSunsetSpot(p) && !must.includes(p.id));
   for (const d of days) {
     if (d.half || plan.slots[slotKey(d.day, 'toi')]?.some((id) => byId.get(id)!.category === 'an-uong')) continue;
     // Chỉ lặp món khi không còn quán nào khác hợp đường và giờ.

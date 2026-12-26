@@ -65,6 +65,8 @@ export interface Health {
   /** Phút trễ tour giờ cố định. */
   late: Map<string, number>;
   missedSunset: Map<string, { slot: SlotKey; sunsetMin: number; startMin: number }>;
+  /** Điểm hoàng hôn đang ngồi lúc mặt trời lặn. */
+  seen: Set<string>;
   /** Còn ở chỗ không đèn khi trời đã tối. Không thành cảnh báo, nhưng không ai được đề nghị tạo ra nó. */
   dark: Set<string>;
 }
@@ -72,7 +74,7 @@ export interface Health {
 export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health {
   const byId = new Map(ctx.places.map((p) => [p.id, p]));
   const weekday = weekdayOf(plan, day);
-  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map(), dark: new Set() };
+  const h: Health = { drive: 0, walk: walkDay(plan, day, ctx), closed: new Set(), over: new Map(), late: new Map(), missedSunset: new Map(), seen: new Set(), dark: new Set() };
   for (const { key, load, line } of h.walk) {
     for (const leg of load.legs) h.drive += leg.minutes;
     if (load.overloaded) h.over.set(key, load.usedMin - load.capacityMin);
@@ -85,14 +87,19 @@ export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health 
         if (t.leaveMin > sunsetOf(plan, day, place.lngLat) + DUSK_MIN) h.dark.add(t.id);
       }
       if (t.fixedMin !== undefined && t.arriveMin > t.fixedMin) h.late.set(t.id, t.arriveMin - t.fixedMin);
-      if (isSunsetSpot(place)) {
+      if (t.sunsetMin !== undefined) h.seen.add(t.id);
+      else if (isSunsetSpot(place)) {
         const sunsetMin = sunsetOf(plan, day, place.lngLat);
         if (t.startMin > sunsetMin) h.missedSunset.set(t.id, { slot: key, sunsetMin, startMin: t.startMin });
       }
     }
   }
+  // Đã ngắm ở điểm trước rồi thì điểm sau là chỗ ăn tối, không phải lỡ hoàng hôn.
+  if (h.seen.size) h.missedSunset.clear();
   return h;
 }
+
+const has = (h: Health, id: string) => h.walk.some((w) => w.line.some((t) => t.id === id));
 
 /** `after` có sinh cảnh báo mới, hay làm cảnh báo cũ nặng thêm, so với `before` không. */
 export function addsProblem(before: Health, after: Health): boolean {
@@ -101,6 +108,8 @@ export function addsProblem(before: Health, after: Health): boolean {
     [...after.over].some(([k, min]) => min > (before.over.get(k) ?? 0)) ||
     [...after.late].some(([id, min]) => min > (before.late.get(id) ?? 0)) ||
     [...after.missedSunset.keys()].some((id) => !before.missedSunset.has(id)) ||
+    // Đang được ngắm hoàng hôn thì không đổi thành ngồi đó lúc giữa chiều (bỏ hẳn điểm thì được).
+    [...before.seen].some((id) => !after.seen.has(id) && has(after, id)) ||
     [...after.dark].some((id) => !before.dark.has(id)) ||
     // Ngày đã lái quá nhiều thì không thêm phút nào.
     (after.drive >= LONG_DRIVE_MIN && after.drive > before.drive)

@@ -10,6 +10,9 @@ import {
   type SlotKey,
   type SlotLoad,
 } from './itinerary';
+import { openAt, openDuring, type OpenState } from './openHours';
+import { isSunsetSpot, sunsetOf } from './sunset';
+import { dayDate } from './tripDate';
 
 /**
  * Giờ bắt đầu sớm nhất ở điểm đầu buổi trưa, chiều, tối, phút từ 0h: 11:00, 13:30, 18:00. Đây là giờ tới, không
@@ -30,7 +33,10 @@ export interface TimelineEntry {
   startMin: number;
   leaveMin: number;
   driveMin: number;
+  /** Không bắt đầu trước giờ này: giờ tour, hay lúc ngồi xuống để còn ngắm hoàng hôn. */
   fixedMin?: number;
+  /** Đang ngồi ở điểm hoàng hôn lúc mặt trời lặn. */
+  sunsetMin?: number;
 }
 
 /** Một buổi trên dòng thời gian thật của ngày. */
@@ -55,30 +61,58 @@ export function daySlots(
 ): DaySlot[] {
   // Đường về tính vào buổi cuối cùng có điểm của ngày, không phải buổi cuối trên lý thuyết.
   const lastOfDay = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`) && plan.slots[k]?.length).pop();
-  // Chưa đi đâu thì rảnh từ đầu; buổi trống không chiếm giờ.
+  const spots = new Map(places.filter(isSunsetSpot).map((p) => [p.id, p]));
+  const weekday = dayDate(plan, day)?.getDay() ?? null;
+  // Chưa đi đâu thì rảnh từ đầu; buổi trống không chiếm giờ. `plain` là giờ rảnh nếu không nán lại chờ hoàng hôn:
+  // nán lại là cố ý, nên không tính là quá giờ.
   let free = 0;
+  let plain = 0;
   return SLOTS.slice(0, SLOTS.indexOf(until) + 1).map((slot): DaySlot => {
     const key = `${day}-${slot}` as SlotKey;
-    if (slot === 'sang') free = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
+    if (slot === 'sang') plain = free = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
     const startMin = slot === 'sang' ? free : Math.max(SLOT_START[slot], free);
     const capacityMin = Math.max(0, SLOT_END[slot] - startMin);
     if (!plan.slots[key]?.length) {
       // Sáng không đi đâu thì các buổi sau bắt đầu đúng mốc của chúng.
-      if (slot === 'sang') free = 0;
+      if (slot === 'sang') plain = free = 0;
       return { key, startMin, line: [], load: { startMin, usedMin: 0, capacityMin, overloaded: false, legs: [] } };
     }
 
     const { stops, legs, end, to } = slotRoute(plan, key, places, drive);
+    const plainStart = slot === 'sang' ? plain : Math.max(SLOT_START[slot], plain);
+    let held = false;
     const line = stops.map(({ id, driveMin, durationMin, waitMin, fixedMin }, i): TimelineEntry => {
       const arriveMin = arrivalAt(slot, i === 0, free, driveMin);
       const from = arriveMin + waitMin;
-      free = from + durationMin;
-      return { id, arriveMin, startMin: from, leaveMin: free, driveMin, ...(fixedMin !== undefined && { fixedMin }) };
+      const entry: TimelineEntry = { id, arriveMin, startMin: from, leaveMin: from + durationMin, driveMin, ...(fixedMin !== undefined && { fixedMin }) };
+      plain = arrivalAt(slot, i === 0, plain, driveMin) + waitMin + durationMin;
+      const spot = spots.get(id);
+      if (spot) {
+        const sunsetMin = sunsetOf(plan, day, spot.lngLat);
+        const early = slot === 'toi' && i === 0 && !plan.slots[`${day}-chieu`]?.length;
+        const stay = early
+          ? eveningStay(entry, free + driveMin, sunsetMin)
+          : slot === 'chieu' && i === stops.length - 1 && afternoonStay(entry, i === 0, sunsetMin, openAt(spot, weekday, sunsetMin));
+        if (stay && openDuring(spot, weekday, stay.startMin, stay.leaveMin) !== false) {
+          Object.assign(entry, stay);
+          if (early) plain = entry.leaveMin;
+          else held = true;
+        }
+        if (entry.startMin <= sunsetMin && sunsetMin <= entry.leaveMin) entry.sunsetMin = sunsetMin;
+      }
+      free = entry.leaveMin;
+      return entry;
     });
     const home = key === lastOfDay && end !== to ? { from: end, to, minutes: drive(end, to) } : undefined;
     if (home) legs.push(home);
-    const usedMin = free + (home?.minutes ?? 0) - startMin;
-    return { key, startMin, line, load: { startMin, usedMin, capacityMin, overloaded: usedMin > capacityMin, legs, ...(home && { home }) } };
+    const back = home?.minutes ?? 0;
+    const load = (from: number, leave: number) => ({ startMin: from, usedMin: leave + back - from, capacityMin: Math.max(0, SLOT_END[slot] - from) });
+    // Đang chờ hoàng hôn thì khoảng chờ vẫn là giờ trống: chen thêm điểm trước đó được.
+    const x = held ? load(plainStart, plain) : load(Math.min(startMin, line[0].arriveMin), free);
+    // Trễ chỉ vì nán lại ngắm hoàng hôn thì là vừa đủ giờ, không phải quá giờ.
+    const excused = held || (free > plain && plain + back - plainStart <= Math.max(0, SLOT_END[slot] - plainStart));
+    if (excused) x.usedMin = Math.min(x.usedMin, x.capacityMin);
+    return { key, startMin, line, load: { ...x, overloaded: x.usedMin > x.capacityMin, legs, ...(home && { home }) } };
   });
 }
 
@@ -104,16 +138,44 @@ export function arrivalAt(slot: Slot, first: boolean, free: number, driveMin: nu
   return first && slot !== 'sang' ? Math.max(SLOT_START[slot], free + driveMin) : free + driveMin;
 }
 
+/** Ngắm hoàng hôn: ngồi xuống trước lúc lặn chừng này, và ở thêm chừng này sau khi lặn. */
+const BEFORE_SUNSET = 30;
+const AFTER_SUNSET = 10;
+
+type Stay = Pick<TimelineEntry, 'startMin' | 'leaveMin'> & Partial<TimelineEntry>;
+
+/**
+ * Điểm hoàng hôn cuối buổi chiều mà tới sớm: ngồi muộn lại cho hết giờ đúng lúc vừa lặn xong, không quá giờ đóng cửa.
+ * Đứng đầu buổi thì cứ đi muộn hơn, khỏi phải tới sớm rồi chờ. Đã phủ lúc lặn, hay tới nơi đã lặn, thì thôi.
+ */
+function afternoonStay(t: TimelineEntry, first: boolean, sunsetMin: number, at: OpenState): Stay | null {
+  const leaveMin = at.state === 'mo' ? Math.min(sunsetMin + AFTER_SUNSET, at.until) : sunsetMin + AFTER_SUNSET;
+  const startMin = leaveMin - (t.leaveMin - t.startMin);
+  return startMin > t.arriveMin ? { startMin, leaveMin, fixedMin: startMin, ...(first && { arriveMin: startMin }) } : null;
+}
+
+/** Chiều trống thì điểm hoàng hôn đầu buổi tối mở màn trước 18:00, kịp lúc lặn. `canArrive`: tới sớm nhất được. */
+function eveningStay(t: TimelineEntry, canArrive: number, sunsetMin: number): Stay | null {
+  const startMin = Math.max(canArrive, sunsetMin - BEFORE_SUNSET);
+  if (startMin > sunsetMin || startMin >= t.startMin) return null;
+  const leaveMin = Math.max(startMin + t.leaveMin - t.startMin, sunsetMin + AFTER_SUNSET);
+  return { arriveMin: startMin, startMin, leaveMin, fixedMin: startMin };
+}
+
 /** Giờ chỉ tính được cho chuyến sáng; chuyến chiều phải tự hỏi. */
 export const tourNote = (startsAt: string): string =>
   `Giờ ở đây chỉ tính cho tour sáng ${startsAt.replace(/^0/, '')}; muốn đi tour chiều thì hỏi khi đặt.`;
 
-/** Câu về giờ tour của một mục: đang chờ, đã trễ, hay xếp nhầm buổi. */
+/** Câu về giờ của một mục: lúc mặt trời lặn, hay tour đang chờ, đã trễ, xếp nhầm buổi. */
 export function startNote(
   place: Place | undefined,
   key: SlotKey,
   t: TimelineEntry,
 ): { text: string; warn: boolean } | null {
+  if (t.sunsetMin !== undefined) {
+    const wait = t.arriveMin < t.startMin ? `đến ${fmtClock(t.arriveMin)}, ` : '';
+    return { text: `${wait}${fmtClock(t.sunsetMin)} mặt trời lặn`, warn: false };
+  }
   if (!place?.startsAt) return null;
   if (t.fixedMin === undefined) {
     if (key.endsWith('-chieu') && place.afternoonAt) {
