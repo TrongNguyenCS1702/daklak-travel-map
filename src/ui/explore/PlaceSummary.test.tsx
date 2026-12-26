@@ -15,6 +15,7 @@ describe('short opening hours', () => {
     expect(hoursShort(place({ hours: '06:00-18:00', open: [day('06:00', '18:00')] }))).toBe('Mở 06:00–18:00');
     expect(hoursShort(place({ hours: 'Khoảng 07:30-20:30 (quán đăng)' }))).toBe('Mở khoảng 07:30–20:30');
     expect(hoursShort(place({ hours: '07:00-18:00 (một nguồn, 4/2025), hỏi lại nếu định ngồi tới tối' }))).toBe('Mở 07:00–18:00');
+    expect(hoursShort(place({ hours: '17:00–24:00', open: [day('17:00', '23:59')] }))).toBe('Mở 17:00–24:00');
     expect(hoursShort(place({ hours: 'Cả ngày' }))).toBe('Mở cả ngày');
     expect(hoursShort(place({}))).toBeNull();
   });

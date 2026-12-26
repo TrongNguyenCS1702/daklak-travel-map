@@ -5,7 +5,8 @@ import { priceText } from '../../lib/placeText';
 import Icon, { type IconName } from '../Icon';
 
 const DAY = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
-const span = (from: string, to: string) => `${from}–${to}`;
+/** Dữ liệu ghi mở tới nửa đêm là 23:59. */
+const span = (from: string, to: string) => `${from}–${to === '23:59' ? '24:00' : to}`;
 
 export function hoursShort({ hours, open }: Pick<Place, 'hours' | 'open'>): string | null {
   // Giờ khác nhau theo thứ: dòng chữ gốc quá dài, ghép lại từ giờ đã tách.
