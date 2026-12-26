@@ -29,7 +29,7 @@ describe('a sunset place at the end of the afternoon', () => {
     expect(cafe.leaveMin).toBe(sunset + 10);
     expect(cafe.leaveMin - cafe.startMin).toBe(byId.get('serepok-essence')!.durationMin);
     expect(cafe.arriveMin).toBeLessThan(cafe.startMin);
-    expect(startNote(byId.get('serepok-essence'), '1-chieu', cafe)).toEqual({ text: `đến ${fmtClock(cafe.arriveMin)}, ${fmtClock(sunset)} mặt trời lặn`, warn: false });
+    expect(startNote(byId.get('serepok-essence'), '1-chieu', cafe)).toEqual({ text: `rời điểm trước lúc ${fmtClock(cafe.startMin - cafe.driveMin)} là vừa, ${fmtClock(sunset)} mặt trời lặn`, warn: false });
     const [dinner] = line(falls, '1-toi');
     expect(dinner.arriveMin).toBe(Math.max(1080, cafe.leaveMin + driveMinutes('serepok-essence', 'ca-te-quan')));
     expect(dayWarnings(falls, 1, real)).toEqual([]);
@@ -204,5 +204,21 @@ describe('adding by button to an afternoon that ends with a sunset', () => {
 
   it('says nothing when the sunset is watched somewhere else that day', () => {
     expect(dayWarnings(trip({ '1-chieu': ['ho-ea-kao', 'dohoho-cafe'] }), 1, real)).toEqual([]);
+  });
+});
+
+describe('the words for a long wait', () => {
+  it('say when to leave the stop before, as the Today screen does', () => {
+    const plan = trip({ '1-trua': ['lak-leo'], '1-chieu': ['dray-nur', 'serepok-essence'], '1-toi': ['ca-te-quan'] });
+    const cafe = line(plan, '1-chieu')[1];
+    const leave = cafe.startMin - cafe.driveMin;
+    const state = todayState(plan, { date: START, min: 850 }, { done: ['lak-leo'], at: 'dray-nur', leftAt: 730 }, real);
+    expect(state).toMatchObject({ leaveByMin: leave });
+    expect(startNote(undefined, '1-chieu', cafe)!.text).toBe(`rời điểm trước lúc ${fmtClock(leave)} là vừa, ${fmtClock(cafe.sunsetMin!)} mặt trời lặn`);
+  });
+  it('stay short for a wait of half an hour or less', () => {
+    const t = { id: 'v', arriveMin: 960, startMin: 990, leaveMin: 1072, driveMin: 20, sunsetMin: 1062 };
+    expect(startNote(undefined, '1-chieu', t)!.text).toBe('đến 16:00, 17:42 mặt trời lặn');
+    expect(startNote(undefined, '1-chieu', { ...t, startMin: 991 })!.text).toBe('rời điểm trước lúc 16:11 là vừa, 17:42 mặt trời lặn');
   });
 });

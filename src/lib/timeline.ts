@@ -142,6 +142,8 @@ export function arrivalAt(slot: Slot, first: boolean, free: number, driveMin: nu
 /** Ngắm hoàng hôn: ngồi xuống trước lúc lặn chừng này, và ở thêm chừng này sau khi lặn. */
 const BEFORE_SUNSET = 30;
 const AFTER_SUNSET = 10;
+/** Tới sớm hơn chừng này phút thì khuyên rời điểm trước muộn lại. */
+const LONG_WAIT = 30;
 
 type Stay = Pick<TimelineEntry, 'startMin' | 'leaveMin'> & Partial<TimelineEntry>;
 
@@ -174,8 +176,10 @@ export function startNote(
   t: TimelineEntry,
 ): { text: string; warn: boolean } | null {
   if (t.sunsetMin !== undefined) {
-    const wait = t.arriveMin < t.startMin ? `đến ${fmtClock(t.arriveMin)}, ` : '';
-    return { text: `${wait}${fmtClock(t.sunsetMin)} mặt trời lặn`, warn: false };
+    const wait = t.startMin - t.arriveMin;
+    // Chờ lâu thì nên nán ở điểm trước, đúng giờ rời mà màn Hôm nay nhắc.
+    const lead = wait > LONG_WAIT ? `rời điểm trước lúc ${fmtClock(t.startMin - t.driveMin)} là vừa, ` : wait > 0 ? `đến ${fmtClock(t.arriveMin)}, ` : '';
+    return { text: `${lead}${fmtClock(t.sunsetMin)} mặt trời lặn`, warn: false };
   }
   if (!place?.startsAt) return null;
   if (t.fixedMin === undefined) {
