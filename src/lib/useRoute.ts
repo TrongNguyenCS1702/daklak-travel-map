@@ -18,6 +18,9 @@ interface Entry {
 }
 
 const isMatch = (route: Route) => route.area === 'kham-pha' && !!route.hopY;
+const isToday = (route: Route) => route.area === 'lich-trinh' && !!route.today;
+/** Bảng Cả chuyến của Lịch trình. */
+const isBoard = (route: Route) => route.area === 'lich-trinh' && !route.today && !route.build;
 const entry = (): Entry => (window.history.state as { dl?: Entry } | null)?.dl ?? { i: 0 };
 const url = (hash: string) => window.location.pathname + window.location.search + hash;
 const replaceEntry = (dl: Entry, hash = window.location.hash) => window.history.replaceState({ dl }, '', url(hash));
@@ -120,9 +123,14 @@ export function useRoute(home?: () => Route | null) {
       const opensMatch = isMatch(target) && !isMatch(current);
       const opensBuild = isBuild(target) && !isBuild(current);
       const layered = isDetail(current) || isMatch(current) || isBuild(current);
-      if (current.area !== target.area || opensDetail || opensMatch || opensBuild) {
+      // Hôm nay mở từ Cả chuyến là một màn nằm trên nó: Back, "Cả chuyến", "Xem thêm gợi ý" đều lùi về.
+      const opensToday = isToday(target) && isBoard(current);
+      const leavesToday = isBoard(target) && isToday(current) && i > 0 && !!from && isBoard(parseRoute(from));
+      if (current.area !== target.area || opensDetail || opensMatch || opensBuild || opensToday) {
         pushEntry({ i: i + 1, from: here }, there);
         sync();
+      } else if (leavesToday) {
+        go(1, () => replace(target));
       } else if (layered && !isDetail(target) && from === there && i >= (lui ?? 1) + (cao ? 1 : 0)) {
         go((lui ?? 1) + (cao ? 1 : 0));
       } else {

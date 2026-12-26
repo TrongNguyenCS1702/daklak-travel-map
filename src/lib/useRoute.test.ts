@@ -227,3 +227,43 @@ describe('a place raised to the high level', () => {
     await at(r, '#/cam-nang');
   });
 });
+
+describe('Hôm nay và Cả chuyến', () => {
+  const back = () => act(() => new Promise<void>((done) => { window.addEventListener('popstate', () => done(), { once: true }); window.history.back(); }));
+  const settle = () => act(() => new Promise<void>((done) => setTimeout(done, 40)));
+  const board = () => {
+    window.history.replaceState(null, '', '/#/kham-pha');
+    const { result } = renderHook(() => useRoute());
+    act(() => result.current.navigate({ area: 'lich-trinh' }));
+    return result;
+  };
+
+  it('Back from Today returns to the whole trip it was opened from', async () => {
+    const nav = board();
+    act(() => nav.current.navigate({ area: 'lich-trinh', today: true }));
+    await back();
+    expect(window.location.hash).toBe('#/lich-trinh');
+    await back();
+    expect(window.location.hash).toBe('#/kham-pha');
+  });
+
+  it('"Cả chuyến" steps back instead of piling up history, even to another day', async () => {
+    const nav = board();
+    act(() => nav.current.navigate({ area: 'lich-trinh', today: true }));
+    act(() => nav.current.navigate({ area: 'lich-trinh', day: 2 }));
+    await settle();
+    expect(window.location.hash).toBe('#/lich-trinh/ngay-2');
+    expect(nav.current.route).toEqual({ area: 'lich-trinh', day: 2 });
+    await back();
+    expect(window.location.hash).toBe('#/kham-pha');
+  });
+
+  it('a page opened straight on Today leaves as usual', () => {
+    window.history.replaceState(null, '', '/#/lich-trinh/hom-nay');
+    const { result } = renderHook(() => useRoute());
+    const length = window.history.length;
+    act(() => result.current.navigate({ area: 'lich-trinh' }));
+    expect(window.history.length).toBe(length);
+    expect((window.history.state as { dl?: { i: number } } | null)?.dl?.i ?? 0).toBe(0);
+  });
+});
