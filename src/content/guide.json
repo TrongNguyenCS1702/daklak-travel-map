@@ -77,7 +77,7 @@
             },
             {
               "label": "Đi Buôn Đôn trong ngày được không?",
-              "detail": "Được. Đi xe máy hoặc ô tô khoảng một giờ mỗi chiều; xe buýt số 15 mất khoảng 1-1,5 giờ.",
+              "detail": "Được. Đi xe máy hoặc ô tô khoảng một giờ mỗi chiều; xe buýt số 15 mất khoảng 1 giờ đến 1 giờ 30.",
               "sourceIds": [
                 "hoi-nhanh-n4",
                 "hoi-nhanh-n2"
@@ -405,7 +405,7 @@
             },
             {
               "label": "Từ Nha Trang",
-              "detail": "Khoảng 3,5-5,5 tiếng, chủ yếu chạy ban ngày. Ánh Nam, Rạng Đông 200.000-280.000đ; Hương Khuê 200.000-250.000đ. Vẫn đi quốc lộ 26 vì cao tốc chưa thông.",
+              "detail": "Khoảng 3 giờ 30 đến 5 giờ 30, chủ yếu chạy ban ngày. Ánh Nam, Rạng Đông 200.000-280.000đ; Hương Khuê 200.000-250.000đ. Vẫn đi quốc lộ 26 vì cao tốc chưa thông.",
               "phones": [
                 "0903 574 747",
                 "0262 3996 996",
@@ -669,7 +669,7 @@
             },
             {
               "label": "Buýt số 15 đi Buôn Đôn",
-              "detail": "Từ bến xe phía Bắc tới cầu treo Buôn Đôn, khoảng 40.000đ, 6:00-17:00, 30-60 phút một chuyến, đi 1-1,5 giờ (số liệu 4/2024, một nguồn). Hỏi bến xe trước khi đi.",
+              "detail": "Từ bến xe phía Bắc tới cầu treo Buôn Đôn, khoảng 40.000đ, 6:00-17:00, 30-60 phút một chuyến, đi 1 giờ đến 1 giờ 30 (số liệu 4/2024, một nguồn). Hỏi bến xe trước khi đi.",
               "placeIds": [
                 "cau-treo-buon-don"
               ],

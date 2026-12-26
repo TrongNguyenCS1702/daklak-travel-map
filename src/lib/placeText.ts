@@ -4,10 +4,14 @@ import { durationLabel } from './format';
 
 const VERB = { 'an-uong': 'ăn', 'ca-phe': 'ngồi' } as const;
 
-/** "ăn 45 phút", "ngồi 1 giờ", "chơi 1,5 giờ"; chỗ ngủ thì null, ở bao lâu không phải điều cần nói. */
-export function stayText(place: Pick<Place, 'category' | 'durationMin'>): string | null {
+/** Nơi trong nhóm cà phê mà tới để tham quan, không phải để ngồi uống. */
+const TOUR = /bảo tàng|đường sách|làng cà phê|farm/i;
+
+/** "ăn 45 phút", "ngồi 1 giờ", "chơi 1 giờ 30"; chỗ ngủ thì null, ở bao lâu không phải điều cần nói. */
+export function stayText(place: Pick<Place, 'category' | 'durationMin'> & { name?: string }): string | null {
   if (place.category === 'luu-tru') return null;
-  const verb = VERB[place.category as keyof typeof VERB] ?? 'chơi';
+  const tour = place.category === 'ca-phe' && TOUR.test(place.name ?? '');
+  const verb = (!tour && VERB[place.category as keyof typeof VERB]) || 'chơi';
   return `${verb} ${durationLabel(place.durationMin).replace('~', '')}`;
 }
 

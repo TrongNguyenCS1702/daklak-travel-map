@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasClosingTime, stayText } from './placeText';
+import { PLACES } from '../data/places';
 
 describe('stayText', () => {
   it('says eating, sitting or playing, and nothing for a place to sleep', () => {
@@ -26,4 +27,10 @@ describe('hasClosingTime', () => {
     expect(at('Hồ Lắk: thuyền độc mộc', 'thien-nhien', 'Ngắm hồ miễn phí; thuyền tính riêng')).toBe(false);
     expect(at('Đường sách Buôn Ma Thuột', 'ca-phe', undefined, true)).toBe(false);
   });
+});
+
+it('says "chơi" for places you tour, "ngồi" only where you sit with a drink', () => {
+  const said = (id: string) => stayText(PLACES.find((p) => p.id === id)!)!.split(' ')[0];
+  for (const id of ['bao-tang-the-gioi-ca-phe', 'duong-sach', 'lang-ca-phe-trung-nguyen', 'aeroco-farm']) expect(said(id), id).toBe('chơi');
+  for (const id of ['arul-coffee', 'soul-roastery', 'house-of-lens', 'amour-bistro', 'di-oi-2', 'antenna-glamping']) expect(said(id), id).toBe('ngồi');
 });
