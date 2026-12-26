@@ -61,3 +61,8 @@ it('once moved, the board no longer says the times are for the morning tour', ()
 it('the elephant tour carries the park hotline and its sourced afternoon time', () => {
   expect(PLACES.find((p) => p.id === 'yok-don-voi')).toMatchObject({ phone: '0961 382 323', afternoonAt: '13:30' });
 });
+
+it('names the real tour time even when the plan itself already arrives late', () => {
+  show(8, 40);
+  expect(text()).toContain('trễ tour lúc 8:00');
+});

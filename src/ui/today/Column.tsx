@@ -29,7 +29,7 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
     <section className="cot" tabIndex={-1} aria-label={next ? 'Điểm kế tiếp' : 'Hết điểm trong ngày'}>
       <div className="cot__mu">
         <p>{cap.label}</p>
-        <b className={`cot__gio${cap.long ? ' cot__gio--dai' : ''}`}>{cap.big}</b>
+        <b className={`cot__gio${cap.long ? ' cot__gio--dai' : ''}${cap.name ? ' cot__gio--cho' : ''}`}>{cap.big}</b>
         {cap.sub && <p>{cap.sub}</p>}
       </div>
       <div className="cot__than">

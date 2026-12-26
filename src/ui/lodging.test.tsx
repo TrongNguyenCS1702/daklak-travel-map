@@ -75,3 +75,8 @@ it('warns about the boat when the next stop is across the water', () => {
   expect(column()).toMatch(/phút đi, gồm thuyền, tới khoảng/);
   expect(column()).not.toContain('Nút Chỉ đường dẫn đến');
 });
+
+it('lets a long lodging name wrap inside the cap', () => {
+  today(lak, '2027-01-16T18:20:00', { done: ['ho-lak'], at: CAMP, leftAt: 1050 });
+  expect(document.querySelector('.cot__gio')!.className).toContain('cot__gio--cho');
+});

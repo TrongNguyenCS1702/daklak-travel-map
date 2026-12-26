@@ -29,6 +29,7 @@
 .cot__mu p { font-size: 18px; font-weight: 600; line-height: 1.35; }
 .cot__gio { display: block; font: 700 76px/1.05 var(--bien); white-space: nowrap; }
 .cot__gio--dai { font-size: clamp(42px, 13vw, 58px); line-height: 1.25; }
+.cot__gio--cho { font-size: clamp(30px, 9vw, 40px); white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
 .cot__than { padding: 12px 18px 16px; }
 .cot__than p { font-size: 18px; line-height: 1.45; }
 .cot__than p b { font-weight: 600; }

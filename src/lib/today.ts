@@ -432,7 +432,7 @@ function dayState(
       const open = place && openAt(place, weekdayOf(plan, day), at);
       return open?.state === 'dong' ? open.opensAt : undefined;
     }),
-    ...(tour && { tourMissed: { id: tour.id, at: tour.startMin } }),
+    ...(tour && { tourMissed: { id: tour.id, at: tour.fixedMin ?? tour.startMin } }),
     ...(next && catchUp(plan, day, ctx, list, at, log, min, lateMin)),
     ...shortStay(plan, day, ctx, list, at, log, min),
   };

@@ -25,7 +25,8 @@ function homeAt({ stops, currentIndex, nowMin, homeMin }: Going, leftAt: number 
   return round5((nowMin >= 1440 && leftAt < 720 ? leftAt + 1440 : leftAt) + back);
 }
 
-export interface Cap { label: string; big: string; sub: string; long?: boolean }
+/** `name`: chữ to là tên một nơi, được xuống dòng. */
+export interface Cap { label: string; big: string; sub: string; long?: boolean; name?: boolean }
 
 /** Đã tới chỗ ngủ và hết điểm: không còn đường nào phải đi tối nay. */
 export function asleep({ stops, nextIndex, currentIndex, to }: Going): boolean {
@@ -41,7 +42,7 @@ export function capOf(
 ): Cap {
   const { nextIndex, currentIndex, leaveByMin, lateMin, nowMin, onRoadEta, day, missed } = view;
   if (nextIndex === null) {
-    if (asleep(view)) return { label: `Hết Ngày ${day}`, big: `Nghỉ ở ${nameOf(view.to)}`, sub: '', long: true };
+    if (asleep(view)) return { label: `Hết Ngày ${day}`, big: `Nghỉ ở ${nameOf(view.to)}`, sub: '', long: true, name: true };
     const done = missed.length ? 'Hết điểm phía sau' : `Xong Ngày ${day}`;
     const label = currentIndex === null ? done : `Điểm cuối Ngày ${day}`;
     const home = view.to === BMT_ORIGIN.id ? 'Buôn Ma Thuột' : nameOf(view.to);
