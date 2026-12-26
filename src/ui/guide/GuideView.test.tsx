@@ -47,7 +47,9 @@ describe('GuideView', () => {
       'Văn hoá và ứng xử',
     ]);
     const shown = [...container.querySelectorAll('[data-section]')].map((e) => e.getAttribute('data-section'));
-    expect(shown).toEqual(GUIDE.map((s) => s.id));
+    // "Ăn gì" và "Ngủ ở đâu" đứng ngay sau "Hỏi nhanh", còn lại giữ thứ tự cũ.
+    const top = ['hoi-nhanh', 'an-gi', 'ngu-o-dau'];
+    expect(shown).toEqual([...top, ...GUIDE.map((s) => s.id).filter((id) => !top.includes(id))]);
     for (const s of GUIDE) expect(article(container, s.id)).toHaveTextContent(s.summary);
   });
 

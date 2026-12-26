@@ -31,6 +31,10 @@ const JUMPS: { label: string; id: string; block?: string }[] = [
   { label: 'Tết, lễ hội', id: 'thoi-tiet', block: 'Tết' },
 ];
 
+/** Hai mục người đi chơi mở nhiều nhất đứng ngay sau "Hỏi nhanh". */
+const FIRST = ['hoi-nhanh', 'an-gi', 'ngu-o-dau'];
+const rank = (s: GuideSection) => (FIRST.includes(s.id) ? FIRST.indexOf(s.id) : FIRST.length);
+
 /** Chữ đang tìm được giữ trong phiên: rời khu rồi quay lại vẫn còn. */
 const QUERY_KEY = 'dl-guide-query';
 const savedQuery = (sections: GuideSection[], sectionId: string | null): string => {
@@ -71,7 +75,8 @@ export default function GuideView({ sections = GUIDE, sectionId, onSectionChange
     if (block) toBlock();
     else root.current?.querySelector(`[data-section="${id}"]`)?.scrollIntoView?.({ block: 'start' });
   };
-  const matches = searchGuide(sections.filter((s) => s.sources.length > 0), query);
+  const listed = sections.filter((s) => s.sources.length > 0).sort((a, b) => rank(a) - rank(b));
+  const matches = searchGuide(listed, query);
   // Chỉ khi địa chỉ đổi (kể cả lần đầu), không phải khi dòng hiện lại sau lúc tìm: đưa đầu mục lên trên,
   // vì mục vừa đóng phía trên làm trang xê đi.
   useEffect(() => {
