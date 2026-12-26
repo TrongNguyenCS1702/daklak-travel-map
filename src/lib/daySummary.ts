@@ -5,17 +5,15 @@ import {
   DEFAULT_PEOPLE,
   addToSlot,
   removeFromPlan,
-  slotLoad,
   type DayNumber,
   type Plan,
   type SlotKey,
-  type SlotLoad,
 } from './itinerary';
 import { servesMeal } from './meals';
 import { groupCost, placeCosts, splitMoney } from './costTable';
 import { closedSince, openAt, openDuring } from './openHours';
 import { isSunsetSpot, sunsetOf } from './sunset';
-import { slotTimeline, type TimelineEntry } from './timeline';
+import { daySlots, type DaySlot } from './timeline';
 import { dayDate } from './tripDate';
 
 export interface PlanContext { places: Place[]; drive: (a: string, b: string) => number; liked?: ReadonlySet<string> }
@@ -49,14 +47,10 @@ export const weekdayOf = (plan: Plan, day: DayNumber): number | null => dayDate(
 
 export { sunsetOf };
 
-export interface SlotWalk { key: SlotKey; load: SlotLoad; line: TimelineEntry[] }
-
-export function walkDay(plan: Plan, day: DayNumber, ctx: PlanContext): SlotWalk[] {
-  return dayKeys(plan, day).map((key) => ({
-    key,
-    load: slotLoad(plan, key, ctx.places, ctx.drive),
-    line: slotTimeline(plan, key, ctx.places, ctx.drive),
-  }));
+/** Các buổi đang dùng của một ngày trên dòng thời gian thật. */
+export function walkDay(plan: Plan, day: DayNumber, ctx: PlanContext): DaySlot[] {
+  const keys = dayKeys(plan, day);
+  return daySlots(plan, day, ctx.places, ctx.drive).filter((s) => keys.includes(s.key));
 }
 
 /** Sau lặn chừng này phút thì thiên nhiên, buôn làng coi như tối. */
@@ -64,7 +58,7 @@ const DUSK_MIN = 15;
 
 export interface Health {
   drive: number;
-  walk: SlotWalk[];
+  walk: DaySlot[];
   /** Điểm không mở trọn lúc ở đó. */
   closed: Set<string>;
   over: Map<SlotKey, number>;

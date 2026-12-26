@@ -3,13 +3,13 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { PLACES } from '../../data/places';
 import { driveMinutes } from '../../lib/driveTime';
-import { addCustom, emptyPlan, SLOT_CAPACITY } from '../../lib/itinerary';
+import { addCustom, emptyPlan } from '../../lib/itinerary';
 import { ideaText, nearText } from './dayText';
 import { useWarningNews } from './useWarningNews';
 
 const place = (id: string) => PLACES.find((p) => p.id === id)!;
 const NONE = new Set<string>();
-const morning = (over: number) => addCustom(emptyPlan(2), '1-sang', { title: 'Đi chợ', durationMin: SLOT_CAPACITY.sang + over });
+const morning = (over: number) => addCustom(emptyPlan(2), '1-sang', { title: 'Đi chợ', durationMin: 240 + over });
 
 describe('warnings read out', () => {
   it('stays quiet about "sát giờ" and reads it once it becomes a real overrun', () => {

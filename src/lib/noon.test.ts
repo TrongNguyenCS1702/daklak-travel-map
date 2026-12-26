@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
-import { activeSlotKeys, addToSlot, emptyPlan, SLOT_CAPACITY, slotLoad, upgradePlan, type Plan } from './itinerary';
+import { activeSlotKeys, addToSlot, emptyPlan, upgradePlan, type Plan } from './itinerary';
 import { openPlan } from './planLink';
-import { slotStart, slotTimeline } from './timeline';
+import { slotLoad, slotStart, slotTimeline } from './timeline';
 
 const mk = (id: string, durationMin: number) => ({ id, durationMin }) as Place;
 const places = [mk('a', 60), mk('long', 250), mk('huge', 400), mk('b', 60)];
@@ -13,7 +13,6 @@ describe('the noon slot', () => {
   it('sits between morning and afternoon, also on the half day', () => {
     expect(activeSlotKeys(2).slice(0, 4)).toEqual(['1-sang', '1-trua', '1-chieu', '1-toi']);
     expect(activeSlotKeys(2.5).slice(-2)).toEqual(['3-sang', '3-trua']);
-    expect(SLOT_CAPACITY.trua).toBe(150);
   });
   it('starts at 11:00, or when a long morning ends', () => {
     expect(slotStart(emptyPlan(2), '1-trua', places, drive)).toBe(660);

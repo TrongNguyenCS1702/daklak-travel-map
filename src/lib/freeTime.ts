@@ -5,7 +5,8 @@
 import type { Place, Slot } from '../data/types';
 import { addsProblem, dayHealth, walkDay, weekdayOf, type PlanContext } from './daySummary';
 import { GAP_MIN } from './dayView';
-import { activeSlotKeys, dayEnds, isCustom, movePlace, slotLoad, type Plan, type SlotKey } from './itinerary';
+import { activeSlotKeys, dayEnds, isCustom, movePlace, type Plan, type SlotKey } from './itinerary';
+import { slotLoad } from './timeline';
 import { servesMeal } from './meals';
 import { openAt, openDuring } from './openHours';
 import { ideasForSlot } from './suggest';

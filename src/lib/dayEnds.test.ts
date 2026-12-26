@@ -5,14 +5,14 @@ import { daySummary } from './daySummary';
 import { cachedDayView } from './dayViewCache';
 import { driveMinutes as drive } from './driveTime';
 import { planToIcs } from './ics';
-import { addCustom, dayEnds, emptyPlan, slotLoad, slotRoute, type Plan } from './itinerary';
+import { addCustom, dayEnds, emptyPlan, slotRoute, type Plan } from './itinerary';
 import { dayRouteUrl, directionsUrl } from './mapsLink';
 import { mealsNear } from './suggest';
 import { planStops } from './planStops';
 import { printData } from './printPlan';
 import { reorderDay } from './optimize';
 import { previewState } from './today';
-import { fmtClock, slotTimeline } from './timeline';
+import { fmtClock, slotLoad, slotTimeline } from './timeline';
 
 const ctx = { places: PLACES, drive };
 const CAMP = 'lak-tented-camp';

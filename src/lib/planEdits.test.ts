@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
 import { durationLabel } from './format';
-import { applySuggested, emptyPlan, stepPlace, type Plan } from './itinerary';
+import { applySuggested } from './applySuggested';
+import { emptyPlan, stepPlace, type Plan } from './itinerary';
 import { planStops } from './planStops';
 
 const mk = (id: string, durationMin = 60): Place =>

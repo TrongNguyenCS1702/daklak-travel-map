@@ -5,7 +5,8 @@ import { dayWarnings, sunsetOf, type DayWarning, type PlanContext } from './dayS
 import { DEFAULT_PLANS } from './defaultPlans';
 import { driveMinutes } from './driveTime';
 import { openDuring } from './openHours';
-import { activeSlotKeys, addCustom, placeAt, removeFromPlan, slotLoad, type DayNumber, type Plan } from './itinerary';
+import { activeSlotKeys, addCustom, placeAt, removeFromPlan, type DayNumber, type Plan } from './itinerary';
+import { slotLoad } from './timeline';
 import { driveOf, mk, planOf, randomPlan, seeded } from './planFixtures';
 import { ideasForSlot, insertIdea, mealsNear, scoreIdea, type ScoreInput } from './suggest';
 
@@ -75,7 +76,7 @@ describe('ideasForSlot', () => {
       mk('later', { tier: 'lan-sau' }),
       mk('shut', { open: [{ from: '18:00', to: '22:00' }] }),
       mk('tour', { startsAt: '08:00' }),
-      mk('long', { durationMin: 230 }),
+      mk('long', { durationMin: 265 }),
     ];
     const plan = planOf({ '2-sang': ['used'] }, 2, { unscheduled: ['parked'] });
     expect(ids(ideasForSlot(plan, '1-chieu', ctx(places), { limit: 20 }))).toEqual(['ok']);

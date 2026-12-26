@@ -105,7 +105,7 @@ describe('board', () => {
   });
   it('explains an overloaded slot in words with how much is over', () => {
     show(planOf({ '1-sang': ['c', 'a'] }));
-    expect(screen.getByText('Quá 2 giờ 5.').closest('p')).toHaveTextContent('Các điểm và đường lái hết 6 giờ 5, buổi sáng chỉ có 4 giờ.');
+    expect(screen.getByText('Quá 2 giờ 5.').closest('p')).toHaveTextContent('Về tới Buôn Ma Thuột lúc 13:35, buổi sáng chỉ tới 11:30.');
   });
   it('shows one day at a time on a phone and switches with the day strips', () => {
     show(planOf({ '1-sang': ['a'], '2-sang': ['b'] }));

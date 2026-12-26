@@ -1,13 +1,13 @@
 /** Bảng lịch trình: dải ngày để chọn, một ngày (hoặc các ngày cạnh nhau) và mục chưa xếp. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
+import { applySuggested } from '../../lib/applySuggested';
 import { DEFAULT_PLANS } from '../../lib/defaultPlans';
 import { driveMinutes } from '../../lib/driveTime';
 import { focusSoon } from '../../lib/focusSoon';
 import {
   activeSlotKeys,
   addToSlot,
-  applySuggested,
   movePlace,
   placeAt,
   removeFromPlan,

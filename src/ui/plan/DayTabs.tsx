@@ -5,10 +5,9 @@
 import {
   activeSlotKeys,
   DEFAULT_DAY_START,
-  slotLoad,
   type DayNumber,
 } from '../../lib/itinerary';
-import { fmtClock, slotTimeline } from '../../lib/timeline';
+import { fmtClock, slotLoad, slotTimeline } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
 import { fmtMinutes } from '../../lib/format';
 import Icon from '../Icon';

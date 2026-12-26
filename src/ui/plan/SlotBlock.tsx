@@ -1,8 +1,8 @@
 import type { Slot } from '../../data/types';
 import type { DayView } from '../../lib/dayView';
 import { fmtMinutes } from '../../lib/format';
-import { slotLoad, type DayNumber, type SlotKey } from '../../lib/itinerary';
-import { fmtClock, slotStart, slotTimeline } from '../../lib/timeline';
+import type { DayNumber, SlotKey } from '../../lib/itinerary';
+import { fmtClock, SLOT_END, slotLoad, slotStart, slotTimeline } from '../../lib/timeline';
 import { slotText, SLOT_NAME } from '../explore/planText';
 import { byBoat, travelText } from '../../lib/travelText';
 import { useBoard } from './board';
@@ -34,6 +34,10 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
   // Điểm đầu tới muộn hơn mốc của buổi thì ghi giờ tới thật.
   const from = slot !== 'sang' && times.length ? times[0].arriveMin : slotStart(plan, slotKey, places, drive);
   const home = load.home;
+  const until = fmtClock(SLOT_END[slot]);
+  const overText = load.capacityMin
+    ? `${home ? `Về tới ${byId.get(home.to)?.name ?? 'Buôn Ma Thuột'}` : 'Rời điểm cuối'} lúc ${fmtClock(load.startMin + load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ tới ${until}.`
+    : `Buổi trước kéo tới ${fmtClock(load.startMin)}, buổi ${SLOT_NAME[slot]} hết từ ${until}.`;
   const legText = (l: { from: string; to: string; minutes: number }) =>
     travelText(fmtMinutes(l.minutes), byId.get(l.from), byId.get(l.to));
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
@@ -66,7 +70,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
           ))}
       </div>
       {tooLong?.kind === 'qua-gio' && !tooLong.minor && (
-        <OverWarning warning={tooLong} day={day} swappable={!!(tooLong.dropId && view.swaps.get(tooLong.dropId)?.length)} detail={`Các điểm và đường lái hết ${fmtMinutes(load.usedMin)}, buổi ${SLOT_NAME[slot]} chỉ có ${fmtMinutes(load.capacityMin)}.`} />
+        <OverWarning warning={tooLong} day={day} swappable={!!(tooLong.dropId && view.swaps.get(tooLong.dropId)?.length)} detail={overText} />
       )}
       <ul
         className={`buoi__ds buoi__ds--${day}${target !== null ? ' buoi__ds--tha' : ''}${target !== null && !before ? ' buoi__ds--cuoi' : ''}`}

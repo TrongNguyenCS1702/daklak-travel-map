@@ -5,12 +5,12 @@ import {
   movePlace,
   placeAt,
   removeFromPlan,
-  slotLoad,
   type CustomId,
   type CustomItem,
   type Plan,
   type SlotKey,
 } from './itinerary';
+import { slotLoad } from './timeline';
 import type { PlanContext } from './daySummary';
 
 export interface PlanChange {

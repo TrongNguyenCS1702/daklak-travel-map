@@ -2,8 +2,9 @@ import * as plan from './itinerary';
 import { describe, it, expect } from 'vitest';
 import {
   activeSlotKeys, addCustom, addToSlot, emptyPlan, movePlace, placeAt, removeFromPlan,
-  setDays, setNote, slotLoad, updateCustom, upgradePlan, type Plan,
+  setDays, setNote, updateCustom, upgradePlan, type Plan,
 } from './itinerary';
+import { slotLoad } from './timeline';
 import type { Place } from '../data/types';
 
 const mk = (id: string, durationMin: number, bestSlot: Place['bestSlot'] = 'sang'): Place =>
@@ -54,7 +55,8 @@ describe('itinerary', () => {
     const plan: Plan = { ...emptyPlan(2), slots: { '1-sang': ['a'], '1-toi': ['b'] } };
     const l = slotLoad(plan, '1-toi', places, drive);
     expect(l.legs.map((x) => [x.from, x.to])).toEqual([['a', 'b'], ['b', 'bmt']]);
-    expect(l.usedMin).toBe(120);
+    // Lái tới nằm trước 18:00: 60 chơi + 30 về.
+    expect(l.usedMin).toBe(90);
   });
 
   it('slotLoad flags overloaded when above capacity', () => {

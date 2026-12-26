@@ -25,10 +25,10 @@ describe('slotOptions', () => {
     expect(options).toHaveLength(8);
     // 240 - (30 lái + 200 chơi + 30 về, vì cả ngày mới có buổi sáng)
     expect(options[0]).toMatchObject({ key: '1-sang', freeMin: -20, count: 1, fits: false, clean: false, addedMin: 30, current: false });
-    expect(options[2]).toMatchObject({ key: '1-chieu', freeMin: 240, count: 0, fits: true });
-    // Buổi cuối ngày cộng cả đường về: 30 + 100 + 30 = 160 <= 210.
+    expect(options[2]).toMatchObject({ key: '1-chieu', freeMin: 270, count: 0, fits: true });
+    // Buổi cuối ngày cộng cả đường về: 18:00 + 100 + 30, chưa tới 21:30.
     expect(options[3]).toMatchObject({ key: '1-toi', fits: true });
-    const d = place('d', { durationMin: 160 });
+    const d = place('d', { durationMin: 190 });
     expect(slotOptions(plan, d, [...known, d], drive)[3].fits).toBe(false);
   });
 

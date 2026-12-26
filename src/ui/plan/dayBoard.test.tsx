@@ -73,7 +73,7 @@ describe('filling a free slot', () => {
     expect(noon).toHaveTextContent('Quán Một');
     expect(noon).toHaveTextContent('Lái thêm 10 phút, đến nơi 11:00, ăn 45 phút.');
     expect(screen.getAllByRole('group', { name: /^Gợi ý cho/ })).toHaveLength(1);
-    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ: 1 chỗ vừa giờ/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ 30: 1 chỗ vừa giờ/ })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('adds in one tap, moves focus to the new item, and one undo takes it back', async () => {
@@ -89,11 +89,11 @@ describe('filling a free slot', () => {
 
   it('opens another gap in place, closes the open one, and Escape goes back to the line', () => {
     show(planOf({ '1-sang': ['a'] }), { places });
-    click(/^Còn 4 giờ: 1 chỗ vừa giờ/);
+    click(/^Còn 4 giờ 30: 1 chỗ vừa giờ/);
     expect(screen.getAllByRole('group', { name: /^Gợi ý cho/ })).toHaveLength(1);
     const block = within(slot('1-chieu')).getByRole('group', { name: 'Gợi ý cho Ngày 1, buổi chiều' });
     fireEvent.keyDown(block, { key: 'Escape' });
-    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ/ })).toHaveFocus();
+    expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ 30/ })).toHaveFocus();
   });
 
   it('offers the places to eat nearest to where the traveller is', () => {

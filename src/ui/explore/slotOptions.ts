@@ -1,14 +1,14 @@
 /** Số liệu cho lớp chọn buổi, tính bằng đúng các hàm mà lịch trình dùng. */
 import type { Place, Slot } from '../../data/types';
 import { addsProblem, dayHealth, dayOf, weekdayOf, type Health } from '../../lib/daySummary';
-import { activeSlotKeys, addToSlot, placeAt, removeFromPlan, slotLoad, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
+import { activeSlotKeys, addToSlot, placeAt, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { closedSince, openAt, openDuring } from '../../lib/openHours';
 import { fmtClock, slotTimeline } from '../../lib/timeline';
 import { WEEKDAYS } from '../../lib/tripDate';
 
 export interface SlotOption {
   key: SlotKey;
-  /** Phút còn trống (đã trừ chơi và lái của các điểm đang có); âm là đang quá giờ. */
+  /** Phút còn trống từ lúc xong các điểm đang có tới mốc hết buổi (`slotLoad`); âm là đang quá giờ. */
   freeMin: number;
   count: number;
   /** Thêm điểm này vào thì không buổi nào của chuyến quá giờ thêm: tính cả lái tới, lái đi và đường về. */
@@ -65,7 +65,7 @@ export function slotOptions(
   const measure = (p: Plan): Health[] => days.map((d) => dayHealth(p, d, ctx));
   const before = measure(base);
   return keys.map((key) => {
-    const now = slotLoad(base, key, known, drive);
+    const now = before.flatMap((h) => h.walk).find((w) => w.key === key)!.load;
     const added = addToSlot(base, place.id, key);
     const after = measure(added);
     // Giờ mở cửa của chính điểm này đã có câu riêng (`shut`, `opens`).

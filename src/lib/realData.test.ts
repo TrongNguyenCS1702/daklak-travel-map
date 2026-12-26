@@ -4,8 +4,8 @@ import { PLACES, VISIBLE_PLACES } from '../data/places';
 import type { Place } from '../data/types';
 import { driveMinutes } from './driveTime';
 import { DEFAULT_PLANS } from './defaultPlans';
-import { activeSlotKeys, slotLoad, upgradePlan, type Plan } from './itinerary';
-import { slotTimeline } from './timeline';
+import { activeSlotKeys, upgradePlan, type Plan } from './itinerary';
+import { slotLoad, slotTimeline } from './timeline';
 import { BMT_ORIGIN } from '../data/types';
 import { WITH_ALL_PHOTOS } from '../data/allPhotos';
 

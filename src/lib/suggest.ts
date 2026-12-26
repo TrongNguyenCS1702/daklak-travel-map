@@ -8,8 +8,6 @@ import {
   movePlace,
   placeAt,
   removeFromPlan,
-  SLOT_CAPACITY,
-  slotLoad,
   type Plan,
   type SlotKey,
 } from './itinerary';
@@ -94,8 +92,8 @@ export function ideasForSlot(
   // Chỉ đưa vào phép tính các điểm có trong lịch và điểm đang thử: nhanh hơn nhiều khi dữ liệu dày.
   const planned = ctx.places.filter((p) => placeAt(base, p.id) !== null);
   const booked = items.reduce((s, id) => s + (byId.get(id)?.durationMin ?? base.custom[id as `c_${string}`]?.durationMin ?? 0), 0);
-  const room = SLOT_CAPACITY[name] - booked;
   const before = dayHealth(base, day, { ...ctx, places: planned });
+  const room = before.walk.find((w) => w.key === slot)!.load.capacityMin - booked;
   const weekday = weekdayOf(base, day);
   const slotStartMin = slotStart(base, slot, planned, ctx.drive);
   const hasRestaurant = items.some((id) => {
@@ -149,13 +147,13 @@ export function ideasForSlot(
     for (const { index, added } of positions) {
       if (tooFar && added > MEAL_DETOUR_MAX) break; // đã xếp từ ít vòng nhất
       const next = movePlace(base, place.id, slot, index);
-      if (slotLoad(next, slot, known.places, ctx.drive).overloaded) continue;
       const after = dayHealth(next, day, known);
+      const here = after.walk.find((w) => w.key === slot)!;
+      if (here.load.overloaded) continue;
       // Gồm cả chính điểm này đóng cửa, trễ tour, hoàng hôn, và điểm khác bị đẩy lùi.
       if (addsProblem(before, after)) continue;
-      const here = after.walk.find((w) => w.key === slot)!;
       const t = here.line.find((x) => x.id === place.id)!;
-      return { index, added, next, used: here.load.usedMin, start: t.startMin, leave: t.leaveMin };
+      return { index, added, next, freeAfterMin: here.load.capacityMin - here.load.usedMin, start: t.startMin, leave: t.leaveMin };
     }
     return null;
   };
@@ -214,7 +212,7 @@ export function ideasForSlot(
         addedDriveMin: best.added,
         startMin: best.start,
         leaveMin: best.leave,
-        freeAfterMin: SLOT_CAPACITY[name] - best.used,
+        freeAfterMin: best.freeAfterMin,
         liked: input.liked,
       },
     });

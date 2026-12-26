@@ -20,7 +20,6 @@ export interface Plan {
   dayStart?: Partial<Record<DayNumber, number>>;
 }
 
-export const SLOT_CAPACITY: Record<Slot, number> = { sang: 240, trua: 150, chieu: 240, toi: 210 };
 
 export const DEFAULT_DAY_START = 450;
 const MIN_DAY_START = 300;
@@ -127,7 +126,7 @@ export function updateCustom(plan: Plan, id: CustomId, patch: Partial<CustomItem
   return { ...plan, custom: { ...plan.custom, [id]: { title, durationMin } } };
 }
 
-function withDayStart(plan: Plan, dayStart: NonNullable<Plan['dayStart']>): Plan {
+export function withDayStart(plan: Plan, dayStart: NonNullable<Plan['dayStart']>): Plan {
   const next = { ...plan };
   if (Object.keys(dayStart).length) next.dayStart = dayStart;
   else delete next.dayStart;
@@ -203,37 +202,13 @@ export function stepPlace(plan: Plan, id: string, dir: 1 | -1): Plan {
   return next ? movePlace(plan, id, next, dir > 0 ? 0 : Infinity) : plan;
 }
 
-/**
- * Thay các buổi bằng lịch gợi ý nhưng giữ những gì người dùng tự làm ra: ghi chú, ngày đi, số người,
- * điểm chưa xếp và mục riêng. Mục riêng ở lại buổi cũ nếu còn đủ giờ, không thì vào "Chưa xếp".
- */
-export function applySuggested(
-  plan: Plan,
-  suggestion: Plan,
-  places: Place[],
-  drive: (a: string, b: string) => number,
-): Plan {
-  const known = new Set(places.map((p) => p.id));
-  let next: Plan = { ...emptyPlan(plan.days), custom: plan.custom, notes: { ...suggestion.notes, ...plan.notes } };
-  for (const k of activeSlotKeys(plan.days)) next.slots[k] = (suggestion.slots[k] ?? []).filter((id) => known.has(id));
-  if (plan.startDate !== undefined) next.startDate = plan.startDate;
-  if (plan.people !== undefined) next.people = plan.people;
-  next = withDayStart(next, { ...suggestion.dayStart });
-
-  const rest = plan.unscheduled.filter((id) => !isCustom(plan, id) && placeAt(next, id) === null);
-  next.unscheduled = [...next.unscheduled, ...rest];
-  for (const id of Object.keys(plan.custom)) {
-    const was = placeAt(plan, id);
-    const slot = was && was !== 'unscheduled' ? was : null;
-    const kept = slot ? addToSlot(next, id, slot) : next;
-    next = slot && !slotLoad(kept, slot, places, drive).overloaded ? kept : addToSlot(next, id, 'unscheduled');
-  }
-  return next;
-}
-
 export interface Leg { from: string; to: string; minutes: number }
-/** `home`: chặng cuối ngày (về Buôn Ma Thuột hay về chỗ ngủ), đã nằm trong `legs`. */
-export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[]; home?: Leg }
+/**
+ * Theo giờ thật (`daySlots`): `usedMin` từ lúc buổi bắt đầu (`startMin`) tới lúc rời điểm cuối, buổi cuối ngày thì tới
+ * lúc về tới nơi; `capacityMin` từ lúc bắt đầu tới mốc hết buổi, buổi trước đã lấn hết thì bằng 0.
+ * `home`: chặng cuối ngày (về Buôn Ma Thuột hay về chỗ ngủ), đã nằm trong `legs`.
+ */
+export interface SlotLoad { startMin: number; usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[]; home?: Leg }
 export interface RouteStop {
   id: string;
   driveMin: number;
@@ -297,26 +272,6 @@ export function slotRoute(
     return { id, driveMin, durationMin, waitMin, ...(fixedMin !== undefined && { fixedMin }) };
   });
   return { stops, legs, end: from, to: ends.to };
-}
-
-export function slotLoad(
-  plan: Plan,
-  key: SlotKey,
-  places: Place[],
-  drive: (a: string, b: string) => number,
-): SlotLoad {
-  const capacityMin = SLOT_CAPACITY[slotOf(key)];
-  const { stops, legs, end, to } = slotRoute(plan, key, places, drive);
-  if (stops.length === 0) return { usedMin: 0, capacityMin, overloaded: false, legs: [] };
-
-  // Đường về tính vào buổi cuối cùng có điểm của ngày, không phải buổi cuối trên lý thuyết.
-  const lastOfDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(key) && plan.slots[k]?.length).pop();
-  const home = key === lastOfDay && end !== to ? { from: end, to, minutes: drive(end, to) } : undefined;
-  if (home) legs.push(home);
-
-  const usedMin =
-    stops.reduce((s, x) => s + x.waitMin + x.durationMin, 0) + legs.reduce((s, l) => s + l.minutes, 0);
-  return { usedMin, capacityMin, overloaded: usedMin > capacityMin, legs, ...(home && { home }) };
 }
 
 const asObject = (v: unknown): Record<string, unknown> | null =>

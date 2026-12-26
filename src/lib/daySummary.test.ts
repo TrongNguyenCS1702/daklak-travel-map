@@ -110,8 +110,8 @@ describe('qua-gio', () => {
   it('never drops the only restaurant of the slot', () => {
     // 3 chặng 10 + 230 + 40 = 300, quá 60: chỉ bỏ s mới đủ.
     expect(only(planOf({ '1-sang': ['eat', 's'] }))[0]).toMatchObject({ dropId: 's' });
-    // 3 chặng + 40 + 60 + ... buổi trưa 150: eat + y = 30 + 140 = 170, bỏ y
-    expect(only(planOf({ '1-trua': ['eat', 'y'] }))[0]).toMatchObject({ overMin: 20, dropId: 'y' });
+    // Tới quán 11:00: 40 + 10 + 100 + 10 về = 13:40, quá 13:30 10 phút: bỏ y
+    expect(only(planOf({ '1-trua': ['eat', 'y'] }))[0]).toMatchObject({ overMin: 10, dropId: 'y' });
     expect(only(planOf({ '1-trua': ['eat', 'y'] }), ['y'])[0]).not.toHaveProperty('dropId');
   });
 });

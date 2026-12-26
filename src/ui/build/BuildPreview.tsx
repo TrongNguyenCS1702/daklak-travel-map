@@ -5,8 +5,8 @@ import type { BuildResult, LeftWhy } from '../../lib/buildPlan';
 import { daySummary } from '../../lib/daySummary';
 import { driveMinutes } from '../../lib/driveTime';
 import { fmtMinutes } from '../../lib/format';
-import { activeSlotKeys, DEFAULT_DAY_START, isCustom, slotLoad, type DayNumber, type Plan } from '../../lib/itinerary';
-import { dayStops, slotTimeline } from '../../lib/timeline';
+import { activeSlotKeys, DEFAULT_DAY_START, isCustom, type DayNumber, type Plan } from '../../lib/itinerary';
+import { dayStops, slotLoad, slotTimeline } from '../../lib/timeline';
 import { tripDays } from '../../lib/tripDate';
 import { shortName } from '../../map/clusters';
 

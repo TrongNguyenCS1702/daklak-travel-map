@@ -1,6 +1,7 @@
 /** Nút "Thêm việc riêng" ở cuối mỗi ngày; chọn buổi ngay trong mẫu nhập. */
 import { useEffect, useRef, useState } from 'react';
-import { addCustom, MAX_CUSTOM, slotLoad, type SlotKey } from '../../lib/itinerary';
+import { addCustom, MAX_CUSTOM, type SlotKey } from '../../lib/itinerary';
+import { slotLoad } from '../../lib/timeline';
 import { slotText } from '../explore/planText';
 import Icon from '../Icon';
 import { useBoard } from './board';

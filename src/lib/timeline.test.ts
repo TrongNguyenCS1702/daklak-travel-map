@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../data/types';
-import { addCustom, addToSlot, emptyPlan, setDayStart, slotLoad, type Plan } from './itinerary';
-import { dayStops, fmtClock, slotTimeline, startNote } from './timeline';
+import { addCustom, addToSlot, emptyPlan, setDayStart, type Plan } from './itinerary';
+import { dayStops, fmtClock, slotLoad, slotTimeline, startNote } from './timeline';
 
 const mk = (id: string, durationMin: number): Place => ({ id, durationMin }) as Place;
 const places = [mk('a', 60), mk('b', 45), mk('c', 30)];
@@ -69,7 +69,9 @@ describe('slotTimeline with a day start', () => {
     expect(slotTimeline(plan, '1-toi', places, drive)[0].arriveMin).toBe(1080);
     const day2 = addToSlot(plan, 'a', '2-sang');
     expect(slotTimeline(day2, '2-sang', places, drive)[0].arriveMin).toBe(470);
-    expect(slotLoad(plan, '1-sang', places, drive)).toEqual(slotLoad({ ...plan, dayStart: undefined }, '1-sang', places, drive));
+    // Đi sớm nửa tiếng thì sáng rộng thêm nửa tiếng: mốc hết buổi vẫn là 11:30.
+    const free = (p: Plan) => { const l = slotLoad(p, '1-sang', places, drive); return l.capacityMin - l.usedMin; };
+    expect(free(plan)).toBe(free({ ...plan, dayStart: undefined }) + 30);
   });
 
   it('starts the afternoon when a long morning ends', () => {
