@@ -263,6 +263,28 @@ export function planCosts(plan: Plan, people: number, places: Place[] = PLACES):
   return { rows, missing };
 }
 
+/** Khoản lớn của chuyến đi: nhận ra qua mã gợi ý, hoặc qua tên khoản người dùng tự gõ. */
+const has = (goiY: RegExp, name: RegExp) => (r: BudgetRow) => (r.goiY ? goiY.test(r.goiY) : name.test(r.name.normalize('NFC')));
+const isTicket = has(/^xe-khach$/, /máy bay|vé bay|vé tàu|vé tới|vé đến|vé xe|xe khách|giường nằm|limousine/i);
+const isRoom = has(/^phong/, /phòng|khách sạn|nhà nghỉ|homestay|resort|chỗ ngủ|chỗ ở/i);
+const isFood = (r: BudgetRow) =>
+  has(/^com-/, /(^|\s)(ăn|bữa|cơm)(\s|$)/i)(r) || (!!r.goiY?.startsWith('diem:') && PLACES.some((p) => p.category === 'an-uong' && r.goiY === `diem:${p.id}`));
+
+/**
+ * Câu nói thật cạnh tổng: khoản lớn nào chưa có số tiền trong bảng. `missing` là tên nơi trong lịch chưa có giá:
+ * đã có vài bữa mà còn quán chưa có giá thì tiền ăn vẫn thiếu.
+ */
+export function notIncluded(rows: BudgetRow[], people: number, days: DayLength, missing: string[] = []): string | null {
+  const priced = rows.filter((r) => priceRow(r, people, days).total);
+  const eats = missing.some((n) => PLACES.some((p) => p.category === 'an-uong' && p.name.split(':')[0] === n));
+  const left = [
+    !priced.some(isTicket) && 'vé tới Buôn Ma Thuột',
+    !priced.some(isRoom) && 'phòng ngủ',
+    !priced.some(isFood) ? 'ăn uống' : eats && 'các bữa còn lại',
+  ].filter(Boolean);
+  return left.length ? `Chưa gồm ${left.join(', ')}` : null;
+}
+
 export type Ride = 'xe-may' | 'o-to' | 'rieng';
 export const RIDES: { id: Ride; label: string; goiY?: string }[] = [
   { id: 'xe-may', label: 'Thuê xe máy', goiY: 'thue-xe-may' },

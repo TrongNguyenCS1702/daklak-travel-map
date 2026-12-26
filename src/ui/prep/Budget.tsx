@@ -3,6 +3,7 @@ import {
   defOf,
   formatMoney,
   formatTotal,
+  notIncluded,
   planCosts,
   resolveSuggestion,
   RIDES,
@@ -62,7 +63,12 @@ export default function Budget({ open: unfolded, onFold, plan, people, rows, rid
   const missing = [...sum.missing, ...fromPlan.missing];
   const offers = suggestionsFor(plan, people).filter((s) => !shown.some((r) => r.goiY === s.id));
   const perPerson = `${!sum.ranged && sum.rounded ? 'khoảng ' : ''}${sum.ranged ? formatTotal(sum.perLow, sum.perHigh) : formatMoney(sum.perLow)}`;
-  const summary = unfolded ? 'Giá để tham khảo, có nguồn' : shown.length ? `${perPerson} mỗi người` : 'Chưa có khoản nào';
+  const left = notIncluded(shown, people, plan.days, fromPlan.missing);
+  const summary = unfolded
+    ? 'Giá để tham khảo, có nguồn'
+    : shown.length
+      ? `${perPerson} mỗi người${left ? `. ${left}` : ''}`
+      : 'Chưa có khoản nào';
   const pickRide = (id: Ride) => {
     const goiY = RIDES.find((r) => r.id === id)!.goiY;
     const def = defOf(goiY);
@@ -126,6 +132,7 @@ export default function Budget({ open: unfolded, onFold, plan, people, rows, rid
           <dd data-testid="moi-nguoi">{perPerson}</dd>
         </div>
       </dl>
+      {left && <p className="cbi-chua">{left}.</p>}
       {shown.some((r) => RIDES.some((ride) => ride.goiY && ride.goiY === r.goiY)) && <p className="cbi-phu">Chưa tính xăng.</p>}
       {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing, sum.missing.length ? 'khoản' : 'nơi')}</p>}
 

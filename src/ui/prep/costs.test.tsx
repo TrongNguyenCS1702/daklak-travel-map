@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLACES } from '../../data/places';
-import { planCosts } from '../../lib/budget';
+import { notIncluded, planCosts } from '../../lib/budget';
 import { addCustom, addToSlot, emptyPlan, removeFromPlan, type Plan } from '../../lib/itinerary';
 import { PREP_KEY, readPrep } from '../../lib/prep';
 import { FOLD_KEY } from './folds';
@@ -156,6 +156,36 @@ describe('costs filled from the plan', () => {
     expect(screen.getByText(warning).closest('li')).toContainElement(screen.getByLabelText('Số tiền: Vé thác Dray Sáp'));
     act(() => setPlan(removeFromPlan(both, 'dray-nur')));
     expect(screen.queryByText(warning)).toBeNull();
+  });
+});
+
+describe('big costs that are left out', () => {
+  const left = () => screen.queryByText(/^Chưa gồm/);
+
+  it('are named under the total and next to the closed heading', () => {
+    show(planWith(undefined, 'bao-tang-dak-lak'));
+    expect(left()).toHaveTextContent('Chưa gồm vé tới Buôn Ma Thuột, phòng ngủ, ăn uống.');
+    click('Chi phí');
+    expect(button('Chi phí').closest('section')).toHaveTextContent('30.000đ mỗi người. Chưa gồm vé tới Buôn Ma Thuột, phòng ngủ, ăn uống');
+  });
+
+  it('leave the sentence once a row covers them, from the offers or typed by hand', () => {
+    show(planWith(undefined, 'bao-tang-dak-lak'));
+    click('Thêm Xe giường nằm TP.HCM, một chiều');
+    expect(left()).toHaveTextContent('Chưa gồm phòng ngủ, ăn uống.');
+    click('Thêm Khách sạn tầm trung khá');
+    expect(left()).toHaveTextContent('Chưa gồm ăn uống.');
+    click('Thêm khoản');
+    type('Tên khoản 4', 'Ăn uống 3 ngày');
+    // Có tên mà chưa có số thì vẫn chưa nằm trong tổng.
+    expect(left()).toHaveTextContent('Chưa gồm ăn uống.');
+    type('Số tiền: Ăn uống 3 ngày', '900k');
+    expect(left()).toBeNull();
+  });
+
+  it('still mention the other meals when only one meal is priced', () => {
+    const rows = [{ id: 'r', name: 'Bữa trưa', amount: 100_000, per: 'moi' as const, goiY: 'com-yok-don' }];
+    expect(notIncluded(rows, 2, 2, ['Bún đỏ Thu'])).toBe('Chưa gồm vé tới Buôn Ma Thuột, phòng ngủ, các bữa còn lại');
   });
 });
 

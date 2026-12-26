@@ -97,6 +97,7 @@
 .cbi .cbi-tong { margin: 14px 0 6px; padding: 12px 14px; border-radius: var(--bo-nut); background: var(--suong); }
 .cbi-tong div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .cbi-tong dd { font-weight: 700; overflow-wrap: anywhere; }
+.cbi .cbi-chua { margin-bottom: 6px; font-weight: 600; font-size: 15px; line-height: 22px; }
 
 .cbi-goi-y { margin-top: 12px; }
 .cbi-goi-y summary { min-height: 44px; align-content: center; color: var(--xanh); font-weight: 600; }
