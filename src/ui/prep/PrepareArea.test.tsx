@@ -163,6 +163,13 @@ describe('checklists', () => {
     expect(booking().getByRole('link', { name: 'Gọi 0961 382 323' })).toHaveAttribute('href', 'tel:0961382323');
   });
 
+  it('links only to official booking pages or phone numbers, never to where a price was read', () => {
+    show(planWith('ho-lak', 'yok-don-voi'));
+    const links = booking().getAllByRole('link').map((a) => a.getAttribute('href')!);
+    expect(links.filter((h) => !h.startsWith('tel:'))).toEqual(['https://yokdonnationalpark.vn/']);
+    expect(booking().getByRole('link', { name: 'Đặt trên yokdonnationalpark.vn' })).toBeInTheDocument();
+  });
+
   it('adds, renames, deletes and brings back own items', () => {
     show();
     type('Thêm đồ mang theo', '  Máy ảnh  ');

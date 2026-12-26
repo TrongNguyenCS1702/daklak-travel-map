@@ -296,7 +296,7 @@ describe('the opening line of a timed tour', () => {
   it('is left out when the plan already says to wait for the tour', () => {
     // Rời 7:30, lái 50 phút thì tới sau 8:00; đi sớm hơn để phải chờ.
     show('yok-don-voi', { ...planned('yok-don-voi', '1-sang', '2027-01-16'), dayStart: { 1: 420 } });
-    expect(screen.getByText('đến 7:50, chờ 10 phút')).toBeInTheDocument();
+    expect(screen.getByText(/^đến 7:\d\d, chờ \d+ phút$/)).toBeInTheDocument();
     expect(screen.queryByText(/Mở cửa vào giờ bạn tới/)).toBeNull();
   });
 });

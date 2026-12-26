@@ -41,7 +41,7 @@ const guideItems = (sectionId: string) =>
 
 const SLOT_NAME: Record<Slot, string> = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' };
 const BOOKING_TIP = /đặt (phòng |tour )?trước|đặt cọc|gọi trước|xin phép ban quản lý/i;
-/** Chữ viết riêng; chỉ nói điều đã có trong places.json và guide.json. */
+/** Chữ viết riêng; chỉ nói điều đã có trong places.json và guide.json. `url` chỉ dành cho trang đặt chính thức, không phải nguồn. */
 const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> = {
   'yok-don-voi': {
     title: 'Đặt tour voi Yok Đôn',
@@ -51,7 +51,6 @@ const OWN_TEXT: Record<string, { title: string; detail: string; url?: string }> 
   'ho-lak': {
     title: 'Đi thuyền độc mộc hồ Lắk',
     detail: 'Đi ở bến buôn Jun. Tham khảo khoảng 150.000đ một thuyền 2 khách, chừng 30 phút; giờ chạy và nơi bán vé hỏi tại chỗ (xem 25/12/2026).',
-    url: 'https://www.greensm.com/vn-vi/news/ho-lak-dak-lak',
   },
   'chu-yang-lak': {
     title: 'Xin phép leo Chư Yang Lak',

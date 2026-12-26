@@ -55,7 +55,7 @@ export default function Checklist(p: Props) {
                 )}
                 {t.url && (
                   <a className="cbi-nguon" href={t.url} target="_blank" rel="noreferrer">
-                    {new URL(t.url).hostname}
+                    Đặt trên {new URL(t.url).hostname}
                   </a>
                 )}
               </div>

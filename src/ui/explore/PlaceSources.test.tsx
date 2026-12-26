@@ -12,12 +12,18 @@ afterEach(() => {
 });
 
 const place = PLACES.find((p) => p.id === 'ho-lak')!;
+/** Danh sách gập sẵn: mở ra rồi mới thấy. */
+const open = async () => fireEvent.click(await screen.findByRole('button', { name: /^Nguồn \(\d+\)$/ }));
 const load = async () => (await import('./PlaceSources')).default;
 
 describe('the sources on a place page', () => {
   it('arrive with the detail data, one link each', async () => {
     const PlaceSources = await load();
     render(<PlaceSources place={place} />);
+    const toggle = await screen.findByRole('button', { name: `Nguồn (${details['ho-lak'].sources.length})` });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link')).toBeNull();
+    await open();
     const links = await screen.findAllByRole('link');
     expect(links.map((a) => a.getAttribute('href')).sort()).toEqual([...details['ho-lak'].sources].sort());
   });
@@ -53,6 +59,8 @@ describe('the sources on a place page', () => {
     fireEvent.click(retry);
     // Nút vừa bấm biến mất: tiêu điểm phải ở tiêu đề của khối, không rơi về body.
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Nguồn' }));
+    await open();
+    expect(document.activeElement).not.toBe(document.body);
     expect(await screen.findAllByRole('link')).toHaveLength(details['ho-lak'].sources.length);
   });
 

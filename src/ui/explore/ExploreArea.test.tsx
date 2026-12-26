@@ -165,6 +165,7 @@ describe('detail', () => {
     expect(screen.getByText('Chơi 1 giờ 30')).toBeInTheDocument();
     expect(screen.getByText('Hỏi lại trước khi đi.')).toBeInTheDocument();
     expect(screen.getByText('Mang áo')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Nguồn (1)' }));
     expect(screen.getByRole('link', { name: 'example.org' })).toHaveAttribute('href', 'https://www.example.org/a');
     expect(screen.getByText('Kiểm tra ngày 24/12/2026')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Voi ở Đắk Lắk/ })).toBeInTheDocument();

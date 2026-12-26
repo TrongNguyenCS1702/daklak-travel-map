@@ -38,11 +38,11 @@ afterEach(() => {
 
 describe('costs filled from the plan', () => {
   it('adds tickets for the planned places by itself and follows the plan', () => {
-    const plan = planWith(undefined, 'bao-tang-dak-lak', 'dray-nur');
+    const plan = planWith(undefined, 'bao-tang-dak-lak', 'cau-treo-buon-don');
     show(plan);
-    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk', 'Vé thác Dray Nur']);
-    expect(total()).toHaveTextContent('Khoảng 120.000–140.000đ');
-    act(() => setPlan(removeFromPlan(plan, 'dray-nur')));
+    expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk', 'Vé cổng cầu treo Buôn Đôn']);
+    expect(total()).toHaveTextContent('Khoảng 140.000–160.000đ');
+    act(() => setPlan(removeFromPlan(plan, 'cau-treo-buon-don')));
     expect(names()).toEqual(['Vé Bảo tàng Đắk Lắk']);
   });
 

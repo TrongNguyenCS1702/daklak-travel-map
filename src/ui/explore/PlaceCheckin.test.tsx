@@ -15,7 +15,7 @@ async function show(checkin?: { spots: string[]; light?: string; fee?: string })
   vi.doMock('../../data/placeDetails.json', () => ({ default: { 'ho-lak': { sources: ['https://a.vn/'], checkin } } }));
   const PlaceFacts = (await import('./PlaceFacts')).default;
   render(<PlaceFacts place={place} plan={{ days: 2, slots: {}, unscheduled: [] } as never} known={[place]} drive={() => 0} onOpenCulture={() => {}} onOpenPlace={() => {}} />);
-  await screen.findByRole('link', { name: 'a.vn' });
+  await screen.findByRole('button', { name: 'Nguồn (1)' });
 }
 
 describe('the "Góc chụp" block', () => {

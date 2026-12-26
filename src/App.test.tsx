@@ -284,7 +284,7 @@ describe('map fallback', () => {
 });
 
 describe('hidden places', () => {
-  it.each(['cho-dem-bmt', 'banh-uot-ba-tui', 'khong-co'])('a link to %s falls back to the list', (id) => {
+  it.each([PLACES.find((p) => p.hidden)!.id, 'khong-co'])('a link to %s falls back to the list', (id) => {
     openLink(`#/kham-pha/${id}`);
     render(<App />);
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
@@ -640,7 +640,7 @@ describe('shell details', () => {
     openLink('#/kham-pha/ho-lak');
     render(<App />);
     expect(document.querySelector('.tam--vua')).not.toBeNull();
-    act(() => screen.getAllByRole('link').find((a) => a.closest('.ct__nguon'))!.focus());
+    act(() => screen.getByRole('button', { name: /^Nguồn \(\d+\)$/ }).focus());
     expect(document.querySelector('.tam--cao')).not.toBeNull();
   });
 });

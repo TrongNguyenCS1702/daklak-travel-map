@@ -1,6 +1,7 @@
 /** Ngày kiểm tra và nguồn của một điểm, kèm nút thử lại khi file dữ liệu chi tiết không tải được. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Place } from '../../data/types';
+import Icon from '../Icon';
 import { loadPlaceDetails, usePlaceDetails } from './placeDetails';
 
 const host = (url: string) => {
@@ -40,6 +41,9 @@ export default function PlaceSources({ place }: { place: Place }) {
   const data = usePlaceDetails();
   const [failed, setFailed] = useState(false);
   const [retried, setRetried] = useState(false);
+  /** Danh sách gập sẵn: chỉ ai cần kiểm chứng mới mở. */
+  const [open, setOpen] = useState(false);
+  const list = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const sources = place.sources ?? data?.[place.id]?.sources;
   useEffect(() => {
@@ -83,7 +87,7 @@ export default function PlaceSources({ place }: { place: Place }) {
     );
   } else {
     body = (
-      <ul className="ct__nguon">
+      <ul className="ct__nguon" id={list} hidden={!open}>
         {byHost(sources).map(([site, urls]) =>
           urls.length === 1 ? (
             <li key={site}>
@@ -110,7 +114,14 @@ export default function PlaceSources({ place }: { place: Place }) {
   return (
     <>
       <h3 ref={heading} tabIndex={-1}>
-        Nguồn
+        {sources ? (
+          <button type="button" className="ct__gap" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>
+            Nguồn ({sources.length})
+            <Icon name={open ? 'len' : 'xuong'} size={20} />
+          </button>
+        ) : (
+          'Nguồn'
+        )}
       </h3>
       <p className="ct__phu">Kiểm tra ngày {viDate(place.verifiedAt)}</p>
       {body}
