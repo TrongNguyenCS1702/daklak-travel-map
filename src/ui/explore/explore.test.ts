@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../data/types';
 import { addToSlot, emptyPlan } from '../../lib/itinerary';
+import { VISIBLE_PLACES } from '../../data/places';
+import { dayWarnings } from '../../lib/daySummary';
+import { DEFAULT_PLANS } from '../../lib/defaultPlans';
+import { driveMinutes } from '../../lib/driveTime';
+import { activeSlotKeys, placeAt, type Plan } from '../../lib/itinerary';
 import { slotOptions, suggestSlot, type SlotOption } from './slotOptions';
 
 const place = (id: string, over: Partial<Place> = {}): Place => ({
@@ -19,7 +24,7 @@ describe('slotOptions', () => {
     const options = slotOptions(plan, a, known, drive);
     expect(options).toHaveLength(8);
     // 240 - (30 lái + 200 chơi + 30 về, vì cả ngày mới có buổi sáng)
-    expect(options[0]).toMatchObject({ key: '1-sang', freeMin: -20, count: 1, fits: false, current: false });
+    expect(options[0]).toMatchObject({ key: '1-sang', freeMin: -20, count: 1, fits: false, clean: false, addedMin: 30, current: false });
     expect(options[2]).toMatchObject({ key: '1-chieu', freeMin: 240, count: 0, fits: true });
     // Buổi cuối ngày cộng cả đường về: 30 + 100 + 30 = 160 <= 210.
     expect(options[3]).toMatchObject({ key: '1-toi', fits: true });
@@ -28,7 +33,7 @@ describe('slotOptions', () => {
   });
 
   it('when nothing fits with the drive, does not preselect a full slot while another has the time', () => {
-    const option = (key: string, freeMin: number) => ({ key, freeMin, count: 1, fits: false, current: false }) as SlotOption;
+    const option = (key: string, freeMin: number) => ({ key, freeMin, count: 1, fits: false, clean: false, addedMin: 0, current: false }) as SlotOption;
     const options = [option('1-sang', 0), option('1-chieu', 140), option('2-sang', 80), option('2-chieu', 60)];
     expect(suggestSlot(options, 'sang', 75)).toBe('2-sang');
     expect(suggestSlot(options, 'sang', 100)).toBe('1-chieu');
@@ -86,20 +91,54 @@ describe('a place that is shut at that time', () => {
   });
 
   it('is never the preselected cell while an open one is left', () => {
-    const cell = (key: string, over: Partial<SlotOption> = {}) => ({ key, freeMin: 200, count: 0, fits: true, current: false, ...over }) as SlotOption;
+    const cell = (key: string, over: Partial<SlotOption> = {}) => ({ key, freeMin: 200, count: 0, fits: true, clean: true, addedMin: 0, current: false, ...over }) as SlotOption;
     expect(suggestSlot([cell('3-sang', { shut: 'Nghỉ thứ Hai' }), cell('1-chieu')], 'sang', 60)).toBe('1-chieu');
     // Ô mở mà chật vẫn hơn ô rộng mà đóng cửa.
-    expect(suggestSlot([cell('1-toi', { shut: 'Đóng 17:00' }), cell('2-chieu', { fits: false, freeMin: 0 })], 'toi', 60)).toBe('2-chieu');
+    expect(suggestSlot([cell('1-toi', { shut: 'Đóng 17:00' }), cell('2-chieu', { fits: false, clean: false, freeMin: 0 })], 'toi', 60)).toBe('2-chieu');
     expect(suggestSlot([cell('3-sang', { shut: 'Nghỉ thứ Hai' })], 'sang', 60)).toBe('3-sang');
   });
 });
 
 describe('suggestSlot and noon', () => {
-  const option = (key: string, fits = true) => ({ key, freeMin: fits ? 200 : 0, count: 0, fits, current: false }) as SlotOption;
+  const option = (key: string, fits = true) => ({ key, freeMin: fits ? 200 : 0, count: 0, fits, clean: fits, addedMin: 0, current: false }) as SlotOption;
   const options = [option('1-sang', false), option('1-trua'), option('1-chieu', false)];
   it('keeps noon for meals unless nothing else fits', () => {
     expect(suggestSlot([option('1-trua'), option('1-chieu')], 'bat-ky', 60)).toBe('1-chieu');
     expect(suggestSlot(options, 'sang', 60)).toBe('1-trua');
     expect(suggestSlot([option('1-sang'), option('1-trua')], 'trua', 60)).toBe('1-trua');
+  });
+});
+
+describe('the preselected cell', () => {
+  it('goes to the day that is already near, counting the drive to and from its neighbours', () => {
+    const far = place('far');
+    const near = place('near', { durationMin: 60 });
+    // near sát với x (ngày 2), cách far một tiếng rưỡi.
+    const x = place('x', { durationMin: 60 });
+    const road = (a: string, b: string) => ([a, b].every((id) => id === 'near' || id === 'x') ? 5 : [a, b].includes('far') && [a, b].includes('near') ? 90 : 40);
+    const plan = addToSlot(addToSlot(emptyPlan(2), 'far', '1-sang'), 'x', '2-sang');
+    const options = slotOptions(plan, near, [far, near, x], road);
+    expect(options.find((o) => o.key === '2-sang')).toMatchObject({ fits: true, addedMin: 5 });
+    expect(suggestSlot(options, 'chieu', 100)).toBe('2-chieu');
+    expect(suggestSlot(options, 'bat-ky', 100)).toBe('2-sang');
+  });
+});
+
+describe('the preselected cell on the suggested plans', () => {
+  const overMin = (plan: Plan) =>
+    ([1, 2, 3] as const).flatMap((d) => dayWarnings(plan, d, { places: VISIBLE_PLACES, drive: driveMinutes })).reduce((sum, w) => sum + (w.kind === 'qua-gio' ? w.overMin : 0), 0);
+
+  it.each(Object.values(DEFAULT_PLANS).map((p) => [p.days, p] as const))('never runs a slot over while another open cell does not: %s days', (_days, plan) => {
+    const bad: string[] = [];
+    for (const p of VISIBLE_PLACES) {
+      if (placeAt(plan, p.id)) continue;
+      const options = slotOptions(plan, p, VISIBLE_PLACES, driveMinutes);
+      const chosen = suggestSlot(options, p.bestSlot, p.durationMin);
+      if (overMin(addToSlot(plan, p.id, chosen)) <= overMin(plan)) continue;
+      // Ô không quá giờ mà tới nơi đã đóng cửa thì không phải ô tốt hơn.
+      const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addToSlot(plan, p.id, k)) <= overMin(plan));
+      if (calm.length) bad.push(`${p.id} ${chosen} thay vì ${calm}`);
+    }
+    expect(bad).toEqual([]);
   });
 });

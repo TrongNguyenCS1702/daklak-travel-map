@@ -1,7 +1,7 @@
 /** Số liệu cho lớp chọn buổi, tính bằng đúng các hàm mà lịch trình dùng. */
 import type { Place, Slot } from '../../data/types';
-import { dayOf, weekdayOf } from '../../lib/daySummary';
-import { activeSlotKeys, addToSlot, placeAt, removeFromPlan, slotLoad, type Plan, type SlotKey } from '../../lib/itinerary';
+import { addsProblem, dayHealth, dayOf, weekdayOf, type Health } from '../../lib/daySummary';
+import { activeSlotKeys, addToSlot, placeAt, removeFromPlan, slotLoad, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { closedSince, openAt, openDuring } from '../../lib/openHours';
 import { fmtClock, slotTimeline } from '../../lib/timeline';
 import { WEEKDAYS } from '../../lib/tripDate';
@@ -11,8 +11,12 @@ export interface SlotOption {
   /** Phút còn trống (đã trừ chơi và lái của các điểm đang có); âm là đang quá giờ. */
   freeMin: number;
   count: number;
-  /** Thêm điểm này vào thì buổi vẫn không quá giờ. */
+  /** Thêm điểm này vào thì không buổi nào của chuyến quá giờ thêm: tính cả lái tới, lái đi và đường về. */
   fits: boolean;
+  /** Vừa giờ và không sinh cảnh báo nào khác (trời tối, lỡ hoàng hôn, trễ tour, lái quá nhiều). */
+  clean: boolean;
+  /** Phút lái thật tăng thêm của cả chuyến: nhỏ là ngày đó có điểm gần. */
+  addedMin: number;
   /** Điểm đang nằm ở buổi này. */
   current: boolean;
   /** Lúc tới theo ô này thì điểm không mở trọn: câu ngắn ghi ngay trên ô. */
@@ -54,38 +58,56 @@ export function slotOptions(
 ): SlotOption[] {
   const at = placeAt(plan, place.id);
   const base = removeFromPlan(plan, place.id);
-  return activeSlotKeys(plan.days).map((key) => {
+  const ctx = { places: known.filter((p) => p.id === place.id || placeAt(base, p.id) !== null), drive };
+  const keys = activeSlotKeys(plan.days);
+  const days = [...new Set(keys.map(dayOf))] as DayNumber[];
+  // Đổi chỗ ngủ hay điểm cuối ngày thì cả ngày khác cũng đổi: đo hết các ngày.
+  const measure = (p: Plan): Health[] => days.map((d) => dayHealth(p, d, ctx));
+  const before = measure(base);
+  return keys.map((key) => {
     const now = slotLoad(base, key, known, drive);
     const added = addToSlot(base, place.id, key);
+    const after = measure(added);
+    // Giờ mở cửa của chính điểm này đã có câu riêng (`shut`, `opens`).
+    for (const h of after) h.closed.delete(place.id);
+    const fits = after.every((h, i) => [...h.over].every(([k, min]) => min <= (before[i].over.get(k) ?? 0)));
     return {
       key,
       freeMin: now.capacityMin - now.usedMin,
       count: base.slots[key]?.length ?? 0,
-      fits: !slotLoad(added, key, known, drive).overloaded,
+      fits,
+      clean: fits && after.every((h, i) => !addsProblem(before[i], h)),
+      addedMin: after.reduce((sum, h, i) => sum + h.drive - before[i].drive, 0),
       current: at === key,
       ...shutText(added, key, place, known, drive),
     };
   });
 }
 
+/** Lệch buổi hợp nhất thì coi như phải lái thêm chừng này phút; lệch sang buổi tối còn kém hơn. */
+const WRONG_SLOT = 60;
+const WRONG_EVENING = 90;
+
 /**
- * Ô chọn sẵn: buổi hợp nhất còn đủ giờ, rồi tới ô bất kỳ còn đủ giờ; bỏ qua ô đang đứng. Cả lái xe
- * thì không ô nào đủ: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã kín. Buổi trưa
- * để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác. Ô mà điểm đang
- * nghỉ hay đóng cửa chỉ được chọn khi không còn ô mở cửa nào.
+ * Ô chọn sẵn: không làm buổi nào quá giờ khi còn ô khác vừa; trong các ô vừa thì ít lái thêm nhất, có
+ * tính buổi hợp nhất. Không ô nào vừa: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã
+ * kín. Buổi trưa để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác. Ô mà
+ * điểm đang nghỉ hay đóng cửa chỉ được chọn khi không còn ô mở cửa nào.
  */
 export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0): SlotKey {
   const free = options.filter((o) => !o.current);
   const open = free.filter((o) => !o.shut);
   const others = open.length ? open : free;
   const day = best === 'trua' ? others : others.filter((o) => !o.key.endsWith('-trua'));
-  const matches = best === 'bat-ky' ? day : day.filter((o) => o.key.endsWith(`-${best}`));
+  const suits = (o: SlotOption) => best === 'bat-ky' || o.key.endsWith(`-${best}`);
+  const cost = (o: SlotOption) => o.addedMin + (suits(o) ? 0 : o.key.endsWith('-toi') ? WRONG_EVENING : WRONG_SLOT);
+  const cheapest = (list: SlotOption[]) => [...list].sort((a, b) => cost(a) - cost(b))[0];
   const roomy = (o: SlotOption) => o.freeMin >= need;
   const pick =
-    matches.find((o) => o.fits) ??
-    day.find((o) => o.fits) ??
-    matches.find(roomy) ??
-    day.find(roomy) ??
-    others.find((o) => o.fits);
-  return (pick ?? matches[0] ?? day[0] ?? others[0]).key;
+    cheapest(day.filter((o) => o.clean)) ??
+    cheapest(day.filter((o) => o.fits)) ??
+    cheapest(others.filter((o) => o.fits)) ??
+    day.find((o) => suits(o) && roomy(o)) ??
+    day.find(roomy);
+  return (pick ?? day.find(suits) ?? day[0] ?? others[0]).key;
 }
