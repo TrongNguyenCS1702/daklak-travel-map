@@ -59,6 +59,10 @@ Chủ dự án nhờ tự quyết hết nên ghi lại ở đây để xem và �
 | Vé Dray Nur ghi 50.000đ | Đọc được bảng giá tại cổng trong clip, ghi tháng 7/2026 | Hỏi lại tại quầy |
 | Ẩn thác Gia Long | Khách ghé 8/12/2026 nói khu du lịch đã ngừng, đường cỏ rậm | Bỏ `hidden` trong dữ liệu |
 | Không đưa Coffe 3 Six, Phở khô 2 tô Phúc | Chưa đủ hai kênh khác nhau quay gần đây, hoặc tên quán đã đổi | Có nguồn mới thì thêm |
+| Thêm nhóm "Ăn sáng và ăn vặt" (7 quán), chợ trung tâm và chỗ mua socola | Người dùng thử hỏi ăn sáng, ăn xế và mua quà ở đâu mà web trả lời ít | Sửa ở Cẩm nang, mục Ăn gì |
+| Bỏ Trà Trái Cây 1998 và Hà Nội Quán | Một nơi chỉ có một kênh độc lập, nơi kia clip giống quảng cáo; cả hai không rõ vị trí | Có nguồn mới thì thêm |
+| Lịch gợi ý: thêm Sêrêpốk Essence lúc hoàng hôn, đi Đá Voi Mẹ thay buôn Jun; bản 3 ngày tách hồ Lắk và thác ra hai ngày | Đối chiếu 15 lịch của khách đi thật. Ngày mệt nhất của bản 3 ngày giảm từ khoảng 3 giờ 25 xuống 2 giờ 45 lái xe | `src/lib/defaultPlans.ts` |
+| Vẫn giữ tour voi Yok Đôn | Không lịch nào trong 15 lịch có đi, nhưng đây là cách gặp voi mà không cưỡi | Xoá khỏi ngày 1 trong lịch |
 | Điện thoại: thay ba dải hoa văn bằng ba nút ngày có tên điểm | Người dùng thử không hiểu dải hoa văn nói gì | Máy tính vẫn giữ dải |
 | Giữ nút 3D dù người dùng thử nói ít cần | Nhỏ, không vướng, và web có hứa bản đồ 3D | Bỏ nút ở góc bản đồ |
 | Bản cũ ở `/ban-cu/` lưu lịch riêng, không xem được khi mất mạng | Để chung thì bản cũ xoá mất điểm mới trong lịch | Gỡ khi so sánh xong |

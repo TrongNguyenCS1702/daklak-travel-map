@@ -1918,6 +1918,89 @@
         },
         {
           "type": "list",
+          "title": "Ăn sáng và ăn vặt",
+          "items": [
+            {
+              "label": "Mỳ Thanh Ký",
+              "detail": "52 Lý Thường Kiệt. Mì hoành thánh, hủ tiếu ăn sáng.",
+              "placeIds": [
+                "mi-thanh-ky"
+              ],
+              "sourceIds": [
+                "tt-thanh-ky"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Bún bò O Bích",
+              "detail": "216 Nguyễn Công Trứ. Bún bò Huế có giò chìa, chả cua.",
+              "placeIds": [
+                "bun-bo-o-bich"
+              ],
+              "sourceIds": [
+                "tt-o-bich"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Lò bánh mì Thành Cổ",
+              "detail": "79 Phan Bội Châu. Ổ nóng khoảng 10.000đ, mua mang theo khi đi xa. (Giá: một nguồn.)",
+              "placeIds": [
+                "banh-mi-thanh-co"
+              ],
+              "sourceIds": [
+                "tt-thanh-co"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Lucie: kem bơ",
+              "detail": "28 Nguyễn Tất Thành, gần Ngã 6. (Một nguồn.)",
+              "placeIds": [
+                "lucie-2nd"
+              ],
+              "sourceIds": [
+                "tt-lucie"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Béo Chè Tô",
+              "detail": "179 Lý Thường Kiệt. Chè khoảng 25.000-32.000đ. (Giá: một nguồn.)",
+              "placeIds": [
+                "beo-che-to"
+              ],
+              "sourceIds": [
+                "tt-beo-che"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Bánh tráng Thèmmm",
+              "detail": "107 Hoàng Diệu, 9:00-21:30. Bánh tráng trộn, cuốn, chấm.",
+              "placeIds": [
+                "banh-trang-themmm"
+              ],
+              "sourceIds": [
+                "tt-them"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Ốc Béo Buôn Mê",
+              "detail": "113 Nguyễn Thị Minh Khai. Ốc, hải sản vỉa hè buổi tối, mỗi món khoảng 72.000-142.000đ. (Giá: một nguồn.)",
+              "placeIds": [
+                "oc-beo-buon-me"
+              ],
+              "sourceIds": [
+                "tt-oc-beo"
+              ],
+              "checkedAt": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "type": "list",
           "title": "Ăn trưa trên đường",
           "items": [
             {
@@ -2256,6 +2339,41 @@
           "id": "tt-di-oi",
           "title": "TikTok @dioicoffeebmt",
           "url": "https://www.tiktok.com/@dioicoffeebmt/video/7714678915947613461"
+        },
+        {
+          "id": "tt-o-bich",
+          "title": "TikTok @thongtranreviewbanme: O Bích",
+          "url": "https://www.tiktok.com/@thongtranreviewbanme/video/7698231050161491221"
+        },
+        {
+          "id": "tt-thanh-ky",
+          "title": "TikTok @buonmathuotreview: Mỳ Thanh Ký",
+          "url": "https://www.tiktok.com/@buonmathuotreview/video/7682443154775117077"
+        },
+        {
+          "id": "tt-thanh-co",
+          "title": "TikTok @thangdaklakreview: Lò bánh mì Thành Cổ",
+          "url": "https://www.tiktok.com/@thangdaklakreview/video/7704349193380449544"
+        },
+        {
+          "id": "tt-lucie",
+          "title": "TikTok @mr.ban.banme: kem bơ Lucie",
+          "url": "https://www.tiktok.com/@mr.ban.banme/video/7665680982737046792"
+        },
+        {
+          "id": "tt-beo-che",
+          "title": "TikTok @rindichoi: Béo Chè Tô",
+          "url": "https://www.tiktok.com/@rindichoi/video/7690246849814334738"
+        },
+        {
+          "id": "tt-them",
+          "title": "TikTok @trinhchibmt: Bánh tráng Thèm",
+          "url": "https://www.tiktok.com/@trinhchibmt/video/7671133858326203669"
+        },
+        {
+          "id": "tt-oc-beo",
+          "title": "TikTok @trinhchibmt: Ốc Béo",
+          "url": "https://www.tiktok.com/@trinhchibmt/video/7678182331324042516"
         }
       ],
       "photos": [
@@ -3499,9 +3617,24 @@
               "sourceIds": [
                 "vna-dak-lak",
                 "mua-gi-ve-q7",
-                "mua-gi-ve-q5"
+                "mua-gi-ve-q5",
+                "tt-cho"
               ],
-              "checkedAt": "2026-12-25"
+              "checkedAt": "2026-12-25",
+              "placeIds": [
+                "cho-trung-tam-bmt"
+              ]
+            },
+            {
+              "label": "Socola, cacao Đắk Lắk",
+              "detail": "Choco.di Azzan, 05 Lê Thánh Tông, gần Ngã 6. Dễ chảy, để trong túi giữ mát. (Một nguồn.)",
+              "placeIds": [
+                "choco-di-azzan"
+              ],
+              "sourceIds": [
+                "tt-choco"
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Mật ong hoa cà phê",
@@ -3590,6 +3723,16 @@
           "id": "mua-gi-ve-q7",
           "title": "Vexere: Mắc ca",
           "url": "https://blog.vexere.com/buon-ma-thuot-co-gi-an/"
+        },
+        {
+          "id": "tt-cho",
+          "title": "TikTok @haireviewcualo: chợ Buôn Ma Thuột",
+          "url": "https://www.tiktok.com/@haireviewcualo/video/7686841836211571984"
+        },
+        {
+          "id": "tt-choco",
+          "title": "TikTok @localguidedaklak: cacao Đắk Lắk",
+          "url": "https://www.tiktok.com/@localguidedaklak/video/7720173792143691016"
         }
       ],
       "photos": [

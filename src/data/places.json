@@ -3377,5 +3377,288 @@
     "meals": [
       "toi"
     ]
+  },
+  {
+    "id": "lucie-2nd",
+    "name": "Lucie Coffee & Tea (kem bơ)",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.04867,
+      12.68244
+    ],
+    "durationMin": 45,
+    "bestSlot": "chieu",
+    "why": "Ghé ăn ly kem bơ Đắk Lắk giữa buổi, ngay gần Ngã 6. Quán còn có bơ già dừa non, trà sữa và trà trái cây.",
+    "tips": [
+      "Lucie còn cơ sở khác ở 164 Xô Viết Nghệ Tĩnh, nhìn đúng số nhà.",
+      "Chưa biết giờ mở và giá, hỏi tại quán."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "28 Nguyễn Tất Thành, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Kem bơ",
+      "Bơ già dừa non",
+      "Trà trái cây"
+    ],
+    "meals": [
+      "chieu"
+    ]
+  },
+  {
+    "id": "beo-che-to",
+    "name": "Béo Chè Tô",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.04352,
+      12.6848
+    ],
+    "durationMin": 45,
+    "bestSlot": "chieu",
+    "why": "Chè múc trong tô to, nhiều loại nhân, thêm chè dừa non và đồ ăn vặt. Có bàn ngồi trong nhà nên mưa nắng đều ghé được.",
+    "tips": [
+      "Một tô khá nhiều, hai người gọi thử một tô trước.",
+      "Chưa biết giờ mở, nên ghé buổi chiều."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "179 Lý Thường Kiệt, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Chè tô",
+      "Chè dừa non",
+      "Đồ ăn vặt"
+    ],
+    "meals": [
+      "chieu"
+    ],
+    "priceFrom": 25000,
+    "priceTo": 32000,
+    "priceNote": "Giá chè đọc từ menu trong clip 9/2026; đồ ăn vặt giá khác."
+  },
+  {
+    "id": "bun-bo-o-bich",
+    "name": "Bún bò gốc Huế O Bích",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0538,
+      12.6813
+    ],
+    "durationMin": 40,
+    "bestSlot": "sang",
+    "why": "Bún bò kiểu Huế có giò chìa và chả cua, phòng ăn rộng. Đổi vị khi đã ăn bún đỏ, bún chìa.",
+    "tips": [
+      "Tô đặc biệt khoảng 70.000đ (bảng trong quán, clip 10/2026).",
+      "Chưa biết giờ mở, có kênh nói bán cả ngày."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "216 Nguyễn Công Trứ, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Bún bò Huế",
+      "Bún bò đặc biệt"
+    ],
+    "meals": [
+      "sang",
+      "trua"
+    ]
+  },
+  {
+    "id": "banh-mi-thanh-co",
+    "name": "Lò bánh mì Thành Cổ",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.04215,
+      12.68243
+    ],
+    "durationMin": 15,
+    "bestSlot": "sang",
+    "why": "Lò nướng bánh mì tại chỗ, ổ to thơm bơ, hay có người đứng chờ mẻ mới. Mua mang theo ăn sáng trên đường đi xa.",
+    "tips": [
+      "Đây là bánh mì không, muốn có nhân thì mua thêm chỗ khác.",
+      "Có lúc phải chờ mẻ mới ra lò."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "79 Phan Bội Châu, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Bánh mì nóng",
+      "Bánh mì bơ"
+    ],
+    "meals": [
+      "sang"
+    ],
+    "priceFrom": 10000,
+    "priceTo": 10000,
+    "priceNote": "Giá một ổ theo một clip 11/2026."
+  },
+  {
+    "id": "mi-thanh-ky",
+    "name": "Mỳ Thanh Ký",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0436989,
+      12.6807905
+    ],
+    "durationMin": 40,
+    "bestSlot": "sang",
+    "why": "Tiệm mì, hủ tiếu người trong phố hay ghé ăn sáng, gần chợ trung tâm. Tô mì có hoành thánh, trụng ngay tại quầy.",
+    "tips": [
+      "Có tiệm khác tên gần giống, nhìn đúng số 52 Lý Thường Kiệt.",
+      "Chưa biết giờ mở và giá, hỏi tại quán."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "52 Lý Thường Kiệt, Buôn Ma Thuột",
+    "dishes": [
+      "Mì hoành thánh",
+      "Hủ tiếu"
+    ],
+    "meals": [
+      "sang"
+    ]
+  },
+  {
+    "id": "banh-trang-themmm",
+    "name": "Bánh tráng Thèmmm",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0422,
+      12.68372
+    ],
+    "durationMin": 30,
+    "bestSlot": "chieu",
+    "why": "Tiệm chuyên bánh tráng trộn, bánh tráng cuốn và bánh tráng chấm, gần trung tâm. Hợp ăn xế hoặc mua mang về phòng.",
+    "tips": [
+      "Có clip ghi số 106A, tới nơi nhìn biển tiệm.",
+      "Chưa đọc được giá trên menu, hỏi tại quán."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "hours": "09:00-21:30 (quán đăng)",
+    "open": [
+      {
+        "from": "09:00",
+        "to": "21:30"
+      }
+    ],
+    "address": "107 Hoàng Diệu, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Bánh tráng trộn",
+      "Bánh tráng cuốn bơ",
+      "Bánh tráng chấm"
+    ],
+    "meals": [
+      "chieu"
+    ]
+  },
+  {
+    "id": "oc-beo-buon-me",
+    "name": "Ốc Béo Buôn Mê",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0414,
+      12.68622
+    ],
+    "durationMin": 75,
+    "bestSlot": "toi",
+    "why": "Quán ốc và hải sản bình dân, bàn kê ra vỉa hè, tối đông vui. Thêm một lựa chọn khi đã ăn đủ món Tây Nguyên.",
+    "tips": [
+      "Ghim nằm giữa đường Nguyễn Thị Minh Khai, tới nơi nhìn số 113.",
+      "Mỗi clip ghi giờ một khác, đều có bán buổi tối trước 21:00."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "113 Nguyễn Thị Minh Khai, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Ốc thập cẩm",
+      "Gỏi xoài hải sản",
+      "Tôm nướng sa tế"
+    ],
+    "meals": [
+      "toi"
+    ],
+    "priceFrom": 72000,
+    "priceTo": 142000,
+    "priceNote": "Giá một món theo một clip 8/2026: tôm nướng 72.000đ, gỏi xoài hải sản 89.000đ, ốc thập cẩm 142.000đ."
+  },
+  {
+    "id": "cho-trung-tam-bmt",
+    "name": "Chợ trung tâm Buôn Ma Thuột",
+    "category": "an-uong",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.04247,
+      12.68
+    ],
+    "durationMin": 60,
+    "bestSlot": "sang",
+    "why": "Ăn vặt trong khu hàng ăn rồi mua đồ khô mang về, tất cả ở một chỗ giữa phố.",
+    "tips": [
+      "Hỏi giá trước khi mua.",
+      "Xem ngày đóng gói của đồ khô.",
+      "Đi buổi sáng hàng đủ hơn."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "Khối chợ giữa đường Điện Biên Phủ, Y Jút và Nơ Trang Long",
+    "dishes": [
+      "Miến gà",
+      "Chè"
+    ],
+    "meals": [
+      "sang",
+      "trua"
+    ]
+  },
+  {
+    "id": "choco-di-azzan",
+    "name": "Choco.di Azzan (cacao, socola)",
+    "category": "ca-phe",
+    "tier": "them",
+    "cluster": "trung-tam",
+    "lngLat": [
+      108.0466,
+      12.68265
+    ],
+    "durationMin": 45,
+    "bestSlot": "chieu",
+    "why": "Uống cacao và mua socola làm từ cacao Đắk Lắk, gần Ngã 6. Một món quà khác ngoài cà phê.",
+    "tips": [
+      "Phần lớn thông tin do quán tự đăng, chưa biết giờ mở và giá.",
+      "Socola dễ chảy, hỏi quán cách giữ mát khi mang về."
+    ],
+    "photos": [],
+    "verifiedAt": "2026-12-26",
+    "address": "05 Lê Thánh Tông, Buôn Ma Thuột",
+    "coordPrecision": "duong",
+    "dishes": [
+      "Cacao",
+      "Socola"
+    ],
+    "meals": [
+      "chieu"
+    ],
+    "singleSource": true
   }
 ]
