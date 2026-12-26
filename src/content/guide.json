@@ -1777,7 +1777,7 @@
             },
             {
               "label": "Bún bò O Bích",
-              "detail": "216 Nguyễn Công Trứ. Bún bò Huế có giò chìa, chả cua.",
+              "detail": "216 Nguyễn Công Trứ. Bún bò Huế có giò chìa, chả cua, khoảng 40.000-70.000đ.",
               "placeIds": [
                 "bun-bo-o-bich"
               ],
@@ -1788,7 +1788,7 @@
             },
             {
               "label": "Lò bánh mì Thành Cổ",
-              "detail": "79 Phan Bội Châu. Ổ nóng khoảng 10.000đ, mua mang theo khi đi xa. (Giá: một nguồn.)",
+              "detail": "79 Phan Bội Châu. Ổ nóng khoảng 10.000đ, mua mang theo khi đi xa.",
               "placeIds": [
                 "banh-mi-thanh-co"
               ],
@@ -1799,7 +1799,7 @@
             },
             {
               "label": "Lucie: kem bơ",
-              "detail": "28 Nguyễn Tất Thành, gần Ngã 6. (Một nguồn.)",
+              "detail": "2B Nguyễn Tất Thành, sát Ngã 6, 6:30-22:30. Kem bơ khoảng 55.000đ. (Giá: một nguồn.)",
               "placeIds": [
                 "lucie-2nd"
               ],
@@ -1821,7 +1821,7 @@
             },
             {
               "label": "Bánh tráng Thèmmm",
-              "detail": "107 Hoàng Diệu, 9:00-21:30. Bánh tráng trộn, cuốn, chấm.",
+              "detail": "107A Hoàng Diệu, 9:00-21:30. Bánh tráng trộn, cuốn, chấm, khoảng 25.000-37.000đ. (Giá: một nguồn.)",
               "placeIds": [
                 "banh-trang-themmm"
               ],
@@ -1832,7 +1832,7 @@
             },
             {
               "label": "Ốc Béo Buôn Mê",
-              "detail": "113 Nguyễn Thị Minh Khai. Ốc, hải sản vỉa hè buổi tối, mỗi món khoảng 72.000-142.000đ. (Giá: một nguồn.)",
+              "detail": "113 Nguyễn Thị Minh Khai, 11:00-13:00 và 16:00-21:30. Ốc, hải sản, mỗi món khoảng 72.000-142.000đ. (Giá: một nguồn.)",
               "placeIds": [
                 "oc-beo-buon-me"
               ],

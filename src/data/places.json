@@ -3385,19 +3385,19 @@
     "tier": "them",
     "cluster": "trung-tam",
     "lngLat": [
-      108.04867,
-      12.68244
+      108.04655,
+      12.68085
     ],
     "durationMin": 45,
     "bestSlot": "chieu",
     "why": "Ghé ăn ly kem bơ Đắk Lắk giữa buổi, ngay gần Ngã 6. Quán còn có bơ già dừa non, trà sữa và trà trái cây.",
     "tips": [
       "Lucie còn cơ sở khác ở 164 Xô Viết Nghệ Tĩnh, nhìn đúng số nhà.",
-      "Chưa biết giờ mở và giá, hỏi tại quán."
+      "Quán ngay đầu đường, sát Ngã 6."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
-    "address": "28 Nguyễn Tất Thành, Buôn Ma Thuột",
+    "address": "2B Nguyễn Tất Thành, Buôn Ma Thuột",
     "coordPrecision": "duong",
     "dishes": [
       "Kem bơ",
@@ -3406,7 +3406,17 @@
     ],
     "meals": [
       "chieu"
-    ]
+    ],
+    "hours": "06:30-22:30",
+    "open": [
+      {
+        "from": "06:30",
+        "to": "22:30"
+      }
+    ],
+    "priceFrom": 55000,
+    "priceTo": 55000,
+    "priceNote": "Giá kem bơ đọc từ menu trong clip 7/2026; cà phê khoảng 25.000-30.000đ."
   },
   {
     "id": "beo-che-to",
@@ -3455,7 +3465,7 @@
     "bestSlot": "sang",
     "why": "Bún bò kiểu Huế có giò chìa và chả cua, phòng ăn rộng. Đổi vị khi đã ăn bún đỏ, bún chìa.",
     "tips": [
-      "Tô đặc biệt khoảng 70.000đ (bảng trong quán, clip 10/2026).",
+      "Bảng trong quán còn có tô lớn khoảng 95.000đ, nhìn kỹ trước khi gọi.",
       "Chưa biết giờ mở, có kênh nói bán cả ngày."
     ],
     "photos": [],
@@ -3469,7 +3479,10 @@
     "meals": [
       "sang",
       "trua"
-    ]
+    ],
+    "priceFrom": 40000,
+    "priceTo": 70000,
+    "priceNote": "Tô thường 40.000-45.000đ, đặc biệt 70.000đ (bảng trong quán, clip 10 và 12/2026)."
   },
   {
     "id": "banh-mi-thanh-co",
@@ -3501,7 +3514,7 @@
     ],
     "priceFrom": 10000,
     "priceTo": 10000,
-    "priceNote": "Giá một ổ theo một clip 11/2026."
+    "priceNote": "Giá một ổ, các clip 10 đến 12/2026."
   },
   {
     "id": "mi-thanh-ky",
@@ -3545,8 +3558,8 @@
     "bestSlot": "chieu",
     "why": "Tiệm chuyên bánh tráng trộn, bánh tráng cuốn và bánh tráng chấm, gần trung tâm. Hợp ăn xế hoặc mua mang về phòng.",
     "tips": [
-      "Có clip ghi số 106A, tới nơi nhìn biển tiệm.",
-      "Chưa đọc được giá trên menu, hỏi tại quán."
+      "Một clip 8/2026 ghi quán đóng 21:00, nên ghé trước giờ đó.",
+      "Tiệm nhận giao hàng, tiện gọi về phòng."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -3557,7 +3570,7 @@
         "to": "21:30"
       }
     ],
-    "address": "107 Hoàng Diệu, Buôn Ma Thuột",
+    "address": "107A Hoàng Diệu, Buôn Ma Thuột",
     "coordPrecision": "duong",
     "dishes": [
       "Bánh tráng trộn",
@@ -3566,7 +3579,10 @@
     ],
     "meals": [
       "chieu"
-    ]
+    ],
+    "priceFrom": 25000,
+    "priceTo": 37000,
+    "priceNote": "Giá một phần theo bảng tại quầy, clip 12/2026."
   },
   {
     "id": "oc-beo-buon-me",
@@ -3583,7 +3599,7 @@
     "why": "Quán ốc và hải sản bình dân, bàn kê ra vỉa hè, tối đông vui. Thêm một lựa chọn khi đã ăn đủ món Tây Nguyên.",
     "tips": [
       "Ghim nằm giữa đường Nguyễn Thị Minh Khai, tới nơi nhìn số 113.",
-      "Mỗi clip ghi giờ một khác, đều có bán buổi tối trước 21:00."
+      "Tối đông, nên tới trước 19:00."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -3599,7 +3615,18 @@
     ],
     "priceFrom": 72000,
     "priceTo": 142000,
-    "priceNote": "Giá một món theo một clip 8/2026: tôm nướng 72.000đ, gỏi xoài hải sản 89.000đ, ốc thập cẩm 142.000đ."
+    "priceNote": "Giá một món theo một clip 8/2026: tôm nướng 72.000đ, gỏi xoài hải sản 89.000đ, ốc thập cẩm 142.000đ.",
+    "hours": "11:00-13:00, 16:00-21:30 (quán đăng)",
+    "open": [
+      {
+        "from": "11:00",
+        "to": "13:00"
+      },
+      {
+        "from": "16:00",
+        "to": "21:30"
+      }
+    ]
   },
   {
     "id": "cho-trung-tam-bmt",
@@ -3617,7 +3644,7 @@
     "tips": [
       "Hỏi giá trước khi mua.",
       "Xem ngày đóng gói của đồ khô.",
-      "Đi buổi sáng hàng đủ hơn."
+      "Clip 8/2025: chè khoảng 20.000đ, bún thịt nướng khoảng 30.000đ."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -3645,8 +3672,9 @@
     "bestSlot": "chieu",
     "why": "Uống cacao và mua socola làm từ cacao Đắk Lắk, gần Ngã 6. Một món quà khác ngoài cà phê.",
     "tips": [
-      "Phần lớn thông tin do quán tự đăng, chưa biết giờ mở và giá.",
-      "Socola dễ chảy, hỏi quán cách giữ mát khi mang về."
+      "Quán đăng đồ uống khoảng 35.000-85.000đ (9/2026), không ghi rõ cơ sở nào.",
+      "Kênh của quán giờ chủ yếu đăng về TP.HCM; cơ sở này có khách quay tới 12/2026. Nhắn hỏi giờ mở trước khi ghé.",
+      "Socola dễ chảy, hỏi cách giữ mát khi mang về."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
