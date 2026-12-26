@@ -217,6 +217,19 @@ describe('opening a place', () => {
   });
 });
 
+describe('height legend', () => {
+  it('is only on screen while the map is tilted', async () => {
+    const { map } = await mount();
+    expect(screen.queryByText('Độ cao')).toBeNull();
+    fireEvent.click(button3d());
+    await act(async () => map.fire('moveend'));
+    expect(screen.getByText('Độ cao')).toBeInTheDocument();
+    fireEvent.click(button3d());
+    await act(async () => map.fire('moveend'));
+    expect(screen.queryByText('Độ cao')).toBeNull();
+  });
+});
+
 describe('3D button', () => {
   it('toggles the tilt, says so, and remembers it for the session', async () => {
     const { map, unmount } = await mount();

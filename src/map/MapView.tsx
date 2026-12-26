@@ -218,14 +218,17 @@ export default function MapView(props: MapViewProps) {
       <button type="button" className="nen-nut" onClick={toggleTheme} aria-label={theme === 'toi' ? 'Chuyển sang nền sáng' : 'Chuyển sang nền tối'}>
         <Icon name={theme === 'toi' ? 'mat-troi' : 'trang'} size={22} />
       </button>
-      <div className="thang">
-        Độ cao
-        <span className="thang__dai" style={{ background: gradient(theme === 'toi' ? ELEVATION_STOPS_DARK : ELEVATION_STOPS) }} />
-        <span className="thang__so">
-          <span>150 m</span>
-          <span>2.400 m</span>
-        </span>
-      </div>
+      {/* Bảng màu độ cao chỉ có nghĩa khi đang nhìn nghiêng. */}
+      {camera.tilted && (
+        <div className="thang">
+          Độ cao
+          <span className="thang__dai" style={{ background: gradient(theme === 'toi' ? ELEVATION_STOPS_DARK : ELEVATION_STOPS) }} />
+          <span className="thang__so">
+            <span>150 m</span>
+            <span>2.400 m</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

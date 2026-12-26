@@ -1,4 +1,4 @@
-/** Hàng lọc: điện thoại một hàng cuộn ngang và nút "Lọc"; máy tính bày sẵn mọi thứ. */
+/** Hàng lọc: điện thoại một hàng cuộn ngang và nút "Lọc"; máy tính bày sẵn các loại, còn lại nằm sau nút "Lọc". */
 import { useState } from 'react';
 import { CATEGORIES, type Place } from '../../data/types';
 import {
@@ -101,6 +101,25 @@ export default function FilterBar(props: FilterBarProps) {
     </button>
   );
 
+  const openButton = (
+    <button type="button" className={`chip chip--loc${count ? ' chip--co' : ''}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Icon name="loc" size={20} />
+      {count ? `Lọc (${count})` : 'Lọc'}
+    </button>
+  );
+  const sheet = open && (
+    <FilterSheet
+      categories={categories}
+      needs={needs}
+      sort={props.sort}
+      onSort={props.onSort}
+      planned={props.ctx.planned.size > 0}
+      total={props.total}
+      onClear={() => props.onChange(NO_FILTERS)}
+      onClose={() => setOpen(false)}
+    />
+  );
+
   if (props.wide) {
     return (
       <div className="loc-pc">
@@ -122,10 +141,24 @@ export default function FilterBar(props: FilterBarProps) {
           ))}
         </div>
         <div className="loc-pc__can" role="group" aria-label="Đang cần">
-          {needs.map((c) => (
-            <Chip key={c.key} chip={c} count />
-          ))}
+          {openButton}
+          {needs
+            .filter((c) => c.on)
+            .map((c) => (
+              <Chip
+                key={c.key}
+                chip={{
+                  ...c,
+                  toggle: () => {
+                    c.toggle();
+                    // Chip tắt là biến mất: focus về nút "Lọc".
+                    focusSoon('.loc-pc .chip--loc', { preventScroll: true });
+                  },
+                }}
+              />
+            ))}
         </div>
+        {sheet}
       </div>
     );
   }
@@ -139,10 +172,7 @@ export default function FilterBar(props: FilterBarProps) {
     <>
       <div className="loc" role="group" aria-label="Lọc địa điểm">
         {clusterChip}
-        <button type="button" className={`chip chip--loc${count ? ' chip--co' : ''}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <Icon name="loc" size={20} />
-          {count ? `Lọc (${count})` : 'Lọc'}
-        </button>
+        {openButton}
         {row.map((c) => (
           <Chip
             key={c.key}
@@ -157,18 +187,7 @@ export default function FilterBar(props: FilterBarProps) {
           />
         ))}
       </div>
-      {open && (
-        <FilterSheet
-          categories={categories}
-          needs={needs}
-          sort={props.sort}
-          onSort={props.onSort}
-          planned={props.ctx.planned.size > 0}
-          total={props.total}
-          onClear={() => props.onChange(NO_FILTERS)}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {sheet}
     </>
   );
 }
