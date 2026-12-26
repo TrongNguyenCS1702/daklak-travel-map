@@ -53,6 +53,10 @@
 .ct__than .ct__xem { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 0; padding: 12px 16px; color: var(--xanh); font: 600 15px/1.35 var(--chu); text-align: center; }
 .ct__xem b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--muc); overflow-wrap: anywhere; }
 button.ct__xem { cursor: pointer; }
+.ct__than .ct__xem--thap { flex-direction: row; justify-content: flex-start; gap: 12px; aspect-ratio: auto; min-height: 72px; text-align: left; }
+.ct__xem--thap svg { flex: none; }
+/* Video dọc: 9:16, không cao quá 70% màn, nằm giữa. */
+.ct__video--doc { width: min(100%, calc(70vh * 9 / 16)); aspect-ratio: 9 / 16; margin-inline: auto; }
 .ct__kenh { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--muc-2); font-size: 14px; }
 .ct__quan { margin: 0; padding: 0; list-style: none; }
 .ct__quan li + li { border-top: 1px solid var(--ke); }

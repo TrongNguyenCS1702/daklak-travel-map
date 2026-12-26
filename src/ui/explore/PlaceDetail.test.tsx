@@ -138,7 +138,7 @@ describe('video', () => {
 
   it('asks YouTube for nothing until the tile is pressed', async () => {
     show('ho-lak');
-    const video = videos['ho-lak'];
+    const video = [videos['ho-lak']].flat().find((v) => !('nguon' in v)) as { id: string; title: string; channel: string };
     const play = await screen.findByRole('button', { name: `Xem video: ${video.title}` });
     expect(document.querySelector('iframe')).toBeNull();
     expect(youtube()).toEqual([]);
@@ -177,10 +177,19 @@ describe('video', () => {
   });
 
   it('only lists videos of places that exist', () => {
-    expect(Object.keys(videos)).toHaveLength(40);
-    for (const [id, v] of Object.entries(videos)) {
+    expect(Object.keys(videos).length).toBeGreaterThanOrEqual(40);
+    for (const [id, entry] of Object.entries(videos)) {
       expect(PLACES.some((p) => p.id === id), id).toBe(true);
-      expect(v.id).toMatch(/^[\w-]{11}$/);
+      for (const v of [entry].flat() as Record<string, string>[]) {
+        if (v.nguon === undefined) expect(v.id, id).toMatch(/^[\w-]{11}$/);
+        else {
+          expect(v.nguon, id).toBe('tiktok');
+          expect(v.id, id).toMatch(/^\d{15,21}$/);
+          expect(v.user, id).toMatch(/^[\w.]+$/);
+          expect(v.title, id).toBeTruthy();
+          expect(v.postedAt, id).toMatch(/^\d{4}-\d{2}-\d{2}/);
+        }
+      }
     }
   });
 });
