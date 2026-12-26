@@ -1,7 +1,9 @@
 /** Lịch → file .ics (RFC 5545) để thêm vào Google Calendar, Apple Calendar. Giờ lấy từ dòng thời gian. */
 import type { Place } from '../data/types';
 import { activeSlotKeys, isCustom, type DayNumber, type Plan } from './itinerary';
+import { weekdayOf } from './daySummary';
 import { placeUrl } from './mapsLink';
+import { openAt } from './openHours';
 import { startTimes } from './today';
 import { fmtClock, slotTimeline } from './timeline';
 import { addDays, parseDate, toISO } from './tripDate';
@@ -81,8 +83,11 @@ export function planToIcs(
       const note = plan.notes[id];
       // App lịch mở bản đồ theo LOCATION và GEO, nên nơi phải đi thuyền ghi chỗ lên thuyền.
       const point = place?.board?.lngLat ?? (place?.coordPrecision === 'xa' ? undefined : place?.lngLat);
+      // Chỉ nói "mở lúc" khi chính nơi này lúc tới còn đóng và mở đúng giờ đó; còn lại là bị điểm trước đẩy lùi.
+      const there = place && openAt(place, weekdayOf(plan, day), t.startMin);
+      const why = there?.state === 'dong' && there.opensAt === startMin ? 'mở lúc' : 'lịch lùi tới';
       const description = [
-        startMin > t.startMin && `Tới khoảng ${fmtClock(t.startMin)}, ${place && begins.has(id) ? `mở lúc ${fmtClock(startMin)}.` : `lịch lùi tới ${fmtClock(startMin)}.`}`,
+        startMin > t.startMin && `Tới khoảng ${fmtClock(t.startMin)}, ${why} ${fmtClock(startMin)}.`,
         note && `Ghi chú: ${note}`,
         place && `Chỉ đường${place.board ? ` tới ${place.board.label} (vị trí ước chừng)` : ''}: ${placeUrl(place)}`,
         place && !place.hidden && `Xem điểm này: ${site}#/kham-pha/${place.id}`,
