@@ -92,3 +92,15 @@ describe('"In lịch trình"', () => {
     expect(screen.queryByRole('button', { name: 'In lịch trình' })).toBeNull();
   });
 });
+
+it('ends every printed note with one full stop', () => {
+  // Thứ Hai: bảo tàng nghỉ; quán xếp buổi sáng chưa tới giờ mở.
+  const shut: Plan = { ...emptyPlan(2), startDate: '2027-01-18' };
+  shut.slots['1-sang'] = ['ca-te-quan', 'bao-tang-dak-lak'];
+  shut.slots['1-chieu'] = ['yok-don-voi', 'gia-long'];
+  render(<PrintPlan plan={shut} places={PLACES} />);
+  fire('beforeprint');
+  const notes = [...view()!.querySelectorAll('p')].map((p) => p.textContent!).filter((t) => t.startsWith('Lưu ý:'));
+  expect(notes.length).toBeGreaterThan(2);
+  for (const note of notes) expect(note).toMatch(/[^.]\.$/);
+});

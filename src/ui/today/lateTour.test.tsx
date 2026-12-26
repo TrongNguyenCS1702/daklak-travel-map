@@ -66,3 +66,16 @@ it('names the real tour time even when the plan itself already arrives late', ()
   show(8, 40);
   expect(text()).toContain('trễ tour lúc 8:00');
 });
+
+it('a tour moved to the afternoon still runs at a fixed time', () => {
+  localStorage.setItem(TODAY_KEY, JSON.stringify({ date: '2027-01-16', done: [], hoi: true }));
+  const moved = planOf({ '1-chieu': ['voi', 'b'] }, 2, { startDate: '2027-01-16' });
+  render(
+    <TodayView plan={moved} places={places} drive={driveOf({}, 60)} clock={() => new Date(2027, 0, 16, 14, 30)}
+      onChange={changes} onOpenPlace={() => {}} onAllTrip={() => {}} />,
+  );
+  expect(text()).toContain('trễ tour lúc 13:30');
+  expect(text()).not.toContain('trước giờ đóng cửa');
+  expect(screen.getByRole('link', { name: 'Gọi báo trễ' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Chuyển tour/ })).toBeNull();
+});

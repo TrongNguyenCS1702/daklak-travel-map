@@ -52,7 +52,7 @@ it('"Đang ở" counts the earlier stops as behind without saying they were visi
   expect(text()).not.toContain('Chưa ghé');
   expect(text()).not.toContain('Đã xong Cầu treo.');
   expect(column()).toContain('Bảo tàng');
-  press('Hoàn tác');
+  press('Hoàn tác câu trả lời');
   expect(text()).toContain('Bạn đang ở đâu?');
 });
 
@@ -78,4 +78,30 @@ it('"Chưa đi đâu cả" shows the late screen and does not ask again that day
   expect(column()).toContain('Trễ so với lịch');
   show(15);
   expect(text()).not.toContain('Bạn đang ở đâu?');
+});
+
+it('still offers to take the answer back after a reload, until something is done', () => {
+  show(14);
+  press('Chưa đi đâu cả');
+  show(14, 5);
+  expect(text()).toContain('Bạn chưa đi đâu cả.');
+  press('Hoàn tác câu trả lời');
+  expect(text()).toContain('Bạn đang ở đâu?');
+  press('Đang ở Thác Dray');
+  show(14, 10);
+  expect(text()).toContain('Tính từ Thác Dray.');
+  press('Đã xong Thác Dray');
+  expect(text()).not.toContain('Tính từ Thác Dray.');
+});
+
+it('a shared plan shows the stop of the hour with its scheduled time, never how late you are', () => {
+  show(14, 0, true);
+  expect(text()).not.toContain('Trễ');
+  expect(text()).not.toContain('nên đi ngay');
+  expect(column()).toContain('Rời đi lúc13:10theo lịch');
+  expect(column()).toContain('Bảo tàng');
+  expect(column()).toContain('tới khoảng 13:30');
+  expect(document.querySelector('.hn__o')!.textContent).toContain('Điểm kế Bảo tàng');
+  show(23, 0, true);
+  expect(text()).not.toContain('Trễ');
 });

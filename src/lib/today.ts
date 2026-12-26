@@ -233,6 +233,15 @@ function entries(plan: Plan, day: DayNumber, ctx: PlanContext): Entry[] {
       continue;
     }
     const slot = e.slot.split('-')[1] as Slot;
+    // Tour đã chuyển sang chiều cũng chạy đúng giờ.
+    if (place?.afternoonAt && slot === 'chieu') {
+      const [h, m] = place.afternoonAt.split(':').map(Number);
+      const at = h * 60 + m;
+      const startMin = Math.max(e.startMin, at);
+      delay = 0;
+      moved.push({ ...e, tour: true, fixedMin: at, startMin, leaveMin: e.leaveMin + startMin - e.startMin });
+      continue;
+    }
     const pushed = prev && delay ? Math.min(delay, Math.max(0, arrivalAt(slot, e.first, prev.leaveMin, e.driveMin) - e.startMin)) : 0;
     const open = place && openAt(place, weekdayOf(plan, day), e.startMin + pushed);
     const opensAt = open?.state === 'dong' ? open.opensAt : undefined;
@@ -361,6 +370,17 @@ export function todayNow(
     if (night.min >= 1440) [at, log] = [night, prev];
   }
   return { log, state: stateAt(plan, at, log, ctx) };
+}
+
+/**
+ * Lịch được gửi: điểm hợp giờ `min` nhất theo lịch, giờ đúng như lịch. Không có nhật ký của người đi nên
+ * không nói ai đang trễ.
+ */
+export function scheduledState(plan: Plan, day: DayNumber, min: number, ctx: PlanContext) {
+  const list = entries(plan, day, ctx);
+  const found = list.findIndex((e) => e.leaveMin > min);
+  const i = found < 0 ? list.length - 1 : found;
+  return dayState(plan, day, list[i] ? leaveFor(list[i]) : 0, { done: list.slice(0, Math.max(0, i)).map((e) => e.id) }, ctx);
 }
 
 /** Xem thử một ngày, giờ giả định là lúc xuất phát. */

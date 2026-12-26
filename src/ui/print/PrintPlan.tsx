@@ -32,7 +32,7 @@ function Item({ item }: { item: PrintItem }) {
       {item.address && <p>Địa chỉ: {item.address}</p>}
       {item.phone && <p>Điện thoại: {item.phone}</p>}
       {item.flags.map((f) => (
-        <p key={f}>Lưu ý: {f}.</p>
+        <p key={f}>Lưu ý: {f.replace(/\.$/, '')}.</p>
       ))}
       {item.note && <p className="in__ghi">Ghi chú: {item.note}</p>}
     </li>

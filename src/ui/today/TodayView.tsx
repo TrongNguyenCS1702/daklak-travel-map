@@ -5,7 +5,7 @@ import { driveMinutes } from '../../lib/driveTime';
 import { freeTime, type FreeIdea } from '../../lib/freeTime';
 import { isCustom, movePlace, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { readTodayRaw, storeToday } from '../../lib/storage';
-import { arrived, cancelTrip, departFor, headingTo, markDone, notYet, nowhereYet, placedAt, previewState, readTodayLog, todayNow, undoDone, type TodayLog } from '../../lib/today';
+import { arrived, cancelTrip, departFor, headingTo, markDone, notYet, nowhereYet, placedAt, previewState, scheduledState, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
 import Actions from './Actions';
 import AskWhere from './AskWhere';
@@ -46,12 +46,12 @@ export default function TodayView(props: TodayViewProps) {
   const [now, refresh] = useNow(clock);
   const online = useOnline();
   const [picked, setPicked] = useState<DayNumber>(1);
-  /** Câu trả lời "đang ở đâu" vừa lưu: còn mời hoàn tác tới khi lịch hay nhật ký đổi. */
-  const [replied, setReplied] = useState<{ plan: Plan; log: string }>();
   const ctx = { places, drive, liked };
   const { state, log } = todayNow(plan, nowParts(now), readOnly ? null : readTodayRaw(), ctx);
   const preview = state.phase !== 'dang-di';
-  const view = state.phase === 'dang-di' ? state : previewState(plan, picked, ctx);
+  // Lịch được gửi: không biết người ta đang ở đâu, nên bày điểm đúng giờ theo lịch chứ không đo trễ.
+  const view =
+    state.phase !== 'dang-di' ? previewState(plan, picked, ctx) : readOnly ? scheduledState(plan, state.day, state.nowMin, ctx) : state;
   const clockMin = () => nowParts(clock()).min;
   /** Xem thử và lịch được gửi thì không ghi gì. */
   const writes = !preview && !readOnly;
@@ -96,17 +96,13 @@ export default function TodayView(props: TodayViewProps) {
   const missed = preview ? [] : view.missed.map((i) => stops[i]);
   const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
   const asking = writes ? view.ask : undefined;
-  const passed = writes ? stops.filter((s) => log.qua?.includes(s.id)) : [];
+  const passed = preview ? [] : stops.filter((s) => (readOnly ? s.done : log.qua?.includes(s.id)));
   const order = stops.map((s) => s.id);
-  const reply = (next: TodayLog) => {
-    // So theo bản đọc lại từ bộ nhớ, để thứ tự trường không làm lệch.
-    setReplied({ plan, log: JSON.stringify(readTodayLog(next, next.date)) });
-    takeBack(next);
-  };
-  const answer = !writes || replied?.plan !== plan || replied.log !== JSON.stringify(log)
+  // Câu trả lời "đang ở đâu" còn hoàn tác được tới khi đánh dấu xong điểm nào đó, kể cả sau khi tải lại.
+  const answer = !writes || !log.hoi || log.done.length
     ? null
     : log.at ? `Tính từ ${nameOf(log.at)}.` : log.to ? `Đang trên đường tới ${nameOf(log.to)}.` : 'Bạn chưa đi đâu cả.';
-  const late = !preview && next && needsWarning(view);
+  const late = writes && next && needsWarning(view);
   // Mỗi phút tính lại một lần là đủ; thử gợi ý vào lịch là phần tốn.
   const free = useMemo(
     () => (writes && !late && !view.ask ? freeTime(plan, view, ctx) : undefined),
@@ -129,7 +125,7 @@ export default function TodayView(props: TodayViewProps) {
     : preview
       ? ['Xuất phát từ', view.from === BMT_ORIGIN.id ? 'Buôn Ma Thuột' : nameOf(view.from)]
       : next
-        ? [road ? 'Đang tới' : log.done.length ? 'Điểm kế' : 'Điểm đầu', nameOf(next.id)]
+        ? [road ? 'Đang tới' : stops.some((s) => s.done) ? 'Điểm kế' : 'Điểm đầu', nameOf(next.id)]
         : null;
   /** Đường lui khi trạng thái nói sai. */
   const notThere =
@@ -170,10 +166,10 @@ export default function TodayView(props: TodayViewProps) {
           <Preview phase={state.phase} plan={plan} day={day} onDay={setPicked} onDate={props.onChange} />
         )}
         <div className="hn__da" role="status">
-          {answer && !fresh && (
+          {answer && (
             <>
               <p>{answer}</p>
-              <button type="button" onClick={() => takeBack({ date: log.date, done: [] })}>
+              <button type="button" aria-label="Hoàn tác câu trả lời" onClick={() => takeBack({ date: log.date, done: [] })}>
                 Hoàn tác
               </button>
             </>
@@ -199,9 +195,9 @@ export default function TodayView(props: TodayViewProps) {
             boxRef={top}
             ids={asking}
             nameOf={nameOf}
-            onNowhere={() => reply(nowhereYet(log))}
-            onHere={(id) => reply(placedAt(log, order, id))}
-            onTheWay={(id) => reply(headingTo(log, order, id, clockMin()))}
+            onNowhere={() => takeBack(nowhereYet(log))}
+            onHere={(id) => takeBack(placedAt(log, order, id))}
+            onTheWay={(id) => takeBack(headingTo(log, order, id, clockMin()))}
           />
         ) : (
           <div className="hn__luoi">
@@ -222,7 +218,7 @@ export default function TodayView(props: TodayViewProps) {
               <span className="hn__so">Ngày {day}</span>
             </div>
             <div className="hn__trai">
-              <Column view={view} quietClosed={!!late} preview={preview} leftAt={log.leftAt} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
+              <Column view={view} quietClosed={!!late} preview={preview || (readOnly && 'theo-lich')} leftAt={log.leftAt} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
               {!online && <p className="hn__mang">Đang mất mạng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
             </div>
             <div className="hn__phai">

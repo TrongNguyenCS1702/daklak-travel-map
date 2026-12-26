@@ -9,7 +9,8 @@ export interface ColumnProps {
   view: Going;
   /** Khối trễ bên dưới đã nói đóng cửa. */
   quietClosed?: boolean;
-  preview: boolean;
+  /** `theo-lich`: lịch được gửi, giờ đúng như lịch. */
+  preview: boolean | 'theo-lich';
   leftAt?: number;
   nameOf: (id: string) => string;
   /** Địa điểm có trang riêng; mục của mình thì undefined. */

@@ -36,7 +36,7 @@ export function asleep({ stops, nextIndex, currentIndex, to }: Going): boolean {
 
 export function capOf(
   view: Going,
-  preview: boolean,
+  preview: boolean | 'theo-lich',
   leftAt: number | undefined,
   nameOf: (id: string) => string = (id) => id,
 ): Cap {
@@ -49,7 +49,7 @@ export function capOf(
     return { label, big: fmtClock(homeAt(view, leftAt)), sub: `về tới ${home}` };
   }
   const leave = fmtClock(leaveByMin!);
-  if (preview) return { label: 'Rời đi lúc', big: leave, sub: 'giờ xuất phát' };
+  if (preview) return { label: 'Rời đi lúc', big: leave, sub: preview === 'theo-lich' ? 'theo lịch' : 'giờ xuất phát' };
   if (onRoadEta !== null) {
     const sub = nowMin >= onRoadEta ? 'tới rồi thì chạm ô tròn' : 'đang trên đường';
     return { label: 'Tới nơi khoảng', big: fmtClock(arrivalOf(view)), sub };
