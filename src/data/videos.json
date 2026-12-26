@@ -9,11 +9,20 @@
   "title": "Review Khu du lịch cầu treo Buôn Đôn Đak Lak",
   "channel": "Văn Thi Vlog"
  },
- "mo-vua-voi": {
-  "id": "mkqxzfOelsU",
-  "title": "Viếng mộ VUA SĂN VOI Buôn Đôn (Đắk Lắk) - khám phá TỤC BỎ MẢ độc lạ",
-  "channel": "Hoàng Phi lủi"
- },
+ "mo-vua-voi": [
+  {
+   "nguon": "tiktok",
+   "id": "7624119242568371463",
+   "user": "hoangphi2907",
+   "title": "Khu mộ cổ của vua săn voi ở Buôn Đôn",
+   "postedAt": "2026-04-02"
+  },
+  {
+   "id": "mkqxzfOelsU",
+   "title": "Viếng mộ VUA SĂN VOI Buôn Đôn (Đắk Lắk) - khám phá TỤC BỎ MẢ độc lạ",
+   "channel": "Hoàng Phi lủi"
+  }
+ ],
  "ho-lak": {
   "id": "u1pq4pGE2Uw",
   "title": "Về với Hồ Lắk,để nghe gió hát trên mặt hồ xanh biếc,ngắm thuyền độc mộc lướt nhẹ giữa hoàng hôn",
@@ -192,31 +201,67 @@
   "title": "Đá Voi Mẹ, Yang Tao Đak Lak 2026",
   "channel": "Văn Ba Pham"
  },
- "kotam": {
-  "id": "dJ-y0_f5h5A",
-  "title": "Du Lịch KOTAM là nơi nhất định phải đến tại Buôn Ma Thuột?",
-  "channel": "Duong Trinh TV"
- },
- "dinh-lac-giao": {
-  "id": "nBYOzF6yv0o",
-  "title": "Đình Lạc Giao – nơi ký ức được trao truyền| Truyền hình Đắk Lắk",
-  "channel": "Truyền hình Đắk Lắk"
- },
- "nha-tho-chinh-toa": {
-  "id": "BNZBOSH76ws",
-  "title": "Nhà thờ Ban Mê Thuột",
-  "channel": "Cỏ Nhỏ"
- },
+ "kotam": [
+  {
+   "nguon": "tiktok",
+   "id": "7481835910556896530",
+   "user": "longdichill47",
+   "title": "KoTam: đường tre, hồ, vườn hoa và cổng nhà mồ",
+   "postedAt": "2025-03-15"
+  },
+  {
+   "id": "dJ-y0_f5h5A",
+   "title": "Du Lịch KOTAM là nơi nhất định phải đến tại Buôn Ma Thuột?",
+   "channel": "Duong Trinh TV"
+  }
+ ],
+ "dinh-lac-giao": [
+  {
+   "nguon": "tiktok",
+   "id": "7712300021093289222",
+   "user": "bytrieu2",
+   "title": "Áo dài Tết ở đình Lạc Giao: tường vàng, cửa gỗ",
+   "postedAt": "2026-11-26"
+  },
+  {
+   "id": "nBYOzF6yv0o",
+   "title": "Đình Lạc Giao – nơi ký ức được trao truyền| Truyền hình Đắk Lắk",
+   "channel": "Truyền hình Đắk Lắk"
+  }
+ ],
+ "nha-tho-chinh-toa": [
+  {
+   "nguon": "tiktok",
+   "id": "7661970691742240031",
+   "user": "chungden47t1",
+   "title": "Một vòng quanh Nhà thờ Chính toà ban ngày",
+   "postedAt": "2026-07-13"
+  },
+  {
+   "id": "BNZBOSH76ws",
+   "title": "Nhà thờ Ban Mê Thuột",
+   "channel": "Cỏ Nhỏ"
+  }
+ ],
  "gom-yang-tao": {
   "id": "q9o39epM8Lc",
   "title": "Gốm đen Yang Tao và những điệu vũ nguyên thủy giữa đại ngàn",
   "channel": "Báo Phụ Nữ Việt Nam"
  },
- "buon-tong-ju": {
-  "id": "pDnZ3TzrAnc",
-  "title": "Dệt thổ cẩm Buôn Tơng Jŭ, phường Ea Kao, tỉnh Đắk Lắk",
-  "channel": "Ban Mê TV"
- },
+ "buon-tong-ju": [
+  {
+   "nguon": "tiktok",
+   "id": "7567744667773635861",
+   "user": "lymailydzoi",
+   "title": "Tự tay dệt thổ cẩm Ê Đê ở buôn Tơng Jú",
+   "postedAt": "2025-11-01"
+  },
+  {
+   "id": "pDnZ3TzrAnc",
+   "title": "Dệt thổ cẩm Buôn Tơng Jŭ, phường Ea Kao, tỉnh Đắk Lắk",
+   "channel": "Ban Mê TV"
+  }
+ ],
  "duong-sach": [
   {
    "nguon": "tiktok",
@@ -231,26 +276,53 @@
    "channel": "Vũ Thắng TV"
   }
  ],
- "nha-san-co-vua-voi": {
-  "id": "6U0bBsqVGmM",
-  "title": "Ngôi nhà sàn hơn 130 năm tuổi của vua săn voi | Tiền Phong TV",
-  "channel": "Tiền Phong TV"
- },
- "suoi-ong": {
-  "id": "aQA_Hs0H8l0",
-  "title": "khu du lịch Suối Ong - Trải nghiệm hoạt động hấp dẫn giữa thiên nhiên",
-  "channel": "DU LỊCH ĐẮK LẮK"
- },
+ "nha-san-co-vua-voi": [
+  {
+   "nguon": "tiktok",
+   "id": "7550855876391800082",
+   "user": "cautreobuondon",
+   "title": "Trong nhà sàn cổ Vua voi: đồ nghề săn voi",
+   "postedAt": "2025-09-17"
+  },
+  {
+   "id": "6U0bBsqVGmM",
+   "title": "Ngôi nhà sàn hơn 130 năm tuổi của vua săn voi | Tiền Phong TV",
+   "channel": "Tiền Phong TV"
+  }
+ ],
+ "suoi-ong": [
+  {
+   "nguon": "tiktok",
+   "id": "7607280016946105608",
+   "user": "soixam.bmt",
+   "title": "Suối Ong: hồ bơi, khu trẻ em, hồ cá koi, vườn hoa",
+   "postedAt": "2026-02-16"
+  },
+  {
+   "id": "aQA_Hs0H8l0",
+   "title": "khu du lịch Suối Ong - Trải nghiệm hoạt động hấp dẫn giữa thiên nhiên",
+   "channel": "DU LỊCH ĐẮK LẮK"
+  }
+ ],
  "ben-nuoc-kli-a": {
   "id": "Sv6wXCeZaJA",
   "title": "Bến nước Buôn Kli A",
   "channel": "trang nguyen"
  },
- "dien-gio-ea-nam": {
-  "id": "xKqKSbEnL0M",
-  "title": "PHIM NGẮN ĐIỆN GIÓ EA NAM - ĐẮK LẮK | TRUNGNAM GROUP",
-  "channel": "TRUNGNAM"
- },
+ "dien-gio-ea-nam": [
+  {
+   "nguon": "tiktok",
+   "id": "7711267923893030151",
+   "user": "huytourbuonme",
+   "title": "Hoàng hôn trên đồi nhìn xuống điện gió Ea H'leo",
+   "postedAt": "2026-11-23"
+  },
+  {
+   "id": "xKqKSbEnL0M",
+   "title": "PHIM NGẮN ĐIỆN GIÓ EA NAM - ĐẮK LẮK | TRUNGNAM GROUP",
+   "channel": "TRUNGNAM"
+  }
+ ],
  "quan-le-na": [
   {
    "nguon": "tiktok",
@@ -381,5 +453,47 @@
   "user": "amour.bistro.steak",
   "title": "Amour Bistro trang trí Noel 2026 (quán tự đăng)",
   "postedAt": "2026-12-13"
+ },
+ "don-ganh-homestay": {
+  "nguon": "tiktok",
+  "id": "7698945313721027861",
+  "user": "_homestaybuonmathuot",
+  "title": "Cổng và hoa hồng ở Đòn Gánh Homestay",
+  "postedAt": "2026-10-21"
+ },
+ "muong-thanh-luxury-bmt": {
+  "nguon": "tiktok",
+  "id": "7539087443534859538",
+  "user": "nhabonobuonme",
+  "title": "Xem phòng Mường Thanh Luxury BMT, cửa kính nhìn phố",
+  "postedAt": "2025-08-16"
+ },
+ "ks-sai-gon-ban-me": {
+  "nguon": "tiktok",
+  "id": "7701937091973811477",
+  "user": "saigonbanmehotelbmt",
+  "title": "Phòng nhìn ra phố ở Sài Gòn - Ban Mê",
+  "postedAt": "2026-10-29"
+ },
+ "tru-by-hilton-bmt": {
+  "nguon": "tiktok",
+  "id": "7594840022839233799",
+  "user": "cunghaidi",
+  "title": "Ở thử Tru by Hilton: phòng gọn, cửa sổ lớn",
+  "postedAt": "2026-01-13"
+ },
+ "ks-hai-ba-trung": {
+  "nguon": "tiktok",
+  "id": "7617034759293914389",
+  "user": "thu.anh.63",
+  "title": "Khách sạn Hai Bà Trưng buổi tối và buffet sáng",
+  "postedAt": "2026-03-14"
+ },
+ "ks-dam-san": {
+  "nguon": "tiktok",
+  "id": "7561771704020880647",
+  "user": "leilaplannervn",
+  "title": "Vườn cây và hồ bơi khách sạn Đam San",
+  "postedAt": "2025-10-16"
  }
 }

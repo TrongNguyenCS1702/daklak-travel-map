@@ -55,7 +55,11 @@
       "https://mia.vn/cam-nang-du-lich/mo-vua-voi-buon-ma-thuot-14100",
       "https://ticketgo.vn/event/mua-ve-tham-quan-cau-treo-buon-don-kham-pha-vung-dat-huyen-thoai-tay-nguyen",
       "https://intour.vn/kinh-nghiem-du-lich/update-bang-gia-ve-cac-diem-tham-quan-tai-dak-lak-moi-nhat-1674.html",
-      "https://mia.vn/cam-nang-du-lich/buon-don-buon-me-thuot-18855"
+      "https://mia.vn/cam-nang-du-lich/buon-don-buon-me-thuot-18855",
+      "https://www.tiktok.com/@hoangphi2907/video/7624119242568371463",
+      "https://vnexpress.net/dak-lak-chan-chinh-viec-de-khach-tu-cam-chia-khoa-mo-cua-mo-vua-voi-5128468.html",
+      "https://dantri.com.vn/du-lich/doanh-nghiep-phot-lo-chi-dao-giao-chia-khoa-khach-tu-tham-quan-mo-vua-voi-20261006102149851.htm",
+      "https://thanhnien.vn/chuyen-la-o-mo-vua-voi-tra-15000-dong-khach-duoc-giao-chia-khoa-tu-mo-cong-185261004112740897.htm"
     ],
     "photos": [
       {
@@ -499,21 +503,52 @@
     "sources": [
       "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
       "https://bazaarvietnam.vn/khu-du-lich-kotam/",
-      "https://www.openstreetmap.org/node/4609021390"
-    ]
+      "https://www.openstreetmap.org/node/4609021390",
+      "https://www.tiktok.com/@longdichill47/video/7481835910556896530"
+    ],
+    "checkin": {
+      "spots": [
+        "Đường đất giữa hai hàng tre, đứng giữa đường chụp dọc",
+        "Bờ hồ có cầu gỗ đỏ và mô hình hồng hạc",
+        "Lối đá trong vườn hoa"
+      ],
+      "light": "buổi chiều có nắng xiên",
+      "fee": "vé vào cổng, xem mục Vé"
+    }
   },
   "dinh-lac-giao": {
     "sources": [
       "https://www.greensm.com/vn-vi/news/dinh-lac-giao-buon-ma-thuot",
-      "https://nhandan.vn/le-te-xuan-binh-ngo-nam-2026-tai-dinh-lac-giao-post946434.html"
-    ]
+      "https://nhandan.vn/le-te-xuan-binh-ngo-nam-2026-tai-dinh-lac-giao-post946434.html",
+      "https://www.tiktok.com/@bytrieu2/video/7712300021093289222"
+    ],
+    "checkin": {
+      "spots": [
+        "Tường vàng có ô gió tròn chữ Thọ màu trắng",
+        "Bậc thềm trước cửa gỗ, dưới hoành phi chữ Hán",
+        "Cạnh tượng chim hạc đỏ ở sân",
+        "Khung cửa sổ chắn song trắng trên tường vàng"
+      ],
+      "fee": "vào sân miễn phí"
+    }
   },
   "nha-tho-chinh-toa": {
     "sources": [
       "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
       "https://en.wikipedia.org/wiki/Sacred_Heart_Cathedral,_Bu%C3%B4n_Ma_Thu%E1%BB%99t",
-      "https://www.openstreetmap.org/way/241759018"
-    ]
+      "https://www.openstreetmap.org/way/241759018",
+      "https://www.tiktok.com/@chungden47t1/video/7661970691742240031",
+      "https://www.tiktok.com/@nhatreviewbmt/video/7581099390350150919"
+    ],
+    "checkin": {
+      "spots": [
+        "Trước tượng Chúa, lấy cả tháp chuông",
+        "Sân hông, mái đỏ và dãy cửa vòm",
+        "Ngoài ngã sáu nhìn về tượng đài"
+      ],
+      "light": "ban ngày; dịp Giáng sinh thì buổi tối có đèn",
+      "fee": "vào sân miễn phí, tránh giờ lễ"
+    }
   },
   "duong-sach": {
     "sources": [
@@ -534,7 +569,8 @@
     "sources": [
       "https://daibieunhandan.vn/dak-lak-dua-ban-sac-buon-lang-len-khong-gian-so-10403477.html",
       "https://vnbusiness.vn/htx-phat-trien-nghe-det-gin-giu-gia-tri-truyen-thong.html",
-      "https://www.openstreetmap.org/node/12136171552"
+      "https://www.openstreetmap.org/node/12136171552",
+      "https://www.tiktok.com/@lymailydzoi/video/7567744667773635861"
     ]
   },
   "thac-dray-sap": {
@@ -560,7 +596,8 @@
     "sources": [
       "https://baolamdong.vn/doc-dao-nha-san-co-cua-vua-voi-390979.html",
       "https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html",
-      "https://www.openstreetmap.org/node/12392874625"
+      "https://www.openstreetmap.org/node/12392874625",
+      "https://www.tiktok.com/@cautreobuondon/video/7550855876391800082"
     ]
   },
   "vuon-troh-bu": {
@@ -575,8 +612,20 @@
     "sources": [
       "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603",
       "https://mia.vn/cam-nang-du-lich/khu-du-lich-suoi-ong-voi-nhung-trai-nghiem-thu-vi-dang-cho-ban-ghe-den-5629",
-      "https://www.greensm.com/vn-vi/news/khu-du-lich-suoi-ong-dak-lak"
-    ]
+      "https://www.greensm.com/vn-vi/news/khu-du-lich-suoi-ong-dak-lak",
+      "https://www.tiktok.com/@soixam.bmt/video/7607280016946105608",
+      "https://www.tiktok.com/@ngansanreview/video/7609995488439340296",
+      "https://www.tiktok.com/@buonmathuot.review/video/7610239137706298642"
+    ],
+    "checkin": {
+      "spots": [
+        "Lối đi treo nón lá, khung tổ ong màu vàng",
+        "Cầu/hồ cá koi",
+        "Luống hoa cánh bướm",
+        "Cạnh hồ bơi có hàng dừa"
+      ],
+      "fee": "vé khoảng 30.000đ"
+    }
   },
   "ben-nuoc-kli-a": {
     "sources": [
@@ -590,8 +639,17 @@
     "sources": [
       "https://vtcnews.vn/khoanh-khac-mat-troi-cham-canh-quat-tren-canh-dong-dien-gio-lon-nhat-viet-nam-ar999055.html",
       "https://news.laodong.vn/du-lich/kham-pha/kham-pha-nhung-canh-dong-dien-gio-o-tay-nguyen-1446052.html",
-      "https://www.openstreetmap.org/relation/18122784"
-    ]
+      "https://www.openstreetmap.org/relation/18122784",
+      "https://www.tiktok.com/@huytourbuonme/video/7711267923893030151"
+    ],
+    "checkin": {
+      "spots": [
+        "Sườn đồi cỏ lau trên cao, trụ gió phía sau và thấp hơn người",
+        "Lối đất giữa cỏ khô, hàng trụ gió ở chân trời"
+      ],
+      "light": "hoàng hôn",
+      "fee": "miễn phí"
+    }
   },
   "ks-buon-ma-thuot": {
     "sources": [
@@ -602,32 +660,38 @@
     "sources": [
       "https://saigonbanmehotel.com.vn/",
       "https://saigonbanmehotel.com.vn/accommodation/building-superior/",
-      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/",
+      "https://www.tiktok.com/@saigonbanmehotelbmt/video/7701937091973811477"
     ]
   },
   "muong-thanh-luxury-bmt": {
     "sources": [
       "https://luxurybuonmathuot.muongthanh.com/",
-      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/",
+      "https://www.tiktok.com/@nhabonobuonme/video/7539087443534859538"
     ]
   },
   "tru-by-hilton-bmt": {
     "sources": [
       "https://www.hilton.com/en/hotels/bmvbmru-tru-buon-ma-thuot-city-centre/",
-      "https://blog.vexere.com/khach-san-buon-ma-thuot/"
+      "https://blog.vexere.com/khach-san-buon-ma-thuot/",
+      "https://www.tiktok.com/@cunghaidi/video/7594840022839233799"
     ]
   },
   "ks-hai-ba-trung": {
     "sources": [
       "https://blog.vexere.com/khach-san-buon-ma-thuot/",
       "https://widgets.hotels.com/ho1258123904/hai-ba-trung-hotel-buon-ma-thuot-vietnam",
-      "https://www.agoda.com/vi-vn/hai-ba-trung-hotel-and-spa/hotel/buon-ma-thuot-vn.html"
+      "https://www.agoda.com/vi-vn/hai-ba-trung-hotel-and-spa/hotel/buon-ma-thuot-vn.html",
+      "https://www.tiktok.com/@thu.anh.63/video/7617034759293914389"
     ]
   },
   "ks-dam-san": {
     "sources": [
       "https://blog.vexere.com/khach-san-buon-ma-thuot/",
-      "https://www.booking.com/city/vn/buon-ma-thuot.html"
+      "https://www.booking.com/city/vn/buon-ma-thuot.html",
+      "https://www.tiktok.com/@leilaplannervn/video/7561771704020880647",
+      "https://www.tiktok.com/@ducdauto4/video/7570248933344038164"
     ]
   },
   "ks-bach-ma": {
@@ -637,7 +701,8 @@
   },
   "don-ganh-homestay": {
     "sources": [
-      "https://homestay.donganh.vn/rooms/double/"
+      "https://homestay.donganh.vn/rooms/double/",
+      "https://www.tiktok.com/@_homestaybuonmathuot/video/7698945313721027861"
     ]
   },
   "zan-homestay": {

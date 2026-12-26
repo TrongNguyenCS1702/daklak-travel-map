@@ -114,8 +114,8 @@
     "why": "Nơi yên nghỉ của Khun Ju Nốp, người M'Nông nổi tiếng với tài thuần phục voi rừng. Ghé một chút để hiểu vì sao voi gắn bó với Buôn Đôn đến vậy.",
     "tips": [
       "Đi cùng buổi thăm cầu treo Buôn Đôn và hỏi đường tại đó.",
-      "Ăn mặc kín đáo và nói khẽ vì đây là khu mộ.",
-      "Hỏi người địa phương về câu chuyện của vị vua săn voi."
+      "Tháng 10/2026 có nơi thu 15.000đ một lượt, tỉnh đã yêu cầu dừng. Hỏi tại chỗ trước khi trả tiền.",
+      "Ăn mặc kín đáo, nói khẽ và không trèo lên mộ."
     ],
     "photos": [
       {
@@ -126,7 +126,7 @@
         "alt": "Hai ngôi mộ cổ trong khu mộ Vua Voi ở Bản Đôn"
       }
     ],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "address": "Xã Buôn Đôn, Đắk Lắk",
     "cultureSection": "voi",
     "coordPrecision": "xa",
@@ -1356,7 +1356,8 @@
     ],
     "meals": [
       "trua"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "dinh-lac-giao",
@@ -1393,7 +1394,8 @@
     "goodFor": [
       "it-di-bo",
       "mua-mua"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "nha-tho-chinh-toa",
@@ -1431,7 +1433,8 @@
       "chup-anh",
       "it-di-bo",
       "mien-phi"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "duong-sach",
@@ -1488,7 +1491,7 @@
     "address": "Buôn Tơng Jú, phường Ea Kao",
     "coordPrecision": "xa",
     "highlights": [
-      "Xem phụ nữ Ê Đê dệt thổ cẩm trên khung dệt.",
+      "Xem phụ nữ Ê Đê dệt thổ cẩm trên khung dệt, có thể tự tay thử.",
       "Hỏi ý nghĩa các hoa văn.",
       "Mua khăn, túi dệt tay tại hợp tác xã."
     ],
@@ -1617,7 +1620,7 @@
     ],
     "durationMin": 90,
     "bestSlot": "chieu",
-    "why": "Khu vui chơi nhỏ quanh chủ đề ong mật, cách trung tâm khoảng 6 km. Hợp gia đình có trẻ, ít đặc sắc với khách lần đầu.",
+    "why": "Khu vui chơi cách trung tâm khoảng 6 km, có vườn hoa, hồ cá koi, hồ bơi và khu trưng bày mật ong. Hợp gia đình có trẻ hơn là khách lần đầu.",
     "tips": [
       "Giờ mở cửa chưa rõ.",
       "Nếu chỉ có 2 ngày thì ưu tiên nơi khác."
@@ -1628,14 +1631,17 @@
     "address": "568 Võ Văn Kiệt, phường Khánh Xuân",
     "coordPrecision": "duong",
     "highlights": [
-      "Xem khu trưng bày mật ong.",
-      "Cho trẻ chơi và cho cá koi ăn."
+      "Vườn hoa và lối treo nón lá để chụp ảnh.",
+      "Hồ cá koi, hồ bơi, khu trẻ em.",
+      "Xem khu trưng bày mật ong."
     ],
     "goodFor": [
       "tre-em",
-      "it-di-bo"
+      "it-di-bo",
+      "chup-anh"
     ],
-    "singleSource": true
+    "singleSource": true,
+    "checkin": true
   },
   {
     "id": "ben-nuoc-kli-a",
@@ -1703,7 +1709,8 @@
       "mien-phi",
       "it-di-bo",
       "mua-nang"
-    ]
+    ],
+    "checkin": true
   },
   {
     "id": "ks-buon-ma-thuot",
@@ -1836,7 +1843,8 @@
     "phone": "0262 3899 999",
     "highlights": [
       "Trung tâm",
-      "Hồ bơi"
+      "Hồ bơi",
+      "Buffet sáng"
     ],
     "priceNote": "Chưa có giá mới đáng tin, hỏi trực tiếp hoặc xem trang đặt phòng.",
     "singleSource": true
@@ -1853,7 +1861,7 @@
     ],
     "durationMin": 30,
     "bestSlot": "toi",
-    "why": "Khách sạn tầm trung gần trung tâm.",
+    "why": "Khách sạn tầm trung gần trung tâm, khuôn viên nhiều cây, có hồ bơi.",
     "tips": [
       "Khu vực: Cách ngã sáu trung tâm khoảng 1 km về phía đông, đi xe vài phút."
     ],
@@ -1862,7 +1870,8 @@
     "address": "212 Nguyễn Công Trứ, Buôn Ma Thuột",
     "phone": "0262 3851 234",
     "highlights": [
-      "Gần trung tâm"
+      "Gần trung tâm",
+      "Hồ bơi, sân vườn"
     ],
     "priceNote": "Chưa có giá mới đáng tin, hỏi trực tiếp hoặc xem trang đặt phòng."
   },
