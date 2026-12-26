@@ -64,3 +64,14 @@ it('the board says where the second day starts and does not send day one back to
   expect(document.querySelector('.buoi__ve')).toBeNull();
   expect(screen.getByRole('link', { name: 'Mở Google Maps ngày 1' }).getAttribute('href')).toContain('destination=12.4');
 });
+
+it('warns about the boat when the next stop is across the water', () => {
+  today(lak, '2027-01-16T17:00:00', { done: [], at: 'ho-lak', leftAt: 700 });
+  expect(column()).toMatch(/phút đi, gồm thuyền, tới khoảng/);
+  expect(column()).toContain(`Nút Chỉ đường dẫn đến ${camp.board!.label} (vị trí ước chừng)`);
+  cleanup();
+  localStorage.clear();
+  today(lak, '2027-01-17T07:00:00');
+  expect(column()).toMatch(/phút đi, gồm thuyền, tới khoảng/);
+  expect(column()).not.toContain('Nút Chỉ đường dẫn đến');
+});

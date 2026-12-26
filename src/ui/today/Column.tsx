@@ -2,6 +2,7 @@
 import type { Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { fmtClock } from '../../lib/timeline';
+import { travelText } from '../../lib/travelText';
 import { arrivalOf, capOf, openLine, type Going } from './wording';
 
 export interface ColumnProps {
@@ -22,6 +23,8 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
   const place = next && placeOf(next.id);
   const open = place && openLine(view, place);
   const { tomorrow } = view;
+  // Đang đi từ đâu tới: điểm thật liền trước trong ngày, chưa có thì nơi ngủ đêm trước.
+  const from = view.stops.slice(0, view.nextIndex ?? 0).map((s) => placeOf(s.id)).filter(Boolean).pop() ?? placeOf(view.from);
   return (
     <section className="cot" tabIndex={-1} aria-label={next ? 'Điểm kế tiếp' : 'Hết điểm trong ngày'}>
       <div className="cot__mu">
@@ -43,10 +46,11 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
             </h3>
             {place && next.driveMin > 0 && (
               <p>
-                <b>Lái {fmtMinutes(next.driveMin)},</b> tới khoảng {fmtClock(arrivalOf(view))}
+                <b>{travelText(fmtMinutes(next.driveMin), from, place)},</b> tới khoảng {fmtClock(arrivalOf(view))}
               </p>
             )}
             {open && !(open.bad && quietClosed) && <p className={open.bad ? 'cot__xau' : undefined}>{open.text}</p>}
+            {place?.board && <p>Nút Chỉ đường dẫn đến {place.board.label} (vị trí ước chừng), không tới ghim bên kia hồ.</p>}
             {(place?.coordPrecision || place?.unverified) && (
               <p className="cot__nhan">
                 {place.coordPrecision && <span className="nhan nhan--luu-y">Vị trí gần đúng</span>}

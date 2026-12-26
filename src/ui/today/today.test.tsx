@@ -85,7 +85,7 @@ describe('the column', () => {
     render(<Screen />);
     expect(column()).toContain('Rời đi lúc8:50còn 30 phút nữa');
     expect(column()).toContain('Thác Dray');
-    expect(column()).toContain('Lái 20 phút, tới khoảng 9:10');
+    expect(column()).toContain('20 phút lái, tới khoảng 9:10');
     expect(column()).toContain('Mở tới 17:00');
     expect(column()).toContain('Vị trí gần đúng');
     expect(here()).toContain('Đang ở');
@@ -345,7 +345,7 @@ describe('the column', () => {
     atA();
     render(<Screen start={own} />);
     expect(column()).toContain('Ghé nhà bạn');
-    expect(column()).not.toContain('Lái 0');
+    expect(column()).not.toContain('0 phút lái, tới');
     expect(screen.queryByRole('link', { name: 'Chỉ đường' })).toBeNull();
     fireEvent.click(button('Xong, xem điểm kế tiếp'));
     expect(here()).toContain('Ghé nhà bạn');
