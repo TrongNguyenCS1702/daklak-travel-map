@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Category, Cluster, Place } from '../data/types';
 import { PLACES } from '../data/places';
 import { buildPlan, type BuildInput, type Pace, type Taste } from './buildPlan';
-import { dayWarnings, daySummary, type PlanContext } from './daySummary';
+import { dayHealth, dayWarnings, daySummary, type PlanContext } from './daySummary';
 import { driveMinutes } from './driveTime';
 import { applySuggested } from './applySuggested';
 import { activeSlotKeys, addCustom, setDays, setNote, type DayLength, type DayNumber, type Plan } from './itinerary';
@@ -435,5 +435,58 @@ describe('buildPlan and sunset places', () => {
     expect(left.length).toBeGreaterThan(0);
     for (const l of left) expect(l.why).toBe('het-gio');
     for (const id of must) expect(at(plan, id) ?? '-chieu').toMatch(/-chieu$/);
+  });
+
+  const seenOn = (plan: Plan, day: DayNumber, ctx = real) => dayHealth(plan, day, ctx).seen;
+
+  it('watches the sunset at Dohoho when it is hearted, 2,5 days from 16 January 2027', () => {
+    for (const pace of PACES) {
+      const liked = new Set(['dohoho-cafe']);
+      const { plan, left } = buildPlan(input({ days: 2.5, pace, must: [...liked], startDate: '2027-01-16' }), { ...real, liked });
+      expect(left).toEqual([]);
+      const key = at(plan, 'dohoho-cafe')!;
+      expect(key, pace).toMatch(/^[12]-chieu$/);
+      expect([...seenOn(plan, Number(key[0]) as DayNumber)], pace).toEqual(['dohoho-cafe']);
+      check(plan, { ...real, liked }, pace);
+    }
+  });
+
+  it('keeps the end of the afternoon for a sunset on every full day that has room for one', () => {
+    for (const days of LENGTHS) {
+      const { plan } = buildPlan(input({ days, startDate: '2027-01-16' }), real);
+      for (const d of tripDays(plan).filter((x) => days !== 2.5 || x < 3)) expect(seenOn(plan, d).size, `${days} day ${d}`).toBe(1);
+    }
+  });
+
+  // Thế giới dựng tay: cà phê ngắm hoàng hôn trong phố.
+  const cafe = (id: string, patch: Partial<Place> = {}) => spot(id, 'trung-tam', 'ca-phe', { goodFor: ['hoang-hon'], bestSlot: 'chieu', ...patch });
+  const seenIn = (plan: Plan, ctx: PlanContext) => tripDays(plan).flatMap((d) => [...seenOn(plan, d, ctx)]);
+
+  it('takes a hearted one first, and stays within the number of sights of the pace', () => {
+    const ctx = fake([cafe('a-hh'), cafe('b-hh'), cafe('z-hh')], ['z-hh']);
+    for (const [pace, n] of [['thong-tha', 2], ['vua', 3], ['day', 5]] as const) {
+      const { plan } = buildPlan(input({ pace }), ctx);
+      check(plan, ctx, pace);
+      expect(seenIn(plan, ctx), pace).toContain('z-hh');
+      for (const d of tripDays(plan)) expect(placedIn(plan, d).filter((x) => ctx.places.find((p) => p.id === x.id)!.category !== 'an-uong').length).toBeLessThanOrEqual(n);
+    }
+  });
+
+  it('goes without when the only one is far off the road, shut by then, or not a kind that was asked for', () => {
+    const far = fake([cafe('far-hh')]);
+    far.drive = (a, b) => (a !== b && [a, b].includes('far-hh') ? 45 : minutes(a, b));
+    expect(seenIn(buildPlan(input(), far).plan, far)).toEqual([]);
+    const shut = fake([cafe('shut-hh', { open: [{ from: '07:00', to: '17:00' }] })]);
+    expect(seenIn(buildPlan(input(), shut).plan, shut)).toEqual([]);
+    const other = fake([cafe('hh')]);
+    expect(seenIn(buildPlan(input({ tastes: ['buon-lang'] }), other).plan, other)).toEqual([]);
+  });
+
+  it('has dinner at a sunset place after watching from another one', () => {
+    const must = ['dohoho-cafe', 'tiem-nuong-doc-hoang-hon'];
+    const { plan, left } = buildPlan(input({ days: 2.5, must, startDate: '2027-01-16' }), { ...real, liked: new Set(must) });
+    expect(left).toEqual([]);
+    expect(at(plan, must[1])).toBe(at(plan, must[0])!.replace('chieu', 'toi'));
+    check(plan, real, 'dinner');
   });
 });
