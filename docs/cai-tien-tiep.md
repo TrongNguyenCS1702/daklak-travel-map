@@ -2,6 +2,11 @@
 
 Cập nhật chiều 26/12/2026, sau đợt 3 trên nhánh `nang-cap-trai-nghiem`. Đây là những chỗ đã biết là chưa tối ưu nhưng chưa làm. Xếp theo mức đáng làm trước.
 
+## Chủ dự án yêu cầu cho đợt sau (26/12/2026)
+
+- **Nút mũi tên trái, phải trên khung ảnh ở trang địa điểm** (`Gallery` trong `src/ui/explore/PlaceDetail.tsx`). Trên máy tính chỉ thấy "1/3" mà không biết lật sao; giờ phải giữ Shift và lăn chuột. Phím mũi tên cũng không lật được ảnh, sửa luôn. Nút phải bấm được bằng bàn phím và rộng ít nhất 44px.
+- **Mỗi điểm có 2 tới 3 clip TikTok** (`src/data/videos.json`). Hiện 46 điểm có 1 clip, 37 điểm có 2 clip (tính cả YouTube). Chọn clip khác kênh, khác góc nhìn, đăng gần đây, và mở xem trước khi đưa vào.
+
 ## Nên làm trước chuyến đi (tháng 1/2027)
 
 1. **Thử trên điện thoại thật.** Từ trước tới giờ chỉ thử bằng trình duyệt giả lập. Cần thử: kéo thả bằng ngón tay, xoay ngang, máy có tai thỏ, Safari trên iPhone (in lịch, mở khi mất mạng), nút Chỉ đường mở Google Maps rồi quay lại màn Hôm nay, nhìn màn ngoài nắng.
