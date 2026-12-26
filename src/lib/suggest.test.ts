@@ -126,7 +126,7 @@ describe('ideasForSlot', () => {
     const places = [
       mk('view', { tier: 'goi-y' }),
       mk('cafe', { category: 'ca-phe' }),
-      mk('lunchcafe', { category: 'ca-phe', meals: ['trua'] }),
+      mk('lunchcafe', { category: 'ca-phe', meals: ['trua'], dishes: ['Cơm lam'] }),
       mk('com', { category: 'an-uong' }),
       mk('pho', { category: 'an-uong', meals: ['sang'] }),
     ];
@@ -324,7 +324,7 @@ describe('meals and driving limits', () => {
   const eat = (id: string, patch: Partial<Place> = {}) => mk(id, { category: 'an-uong', ...patch });
 
   it('counts a lunch cafe as the meal of the slot', () => {
-    const places = [mk('cafe', { category: 'ca-phe', meals: ['toi'] }), eat('com'), mk('bar', { category: 'ca-phe' })];
+    const places = [mk('cafe', { category: 'ca-phe', meals: ['toi'], dishes: ['Gà nướng'] }), eat('com'), mk('bar', { category: 'ca-phe' })];
     expect(ids(ideasForSlot(planOf({ '1-toi': ['cafe'] }), '1-toi', ctx(places)))[0]).toBe('bar');
   });
 

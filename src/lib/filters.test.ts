@@ -120,7 +120,8 @@ describe('evening and lunch filters', () => {
     place('hotel', { category: 'luu-tru', bestSlot: 'toi' }),
     place('bar', { category: 'ca-phe', bestSlot: 'toi' }),
     place('rice', { category: 'an-uong' }),
-    place('lunch-cafe', { category: 'ca-phe', meals: ['trua'] }),
+    place('lunch-cafe', { category: 'ca-phe', meals: ['trua'], dishes: ['Gà nướng'] }),
+    place('coffee-only', { category: 'ca-phe', meals: ['trua'], dishes: ['Cà phê phin'] }),
     place('park', { meals: ['trua'] }),
   ];
   const found = (need: 'toi' | 'trua') => filterBy(list, '', { ...NO_FILTERS, needs: [need] }, ctx()).map((p) => p.id);
