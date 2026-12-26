@@ -203,3 +203,24 @@ describe('reorder with a tour that only fits early', () => {
     expect(r.savedMin).toBe(125 - 70);
   });
 });
+
+describe('a place that is shut all day', () => {
+  // 18/1/2027, ngày 3 của chuyến bắt đầu 16/1, là thứ Hai.
+  const museum = mk('m', { open: [{ from: '08:00', to: '17:00', days: [0, 2, 3, 4, 5, 6] }] });
+  const places = [mk('a'), mk('b'), museum];
+  const day3 = (ids: string[]) => planOf({ '3-sang': ids }, 3, { startDate: '2027-01-16' });
+
+  it('is no reason to offer a new order', () => {
+    // Chỉ đổi chỗ bảo tàng đang nghỉ mới đỡ được đường.
+    const table = { 'bmt a': 10, 'a m': 60, 'm b': 60, 'bmt b': 10, 'a b': 10, 'bmt m': 10 };
+    expect(reorderDay(day3(['a', 'm', 'b']), 3, ctx(places, table))).toBeNull();
+    // Ngày mở cửa thì vẫn đề nghị.
+    expect(reorderDay(planOf({ '1-sang': ['a', 'm', 'b'] }, 3, { startDate: '2027-01-16' }), 1, ctx(places, table))).not.toBeNull();
+  });
+
+  it('stays where it is while the others are reordered', () => {
+    const table = { 'bmt a': 40, 'bmt b': 10, 'a b': 10, 'bmt m': 10, 'a m': 10, 'b m': 40, 'bmt c': 40, 'a c': 10, 'b c': 40, 'c m': 10 };
+    const found = reorderDay(day3(['a', 'b', 'c', 'm']), 3, ctx([...places, mk('c')], table));
+    expect(found!.plan.slots['3-sang']![3]).toBe('m');
+  });
+});

@@ -78,6 +78,7 @@ export function planToIcs(
         note && `Ghi chú: ${note}`,
         place && `Chỉ đường${place.board ? ` tới ${place.board.label} (vị trí ước chừng)` : ''}: ${placeUrl(place)}`,
         place && !place.hidden && `Xem điểm này: ${site}#/kham-pha/${place.id}`,
+        place?.phone && `Điện thoại đặt chỗ: ${place.phone}`,
       ]
         .filter(Boolean)
         .join('\n');
@@ -93,6 +94,8 @@ export function planToIcs(
           : []),
         ...(point ? [`GEO:${point[1]};${point[0]}`] : []),
         ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
+        // Tour chạy đúng giờ: nhắc trước một tiếng.
+        ...(place?.startsAt ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(title)}`, 'TRIGGER:-PT1H', 'END:VALARM'] : []),
         'END:VEVENT',
       ];
     });

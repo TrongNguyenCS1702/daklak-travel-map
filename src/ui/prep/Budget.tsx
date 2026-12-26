@@ -128,6 +128,7 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
           </dd>
         </div>
       </dl>
+      {shown.some((r) => RIDES.some((ride) => ride.goiY && ride.goiY === r.goiY)) && <p className="cbi-phu">Chưa tính xăng.</p>}
       {missing.length > 0 && <p className="cbi-phu">Chưa có giá: {shortList(missing, sum.missing.length ? 'khoản' : 'nơi')}</p>}
 
       {offers.length > 0 && (

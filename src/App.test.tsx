@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { within, act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PLACES } from './data/places';
 import { emptyPlan, type Plan } from './lib/itinerary';
@@ -925,5 +925,31 @@ describe('a nearby eatery', () => {
     act(() => window.history.back());
     await waitFor(() => expect(window.location.hash).toBe('#/kham-pha/ho-lak'));
     await waitFor(() => expect(document.querySelector('.ct__cuon')!.scrollTop).toBe(900));
+  });
+});
+
+describe('the message at the foot of the screen', () => {
+  it('goes away with the page it was about, unless the next one can undo it', async () => {
+    openLink('#/kham-pha/bun-do-thu');
+    render(<App />);
+    const add = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Thêm vào lịch' }));
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^(Thêm vào|Chuyển sang)/ }));
+      await waitFor(() => expect(screen.getByTestId('toast')).toHaveTextContent('Bún đỏ Thu'));
+    };
+    await add();
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại danh sách' }));
+    await waitFor(() => expect(screen.getByTestId('toast').textContent).toBe(''));
+    openLink('');
+    cleanup();
+    localStorage.clear();
+    openLink('#/kham-pha/bun-do-thu');
+    render(<App />);
+    await add();
+    act(() => {
+      window.location.hash = '#/lich-trinh';
+    });
+    await screen.findByRole('heading', { name: 'Lịch trình' });
+    expect(screen.getByTestId('toast')).toHaveTextContent('Bún đỏ Thu');
   });
 });

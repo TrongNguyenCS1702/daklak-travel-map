@@ -16,8 +16,9 @@ Ghi ngày 25/12/2026, sau đợt nâng cấp trên nhánh `nang-cap-trai-nghiem`
 7. **Link chia sẻ khá dài.** Lịch nằm hết trong link vì site không có máy chủ. Muốn link ngắn thì phải có chỗ lưu.
 8. **Hai người sửa cùng một lịch theo thời gian thực.** Cần máy chủ, ví dụ Firebase hoặc Supabase, và phải tính lại chuyện riêng tư. Hiện tại gửi link qua lại.
 9. **Số giờ trống của buổi sáng không đổi theo giờ xuất phát.** Xuất phát muộn thì buổi sáng vẫn tính đủ 4 giờ.
-10. **Cỡ chữ đang đặt theo px.** Người chỉnh cỡ chữ mặc định của trình duyệt lớn hơn sẽ không thấy chữ to lên. Phóng to trang thì vẫn được.
+10. **Cỡ chữ đang đặt theo px.** Người chỉnh cỡ chữ mặc định của trình duyệt lớn hơn sẽ không thấy chữ to lên. Phóng to trang thì vẫn được. Đổi sang rem; kèm theo sửa ô "Ngày đi" bị cắt mất năm khi phóng trang 200%.
 11. **Tên điểm đè lên chữ "Buôn Ma Thuột" trên bản đồ** ở vài mức phóng.
+- **Bàn phím không nhảy được theo ngày ở Lịch trình.** Cần khoảng 45 lần Tab mới tới một điểm ở ngày 3; thêm lối nhảy tới từng ngày.
 
 ## Kỹ thuật
 

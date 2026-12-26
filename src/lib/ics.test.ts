@@ -159,3 +159,21 @@ describe('planToIcs: nơi phải đi thuyền', () => {
     expect(prop(block, 'DESCRIPTION')).toContain('query=12.417\\,108.1785');
   });
 });
+
+describe('booking details', () => {
+  const list = [place('t', { phone: '0961 382 323', startsAt: '08:00' }), place('q')];
+  const p = emptyPlan(2);
+  p.startDate = '2027-01-16';
+  p.slots['1-sang'] = ['t', 'q'];
+  const [tour, other] = events(planToIcs(p, list, drive, opts)!);
+
+  it('carries the phone number to book with', () => {
+    expect(prop(tour, 'DESCRIPTION')).toContain('Điện thoại đặt chỗ: 0961 382 323');
+    expect(prop(other, 'DESCRIPTION')).not.toContain('Điện thoại');
+  });
+
+  it('rings an hour before something with a fixed time, and only that', () => {
+    expect(tour).toContain(['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Điểm t', 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+    expect(other).not.toContain('VALARM');
+  });
+});

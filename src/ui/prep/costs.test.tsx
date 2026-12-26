@@ -156,3 +156,14 @@ describe('costs filled from the plan', () => {
     expect(screen.queryByText(warning)).toBeNull();
   });
 });
+
+describe('fuel', () => {
+  it('is said to be left out next to the total when something is rented', () => {
+    show();
+    expect(screen.queryByText('Chưa tính xăng.')).toBeNull();
+    click('Thuê ô tô');
+    expect(screen.getByText('Chưa tính xăng.')).toBeInTheDocument();
+    click('Có xe riêng');
+    expect(screen.queryByText('Chưa tính xăng.')).toBeNull();
+  });
+});

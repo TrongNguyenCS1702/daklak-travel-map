@@ -195,6 +195,10 @@ function nameRegions(pins: Pin[], input: PinInput) {
     pin.name = region;
     // Nơi mang tên vùng đang bị lọc khỏi bản đồ thì ma trận vẫn có đường tới đó.
     pin.sub = NAMESAKE[region] ? fmtMinutes(input.drive(NAMESAKE[region])) : `trong ${fmtMinutes(Math.max(...pin.ids.map(input.drive)))}`;
+    // Điểm chỉ biết tới xã không cắm cột nhưng danh sách của vùng vẫn liệt kê: đếm cả, cho hai số khớp nhau.
+    if (input.mode !== 'kham-pha') continue;
+    pin.ids = [...pin.ids, ...input.places.filter((p) => !p.hidden && p.coordPrecision === 'xa' && REGION[p.cluster] === region).map((p) => p.id)];
+    pin.text = String(pin.ids.length);
   }
 }
 
