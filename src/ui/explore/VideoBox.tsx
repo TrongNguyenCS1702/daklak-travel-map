@@ -11,14 +11,20 @@ interface Video {
   channel: string;
 }
 
+/** Tải được một lần thì trang sau có khối video ngay: chỗ cuộn khôi phục không bị đẩy lệch. */
+let loaded: Record<string, Video> | null = null;
+
 export default function VideoBox({ placeId }: { placeId: string }) {
-  const [video, setVideo] = useState<Video | null>(null);
+  const [video, setVideo] = useState<Video | null>(() => loaded?.[placeId] ?? null);
   const [playing, setPlaying] = useState(false);
   const online = useOnline();
   useEffect(() => {
     let live = true;
     import('../../data/videos.json').then(
-      (m) => live && setVideo((m.default as Record<string, Video>)[placeId] ?? null),
+      (m) => {
+        loaded = m.default as Record<string, Video>;
+        if (live) setVideo(loaded[placeId] ?? null);
+      },
       () => {}, // mất mạng trước khi tải được danh sách: bỏ khối này
     );
     return () => {

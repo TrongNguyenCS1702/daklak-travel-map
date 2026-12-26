@@ -291,3 +291,13 @@ describe('food nearby is food within reach', () => {
     expect(rows[0].textContent).toMatch(/^Gần nhất: .+35 phút lái/);
   });
 });
+
+describe('coming back to a page', () => {
+  it('has the video block in place at once, so the scroll position lands right', async () => {
+    show('ho-lak');
+    await screen.findByRole('heading', { name: 'Video' });
+    cleanup();
+    show('ho-lak');
+    expect(screen.getByRole('heading', { name: 'Video' })).toBeInTheDocument();
+  });
+});
