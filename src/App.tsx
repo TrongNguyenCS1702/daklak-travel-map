@@ -26,6 +26,7 @@ import { useStaleLayerGuard } from './ui/explore/useBackLayer';
 import PlanNotice from './ui/PlanNotice';
 import AppShell, { AREA_LABEL } from './ui/shell/AppShell';
 import MapStage from './ui/shell/MapStage';
+import { askedDate } from './ui/plan/AskDate';
 import { dayCount } from './ui/plan/board';
 import UndoToast from './ui/plan/UndoToast';
 import Sheet from './ui/shell/Sheet';
@@ -229,18 +230,23 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
     nav.close();
     if (!fromList.current) focusSoon('.plan__dau h2', { preventScroll: true });
   };
+  /** Vừa bấm "Dùng lịch này": Lịch trình hỏi ngày đi nếu chưa có. */
+  const [askDate, setAskDate] = useState(false);
+  const took = () => setAskDate(!askedDate());
   const useBuilt = (next: Plan) => {
     const label = 'Đã thay bằng lịch mới.';
     if (!session.change(next, label, undefined, label)) {
       if (session.viewingShared) return;
       if (session.trial) session.accept();
     }
+    took();
     if (nav.from?.startsWith('#/lich-trinh')) nav.close();
     else nav.replace({ area: 'lich-trinh' });
     focusSoon('.plan__dau h2', { preventScroll: true });
   };
   const chooseShared = (use: boolean) => {
     session.chooseShared(use);
+    if (use) took();
     nav.replace({ area: 'lich-trinh' });
     focusSoon('.plan__dau h2', { preventScroll: true });
   };
@@ -398,7 +404,12 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
           readOnly={session.viewingShared}
           liked={liked}
           onChange={session.change}
-          onAccept={session.accept}
+          onAccept={() => {
+            session.accept();
+            took();
+          }}
+          askDate={askDate}
+          onAskedDate={() => setAskDate(false)}
           onStartEmpty={session.startEmpty}
           onPreviewDays={session.previewDays}
           onOpenPlace={openPlace}

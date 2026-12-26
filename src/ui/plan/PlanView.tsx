@@ -21,6 +21,7 @@ import { slotText } from '../explore/planText';
 import BuildButton from '../build/BuildButton';
 import SlotPicker from '../explore/SlotPicker';
 import IcsButton from '../prep/IcsButton';
+import AskDate from './AskDate';
 import { BoardContext, dayCount, daysText, itemName, movedText, planSize, removedText, type Board } from './board';
 import DayColumn from './DayColumn';
 import DayTabs from './DayTabs';
@@ -50,6 +51,9 @@ export interface PlanViewProps {
   onChange: (plan: Plan, label: string, key?: string) => boolean | void;
   onAccept: () => void;
   onStartEmpty: () => void;
+  /** Vừa nhận một lịch chưa có ngày đi: hỏi một dòng đầu trang, tới khi chọn hay để sau. */
+  askDate?: boolean;
+  onAskedDate?: () => void;
   /** Mở "Xếp lịch giúp mình". */
   onBuild?: () => void;
   onPreviewDays: (days: DayLength) => void;
@@ -223,6 +227,17 @@ export default function PlanView(props: PlanViewProps) {
           onDate={(next, label) => edit(next, label)}
           shareBase={props.shareBase ?? here}
         />
+        {props.askDate && !trial && !readOnly && !plan.startDate && total > 0 && (
+          <AskDate
+            plan={plan}
+            onDate={(next, label) => {
+              const taken = edit(next, label);
+              if (taken) leaveTo(() => props.onAskedDate?.())();
+              return taken;
+            }}
+            onLater={leaveTo(() => props.onAskedDate?.())}
+          />
+        )}
         {trial && <TrialBanner onAccept={leaveTo(props.onAccept)} onStartEmpty={desktop ? leaveTo(props.onStartEmpty) : undefined} />}
         {/* Điện thoại: lối vào "Xếp lịch giúp mình" thấy được ngay đầu trang. Lịch trống đã có nút lớn bên dưới. */}
         {!desktop && (trial || (total > 0 && !readOnly && props.onBuild)) && (

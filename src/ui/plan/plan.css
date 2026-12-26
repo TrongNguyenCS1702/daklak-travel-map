@@ -38,6 +38,10 @@
 /* Điện thoại: một dòng chữ và một nút; hai lối khác nằm ngay dưới. Bỏ trục giờ cho ba dải thấp lại. */
 :where(:root:not([data-cot])) .thu { flex-wrap: nowrap; gap: 8px; margin: 4px 0; padding: 4px 4px 4px 12px; }
 :where(:root:not([data-cot])) .thu p { flex: 1 1 0; font-size: 14px; line-height: 1.35; }
+/* "Đi ngày nào?": một hàng, cả ở 375px. */
+.hoi-ngay { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 4px 0; padding: 4px 4px 4px 12px; border-radius: var(--bo-nut); background: var(--luu-y); }
+.hoi-ngay label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; font-size: 15px; }
+.hoi-ngay .nut-chu { flex: none; }
 .plan__loi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 4px 0; }
 .plan__trong { margin: 8px 0 12px; color: var(--muc-2); }
 .plan__trong b { display: block; color: var(--muc); }

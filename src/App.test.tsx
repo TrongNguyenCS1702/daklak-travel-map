@@ -953,3 +953,48 @@ describe('the message at the foot of the screen', () => {
     expect(screen.getByTestId('toast')).toHaveTextContent('Bún đỏ Thu');
   });
 });
+
+describe('asking the travel date', () => {
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  const field = () => screen.queryByLabelText('Đi ngày nào?') as HTMLInputElement | null;
+
+  it('comes once the suggested plan is taken, and goes when a date is picked', async () => {
+    openLink('#/lich-trinh');
+    render(<App />);
+    expect(field()).toBeNull();
+    press('Dùng lịch này');
+    expect(field()).toBeInTheDocument();
+    fireEvent.change(field()!, { target: { value: '0002-01-16' } }); // đang gõ dở năm
+    expect(field()).toBeInTheDocument();
+    fireEvent.change(field()!, { target: { value: '2027-01-16' } });
+    expect(field()).toBeNull();
+    expect(stored()?.startDate).toBe('2027-01-16');
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Lịch trình' })).toHaveFocus());
+  });
+
+  it('"Để sau" is not asked again in the session, on any way to take a plan', async () => {
+    openLink('#/lich-trinh');
+    render(<App />);
+    press('Dùng lịch này');
+    press('Để sau');
+    expect(field()).toBeNull();
+    cleanup();
+    openLink(`#p=${encodePlan(shared)}`);
+    render(<App />);
+    press('Dùng lịch này');
+    expect(field()).toBeNull();
+  });
+
+  it('also comes after "Xếp lịch giúp mình", not when the plan already has a date', () => {
+    openLink('#/lich-trinh/xep-giup');
+    render(<App />);
+    press('Dùng lịch này');
+    expect(field()).toBeInTheDocument();
+    cleanup();
+    sessionStorage.clear();
+    openLink(`#p=${encodePlan({ ...shared, startDate: '2027-01-16' })}`);
+    render(<App />);
+    press('Dùng lịch này');
+    expect(field()).toBeNull();
+  });
+});
