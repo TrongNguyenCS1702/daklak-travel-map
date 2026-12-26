@@ -47,7 +47,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
   const from = slot !== 'sang' && times.length ? times[0].arriveMin : slotStart(plan, slotKey, places, drive);
   const home = load.legs.find((l) => l.to === 'bmt');
   const legText = (l: { from: string; to: string; minutes: number }) =>
-    travelText(`${l.minutes} phút`, byId.get(l.from), byId.get(l.to));
+    travelText(fmtMinutes(l.minutes), byId.get(l.from), byId.get(l.to));
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
   const others = times.filter((t) => t.id !== drag?.id);
   const before = target === null ? undefined : others[target]?.id;

@@ -2504,7 +2504,7 @@
           "items": [
             {
               "label": "Giá tour",
-              "detail": "Người lớn đầu tiên 850.000đ, mỗi người lớn thêm 650.000đ, trẻ em 350.000đ. Hai người lớn là 1.500.000đ.",
+              "detail": "Người lớn đầu tiên 850.000đ, mỗi người lớn thêm 650.000đ, trẻ em 350.000đ. Đi 2 người lớn thì tour nửa ngày hết 1.500.000đ.",
               "sourceIds": [
                 "yokdon-tour"
               ],

@@ -3,6 +3,7 @@ import { dayWarnings, walkDay } from '../../lib/daySummary';
 import { placeAt, type DayNumber, type Plan } from '../../lib/itinerary';
 import { openDuring } from '../../lib/openHours';
 import { priceText } from '../../lib/placeText';
+import { startNote } from '../../lib/timeline';
 import { dayDate, dayLabel } from '../../lib/tripDate';
 import { linkPhones } from '../guide/phones';
 import { warningText } from '../plan/dayText';
@@ -46,6 +47,8 @@ function plannedOpening(place: Place, plan: Plan, known: Place[], drive: (a: str
     const { title, detail } = warningText(warning, plan, day, time);
     return { closed: true, text: [`${label}:`, title, detail].filter(Boolean).join(' ') };
   }
+  // Lịch đã nói phải chờ tour (hay trễ tour) thì không nói thêm câu thứ hai.
+  if (startNote(place, at, time)) return null;
   return openDuring(place, date.getDay(), time.startMin, time.leaveMin) ? { closed: false, text: `${label}: Mở cửa vào giờ bạn tới.` } : null;
 }
 

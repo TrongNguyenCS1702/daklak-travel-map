@@ -71,7 +71,7 @@ describe('filling a free slot', () => {
     show(planOf({ '1-sang': ['a'] }), { places });
     const noon = within(slot('1-trua')).getByRole('group', { name: 'Gợi ý cho Ngày 1, buổi trưa' });
     expect(noon).toHaveTextContent('Quán Một');
-    expect(noon).toHaveTextContent('Lái thêm 10 phút, tới 11:00, ăn 45 phút.');
+    expect(noon).toHaveTextContent('Lái thêm 10 phút, đến nơi 11:00, ăn 45 phút.');
     expect(screen.getAllByRole('group', { name: /^Gợi ý cho/ })).toHaveLength(1);
     expect(within(slot('1-chieu')).getByRole('button', { name: /^Còn 4 giờ: 1 chỗ vừa giờ/ })).toHaveAttribute('aria-expanded', 'false');
   });

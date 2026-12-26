@@ -37,8 +37,8 @@ describe('an idea reached by boat', () => {
 
   it('says so, and not between two places on the same side', () => {
     expect(ideaText(idea, place('y-lak-restaurant'), place('buon-jun'))).toMatch(/^Đi thêm 15 phút, gồm thuyền, /);
-    expect(ideaText(idea, place('y-lak-restaurant'), place('lak-tented-camp'))).toMatch(/^Đi thêm 15 phút, tới /);
+    expect(ideaText(idea, place('y-lak-restaurant'), place('lak-tented-camp'))).toMatch(/^Đi thêm 15 phút, đến nơi /);
     expect(ideaText(idea, place('ho-lak'), place('lak-tented-camp'))).toMatch(/^Lái thêm 15 phút, gồm thuyền, /);
-    expect(ideaText(idea, place('ho-lak'), place('buon-jun'))).toMatch(/^Lái thêm 15 phút, tới /);
+    expect(ideaText(idea, place('ho-lak'), place('buon-jun'))).toMatch(/^Lái thêm 15 phút, đến nơi /);
   });
 });

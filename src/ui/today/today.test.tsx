@@ -668,6 +668,6 @@ describe('outside the trip and other edges', () => {
   it('says when the signal is gone', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     render(<Screen />);
-    expect(screen.getByText('Đang mất sóng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.')).toBeInTheDocument();
+    expect(screen.getByText('Đang mất mạng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.')).toBeInTheDocument();
   });
 });

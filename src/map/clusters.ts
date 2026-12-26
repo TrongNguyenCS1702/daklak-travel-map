@@ -3,6 +3,7 @@
  * chạm nhau và quyết định tên nằm bên nào. Hàm thuần, chỉ gọi khi bản đồ đã đứng yên.
  */
 import type { Category, Cluster, Place } from '../data/types';
+import { fmtMinutes } from '../lib/format';
 import { placeLabels } from './labels';
 
 export type Day = 1 | 2 | 3;
@@ -193,7 +194,7 @@ function nameRegions(pins: Pin[], input: PinInput) {
     taken.add(region);
     pin.name = region;
     // Nơi mang tên vùng đang bị lọc khỏi bản đồ thì ma trận vẫn có đường tới đó.
-    pin.sub = NAMESAKE[region] ? `${input.drive(NAMESAKE[region])} phút` : `trong ${Math.max(...pin.ids.map(input.drive))} phút`;
+    pin.sub = NAMESAKE[region] ? fmtMinutes(input.drive(NAMESAKE[region])) : `trong ${fmtMinutes(Math.max(...pin.ids.map(input.drive)))}`;
   }
 }
 

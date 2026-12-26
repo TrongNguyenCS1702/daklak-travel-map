@@ -177,7 +177,7 @@ export default function TodayView(props: TodayViewProps) {
             </div>
             <div className="hn__trai">
               <Column view={view} quietClosed={!!late} preview={preview} leftAt={log.leftAt} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
-              {!online && <p className="hn__mang">Đang mất sóng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
+              {!online && <p className="hn__mang">Đang mất mạng. Lịch vẫn dùng được. Chỉ đường cần bản đồ Google đã tải sẵn.</p>}
             </div>
             <div className="hn__phai">
               {!preview && view.shortStay && next && (

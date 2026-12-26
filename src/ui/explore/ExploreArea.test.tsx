@@ -77,7 +77,7 @@ describe('list', () => {
   it('shows a card with category, drive time, play time and the unverified mark', () => {
     render(<Harness />);
     expect(screen.getByText('2 điểm')).toBeInTheDocument();
-    expect(card('Hồ Mẫu')).toHaveTextContent(/Thiên nhiên.*30 phút.*chơi 1,5 giờ/);
+    expect(card('Hồ Mẫu')).toHaveTextContent(/Thiên nhiên.*30 phút.*chơi 1 giờ 30/);
     expect(card('Lều Mẫu')).toHaveTextContent('Chưa xác minh');
     expect(card('Hồ Mẫu')).not.toHaveTextContent('Chưa xác minh');
     const img = card('Hồ Mẫu').querySelector('img')!;
@@ -157,7 +157,7 @@ describe('detail', () => {
     expect(screen.getByRole('img', { name: 'Thuyền trên hồ' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://commons.wikimedia.org/x');
     expect(screen.getByText('30 phút từ Buôn Ma Thuột')).toBeInTheDocument();
-    expect(screen.getByText('Chơi 1,5 giờ')).toBeInTheDocument();
+    expect(screen.getByText('Chơi 1 giờ 30')).toBeInTheDocument();
     expect(screen.getByText('Hỏi lại trước khi đi.')).toBeInTheDocument();
     expect(screen.getByText('Mang áo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'example.org' })).toHaveAttribute('href', 'https://www.example.org/a');
