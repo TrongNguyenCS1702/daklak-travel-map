@@ -1,5 +1,5 @@
 /** Chữ của cột cây số và khối trễ, tính từ trạng thái hôm nay. */
-import type { Place } from '../../data/types';
+import { BMT_ORIGIN, type Place } from '../../data/types';
 import { fmtMinutes } from '../../lib/format';
 import { fmtClock } from '../../lib/timeline';
 import type { TodayState } from '../../lib/today';
@@ -12,7 +12,7 @@ export const LATE_FROM = 10;
 /** Giờ dự kiến chỉ đúng cỡ đó: hiện tròn 5 phút. */
 export const round5 = (min: number): number => Math.round(min / 5) * 5;
 
-/** Giờ về tới Buôn Ma Thuột, tính từ điểm đang ở hoặc lúc rời điểm cuối. */
+/** Giờ về tới Buôn Ma Thuột hay chỗ ngủ, tính từ điểm đang ở hoặc lúc rời điểm cuối. */
 function homeAt({ stops, currentIndex, nowMin, homeMin }: Going, leftAt: number | undefined): number {
   const last = stops[stops.length - 1];
   const back = homeMin! - last.leaveMin;
@@ -27,12 +27,25 @@ function homeAt({ stops, currentIndex, nowMin, homeMin }: Going, leftAt: number 
 
 export interface Cap { label: string; big: string; sub: string; long?: boolean }
 
-export function capOf(view: Going, preview: boolean, leftAt: number | undefined): Cap {
+/** Đã tới chỗ ngủ và hết điểm: không còn đường nào phải đi tối nay. */
+export function asleep({ stops, nextIndex, currentIndex, to }: Going): boolean {
+  const last = stops[stops.length - 1];
+  return nextIndex === null && last?.id === to && (currentIndex === stops.length - 1 || !!last.done);
+}
+
+export function capOf(
+  view: Going,
+  preview: boolean,
+  leftAt: number | undefined,
+  nameOf: (id: string) => string = (id) => id,
+): Cap {
   const { nextIndex, currentIndex, leaveByMin, lateMin, nowMin, onRoadEta, day, missed } = view;
   if (nextIndex === null) {
+    if (asleep(view)) return { label: `Hết Ngày ${day}`, big: `Nghỉ ở ${nameOf(view.to)}`, sub: '', long: true };
     const done = missed.length ? 'Hết điểm phía sau' : `Xong Ngày ${day}`;
     const label = currentIndex === null ? done : `Điểm cuối Ngày ${day}`;
-    return { label, big: fmtClock(homeAt(view, leftAt)), sub: 'về tới Buôn Ma Thuột' };
+    const home = view.to === BMT_ORIGIN.id ? 'Buôn Ma Thuột' : nameOf(view.to);
+    return { label, big: fmtClock(homeAt(view, leftAt)), sub: `về tới ${home}` };
   }
   const leave = fmtClock(leaveByMin!);
   if (preview) return { label: 'Rời đi lúc', big: leave, sub: 'giờ xuất phát' };

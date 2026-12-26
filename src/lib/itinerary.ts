@@ -1,4 +1,5 @@
-import { SLOTS, type Place, type Slot } from '../data/types';
+import { BMT_ORIGIN, SLOTS, type Place, type Slot } from '../data/types';
+import { dayChain, type DayEnds } from './dayEnds';
 
 export type DayLength = 2 | 2.5 | 3;
 export type SlotKey = `${1 | 2 | 3}-${Slot}`;
@@ -248,7 +249,8 @@ export function applySuggested(
 }
 
 export interface Leg { from: string; to: string; minutes: number }
-export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[] }
+/** `home`: chặng cuối ngày (về Buôn Ma Thuột hay về chỗ ngủ), đã nằm trong `legs`. */
+export interface SlotLoad { usedMin: number; capacityMin: number; overloaded: boolean; legs: Leg[]; home?: Leg }
 export interface RouteStop {
   id: string;
   driveMin: number;
@@ -263,20 +265,33 @@ const clockMin = (hhmm: string) => {
   return h * 60 + m;
 };
 
+/** Đi từ đâu, về đâu của một ngày (xem `dayEnds.ts`). `places` phải có các chỗ lưu trú trong lịch. */
+export function dayEnds(plan: Plan, day: number, places: Place[]): DayEnds {
+  const lodging = new Set(places.filter((p) => p.category === 'luu-tru').map((p) => p.id));
+  const keys = activeSlotKeys(plan.days);
+  const days = Array.from({ length: day }, (_, i) =>
+    keys
+      .filter((k) => dayOf(k) === i + 1)
+      .flatMap((k) => (plan.slots[k] ?? []).filter((id) => !isCustom(plan, id)).map((id) => ({ id, late: /-(chieu|toi)$/.test(k) }))),
+  );
+  return dayChain(days, (id) => lodging.has(id))[day - 1];
+}
+
 /**
  * Đường đi trong một buổi, dùng chung cho mức đầy và dòng thời gian. Xuất phát từ địa điểm gần nhất
- * ở các buổi trước trong ngày, không có thì từ BMT. Mục riêng không có chặng lái xe.
+ * ở các buổi trước trong ngày, không có thì từ chỗ ngủ đêm trước. Mục riêng không có chặng lái xe.
  */
 export function slotRoute(
   plan: Plan,
   key: SlotKey,
   places: Place[],
   drive: (a: string, b: string) => number,
-): { stops: RouteStop[]; legs: Leg[]; end: string } {
+): { stops: RouteStop[]; legs: Leg[]; end: string; to: string } {
   const day = dayOf(key);
   const earlier = activeSlotKeys(plan.days).filter((k) => dayOf(k) === day);
   const before = earlier.slice(0, earlier.indexOf(key)).flatMap((k) => plan.slots[k] ?? []);
-  let from = before.filter((id) => !isCustom(plan, id)).pop() ?? 'bmt';
+  const ends = dayEnds(plan, day, places);
+  let from = before.filter((id) => !isCustom(plan, id)).pop() ?? ends.from;
 
   const dur = durations(plan, places);
   const legs: Leg[] = [];
@@ -298,7 +313,7 @@ export function slotRoute(
     clock += waitMin + durationMin;
     return { id, driveMin, durationMin, waitMin, ...(fixedMin !== undefined && { fixedMin }) };
   });
-  return { stops, legs, end: from };
+  return { stops, legs, end: from, to: ends.to };
 }
 
 export function slotLoad(
@@ -308,16 +323,17 @@ export function slotLoad(
   drive: (a: string, b: string) => number,
 ): SlotLoad {
   const capacityMin = SLOT_CAPACITY[slotOf(key)];
-  const { stops, legs, end } = slotRoute(plan, key, places, drive);
+  const { stops, legs, end, to } = slotRoute(plan, key, places, drive);
   if (stops.length === 0) return { usedMin: 0, capacityMin, overloaded: false, legs: [] };
 
   // Đường về tính vào buổi cuối cùng có điểm của ngày, không phải buổi cuối trên lý thuyết.
   const lastOfDay = activeSlotKeys(plan.days).filter((k) => dayOf(k) === dayOf(key) && plan.slots[k]?.length).pop();
-  if (key === lastOfDay && end !== 'bmt') legs.push({ from: end, to: 'bmt', minutes: drive(end, 'bmt') });
+  const home = key === lastOfDay && end !== to ? { from: end, to, minutes: drive(end, to) } : undefined;
+  if (home) legs.push(home);
 
   const usedMin =
     stops.reduce((s, x) => s + x.waitMin + x.durationMin, 0) + legs.reduce((s, l) => s + l.minutes, 0);
-  return { usedMin, capacityMin, overloaded: usedMin > capacityMin, legs };
+  return { usedMin, capacityMin, overloaded: usedMin > capacityMin, legs, ...(home && { home }) };
 }
 
 const asObject = (v: unknown): Record<string, unknown> | null =>

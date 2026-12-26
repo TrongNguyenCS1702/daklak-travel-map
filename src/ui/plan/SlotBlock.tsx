@@ -45,7 +45,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
   const over = load.usedMin - load.capacityMin;
   // Điểm đầu tới muộn hơn mốc của buổi thì ghi giờ tới thật.
   const from = slot !== 'sang' && times.length ? times[0].arriveMin : slotStart(plan, slotKey, places, drive);
-  const home = load.legs.find((l) => l.to === 'bmt');
+  const home = load.home;
   const legText = (l: { from: string; to: string; minutes: number }) =>
     travelText(`${l.minutes} phút`, byId.get(l.from), byId.get(l.to));
   const target = drag?.target?.slot === slotKey ? drag.target.index : null;
@@ -141,7 +141,7 @@ export default function SlotBlock({ slotKey, orders, view, open, near, onOpen }:
         })}
       </ul>
       <GapBlock day={day} gap={gap} near={nearList} open={shown} onOpen={(next) => onOpen(next)} addOwn={addOwn} />
-      {home && home.minutes > 0 && <p className="buoi__ve">{legText(home)}{byBoat(byId.get(home.from), undefined) ? ',' : ''} về Buôn Ma Thuột</p>}
+      {home && home.minutes > 0 && <p className="buoi__ve">{legText(home)}{byBoat(byId.get(home.from), byId.get(home.to)) ? ',' : ''} về {nameOf(home.to)}</p>}
     </div>
   );
 }

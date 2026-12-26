@@ -2,10 +2,10 @@
  * "Còn trống": đang ở một điểm hoặc vừa xong mà còn lâu mới phải đi. Gợi ý lấy từ `ideasForSlot` của Lịch trình;
  * ở đây chỉ lọc lại theo giờ thật và chỗ đang đứng.
  */
-import { BMT_ORIGIN, type Place, type Slot } from '../data/types';
+import type { Place, Slot } from '../data/types';
 import { addsProblem, dayHealth, walkDay, weekdayOf, type PlanContext } from './daySummary';
 import { GAP_MIN } from './dayView';
-import { activeSlotKeys, isCustom, movePlace, slotLoad, type Plan, type SlotKey } from './itinerary';
+import { activeSlotKeys, dayEnds, isCustom, movePlace, slotLoad, type Plan, type SlotKey } from './itinerary';
 import { servesMeal } from './meals';
 import { openAt, openDuring } from './openHours';
 import { ideasForSlot } from './suggest';
@@ -72,9 +72,10 @@ export function freeTime(
   const index = slot === stops[at].slot ? plan.slots[slot]!.indexOf(idle.from) + 1 : 0;
 
   // Mục riêng không có toạ độ: tính đường từ và tới địa điểm thật gần nhất.
-  const real = (list: typeof stops) => list.find((s) => !isCustom(plan, s.id))?.id ?? BMT_ORIGIN.id;
-  const before = real(stops.slice(0, at + 1).reverse());
-  const after = real(stops.slice(nextIndex));
+  const real = (list: typeof stops) => list.find((s) => !isCustom(plan, s.id))?.id;
+  const ends = dayEnds(plan, day, ctx.places);
+  const before = real(stops.slice(0, at + 1).reverse()) ?? ends.from;
+  const after = real(stops.slice(nextIndex)) ?? ends.to;
   const health = dayHealth(plan, day, ctx);
   const times = (p: Plan) => [startTimes(p, day, ctx), new Map(walkDay(p, day, ctx).flatMap((w) => w.line.map((t) => [t.id, t.startMin])))];
   const old = times(plan);

@@ -2,6 +2,7 @@
 import { BMT_ORIGIN, type Category, type Place, type Slot } from '../data/types';
 import { addsProblem, dayHealth, dayKeys, dayOf, sunsetOf, weekdayOf, type PlanContext } from './daySummary';
 import {
+  dayEnds,
   activeSlotKeys,
   isCustom,
   movePlace,
@@ -116,18 +117,21 @@ export function ideasForSlot(
   const keys = dayKeys(base, day);
   const path = keys.flatMap((k) => base.slots[k] ?? []).filter((id) => !isCustom(base, id));
   const earlier = keys.slice(0, keys.indexOf(slot)).flatMap((k) => base.slots[k] ?? []).filter((id) => !isCustom(base, id)).length;
+  const ends = dayEnds(base, day, planned);
+  // Ngày chưa đi đâu mà thêm một chỗ thì tối về Buôn Ma Thuột.
+  const home = path.length ? ends.to : BMT_ORIGIN.id;
   const detour = (id: string, index: number): number => {
     const i = earlier + items.slice(0, index).filter((x) => !isCustom(base, x)).length;
-    const prev = path[i - 1] ?? BMT_ORIGIN.id;
-    const next = path[i] ?? BMT_ORIGIN.id;
+    const prev = path[i - 1] ?? ends.from;
+    const next = path[i] ?? home;
     // Ngày chưa có điểm nào thì chưa có chặng để bỏ đi.
     return ctx.drive(prev, id) + ctx.drive(id, next) - (path.length ? ctx.drive(prev, next) : 0);
   };
 
-  /** Phút lái từ điểm ngay trước vị trí `index` (chưa có điểm nào thì từ Buôn Ma Thuột) tới quán trưa. */
+  /** Phút lái từ điểm ngay trước vị trí `index` (chưa có điểm nào thì từ chỗ ngủ đêm trước) tới quán trưa. */
   const away = (id: string, index: number): number | undefined =>
     name === 'trua'
-      ? ctx.drive(path[earlier + items.slice(0, index).filter((x) => !isCustom(base, x)).length - 1] ?? BMT_ORIGIN.id, id)
+      ? ctx.drive(path[earlier + items.slice(0, index).filter((x) => !isCustom(base, x)).length - 1] ?? ends.from, id)
       : undefined;
 
   /** Vị trí ít đi vòng nhất mà không sinh cảnh báo mới. Bằng nhau: quán ăn đứng đầu buổi, chỗ khác xếp sau cùng. */
@@ -238,7 +242,7 @@ export function mealsNear(plan: Plan, slot: SlotKey, ctx: PlanContext, limit = D
   const done = earlier
     .slice(0, earlier.indexOf(slot) + 1)
     .flatMap((k) => slotTimeline(plan, k, ctx.places, ctx.drive).filter((t) => !(k === slot && meal(t.id))));
-  const from = done.filter((t) => byId.has(t.id)).pop()?.id ?? BMT_ORIGIN.id;
+  const from = done.filter((t) => byId.has(t.id)).pop()?.id ?? dayEnds(plan, day, ctx.places).from;
   const leaveAt = done.at(-1)?.leaveMin ?? (name === 'sang' ? slotStart(plan, slot, ctx.places, ctx.drive) : 0);
   // Trong buổi này chưa có gì trước bữa thì bữa mở đầu buổi: không sớm hơn mốc của buổi.
   const first = !slotTimeline(plan, slot, ctx.places, ctx.drive).some((t) => !meal(t.id));

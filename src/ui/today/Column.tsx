@@ -17,7 +17,7 @@ export interface ColumnProps {
 }
 
 export default function Column({ view, quietClosed, preview, leftAt, nameOf, placeOf, onOpenPlace }: ColumnProps) {
-  const cap = capOf(view, preview, leftAt);
+  const cap = capOf(view, preview, leftAt, nameOf);
   const next = view.nextIndex === null ? null : view.stops[view.nextIndex];
   const place = next && placeOf(next.id);
   const open = place && openLine(view, place);
@@ -27,7 +27,7 @@ export default function Column({ view, quietClosed, preview, leftAt, nameOf, pla
       <div className="cot__mu">
         <p>{cap.label}</p>
         <b className={`cot__gio${cap.long ? ' cot__gio--dai' : ''}`}>{cap.big}</b>
-        <p>{cap.sub}</p>
+        {cap.sub && <p>{cap.sub}</p>}
       </div>
       <div className="cot__than">
         {next ? (

@@ -2,7 +2,7 @@
 import { BMT_ORIGIN, type Place } from '../data/types';
 import { durationLabel, fmtMinutes } from './format';
 import { stayText } from './placeText';
-import { activeSlotKeys, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
+import { activeSlotKeys, dayEnds, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './closedVisits';
 import { byBoat } from './travelText';
@@ -81,7 +81,8 @@ export function printData(
   const days = tripDays(plan).map((day): PrintDay => {
     const items: PrintItem[] = [];
     const warnings: string[] = [];
-    let last: string = BMT_ORIGIN.id;
+    const ends = dayEnds(plan, day, places);
+    let last = ends.from;
     for (const key of activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`))) {
       const load = slotLoad(plan, key, places, drive);
       if (load.overloaded) {
@@ -104,13 +105,16 @@ export function printData(
         if (!own) last = t.id;
       });
     }
-    const back = last === BMT_ORIGIN.id ? 0 : drive(last, BMT_ORIGIN.id);
+    const back = last === ends.to ? 0 : drive(last, ends.to);
+    const boat = byBoat(byId.get(last), byId.get(ends.to)) ? ', gồm thuyền' : '';
+    // Ngủ lại ngoài phố thì nói ra, kể cả khi điểm cuối đã là chỗ đó.
+    const bed = ends.to !== BMT_ORIGIN.id && items.length > 0 && back === 0;
     return {
       day,
       label: dayLabel(plan, day),
       items,
       warnings,
-      back: back > 0 ? `Về Buôn Ma Thuột: khoảng ${fmtMinutes(back)}${byBoat(byId.get(last)) ? ', gồm thuyền' : ''} (ước tính)` : undefined,
+      back: back > 0 ? `Về ${ends.to === BMT_ORIGIN.id ? 'Buôn Ma Thuột' : nameOf(ends.to)}: khoảng ${fmtMinutes(back)}${boat} (ước tính)` : bed ? `Nghỉ đêm ở ${nameOf(ends.to)}.` : undefined,
     };
   });
 

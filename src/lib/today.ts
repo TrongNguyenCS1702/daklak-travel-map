@@ -1,7 +1,7 @@
 /** Màn "Hôm nay": đang ở đâu trong lịch, điểm kế, giờ nên đi, trễ bao nhiêu. Giờ là phút từ 0h của ngày đang đi. */
 import type { Slot } from '../data/types';
 import { daySummary, weekdayOf, type PlanContext } from './daySummary';
-import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from './itinerary';
+import { dayEnds, isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from './itinerary';
 import { closedSince, openAt, type OpenState } from './openHours';
 import { arrivalAt, slotTimeline } from './timeline';
 import { addDays, daysBetween, parseDate, toISO, tripDays } from './tripDate';
@@ -151,7 +151,10 @@ export type TodayState =
       idle?: { from: string; finishMin?: number };
       /** Đi tiếp thì không kịp một tour chạy đúng giờ. */
       tourMissed?: { id: string; at: number };
-      /** Giờ về tới Buôn Ma Thuột theo lịch. */
+      /** Sáng đi từ đâu, tối về đâu: `bmt` hay id chỗ lưu trú. */
+      from: string;
+      to: string;
+      /** Giờ về tới `to` theo lịch. */
       homeMin: number | null;
       tomorrow?: { day: DayNumber; leaveMin: number; firstId: string };
       /** Tới trễ nên ở điểm này được ít hơn dự tính, mà chưa tới giờ rời. */
@@ -377,6 +380,7 @@ function dayState(
     phase: 'dang-di',
     day,
     stops,
+    ...dayEnds(plan, day, ctx.places),
     nowMin: min,
     onRoadEta: at.eta,
     inferred: at.inferred,
@@ -482,7 +486,7 @@ function catchUp(
     const options = list.flatMap((e, i) => {
       const place = byId.get(e.id);
       if (i < next || done.has(e.id) || !place || ctx.liked?.has(e.id)) return [];
-      if (place.category === 'an-uong' || e.slot.endsWith('-trua')) return [];
+      if (place.category === 'an-uong' || place.category === 'luu-tru' || e.slot.endsWith('-trua')) return [];
       if (at.eta !== null && i === next && !lost(e, at.arrive!)) return [];
       const following = saved ?? list.findIndex((x, j) => j > i && !done.has(x.id));
       if (following <= i) return [];

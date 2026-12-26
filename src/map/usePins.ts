@@ -94,7 +94,7 @@ export function usePins(props: Props) {
 
   // So theo nội dung: nơi gọi có thể tạo mảng mới ở mỗi lần vẽ.
   const placesKey = props.places.map((p) => p.id).join();
-  const stopsKey = props.stops.map((s) => `${s.day}.${s.id}.${s.order}`).join();
+  const stopsKey = props.stops.map((s) => `${s.day}.${s.id}.${s.order}.${s.late ?? ''}`).join();
   const heartsKey = `${props.liked?.join()}|${props.dots?.join()}`;
   useEffect(() => {
     if (props.ready) regroup();

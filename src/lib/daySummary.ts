@@ -1,5 +1,5 @@
 /** Tóm tắt và cảnh báo của một ngày. Phần đo ngày (`dayHealth`) dùng chung cho gợi ý và sắp lại. */
-import { BMT_ORIGIN, type Place, type Slot } from '../data/types';
+import type { Place, Slot } from '../data/types';
 import {
   activeSlotKeys,
   addToSlot,
@@ -22,7 +22,7 @@ export interface DaySummary {
   playMin: number;
   /** Vé và ăn của một người; `missing` là id các điểm chưa có giá. */
   cost: { from: number; to: number; missing: string[] } | null;
-  /** Giờ về tới Buôn Ma Thuột. */
+  /** Giờ về tới nơi ngủ: Buôn Ma Thuột, hay chỗ lưu trú trong lịch. */
   endMin: number | null;
 }
 interface ClosedTimes { opensAt?: number; closedSince?: number; closesAt?: number }
@@ -126,10 +126,8 @@ export function daySummary(plan: Plan, day: DayNumber, ctx: PlanContext): DaySum
   let priced = false;
   const cost = { from: 0, to: 0, missing: [] as string[] };
   for (const { load, line } of walkDay(plan, day, ctx)) {
-    for (const leg of load.legs) {
-      driveMin += leg.minutes;
-      if (leg.to === BMT_ORIGIN.id) home = leg.minutes;
-    }
+    for (const leg of load.legs) driveMin += leg.minutes;
+    if (load.home) home = load.home.minutes;
     for (const t of line) {
       endMin = t.leaveMin;
       const place = byId.get(t.id);
@@ -178,7 +176,8 @@ function dropCandidate(plan: Plan, slot: SlotKey, health: Health, ctx: PlanConte
   const meals = here.filter((p) => servesMeal(p, slot.split('-')[1] as Slot));
   const rank = { 'lan-sau': 0, them: 1, 'goi-y': 2 };
   return here
-    .filter((p) => !ctx.liked?.has(p.id) && !(meals.length === 1 && meals[0].id === p.id))
+    // Bỏ chỗ ngủ không phải cách cho kịp giờ.
+    .filter((p) => p.category !== 'luu-tru' && !ctx.liked?.has(p.id) && !(meals.length === 1 && meals[0].id === p.id))
     .sort((a, b) => rank[a.tier] - rank[b.tier] || a.durationMin - b.durationMin || a.id.localeCompare(b.id))
     .find((p) => {
       const after = dayHealth(removeFromPlan(plan, p.id), dayOf(slot), ctx);

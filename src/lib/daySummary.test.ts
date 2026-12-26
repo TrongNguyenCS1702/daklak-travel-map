@@ -22,12 +22,12 @@ describe('daySummary', () => {
   it('adds driving, time at places, price per person and the hour back in town', () => {
     let plan = planOf({ '1-sang': ['a', 'b'], '1-chieu': ['c', 'd'], '1-toi': ['h'] });
     plan = addCustom(plan, '1-trua', { title: 'Nghỉ', durationMin: 30 });
-    // 6 chặng 10 phút: bmt-a-b-c-d-h-bmt. Tối: tới quán lúc 18:00, + 60 + 10 về = 19:10.
+    // 5 chặng 10 phút: bmt-a-b-c-d-h, ngủ ở h nên hết ngày ở đó. Tối: tới h lúc 18:00, + 60 = 19:00.
     expect(daySummary(plan, 1, ctx(places))).toEqual({
-      driveMin: 60,
+      driveMin: 50,
       playMin: 60 + 45 + 30 + 60, // chỗ ngủ không tính là chơi
       cost: { from: 130_000, to: 150_000, missing: ['c'] },
-      endMin: 1150,
+      endMin: 1140,
     });
   });
 

@@ -1,5 +1,6 @@
 /** Đường đi trong lịch: chặng của từng ngày và hình đường (tính sẵn lúc build bằng scripts/build-route-lines.ts). */
 import { BMT_ORIGIN, type Place } from '../data/types';
+import { dayChain } from '../lib/dayEnds';
 import type { Day, Stop } from './clusters';
 
 type LngLat = [number, number];
@@ -12,23 +13,20 @@ export interface RouteFeature {
 }
 export interface RouteCollection { type: 'FeatureCollection'; features: RouteFeature[] }
 
-/** Mỗi ngày đi từ BMT, qua các điểm theo thứ tự rồi quay về; ngủ lại ở chỗ lưu trú thì sáng sau đi từ đó. */
+/** Mỗi ngày đi từ đâu về đâu theo `dayChain`, qua các điểm theo thứ tự; lịch và Hôm nay tính cùng cách. */
 export function dayLegs(stops: Stop[], places: Place[]): Leg[] {
   const byId = new Map(places.map((p) => [p.id, p]));
-  const legs: Leg[] = [];
-  let night: string = BMT_ORIGIN.id;
-  for (const day of [1, 2, 3] as const) {
-    const ids = stops
-      .filter((s) => s.day === day && byId.has(s.id))
-      .sort((a, b) => a.order - b.order)
-      .map((s) => s.id);
-    if (!ids.length) continue;
-    const sleep = byId.get(ids[ids.length - 1])!.category === 'luu-tru';
-    const path = [night, ...ids, ...(sleep ? [] : [BMT_ORIGIN.id])];
-    path.slice(1).forEach((to, i) => legs.push({ day, from: path[i], to }));
-    night = sleep ? ids[ids.length - 1] : BMT_ORIGIN.id;
-  }
-  return legs;
+  const days = ([1, 2, 3] as const).map((day) =>
+    stops.filter((s) => s.day === day && byId.has(s.id)).sort((a, b) => a.order - b.order),
+  );
+  const ends = dayChain(days, (id) => byId.get(id)!.category === 'luu-tru');
+  return days.flatMap((list, i) => {
+    if (!list.length) return [];
+    const { from, to } = ends[i];
+    const ids = list.map((s) => s.id);
+    const path = [from, ...ids, ...(to === ids[ids.length - 1] ? [] : [to])];
+    return path.slice(1).map((next, j): Leg => ({ day: (i + 1) as Day, from: path[j], to: next }));
+  });
 }
 
 /** `road`: đường đã tính sẵn giữa hai điểm (`routeLookup`); không có thì nối thẳng. */

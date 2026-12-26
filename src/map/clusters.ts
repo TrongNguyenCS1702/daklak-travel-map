@@ -6,7 +6,7 @@ import type { Category, Cluster, Place } from '../data/types';
 import { placeLabels } from './labels';
 
 export type Day = 1 | 2 | 3;
-export interface Stop { day: Day; id: string; order: number }
+export interface Stop { day: Day; id: string; order: number; late?: boolean }
 export type MapMode = 'kham-pha' | 'lich-trinh';
 type LngLat = [number, number];
 export interface Point { x: number; y: number }

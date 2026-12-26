@@ -1,6 +1,6 @@
 /** Màn "Hôm nay": đang ở đâu, mấy giờ đi, đi đâu. Ngoài ngày đi thì xem thử từng ngày. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Place } from '../../data/types';
+import { BMT_ORIGIN, type Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
 import { freeTime, type FreeIdea } from '../../lib/freeTime';
 import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
@@ -10,7 +10,7 @@ import { useOnline } from '../../offline/useOnline';
 import Actions from './Actions';
 import Circle, { useSettling } from './Circle';
 import Column from './Column';
-import { needsWarning } from './wording';
+import { asleep, needsWarning } from './wording';
 import FreeBlock from './FreeBlock';
 import LateBlock from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
@@ -113,7 +113,7 @@ export default function TodayView(props: TodayViewProps) {
   const where = current
     ? ['Đang ở', nameOf(current.id)]
     : preview
-      ? ['Xuất phát từ', 'Buôn Ma Thuột']
+      ? ['Xuất phát từ', view.from === BMT_ORIGIN.id ? 'Buôn Ma Thuột' : nameOf(view.from)]
       : next
         ? [road ? 'Đang tới' : log.done.length ? 'Điểm kế' : 'Điểm đầu', nameOf(next.id)]
         : null;
@@ -211,6 +211,8 @@ export default function TodayView(props: TodayViewProps) {
       {stops.length > 0 && (
         <Actions
           place={next ? placeOf(next.id) : null}
+          bed={!next && view.to !== BMT_ORIGIN.id ? byId.get(view.to) : undefined}
+          asleep={!preview && asleep(view)}
           onDepart={() => writes && save(departFor(log, view, clockMin()))}
           onDoneOwn={readOnly ? undefined : () => save(markDone(log, (current ?? next)!.id, clockMin()))}
         />

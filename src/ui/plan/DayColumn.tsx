@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { activeSlotKeys, DEFAULT_DAY_START, setDayStart, type DayNumber, type SlotKey } from '../../lib/itinerary';
+import { activeSlotKeys, dayEnds, DEFAULT_DAY_START, setDayStart, type DayNumber, type SlotKey } from '../../lib/itinerary';
 import { dayRouteUrl } from '../../lib/mapsLink';
 import { planStops } from '../../lib/planStops';
 import { fmtClock } from '../../lib/timeline';
@@ -37,7 +37,9 @@ export default function DayColumn({ day, openGap, onGapOpened }: { day: DayNumbe
   // Vị trí chỉ đoán được tới xã thì không đưa vào chỉ đường.
   const unsure = places.filter((p) => p.coordPrecision === 'xa');
   const sure = places.filter((p) => p.coordPrecision !== 'xa');
-  const route = sure.length ? dayRouteUrl(sure) : null;
+  const ends = dayEnds(plan, day, all);
+  const bed = (id: string) => (byId.get(id)?.coordPrecision === 'xa' ? undefined : byId.get(id));
+  const route = sure.length ? dayRouteUrl(sure, bed(ends.from), bed(ends.to)) : null;
   const boat = sure.filter((p) => p.board);
   const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
   const starts = STARTS.includes(start) ? STARTS : [...STARTS, start].sort((a, b) => a - b);

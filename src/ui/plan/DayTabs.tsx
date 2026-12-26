@@ -45,7 +45,7 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
         }));
         const times = slots.flatMap((s) => s.times);
         // Đường về nằm ở buổi cuối cùng có điểm.
-        const home = slots.flatMap((s) => s.load.legs).find((l) => l.to === 'bmt')?.minutes ?? 0;
+        const home = slots.find((s) => s.load.home)?.load.home!.minutes ?? 0;
         const end = (times[times.length - 1]?.leaveMin ?? 0) + home;
         // Quá dưới 15 phút chỉ là sát giờ, không tô đỏ.
         const over = slots.some((s) => s.load.usedMin - s.load.capacityMin >= 15);

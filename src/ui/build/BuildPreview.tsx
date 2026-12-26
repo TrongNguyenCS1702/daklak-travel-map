@@ -28,7 +28,7 @@ function Strip({ plan, day }: { plan: Plan; day: DayNumber }) {
   const box = (a: number, b: number) => ({ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` });
   const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
   const times = keys.flatMap((k) => slotTimeline(plan, k, PLACES, driveMinutes));
-  const home = keys.flatMap((k) => slotLoad(plan, k, PLACES, driveMinutes).legs).find((l) => l.to === 'bmt')?.minutes ?? 0;
+  const home = keys.map((k) => slotLoad(plan, k, PLACES, driveMinutes).home).find((l) => l)?.minutes ?? 0;
   const end = (times.at(-1)?.leaveMin ?? 0) + home;
   const half = !keys.includes(`${day}-chieu`);
   return (

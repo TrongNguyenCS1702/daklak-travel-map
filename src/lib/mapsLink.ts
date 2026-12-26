@@ -35,12 +35,15 @@ const navigateTo = (destination: string) =>
 export const directionsUrl = (place: Place): string => navigateTo(param(place));
 export const HOME_DIRECTIONS_URL = navigateTo(ll(BMT_ORIGIN.lngLat));
 
-export function dayRouteUrl(stops: Place[]): { url: string; omitted: number } {
+/** `from`, `to`: chỗ ngủ đêm trước và đêm đó; không có là Buôn Ma Thuột. */
+export function dayRouteUrl(stops: Place[], from?: Place, to?: Place): { url: string; omitted: number } {
+  // Kết thúc ở chính điểm cuối thì nó là đích, không phải điểm ghé.
+  if (to && stops.at(-1)?.id === to.id) stops = stops.slice(0, -1);
   const used = stops.slice(0, MAX_WAYPOINTS);
-  const bmt = ll(BMT_ORIGIN.lngLat);
+  const end = (place?: Place) => (place ? param(place) : ll(BMT_ORIGIN.lngLat));
   const wp = used.map(target).join('|');
   const url =
-    `https://www.google.com/maps/dir/?api=1&origin=${bmt}&destination=${bmt}` +
+    `https://www.google.com/maps/dir/?api=1&origin=${end(from)}&destination=${end(to)}` +
     `${wp ? `&waypoints=${encodeURIComponent(wp)}` : ''}&travelmode=driving`;
   return { url, omitted: stops.length - used.length };
 }

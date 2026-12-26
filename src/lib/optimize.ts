@@ -12,9 +12,8 @@
  * Đây là tìm kiếm gần đúng: mỗi bước chỉ giữ số ít phương án ngắn nhất, nên có thể bỏ sót một thứ tự
  * hợp lệ và trả về null hoặc phương án chưa ngắn nhất. Phương án trả về thì luôn được kiểm trọn ngày.
  */
-import { BMT_ORIGIN } from '../data/types';
 import { addsProblem, dayHealth, dayKeys, weekdayOf, type Health, type PlanContext } from './daySummary';
-import { DEFAULT_DAY_START, isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
+import { dayEnds, DEFAULT_DAY_START, isCustom, type DayNumber, type Plan, type SlotKey } from './itinerary';
 import { openDuring } from './openHours';
 
 export interface Reorder { plan: Plan; savedMin: number }
@@ -48,7 +47,7 @@ function morningCheck(plan: Plan, day: DayNumber, list: string[], ctx: PlanConte
   const start = plan.dayStart?.[day] ?? DEFAULT_DAY_START;
   return (stops: string[]): boolean => {
     let clock = start;
-    let from: string = BMT_ORIGIN.id;
+    let from = dayEnds(plan, day, ctx.places).from;
     let next = 0;
     for (const item of list) {
       if (isCustom(plan, item)) {
@@ -128,7 +127,8 @@ export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorde
   if (!keys.length) return null;
 
   const before = dayHealth(plan, day, ctx);
-  let drafts: Draft[] = [{ prev: null, list: [], last: BMT_ORIGIN.id, drive: 0 }];
+  const ends = dayEnds(plan, day, ctx.places);
+  let drafts: Draft[] = [{ prev: null, list: [], last: ends.from, drive: 0 }];
   for (const key of keys) {
     const allowed = key.endsWith('-sang') ? morningCheck(plan, day, plan.slots[key]!, ctx, before) : undefined;
     const options = orders(plan, plan.slots[key]!, ctx.drive, allowed);
@@ -152,13 +152,15 @@ export function reorderDay(plan: Plan, day: DayNumber, ctx: PlanContext): Reorde
   }
 
   const ranked = drafts
-    .map((p) => ({ p, drive: p.drive + ctx.drive(p.last, BMT_ORIGIN.id) }))
+    .map((p) => ({ p, drive: p.drive + ctx.drive(p.last, ends.to) }))
     .sort((a, b) => a.drive - b.drive);
   for (const { p, drive } of ranked) {
     if (before.drive - drive < MIN_SAVED) return null;
     const slots = { ...plan.slots };
     for (let i = keys.length - 1, node = p; i >= 0; i--, node = node.prev!) slots[keys[i]] = node.list;
     const next: Plan = { ...plan, slots };
+    // Đổi thứ tự không được đổi chỗ ngủ: sáng mai đi từ đó.
+    if (dayEnds(next, day, ctx.places).to !== ends.to) continue;
     const after = dayHealth(next, day, ctx);
     const savedMin = before.drive - after.drive;
     if (savedMin >= MIN_SAVED && !addsProblem(before, after) && !pullsSunsetEarlier(plan, next, keys, ctx, before)) return { plan: next, savedMin };
