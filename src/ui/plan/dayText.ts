@@ -16,9 +16,11 @@ const dong = (n: number) => n.toLocaleString('vi-VN');
 /** Không mục nào có giá thì không nói gì về tiền. */
 export function costText(cost: DaySummary['cost']): string {
   if (!cost) return '';
+  // Chỉ nói miễn phí khi mọi điểm trong ngày đều chắc là miễn phí.
+  if (cost.to === 0) return cost.missing.length ? `Vé và món: ${cost.missing.length} chỗ chưa có giá.` : 'Vé và món: miễn phí.';
   const missing = cost.missing.length ? `, ${cost.missing.length} chỗ chưa có giá` : '';
   const range = cost.from === cost.to ? dong(cost.to) : `${dong(cost.from)}–${dong(cost.to)}`;
-  return cost.to === 0 ? `Vé và món: miễn phí${missing}.` : `Vé và món khoảng ${range} đ một người${missing}.`;
+  return `Vé và món khoảng ${range} đ một người${missing}.`;
 }
 
 export { warningText, type WarningText };

@@ -13,7 +13,7 @@ const cache = new WeakMap<Plan['slots'], Map<DayNumber, { reads: unknown[]; view
  * ghi `false` mà `dayView` lại đọc thì test báo.
  */
 export const PLAN_READS: Record<keyof Plan, boolean> = {
-  v: false, days: true, slots: true, unscheduled: true, custom: true, notes: false, startDate: true, people: false, dayStart: true,
+  v: false, days: true, slots: true, unscheduled: true, custom: true, notes: false, startDate: true, people: true, dayStart: true,
 };
 export const CTX_READS: Record<keyof PlanContext, boolean> = { places: true, drive: true, liked: true };
 

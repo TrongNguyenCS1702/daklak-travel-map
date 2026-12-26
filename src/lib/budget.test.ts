@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { GUIDE } from '../content/guide';
 import { defaultTimes, defOf, formatRange, formatTotal, parseMoney, formatMoney, priceRow, resolveSuggestion, rowAmount, SUGGESTIONS, suggestionsFor, totals, type BudgetRow, planCosts } from './budget';
 import { PLACES } from '../data/places';
-import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan } from './itinerary';
+import { daySummary } from './daySummary';
+import { DEFAULT_PLANS } from './defaultPlans';
+import { driveMinutes } from './driveTime';
+import { addToSlot, emptyPlan, MAX_PEOPLE, upgradePlan, type Plan } from './itinerary';
 
 describe('parseMoney', () => {
   it.each([
@@ -228,5 +231,23 @@ describe('rental prices', () => {
   it.each([['kotam', 'Khu du lịch KoTam'], ['troh-bu', 'Vườn Troh Bư']])('%s says its sources disagree, in the costs and in the guide', (id, label) => {
     expect(resolveSuggestion(SUGGESTIONS.find((s) => s.id === id)!, 2).hint).toContain('các nguồn ghi khác nhau');
     expect(costs.find((f) => f.label === label)!.detail).toContain('các nguồn ghi khác nhau');
+  });
+});
+
+describe('the money line of a day', () => {
+  it('adds up to the rows the budget takes from the same plan', () => {
+    const ctx = { places: PLACES, drive: driveMinutes };
+    for (const plan of Object.values(DEFAULT_PLANS)) {
+      for (const people of [1, 2, 3]) {
+        for (const day of [1, 2, 3] as const) {
+          const only: Plan = { ...plan, people, slots: Object.fromEntries(Object.entries(plan.slots).filter(([k]) => k[0] === String(day))) };
+          const { rows, missing } = planCosts(only, people);
+          const { cost } = daySummary(only, day, ctx);
+          const sum = totals(rows, people, plan.days);
+          if (cost) expect([cost.from, cost.to, cost.missing.length], `${plan.days} ngày ${day}`).toEqual([sum.perLow, sum.perHigh, missing.length]);
+          else expect(rows).toEqual([]);
+        }
+      }
+    }
   });
 });

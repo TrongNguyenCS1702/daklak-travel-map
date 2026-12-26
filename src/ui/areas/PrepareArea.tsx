@@ -1,12 +1,12 @@
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
-import type { DayNumber, Plan } from '../../lib/itinerary';
+import { DEFAULT_PEOPLE, type DayNumber, type Plan } from '../../lib/itinerary';
 import { bookingTasks, packingItems, type ListKey } from '../../lib/prep';
 import Budget from '../prep/Budget';
 import Checklist from '../prep/Checklist';
 import { useFolds, type FoldId } from '../prep/folds';
 import IcsButton from '../prep/IcsButton';
-import TripForm, { DEFAULT_PEOPLE } from '../prep/TripForm';
+import TripForm from '../prep/TripForm';
 import UndoBar from '../prep/UndoBar';
 import { usePrep } from '../prep/usePrep';
 import Weather from '../prep/Weather';

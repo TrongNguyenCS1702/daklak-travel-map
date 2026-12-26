@@ -171,6 +171,20 @@ describe('day summary', () => {
     expect(line).toHaveTextContent('Lái 30 phút. Vé và món khoảng 40.000–50.000 đ một người, 1 chỗ chưa có giá.');
     expect(line).toHaveTextContent(/Mặt trời lặn 17:\d\d/);
   });
+  it('never says free while a stop has no price or a known cost', () => {
+    const more = [...places, mk('chua', 'Chùa', { goodFor: ['mien-phi'] }), { ...mk('ho-lak', 'Hồ Lắk'), ticket: 'Ngắm hồ miễn phí' }];
+    const line = () => document.querySelector('.tom')!;
+    show(planOf({ '1-sang': ['chua'] }), { places: more });
+    expect(line()).toHaveTextContent('Vé và món: miễn phí.');
+    cleanup();
+    show(planOf({ '1-sang': ['chua'], '1-chieu': ['b'] }), { places: more });
+    expect(line()).toHaveTextContent('Vé và món: 1 chỗ chưa có giá.');
+    expect(line()).not.toHaveTextContent('miễn phí');
+    cleanup();
+    // Thuyền 150.000 đ chở hai người, như dòng trong bảng chi phí.
+    show(planOf({ '1-sang': ['chua', 'ho-lak'] }), { places: more });
+    expect(line()).toHaveTextContent('Vé và món khoảng 75.000 đ một người.');
+  });
   it('is not there for an empty day', () => {
     show(emptyPlan(2), { places });
     expect(document.querySelector('.tom')).toBeNull();

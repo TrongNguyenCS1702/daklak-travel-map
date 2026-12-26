@@ -1,11 +1,9 @@
 /** Ngày đi, số người, và cảnh báo điểm nghỉ đúng ngày đã xếp. */
 import { useEffect, useRef, useState } from 'react';
-import { MAX_PEOPLE, type DayNumber, type Plan } from '../../lib/itinerary';
+import { DEFAULT_PEOPLE, MAX_PEOPLE, type DayNumber, type Plan } from '../../lib/itinerary';
 import { closedVisits } from '../../lib/prep';
 import { parseDate, shortDate } from '../../lib/tripDate';
 import Icon from '../Icon';
-
-export const DEFAULT_PEOPLE = 2;
 
 interface Props {
   plan: Plan;

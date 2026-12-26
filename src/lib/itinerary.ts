@@ -33,6 +33,8 @@ const MAX_NOTE = 300;
 const MIN_DURATION = 5;
 const MAX_DURATION = 720;
 export const MAX_PEOPLE = 20;
+/** Chưa chọn số người thì tính cho hai người. */
+export const DEFAULT_PEOPLE = 2;
 const CUSTOM_ID = /^c_[\w-]{1,16}$/;
 
 export function activeSlotKeys(days: DayLength): SlotKey[] {

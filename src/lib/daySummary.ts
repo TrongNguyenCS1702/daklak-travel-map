@@ -2,6 +2,7 @@
 import type { Place, Slot } from '../data/types';
 import {
   activeSlotKeys,
+  DEFAULT_PEOPLE,
   addToSlot,
   removeFromPlan,
   slotLoad,
@@ -12,6 +13,7 @@ import {
 } from './itinerary';
 import { sunTimes } from './sun';
 import { servesMeal } from './meals';
+import { groupCost, placeCosts, splitMoney } from './costTable';
 import { closedSince, openAt, openDuring } from './openHours';
 import { slotTimeline, type TimelineEntry } from './timeline';
 import { dayDate } from './tripDate';
@@ -20,7 +22,7 @@ export interface PlanContext { places: Place[]; drive: (a: string, b: string) =>
 export interface DaySummary {
   driveMin: number;
   playMin: number;
-  /** Vé và ăn của một người; `missing` là id các điểm chưa có giá. */
+  /** Vé và ăn của một người, theo cùng bảng giá với mục Chi phí; `missing` là id các điểm chưa có giá. */
   cost: { from: number; to: number; missing: string[] } | null;
   /** Giờ về tới nơi ngủ: Buôn Ma Thuột, hay chỗ lưu trú trong lịch. */
   endMin: number | null;
@@ -124,6 +126,7 @@ export function daySummary(plan: Plan, day: DayNumber, ctx: PlanContext): DaySum
   let endMin: number | null = null;
   let home = 0;
   let priced = false;
+  const people = plan.people ?? DEFAULT_PEOPLE;
   const cost = { from: 0, to: 0, missing: [] as string[] };
   for (const { load, line } of walkDay(plan, day, ctx)) {
     for (const leg of load.legs) driveMin += leg.minutes;
@@ -133,18 +136,18 @@ export function daySummary(plan: Plan, day: DayNumber, ctx: PlanContext): DaySum
       const place = byId.get(t.id);
       if (!place || place.category === 'luu-tru') continue;
       playMin += t.leaveMin - t.startMin;
-      // Chỉ có giá trần thì không biết rẻ nhất bao nhiêu: coi như chưa có giá.
-      const free = place.priceTo === undefined && place.goodFor?.includes('mien-phi');
-      const from = place.priceFrom ?? (free ? 0 : undefined);
-      if (from === undefined) {
-        cost.missing.push(place.id);
-        continue;
-      }
+      const costs = placeCosts(place)?.map((def) => groupCost(def, people));
+      if (!costs || costs.includes(null)) cost.missing.push(place.id);
+      if (!costs) continue;
       priced = true;
-      cost.from += from;
-      cost.to += place.priceTo ?? from;
+      for (const c of costs) {
+        cost.from += c?.[0] ?? 0;
+        cost.to += c?.[1] ?? 0;
+      }
     }
   }
+  cost.from = splitMoney(cost.from, people);
+  cost.to = splitMoney(cost.to, people);
   return { driveMin, playMin, cost: priced ? cost : null, endMin: endMin === null ? null : endMin + home };
 }
 

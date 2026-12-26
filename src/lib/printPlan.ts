@@ -2,7 +2,7 @@
 import { BMT_ORIGIN, type Place } from '../data/types';
 import { durationLabel, fmtMinutes } from './format';
 import { stayText } from './placeText';
-import { activeSlotKeys, dayEnds, isCustom, type DayNumber, type Plan } from './itinerary';
+import { activeSlotKeys, dayEnds, DEFAULT_PEOPLE, isCustom, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './closedVisits';
 import { dayWarnings } from './daySummary';
@@ -12,7 +12,6 @@ import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timelin
 import { dayDate, dayLabel, tripDays } from './tripDate';
 
 const SLOT_WORD = { sang: 'sáng', trua: 'trưa', chieu: 'chiều', toi: 'tối' } as const;
-const DEFAULT_PEOPLE = 2;
 
 export interface PrintItem {
   id: string;
