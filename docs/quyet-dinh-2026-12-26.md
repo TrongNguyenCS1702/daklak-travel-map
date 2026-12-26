@@ -47,3 +47,18 @@ Chủ dự án nhờ tự quyết hết nên ghi lại ở đây để xem và �
 | Nút thêm vào lịch điện thoại dùng được cả với lịch gợi ý | Xuất đúng thứ đang thấy | Không cần |
 | Bỏ hiệu ứng trượt và tim xếp chồng ở trang điểm | Chỉ để đẹp, làm chậm máy yếu | Bản thiết kế còn mô tả |
 | Lưu sẵn ảnh đầu của mỗi điểm để xem khi mất sóng, ảnh sau tải khi mở | Giữ dung lượng nhẹ | Danh sách trong `scripts/precache.ts` |
+
+## Đợt 3, chiều 26/12/2026
+
+| Đã quyết | Vì sao | Muốn đổi thì |
+|---|---|---|
+| Dùng TikTok làm nguồn chính, nhúng trình phát chính thức, chỉ tải khi bấm | Mới và thật nhất. Không chép clip hay ảnh về web | Clip của từng điểm nằm trong `src/data/videos.json` |
+| Check-in là một nút lọc trong Khám phá, không phải khu thứ năm | Hồ Lắk vừa là thiên nhiên vừa là chỗ chụp, tách ra sẽ trùng | Đánh dấu `checkin` ở từng điểm |
+| Giá, giờ mở chỉ có một nguồn thì ghi rõ; nguồn trước 2025 thì bỏ | Số cũ dễ làm hụt tiền hơn là không có số | Không nên đổi |
+| Dời mốc trung tâm phố về đúng tượng đài Ngã Sáu | Chỗ cũ lệch khoảng 1,5 km, nút chỉ đường về phố dẫn sai | Không nên đổi |
+| Vé Dray Nur ghi 50.000đ | Đọc được bảng giá tại cổng trong clip, ghi tháng 7/2026 | Hỏi lại tại quầy |
+| Ẩn thác Gia Long | Khách ghé 8/12/2026 nói khu du lịch đã ngừng, đường cỏ rậm | Bỏ `hidden` trong dữ liệu |
+| Không đưa Coffe 3 Six, Phở khô 2 tô Phúc | Chưa đủ hai kênh khác nhau quay gần đây, hoặc tên quán đã đổi | Có nguồn mới thì thêm |
+| Điện thoại: thay ba dải hoa văn bằng ba nút ngày có tên điểm | Người dùng thử không hiểu dải hoa văn nói gì | Máy tính vẫn giữ dải |
+| Giữ nút 3D dù người dùng thử nói ít cần | Nhỏ, không vướng, và web có hứa bản đồ 3D | Bỏ nút ở góc bản đồ |
+| Bản cũ ở `/ban-cu/` lưu lịch riêng, không xem được khi mất mạng | Để chung thì bản cũ xoá mất điểm mới trong lịch | Gỡ khi so sánh xong |

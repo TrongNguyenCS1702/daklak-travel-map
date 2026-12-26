@@ -1,6 +1,6 @@
 # Việc cải tiến tiếp
 
-Cập nhật ngày 26/12/2026, sau đợt 2 trên nhánh `nang-cap-trai-nghiem`. Đây là những chỗ đã biết là chưa tối ưu nhưng chưa làm. Xếp theo mức đáng làm trước.
+Cập nhật chiều 26/12/2026, sau đợt 3 trên nhánh `nang-cap-trai-nghiem`. Đây là những chỗ đã biết là chưa tối ưu nhưng chưa làm. Xếp theo mức đáng làm trước.
 
 ## Nên làm trước chuyến đi (tháng 1/2027)
 
@@ -9,8 +9,12 @@ Cập nhật ngày 26/12/2026, sau đợt 2 trên nhánh `nang-cap-trai-nghiem`.
 3. **Mỗi người mở web mới một lần lúc mạng tốt trước khi gửi link cho nhau.** Máy còn giữ bản cũ sẽ mở link bằng bản cũ, không thấy buổi trưa và điểm mới.
 4. **Kiểm tra link trong Zalo và Facebook** xem có hiện ảnh và tiêu đề không.
 5. **Gọi hỏi lại gần ngày đi.** Giá, giờ mở cửa, chỗ ngủ, suất tour voi, thuyền sang Lak Tented Camp. Chỗ ghi "Chưa rõ giờ mở" hoặc "Mới có một nguồn" thì gọi trước.
-6. **Năm điểm còn ghi "Chưa xác minh":** Thác Gia Long, Cốm Camp, K'Bin Camp, Đỉnh Ma Thiên, Đỉnh Chư Yang Lak.
-7. **48 trên 71 điểm chưa có ảnh thật**, đang dùng hình vẽ và nút "Xem ảnh trên Google Maps". Nhanh nhất là ảnh tự chụp trong chuyến đi.
+6. **Hai chỗ cắm trại còn ghi "Chưa xác minh":** Cốm Camp (clip gần nhất 2023) và K'Bin Camp (clip gần nhất 2024). Thác Gia Long đã ẩn vì khách ghé 8/12/2026 nói khu du lịch ngừng hoạt động.
+7. **13 trên 86 điểm chưa có cả ảnh thật lẫn clip:** vườn Troh Bư, Khách sạn Buôn Ma Thuột, Bạch Mã, Zan Homestay, Lak Resort, Nhà khách Yok Đôn, bún đỏ Cô Thúy, Y Lak, Thái Trí, Lắk Leo, Sơn Phượng, Sàn Si, Dí Ơi. Nhanh nhất là ảnh tự chụp trong chuyến đi.
+7a. **21 trên 44 quán chưa có giá, 12 quán chưa có giờ mở.** Phần lớn số đã có chỉ từ một nguồn, trang điểm ghi rõ tháng của nguồn.
+7b. **34 điểm ghim chỉ đúng tới con đường, 10 điểm chỉ đúng tới xã.** Tới nơi thấy sai thì ghi lại toạ độ thật rồi sửa `lngLat` trong `src/data/places.json`, chạy lại hai lệnh ở cuối trang này.
+7c. **Clip TikTok có thể bị chủ kênh xoá.** Trang điểm vẫn có nút "Mở trên TikTok" và nút xem ảnh trên Google Maps. Trước chuyến đi nên bấm thử vài clip.
+7d. **So xong hai bản thì gỡ link bản cũ:** xoá bước "ban-cu" trong `.github/workflows/deploy.yml`.
 
 ## Trải nghiệm
 
@@ -29,11 +33,11 @@ Cập nhật ngày 26/12/2026, sau đợt 2 trên nhánh `nang-cap-trai-nghiem`.
 ## Kỹ thuật
 
 19. **Lần đầu mở Lịch trình mất khoảng 1,1 giây ở máy yếu** (đo bằng cách làm chậm CPU 4 lần). Phần còn lại chủ yếu là dựng màn hình.
-20. **Gói code chính 132 kB (đã nén).** Muốn giảm tiếp: tải lười phần gộp lịch, chuyển `highlights` và `dishes` sang `placeDetails.json`.
+20. **Gói code chính 140 kB (đã nén).** Muốn giảm tiếp: tải lười phần gộp lịch, chuyển `highlights` và `dishes` sang `placeDetails.json`.
 21. **Mất mạng thì chỉ có ảnh đầu của mỗi điểm.** Ảnh thứ hai trở đi chỉ xem được nếu đã từng mở. Bản đồ nền cần mạng.
 22. **Thay ảnh thì phải đổi tên file.** Máy đã lưu ảnh cũ sẽ còn hiện ảnh cũ nếu tên giữ nguyên.
 23. **Tắt phần chạy khi mất mạng nếu gặp trục trặc:** đổi `src/offline/switch.json` thành `{"off": true}`, commit rồi đưa lên web. Máy đã cài sẽ tự gỡ.
-24. **Chưa chạy lại `npm run build:matrix`** sau khi đổi cách đóng gói phút lái. Dữ liệu hiện tại đã so đủ từng cặp; lần tới chạy lại thì kiểm lại.
+24. **`npm run build:routes` mất khoảng 1,5 giây mỗi cặp điểm.** Thêm một điểm là khoảng 70 cặp. Đường cũ được dùng lại, trừ điểm đã dời chỗ.
 25. **Ba lỗi hiếm còn lại từ đợt trước.** (a) Máy đầy bộ nhớ, đang sửa lịch rồi mở một link lịch khác trong cùng tab và bấm "Giữ lịch của mình" thì mất phần chưa lưu được (`usePlanSession.ts`). (b) Sửa cùng một ô giá ở hai tab thì ô ở tab cũ còn hiện số cũ, tổng tiền vẫn đúng (`BudgetRowItem.tsx`). (c) Bấm "Hoàn tác" rồi chạm ngay vào ô nhập trong tích tắc thì có thể bị mất con trỏ (`focusSoon.ts`).
 
 ## Thêm dữ liệu mới thì để đâu
