@@ -126,7 +126,7 @@ describe('facts', () => {
     const rank = ids.map((id) => (place(id).open ? 0 : 1000) + driveMinutes('dray-nur', id));
     expect(rank).toEqual([...rank].sort((a, b) => a - b));
     fireEvent.click(items[0]);
-    expect(openPlace).toHaveBeenCalledWith(ids[0]);
+    expect(openPlace).toHaveBeenCalledWith(ids[0], 0);
     cleanup();
     show('bun-do-thu');
     expect(screen.queryByRole('list', { name: 'Ăn gì gần đây' })).toBeNull();
@@ -236,5 +236,26 @@ describe('compact list', () => {
     cleanup();
     render(<PlaceRow place={place('ho-lak')} drive={driveMinutes} onOpen={() => {}} />);
     expect(screen.queryByText('Ảnh món')).toBeNull();
+  });
+});
+
+describe('going to a nearby eatery and back', () => {
+  const nothing = () => {};
+  const detail = (props: { scrollTo?: number; onOpenPlace?: (id: string, scrolled: number) => void }) =>
+    render(
+      <PlaceDetail place={place('ho-lak')} plan={emptyPlan(2)} known={PLACES} drive={driveMinutes} onClose={nothing}
+        onPickSlot={nothing} onRemove={nothing} onOpenCulture={nothing} {...props} />,
+    );
+
+  it('reports how far the page was scrolled, and can be opened there again', () => {
+    const open = vi.fn();
+    detail({ onOpenPlace: open });
+    document.querySelector('.ct__cuon')!.scrollTop = 512;
+    const first = document.querySelector<HTMLButtonElement>('.ct__quan button')!;
+    fireEvent.click(first);
+    expect(open).toHaveBeenCalledWith(first.dataset.id, 512);
+    cleanup();
+    detail({ scrollTo: 512 });
+    expect(document.querySelector('.ct__cuon')!.scrollTop).toBe(512);
   });
 });

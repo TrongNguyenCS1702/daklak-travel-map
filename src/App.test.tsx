@@ -913,3 +913,17 @@ describe('hearts and the suggestions on the board', () => {
     expect(first()).toBe(liked.name);
   });
 });
+
+describe('a nearby eatery', () => {
+  it('Back from it returns to the place being read, at the same spot', async () => {
+    openLink('#/kham-pha/ho-lak');
+    render(<App />);
+    const eatery = await waitFor(() => document.querySelector<HTMLButtonElement>('.ct__quan button')!, { timeout: 3000 });
+    document.querySelector('.ct__cuon')!.scrollTop = 900;
+    fireEvent.click(eatery);
+    expect(window.location.hash).toBe(`#/kham-pha/${eatery.dataset.id}`);
+    act(() => window.history.back());
+    await waitFor(() => expect(window.location.hash).toBe('#/kham-pha/ho-lak'));
+    await waitFor(() => expect(document.querySelector('.ct__cuon')!.scrollTop).toBe(900));
+  });
+});

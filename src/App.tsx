@@ -191,6 +191,10 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
     sheet.resetDetail();
     nav.navigate({ area: 'kham-pha', placeId: id });
   };
+  const openNearby = (id: string, scrolled: number) => {
+    sheet.resetDetail();
+    nav.navigate({ area: 'kham-pha', placeId: id }, scrolled);
+  };
   useEffect(() => {
     const id = openedFromBoard.current;
     if (!id || isDetail(route)) return;
@@ -345,6 +349,8 @@ export default function App({ clock = systemClock }: { clock?: Clock } = {}) {
           onHoverPlace={setHoveredId}
           onFocusPlace={setFocusedId}
           onOpenPlace={openPlace}
+          onOpenNearby={openNearby}
+          detailScroll={nav.scroll}
           onClosePlace={nav.close}
           backLabel={backLabel}
           trial={session.trial}
