@@ -22,7 +22,7 @@ export function costText(cost: DaySummary['cost'], stops = 0): string {
   if (cost.to === 0) return unpriced(cost.missing.length) || 'Vé và món: miễn phí.';
   const missing = cost.missing.length ? `, ${cost.missing.length} chỗ chưa có giá` : '';
   const range = cost.from === cost.to ? dong(cost.to) : `${dong(cost.from)}–${dong(cost.to)}`;
-  return `Vé và món khoảng ${range} đ một người${missing}.`;
+  return `Vé và món khoảng ${range}đ một người${missing}.`;
 }
 
 export { warningText, type WarningText };

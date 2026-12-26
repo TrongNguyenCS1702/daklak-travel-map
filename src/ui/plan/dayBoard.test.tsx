@@ -169,7 +169,7 @@ describe('day summary', () => {
   it('says the driving time, the cost and how many stops have no price, and sunset for an outdoor afternoon', () => {
     show(planOf({ '1-sang': ['a'], '1-chieu': ['b'] }), { places });
     const line = document.querySelector('.tom')!;
-    expect(line).toHaveTextContent('Lái 30 phút. Vé và món khoảng 40.000–50.000 đ một người, 1 chỗ chưa có giá.');
+    expect(line).toHaveTextContent('Lái 30 phút. Vé và món khoảng 40.000–50.000đ một người, 1 chỗ chưa có giá.');
     expect(line).toHaveTextContent(/Mặt trời lặn 17:\d\d/);
   });
   it('never says free while a stop has no price or a known cost', () => {
@@ -184,7 +184,7 @@ describe('day summary', () => {
     cleanup();
     // Thuyền 150.000 đ chở hai người, như dòng trong bảng chi phí.
     show(planOf({ '1-sang': ['chua', 'ho-lak'] }), { places: more });
-    expect(line()).toHaveTextContent('Vé và món khoảng 75.000 đ một người.');
+    expect(line()).toHaveTextContent('Vé và món khoảng 75.000đ một người.');
   });
   it('is not there for an empty day', () => {
     show(emptyPlan(2), { places });

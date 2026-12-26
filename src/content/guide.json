@@ -1762,6 +1762,89 @@
         },
         {
           "type": "list",
+          "title": "Ăn sáng và ăn vặt",
+          "items": [
+            {
+              "label": "Mỳ Thanh Ký",
+              "detail": "52 Lý Thường Kiệt. Mì hoành thánh, hủ tiếu ăn sáng.",
+              "placeIds": [
+                "mi-thanh-ky"
+              ],
+              "sourceIds": [
+                "tt-thanh-ky"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Bún bò O Bích",
+              "detail": "216 Nguyễn Công Trứ. Bún bò Huế có giò chìa, chả cua.",
+              "placeIds": [
+                "bun-bo-o-bich"
+              ],
+              "sourceIds": [
+                "tt-o-bich"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Lò bánh mì Thành Cổ",
+              "detail": "79 Phan Bội Châu. Ổ nóng khoảng 10.000đ, mua mang theo khi đi xa. (Giá: một nguồn.)",
+              "placeIds": [
+                "banh-mi-thanh-co"
+              ],
+              "sourceIds": [
+                "tt-thanh-co"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Lucie: kem bơ",
+              "detail": "28 Nguyễn Tất Thành, gần Ngã 6. (Một nguồn.)",
+              "placeIds": [
+                "lucie-2nd"
+              ],
+              "sourceIds": [
+                "tt-lucie"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Béo Chè Tô",
+              "detail": "179 Lý Thường Kiệt. Chè khoảng 25.000-32.000đ. (Giá: một nguồn.)",
+              "placeIds": [
+                "beo-che-to"
+              ],
+              "sourceIds": [
+                "tt-beo-che"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Bánh tráng Thèmmm",
+              "detail": "107 Hoàng Diệu, 9:00-21:30. Bánh tráng trộn, cuốn, chấm.",
+              "placeIds": [
+                "banh-trang-themmm"
+              ],
+              "sourceIds": [
+                "tt-them"
+              ],
+              "checkedAt": "2026-12-26"
+            },
+            {
+              "label": "Ốc Béo Buôn Mê",
+              "detail": "113 Nguyễn Thị Minh Khai. Ốc, hải sản vỉa hè buổi tối, mỗi món khoảng 72.000-142.000đ. (Giá: một nguồn.)",
+              "placeIds": [
+                "oc-beo-buon-me"
+              ],
+              "sourceIds": [
+                "tt-oc-beo"
+              ],
+              "checkedAt": "2026-12-26"
+            }
+          ]
+        },
+        {
+          "type": "list",
           "title": "Thêm quán để đổi món",
           "intro": "Chưa có giá mới đáng tin, hỏi tại quán.",
           "items": [
@@ -1911,89 +1994,6 @@
               "sourceIds": [
                 "vexere-an",
                 "tt-di-oi"
-              ],
-              "checkedAt": "2026-12-26"
-            }
-          ]
-        },
-        {
-          "type": "list",
-          "title": "Ăn sáng và ăn vặt",
-          "items": [
-            {
-              "label": "Mỳ Thanh Ký",
-              "detail": "52 Lý Thường Kiệt. Mì hoành thánh, hủ tiếu ăn sáng.",
-              "placeIds": [
-                "mi-thanh-ky"
-              ],
-              "sourceIds": [
-                "tt-thanh-ky"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Bún bò O Bích",
-              "detail": "216 Nguyễn Công Trứ. Bún bò Huế có giò chìa, chả cua.",
-              "placeIds": [
-                "bun-bo-o-bich"
-              ],
-              "sourceIds": [
-                "tt-o-bich"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Lò bánh mì Thành Cổ",
-              "detail": "79 Phan Bội Châu. Ổ nóng khoảng 10.000đ, mua mang theo khi đi xa. (Giá: một nguồn.)",
-              "placeIds": [
-                "banh-mi-thanh-co"
-              ],
-              "sourceIds": [
-                "tt-thanh-co"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Lucie: kem bơ",
-              "detail": "28 Nguyễn Tất Thành, gần Ngã 6. (Một nguồn.)",
-              "placeIds": [
-                "lucie-2nd"
-              ],
-              "sourceIds": [
-                "tt-lucie"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Béo Chè Tô",
-              "detail": "179 Lý Thường Kiệt. Chè khoảng 25.000-32.000đ. (Giá: một nguồn.)",
-              "placeIds": [
-                "beo-che-to"
-              ],
-              "sourceIds": [
-                "tt-beo-che"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Bánh tráng Thèmmm",
-              "detail": "107 Hoàng Diệu, 9:00-21:30. Bánh tráng trộn, cuốn, chấm.",
-              "placeIds": [
-                "banh-trang-themmm"
-              ],
-              "sourceIds": [
-                "tt-them"
-              ],
-              "checkedAt": "2026-12-26"
-            },
-            {
-              "label": "Ốc Béo Buôn Mê",
-              "detail": "113 Nguyễn Thị Minh Khai. Ốc, hải sản vỉa hè buổi tối, mỗi món khoảng 72.000-142.000đ. (Giá: một nguồn.)",
-              "placeIds": [
-                "oc-beo-buon-me"
-              ],
-              "sourceIds": [
-                "tt-oc-beo"
               ],
               "checkedAt": "2026-12-26"
             }
