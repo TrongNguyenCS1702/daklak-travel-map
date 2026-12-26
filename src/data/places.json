@@ -573,7 +573,10 @@
       "chieu",
       "toi"
     ],
-    "checkin": true
+    "checkin": true,
+    "priceFrom": 30000,
+    "priceTo": 100000,
+    "priceNote": "Đồ uống, theo bài tổng hợp 2/2026 (một nguồn)."
   },
   {
     "id": "gia-long",
@@ -707,7 +710,7 @@
     "why": "Bánh ướt tráng nóng dọn từng đĩa nhỏ chồng lên nhau, ăn với thịt nướng, chả và rau; quán có cả bánh xèo tôm mực.",
     "tips": [
       "Ngay cạnh siêu thị Co.opmart, biển vàng \"Ba Tui\".",
-      "Chưa biết giờ mở và giá, hỏi tại quán."
+      "Chưa biết giờ mở, hỏi tại quán."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -725,7 +728,8 @@
       "sang",
       "trua",
       "chieu"
-    ]
+    ],
+    "priceNote": "Bánh ướt khoảng 2.000đ/đĩa; thịt nướng, chả khoảng 29.000đ/đĩa (quán đăng 4/2026)."
   },
   {
     "id": "cho-dem-bmt",
@@ -767,7 +771,7 @@
       "Gọi thêm rau sống ăn kèm cho đủ vị."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "10:30–21:30",
     "open": [
       {
@@ -791,7 +795,8 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "priceNote": "Bò nhúng me phần nhỏ khoảng 135.000đ, lớn 165.000đ; cơm lam 18.000đ/ống (menu của quán, 1/2026)."
   },
   {
     "id": "antenna-glamping",
@@ -807,13 +812,19 @@
     "bestSlot": "toi",
     "why": "Quán cà phê kiểu glamping bên hồ Ông Giám, nhìn ra rìa thành phố, hợp ngồi chiều tối thư giãn.",
     "tips": [
-      "Đi lúc chiều muộn để thấy cả ánh nắng và đèn lên.",
-      "Chưa rõ giờ mở cửa, nên xem tin mới của quán trước khi đi."
+      "Đi lúc chiều muộn để thấy cả ánh nắng và đèn lên."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-24",
+    "verifiedAt": "2026-12-26",
     "address": "Đường Trần Quý Cáp, phường Tân Lập, Buôn Ma Thuột (bên hồ Ông Giám)",
-    "checkin": true
+    "checkin": true,
+    "hours": "07:00-22:00 (một nguồn)",
+    "open": [
+      {
+        "from": "07:00",
+        "to": "22:00"
+      }
+    ]
   },
   {
     "id": "com-camp",
@@ -974,7 +985,8 @@
     "bestSlot": "chieu",
     "why": "Tô bún sợi to màu cam đỏ, ăn kèm trứng cút và rau, món rất riêng của Buôn Ma Thuột. Quán Thu là tên quen, trước ở đường Phan Đình Giót.",
     "tips": [
-      "Tìm đúng số 26A Đinh Tiên Hoàng, đừng theo địa chỉ cũ."
+      "Tìm đúng số 26A Đinh Tiên Hoàng, đừng theo địa chỉ cũ.",
+      "Đừng nhầm với quán \"Ánh Thu\" ở 19 Lê Hồng Phong."
     ],
     "photos": [
       {
@@ -1027,12 +1039,12 @@
       "Gọi trước nếu đi muộn: 0943 345 335."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
-    "hours": "09:30–20:45",
+    "verifiedAt": "2026-12-26",
+    "hours": "09:30–20:30",
     "open": [
       {
         "from": "09:30",
-        "to": "20:45"
+        "to": "20:30"
       }
     ],
     "address": "125 Nguyễn Khuyến, Buôn Ma Thuột",
@@ -1053,7 +1065,8 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "priceNote": "Bánh ướt khoảng 1.500đ/đĩa; nem, chả khoảng 29.000đ/phần (menu trong clip 6/2025)."
   },
   {
     "id": "bun-chia-co-cuc",
@@ -1073,7 +1086,7 @@
       "Quán Cô Chua ở số 222–226 kế bên là quán khác."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "Cả ngày",
     "address": "230 Nguyễn Tất Thành, Buôn Ma Thuột",
     "phone": "0945 934 779",
@@ -1089,7 +1102,10 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "priceFrom": 65000,
+    "priceTo": 65000,
+    "priceNote": "Một tô, bài viết 5/2025 (một nguồn)."
   },
   {
     "id": "ga-nuong-linh",
@@ -1146,8 +1162,7 @@
     "bestSlot": "bat-ky",
     "why": "Quán rang xay có vườn nhỏ, chuyên robusta ngon; uống ly phin rồi mua hạt mang về.",
     "tips": [
-      "Các nguồn ghi giờ đóng cửa khác nhau (18:00 hoặc 21:00), nên ghé ban ngày.",
-      "Một ly khoảng 35.000–55.000đ (mới có một nguồn)."
+      "Các nguồn ghi giờ đóng cửa khác nhau (18:00 hoặc 21:00), nên ghé ban ngày."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -1173,7 +1188,10 @@
       "sang",
       "trua",
       "chieu"
-    ]
+    ],
+    "priceFrom": 35000,
+    "priceTo": 80000,
+    "priceNote": "Đồ uống, hai nguồn ghi khác nhau: 35.000-55.000đ và 40.000-80.000đ (2/2026)."
   },
   {
     "id": "arul-coffee",
@@ -1225,7 +1243,10 @@
       "chieu",
       "toi"
     ],
-    "checkin": true
+    "checkin": true,
+    "priceFrom": 50000,
+    "priceTo": 50000,
+    "priceNote": "Một ly nước, theo khách 6/2026. Chưa có giá món ăn."
   },
   {
     "id": "aeroco-farm",
@@ -1245,7 +1266,7 @@
       "Đi giày kín."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "januaryNote": "Tháng 1 là mùa khô, đi vườn thuận tiện.",
     "ticket": "Vào uống nước thì trả tiền nước. Tour nông trại 250.000đ/khách.",
     "address": "161 Tổ 6 Cao Thành, phường Ea Kao",
@@ -1262,7 +1283,15 @@
     "dishes": [
       "Nếm cà phê đặc sản"
     ],
-    "checkin": true
+    "checkin": true,
+    "hours": "07:00-18:00",
+    "open": [
+      {
+        "from": "07:00",
+        "to": "18:00"
+      }
+    ],
+    "priceNote": "Một ly cà phê đặc sản khoảng 79.000đ, combo nếm 89.000đ hoặc 155.000đ (bảng tại quán, clip 4/2025)."
   },
   {
     "id": "da-voi-me",
@@ -2048,8 +2077,7 @@
     "bestSlot": "sang",
     "why": "Phở khô hai tô, một tô sợi trộn và một tô nước dùng, là bữa sáng đáng thử khi lên đây.",
     "tips": [
-      "Chỉ bán buổi sáng, nên tới trước 10 giờ.",
-      "Chưa biết giá, hỏi tại quán."
+      "Chỉ bán buổi sáng, nên tới trước 10 giờ."
     ],
     "photos": [
       {
@@ -2061,7 +2089,7 @@
         "illustrative": true
       }
     ],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "05:30–10:00",
     "open": [
       {
@@ -2081,7 +2109,10 @@
     "meals": [
       "sang"
     ],
-    "singleSource": true
+    "singleSource": true,
+    "priceFrom": 45000,
+    "priceTo": 50000,
+    "priceNote": "Bảng treo tại quán, clip 9/2026."
   },
   {
     "id": "bun-chia-ba-mo",
@@ -2098,10 +2129,11 @@
     "why": "Một lựa chọn bún giò chìa cho bữa sáng, ăn no và ấm bụng.",
     "tips": [
       "Nghỉ từ khoảng 11 giờ.",
-      "Ghim bản đồ chỉ đúng tới đường, nhìn số nhà 200."
+      "Ghim bản đồ chỉ đúng tới đường, nhìn số nhà 200.",
+      "Có quán khác cũng để biển \"Bà Mô\" ở 92 Lê Thánh Tông, nhìn đúng địa chỉ."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "06:00–11:00",
     "open": [
       {
@@ -2121,7 +2153,10 @@
     "meals": [
       "sang"
     ],
-    "singleSource": true
+    "singleSource": true,
+    "priceFrom": 60000,
+    "priceTo": 60000,
+    "priceNote": "Một tô, bài viết 5/2025 (một nguồn)."
   },
   {
     "id": "banh-canh-co-lien",
@@ -2283,8 +2318,7 @@
     "bestSlot": "toi",
     "why": "Nem nướng cuốn bánh tráng rau sống chấm tương, ăn chung một mẹt rất vui.",
     "tips": [
-      "Biển đỏ ghi \"Nem nướng Ninh Hòa Thanh Loan\", số 220.",
-      "Một phần khoảng 50.000đ (mới có một nguồn)."
+      "Biển đỏ ghi \"Nem nướng Ninh Hòa Thanh Loan\", số 220."
     ],
     "photos": [
       {
@@ -2318,7 +2352,10 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "priceFrom": 50000,
+    "priceTo": 50000,
+    "priceNote": "Một phần, clip 8/2025 (một nguồn)."
   },
   {
     "id": "mnga-tang-bi",
@@ -2333,11 +2370,9 @@
     "durationMin": 90,
     "bestSlot": "bat-ky",
     "why": "Ăn món Ê Đê trong nhà sàn ở buôn Akô Dhông, hợp bữa trưa sau khi dạo buôn.",
-    "tips": [
-      "Chưa biết giá, hỏi tại quán."
-    ],
+    "tips": [],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "06:00–22:00",
     "open": [
       {
@@ -2363,7 +2398,10 @@
     "meals": [
       "trua",
       "toi"
-    ]
+    ],
+    "priceFrom": 50000,
+    "priceTo": 50000,
+    "priceNote": "Cơm khay một phần. Mẹt cơm 150.000-600.000đ, gà nướng 280.000đ/con (menu trong clip 1/2026)."
   },
   {
     "id": "quan-le-na",
@@ -2378,10 +2416,7 @@
     "durationMin": 75,
     "bestSlot": "bat-ky",
     "why": "Quán cơm món đồng bào Ê Đê trong buôn, thêm một lựa chọn ăn trưa gần Arul House.",
-    "tips": [
-      "Quán tự ghi hai giờ mở khác nhau (9:00–21:00 và 10:00–22:00), nên ghé vào giờ cơm.",
-      "Mẹt cơm cho 3–4 người khoảng 200.000đ (mới có một nguồn)."
-    ],
+    "tips": [],
     "photos": [],
     "verifiedAt": "2026-12-26",
     "address": "21 Trịnh Công Sơn, buôn Akô Dhông, Buôn Ma Thuột",
@@ -2398,7 +2433,15 @@
     "meals": [
       "trua"
     ],
-    "phone": "0966 670 061"
+    "phone": "0966 670 061",
+    "hours": "Khoảng 10:00-21:00 (quán đăng hai giờ khác nhau)",
+    "open": [
+      {
+        "from": "10:00",
+        "to": "21:00"
+      }
+    ],
+    "priceNote": "Mẹt cơm 3-4 người khoảng 200.000đ (clip 7/2025)."
   },
   {
     "id": "ca-lang-phuong-dung",
@@ -2415,10 +2458,11 @@
     "why": "Lẩu cá lăng sông Sêrêpốk, tiện làm bữa trưa khi đi phía thác ở hướng tây nam.",
     "tips": [
       "Một nồi khoảng 200.000–350.000đ cho 2–4 người (giá chung của món trong bài 11/2026, không riêng quán này).",
-      "Chưa rõ giờ mở, gọi trước."
+      "Chưa rõ giờ mở, gọi trước.",
+      "Clip gần nhất về quán là 7/2024, nhớ gọi trước khi ghé."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "address": "126 Thôn 7, xã Hòa Phú, Buôn Ma Thuột",
     "phone": "0908 755 640",
     "highlights": [
@@ -2542,10 +2586,11 @@
     "why": "Quán ăn cạnh buôn Jun có cá thác lác và lẩu cá, tiện ăn trưa sau khi dạo hồ.",
     "tips": [
       "Lúc đông khách nên đặt bàn trước, nhưng chưa có số điện thoại.",
-      "Thực đơn có món rắn, món thú rừng nên bỏ qua."
+      "Thực đơn có món rắn, món thú rừng nên bỏ qua.",
+      "Chỉ có một bài 12/2025 nhắc quán, hỏi người trong vùng trước khi ghé."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "address": "124 Y Jút, cạnh buôn Jun, xã Liên Sơn",
     "coordPrecision": "duong",
     "highlights": [
@@ -2577,11 +2622,10 @@
     "bestSlot": "bat-ky",
     "why": "Quán ở Liên Sơn có ghi khoảng giá, dễ tính tiền trước khi vào.",
     "tips": [
-      "Mỗi món khoảng 60.000–120.000đ (bài 12/2025).",
       "Ghim bản đồ chỉ đúng tới đường, chưa có số điện thoại."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "09:00–23:00",
     "open": [
       {
@@ -2604,7 +2648,8 @@
       "trua",
       "toi"
     ],
-    "singleSource": true
+    "singleSource": true,
+    "priceNote": "Mỗi món khoảng 60.000-120.000đ (bài 12/2025, một nguồn)."
   },
   {
     "id": "quan-son-phuong",
@@ -2621,10 +2666,11 @@
     "why": "Chỗ ăn trưa bình dân ngay lối vào khu cầu treo Buôn Đôn, có cơm và lẩu.",
     "tips": [
       "Ghim bản đồ là khu cầu treo, quán ở ngã ba lối vào: tới nơi thì hỏi hoặc gọi.",
-      "Gọi trước khi đi, và hỏi giá trước khi gọi món."
+      "Gọi trước khi đi, và hỏi giá trước khi gọi món.",
+      "Kênh của quán gần đây chủ yếu bán đặc sản, gọi hỏi còn nấu ăn không."
     ],
     "photos": [],
-    "verifiedAt": "2026-12-25",
+    "verifiedAt": "2026-12-26",
     "hours": "05:00–22:00",
     "open": [
       {
@@ -2781,7 +2827,8 @@
       "trua",
       "chieu",
       "toi"
-    ]
+    ],
+    "priceNote": "Combo cặp đôi 6 món từ 285.000đ một người (quán đăng 7/2026)."
   },
   {
     "id": "di-oi-2",
@@ -2883,7 +2930,10 @@
       "mua-mua",
       "it-di-bo"
     ],
-    "checkin": true
+    "checkin": true,
+    "priceFrom": 22000,
+    "priceTo": 50000,
+    "priceNote": "Đọc từ menu trong clip 7/2026."
   },
   {
     "id": "serepok-essence",
@@ -2913,7 +2963,8 @@
       "chup-anh",
       "it-di-bo"
     ],
-    "checkin": true
+    "checkin": true,
+    "priceNote": "Khoai, bắp nướng sau 17h từ 12.000đ (quán đăng 11/2026). Chưa thấy giá nước."
   },
   {
     "id": "doi-thong-19-5",
@@ -3001,7 +3052,8 @@
     ],
     "checkin": true,
     "priceFrom": 30000,
-    "priceNote": "Giá nước quán đăng; tối có nhạc acoustic vé từ khoảng 79.000đ."
+    "priceNote": "Giá nước quán đăng; tối có nhạc acoustic vé từ khoảng 79.000đ.",
+    "priceTo": 50000
   },
   {
     "id": "klei-cafe",
@@ -3045,7 +3097,7 @@
     "tips": [
       "Tới trước 17:00 để có bàn mép ngoài.",
       "Tối tháng 1 se lạnh, mang áo khoác.",
-      "Món nướng khoảng 89.000-179.000đ, lẩu khoảng 240.000đ (đọc từ menu trong clip 12/2026)."
+      "Từ 1/1/2027 quán mở thêm buổi trưa, gọi hỏi giờ."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -3071,7 +3123,9 @@
       "chieu",
       "toi"
     ],
-    "checkin": true
+    "checkin": true,
+    "phone": "0968 181 947",
+    "priceNote": "Món nướng 79.000-179.000đ, lẩu 169.000-249.000đ (menu trong clip 12/2026)."
   },
   {
     "id": "kpan-house",
@@ -3093,7 +3147,7 @@
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
-    "hours": "08:30-22:30 (một nguồn, 7/2025)",
+    "hours": "10:00-22:30 (một nguồn, 10/2025)",
     "address": "56/2/8 Nguyễn Thị Định, Buôn Ma Thuột",
     "coordPrecision": "duong",
     "goodFor": [
@@ -3110,7 +3164,14 @@
       "chieu",
       "toi"
     ],
-    "checkin": true
+    "checkin": true,
+    "open": [
+      {
+        "from": "10:00",
+        "to": "22:30"
+      }
+    ],
+    "phone": "0972 437 875"
   },
   {
     "id": "bun-do-101-le-hong-phong",
@@ -3166,8 +3227,7 @@
     "why": "Bún giò chìa nhiều người quay, trong tô có khúc giò to còn nguyên xương.",
     "tips": [
       "Khác quán cô Cúc ở số 230 cùng đường, nhìn đúng số nhà.",
-      "Có hôm hết hàng sớm.",
-      "Chưa biết giờ mở và giá, hỏi tại quán."
+      "Có hôm hết hàng sớm."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",
@@ -3180,7 +3240,17 @@
     "meals": [
       "sang",
       "trua"
-    ]
+    ],
+    "hours": "07:00-24:00 (một nguồn)",
+    "open": [
+      {
+        "from": "07:00",
+        "to": "23:59"
+      }
+    ],
+    "priceFrom": 60000,
+    "priceTo": 65000,
+    "priceNote": "Một tô, theo hai nguồn 2025 và 1/2026."
   },
   {
     "id": "dohoho-cafe",
@@ -3208,7 +3278,8 @@
       "chup-anh",
       "it-di-bo"
     ],
-    "checkin": true
+    "checkin": true,
+    "phone": "096 314 1950"
   },
   {
     "id": "cham-coffee",
@@ -3225,7 +3296,8 @@
     "why": "Quán dựng kiểu nhà gỗ Á Đông hai tầng, có hồ sen và đèn lồng, nhiều góc chụp áo dài.",
     "tips": [
       "Trang trí đổi theo mùa, tháng 1 có thể đang lên đồ Tết.",
-      "Quán có thể có cơ sở khác, nhìn đúng địa chỉ 04 Trương Hán Siêu."
+      "Quán có thể có cơ sở khác, nhìn đúng địa chỉ 04 Trương Hán Siêu.",
+      "Quán vừa làm mới và mở lại cuối tháng 11/2026, góc chụp và giá có thể khác."
     ],
     "photos": [],
     "verifiedAt": "2026-12-26",

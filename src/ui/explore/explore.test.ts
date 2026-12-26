@@ -38,7 +38,7 @@ describe('slotOptions', () => {
     expect(suggestSlot(options, 'sang', 75)).toBe('2-sang');
     expect(suggestSlot(options, 'sang', 100)).toBe('1-chieu');
     expect(suggestSlot(options, 'bat-ky', 75)).toBe('1-chieu');
-    expect(suggestSlot(options, 'sang', 500)).toBe('1-sang');
+    expect(suggestSlot(options, 'sang', 500)).toBe('2-sang');
     expect(suggestSlot([{ ...option('1-sang', 90), current: true }, ...options.slice(1)], 'sang', 75)).toBe('2-sang');
   });
   it('suggests the best slot that fits, else any that fits, and never the current one', () => {

@@ -390,7 +390,8 @@ describe('card credit', () => {
 
   it('credits every card photo, outside the button', () => {
     render(<Harness />);
-    const credit = within(item('Hồ Mẫu')).getByText('Ảnh: Người Chụp, CC BY-SA 4.0');
+    const credit = within(item('Hồ Mẫu')).getByText('CC BY-SA 4.0').parentElement!;
+    expect(credit).toHaveTextContent('Ảnh: Người Chụp, CC BY-SA 4.0');
     expect(card('Hồ Mẫu')).not.toContainElement(credit);
     expect(within(item('Lều Mẫu')).queryByText(/^Ảnh:/)).toBeNull();
   });

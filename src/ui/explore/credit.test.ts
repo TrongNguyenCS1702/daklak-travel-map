@@ -7,7 +7,9 @@ describe('the photo credit on a card', () => {
 
   it('is one small line that does not stretch across the photo', () => {
     expect(rule).toMatch(/white-space: nowrap/);
-    expect(rule).toMatch(/text-overflow: ellipsis/);
+    // Chỉ tên tác giả được cắt, tên giấy phép luôn đủ.
+    expect(css).toMatch(/\.the__gc > span > span:first-child \{[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.the__gc > span > span:last-child \{ flex: none; \}/);
     expect(rule).toMatch(/flex: 0 1 auto/);
     expect(rule).not.toMatch(/display: none|visibility/);
   });

@@ -83,9 +83,12 @@
 .kp__dai .the__gc { height: 156px; }
 /* Nhãn nhỏ ở góc, một dòng; bản đầy đủ kèm liên kết ở trang chi tiết. Nền vừa đủ đậm để chữ trắng đọc được cả trên ảnh trắng. */
 .the__gc > span {
-  flex: 0 1 auto; min-width: 0; margin: 0 6px 6px; padding: 0 6px; overflow: hidden; border-radius: 5px;
-  background: rgba(27, 15, 12, 0.62); color: var(--tren-dam); font-size: 11px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis;
+  display: flex; flex: 0 1 auto; min-width: 0; margin: 0 6px 6px; padding: 0 6px; overflow: hidden; border-radius: 5px;
+  background: rgba(27, 15, 12, 0.62); color: var(--tren-dam); font-size: 11px; line-height: 16px; white-space: nowrap;
 }
+/* Tên tác giả dài thì co lại, tên giấy phép luôn đủ. */
+.the__gc > span > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.the__gc > span > span:last-child { flex: none; }
 .the__mo:focus-visible { outline: 0; }
 .the__mo:focus-visible .the__o, .the--chon .the__o { outline: 3px solid var(--xanh); outline-offset: 3px; }
 /* Dải ngang cắt phần tràn: viền chọn phải nằm trong. */

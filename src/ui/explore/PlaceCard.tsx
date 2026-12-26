@@ -28,7 +28,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
   const day = at && at !== 'unscheduled' ? dayOf(at) : 0;
   const [noPhoto, setNoPhoto] = useState(false);
   const photo = noPhoto ? undefined : place.photos[0];
-  const credit = photo && `${photo.illustrative ? 'Ảnh món. ' : 'Ảnh: '}${photo.credit}, ${photo.license}`;
+  const credit = photo && `${photo.illustrative ? 'Ảnh món. ' : 'Ảnh: '}${photo.credit}, `;
   const stay = stayText(place);
   return (
     <li
@@ -85,7 +85,7 @@ export default function PlaceCard({ place, at, marked, drive, onOpen, onAdd, onH
       {/* Lớp phủ ngoài nút, bấm xuyên qua được: ô đầu cao đúng bằng ảnh, nút dấu cộng nằm ngay dưới, bên phải tên. */}
       <div className="the__phu">
         {/* Bản ghi công đầy đủ kèm liên kết ở trang chi tiết. */}
-        <span className="the__gc">{credit && <span>{credit}</span>}</span>
+        <span className="the__gc">{credit && <span><span>{credit}</span><span>{photo.license}</span></span>}</span>
         <HeartButton id={place.id} name={place.name} />
         {!at && (
           <button type="button" className="the__them" aria-label={suggested ? `Đổi buổi cho ${place.name}, đã có trong lịch gợi ý` : `Thêm ${place.name} vào lịch`} onClick={() => onAdd(place)}>

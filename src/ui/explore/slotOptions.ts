@@ -90,8 +90,8 @@ const WRONG_EVENING = 90;
 
 /**
  * Ô chọn sẵn: không làm buổi nào quá giờ khi còn ô khác vừa; trong các ô vừa thì ít lái thêm nhất, có
- * tính buổi hợp nhất. Không ô nào vừa: lấy ô còn đủ giờ chơi (`need` phút), để không chọn sẵn một ô đã
- * kín. Buổi trưa để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác. Ô mà
+ * tính buổi hợp nhất. Không ô nào vừa: lấy ô còn đủ giờ chơi (`need` phút), rồi tới ô hợp buổi còn rộng
+ * nhất, để không chọn sẵn một ô đã kín. Buổi trưa để dành cho bữa ăn: điểm không ghi hợp buổi trưa chỉ rơi vào đó khi hết chỗ khác. Ô mà
  * điểm đang nghỉ hay đóng cửa chỉ được chọn khi không còn ô mở cửa nào.
  */
 export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need = 0): SlotKey {
@@ -109,5 +109,6 @@ export function suggestSlot(options: SlotOption[], best: Slot | 'bat-ky', need =
     cheapest(others.filter((o) => o.fits)) ??
     day.find((o) => suits(o) && roomy(o)) ??
     day.find(roomy);
-  return (pick ?? day.find(suits) ?? day[0] ?? others[0]).key;
+  const widest = [...day.filter(suits)].sort((a, b) => b.freeMin - a.freeMin)[0];
+  return (pick ?? widest ?? day[0] ?? others[0]).key;
 }

@@ -185,8 +185,9 @@ export function planCosts(plan: Plan, people: number, places: Place[] = PLACES):
 
 /** Khoản lớn của chuyến đi: nhận ra qua mã gợi ý, hoặc qua tên khoản người dùng tự gõ. */
 const has = (goiY: RegExp, name: RegExp) => (r: BudgetRow) => (r.goiY ? goiY.test(r.goiY) : name.test(r.name.normalize('NFC')));
-const isTicket = has(/^xe-khach$/, /máy bay|vé bay|vé tàu|vé tới|vé đến|vé xe|xe khách|giường nằm|limousine/i);
-const isRoom = has(/^phong/, /phòng|khách sạn|nhà nghỉ|homestay|resort|chỗ ngủ|chỗ ở/i);
+const isTicket = has(/^xe-khach$/, /máy bay|vé bay|vé tàu|vé tới|vé đến|xe khách|giường nằm|limousine/i);
+// "Dự phòng", "phòng khi phát sinh" không phải tiền phòng ngủ; "vé xe điện" không phải vé tới nơi.
+const isRoom = has(/^phong/, /(^|[^ự]\s)phòng(?! khi)|khách sạn|nhà nghỉ|homestay|resort|chỗ ngủ|chỗ ở/i);
 const isFood = (r: BudgetRow) =>
   has(/^com-/, /(^|\s)(ăn|bữa|cơm)(\s|$)/i)(r) || (!!r.goiY?.startsWith('diem:') && PLACES.some((p) => p.category === 'an-uong' && r.goiY === `diem:${p.id}`));
 

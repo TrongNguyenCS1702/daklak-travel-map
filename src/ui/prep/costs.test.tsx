@@ -139,13 +139,13 @@ describe('costs filled from the plan', () => {
   });
 
   it('shortens a long list of places without a price', () => {
-    show(planWith(undefined, 'bun-do-thu', 'bun-do-hong', 'pho-kho-99', 'bun-chia-ba-mo', 'banh-canh-co-lien', 'ga-nuong-linh', 'lak-leo'));
+    show(planWith(undefined, 'bun-do-thu', 'bun-do-hong', 'di-oi-2', 'me-garden', 'banh-canh-co-lien', 'ga-nuong-linh', 'lak-leo'));
     expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent(
-      'Chưa có giá: Bún đỏ Thu, Bún đỏ Hồng, Phở khô 99, Bún chìa Bà Mô và 3 nơi nữa',
+      'Chưa có giá: Bún đỏ Thu, Bún đỏ Hồng, Tiệm cà phê Dí Ơi, Mê Garden và 3 nơi nữa',
     );
     // Trong số còn lại có khoản tự thêm thì không gọi là "nơi".
     click('Thêm khoản');
-    expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent('Chưa có giá: khoản 1, Bún đỏ Thu, Bún đỏ Hồng, Phở khô 99 và 4 khoản nữa');
+    expect(screen.getByText(/^Chưa có giá:/)).toHaveTextContent('Chưa có giá: khoản 1, Bún đỏ Thu, Bún đỏ Hồng, Tiệm cà phê Dí Ơi và 4 khoản nữa');
   });
 
   it('warns that the Dray Sáp ticket may be the Dray Nur one, only when both falls are planned', () => {
@@ -186,6 +186,15 @@ describe('big costs that are left out', () => {
   it('still mention the other meals when only one meal is priced', () => {
     const rows = [{ id: 'r', name: 'Bữa trưa', amount: 100_000, per: 'moi' as const, goiY: 'com-yok-don' }];
     expect(notIncluded(rows, 2, 2, ['Bún đỏ Thu'])).toBe('Chưa gồm vé tới Buôn Ma Thuột, phòng ngủ, các bữa còn lại');
+  });
+
+  it.each(['Tiền dự phòng', 'Phòng khi phát sinh', 'Vé xe điện'])('does not take "%s" for the big items', (name) => {
+    const rows = [{ id: 'x', name, amount: 500_000, per: 'chia' as const }];
+    expect(notIncluded(rows, 2, 2)).toBe('Chưa gồm vé tới Buôn Ma Thuột, phòng ngủ, ăn uống');
+  });
+
+  it.each(['Đặt phòng', 'Phòng đôi 2 đêm', 'Tiền phòng'])('takes "%s" for the room', (name) => {
+    expect(notIncluded([{ id: 'x', name, amount: 500_000, per: 'chia' as const }], 2, 2)).toBe('Chưa gồm vé tới Buôn Ma Thuột, ăn uống');
   });
 });
 
