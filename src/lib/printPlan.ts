@@ -2,9 +2,11 @@
 import { BMT_ORIGIN, type Place } from '../data/types';
 import { durationLabel, fmtMinutes } from './format';
 import { stayText } from './placeText';
-import { activeSlotKeys, dayEnds, isCustom, slotLoad, type DayNumber, type Plan } from './itinerary';
+import { activeSlotKeys, dayEnds, isCustom, type DayNumber, type Plan } from './itinerary';
 import { shareLink } from './planLink';
 import { closedVisits } from './closedVisits';
+import { dayWarnings } from './daySummary';
+import { warningText } from './warningText';
 import { byBoat } from './travelText';
 import { fmtClock, slotTimeline, startNote, type TimelineEntry } from './timeline';
 import { dayDate, dayLabel, tripDays } from './tripDate';
@@ -83,11 +85,20 @@ export function printData(
     const warnings: string[] = [];
     const ends = dayEnds(plan, day, places);
     let last = ends.from;
+    const found = dayWarnings(plan, day, { places, drive });
+    /** Cảnh báo của riêng một điểm, như ô ngay dưới nó trên màn. Nghỉ cả ngày đã ghi sẵn ở dưới. */
+    const under = (t: TimelineEntry) =>
+      found.flatMap((w) => {
+        if ((w.kind !== 'dong-cua' && w.kind !== 'mat-hoang-hon') || w.placeId !== t.id) return [];
+        if (w.kind === 'dong-cua' && w.closedAllDay && closed.some((v) => v.placeId === t.id)) return [];
+        const { title, detail } = warningText(w, plan, day, t);
+        return [detail ? `${title} ${detail}` : title];
+      });
     for (const key of activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`))) {
-      const load = slotLoad(plan, key, places, drive);
-      if (load.overloaded) {
+      const over = found.find((w) => w.kind === 'qua-gio' && w.slot === key);
+      if (over?.kind === 'qua-gio') {
         const slot = key.slice(2) as keyof typeof SLOT_WORD;
-        warnings.push(`Buổi ${SLOT_WORD[slot]} quá ${fmtMinutes(load.usedMin - load.capacityMin)}.`);
+        warnings.push(`Buổi ${SLOT_WORD[slot]} ${over.minor ? 'sát giờ' : `quá ${fmtMinutes(over.overMin)}`}.`);
       }
       slotTimeline(plan, key, places, drive).forEach((t: TimelineEntry) => {
         const own = isCustom(plan, t.id);
@@ -95,7 +106,7 @@ export function printData(
         const tour = startNote(byId.get(t.id), key, t);
         items.push({
           ...base,
-          flags: tour ? [...base.flags, tour.text] : base.flags,
+          flags: [...base.flags, ...under(t), ...(tour ? [tour.text] : [])],
           time: `${fmtClock(t.startMin)}–${fmtClock(t.leaveMin)}`,
           drive:
             !own && t.driveMin > 0
@@ -104,6 +115,11 @@ export function printData(
         });
         if (!own) last = t.id;
       });
+    }
+    const long = found.find((w) => w.kind === 'lai-nhieu');
+    if (long) {
+      const { title, detail } = warningText(long, plan, day);
+      warnings.push(`${title} ${detail}`);
     }
     const back = last === ends.to ? 0 : drive(last, ends.to);
     const boat = byBoat(byId.get(last), byId.get(ends.to)) ? ', gồm thuyền' : '';

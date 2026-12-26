@@ -1,8 +1,9 @@
 /** Lịch → file .ics (RFC 5545) để thêm vào Google Calendar, Apple Calendar. Giờ lấy từ dòng thời gian. */
 import type { Place } from '../data/types';
-import { activeSlotKeys, isCustom, type Plan } from './itinerary';
+import { activeSlotKeys, isCustom, type DayNumber, type Plan } from './itinerary';
 import { placeUrl } from './mapsLink';
-import { slotTimeline } from './timeline';
+import { startTimes } from './today';
+import { fmtClock, slotTimeline } from './timeline';
 import { addDays, parseDate, toISO } from './tripDate';
 
 const TZ = 'Asia/Ho_Chi_Minh';
@@ -65,8 +66,14 @@ export function planToIcs(
   const stamp = `${opts.now.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
 
   const events = activeSlotKeys(plan.days).flatMap((key) => {
-    const date = addDays(start, Number(key.split('-')[0]) - 1);
-    return slotTimeline(plan, key, places, drive).flatMap(({ id, startMin, leaveMin }) => {
+    const day = Number(key.split('-')[0]) as DayNumber;
+    const date = addDays(start, day - 1);
+    // Cùng giờ với màn Hôm nay: tới trước giờ mở thì việc bắt đầu lúc mở cửa.
+    const begins = startTimes(plan, day, { places, drive });
+    return slotTimeline(plan, key, places, drive).flatMap((t) => {
+      const { id } = t;
+      const startMin = begins.get(id) ?? t.startMin;
+      const leaveMin = t.leaveMin + startMin - t.startMin;
       const custom = isCustom(plan, id) ? plan.custom[id] : undefined;
       const place = custom ? undefined : byId.get(id);
       const title = custom?.title ?? place?.name;
@@ -75,6 +82,7 @@ export function planToIcs(
       // App lịch mở bản đồ theo LOCATION và GEO, nên nơi phải đi thuyền ghi chỗ lên thuyền.
       const point = place?.board?.lngLat ?? (place?.coordPrecision === 'xa' ? undefined : place?.lngLat);
       const description = [
+        startMin > t.startMin && `Tới khoảng ${fmtClock(t.startMin)}, ${place && begins.has(id) ? `mở lúc ${fmtClock(startMin)}.` : `lịch lùi tới ${fmtClock(startMin)}.`}`,
         note && `Ghi chú: ${note}`,
         place && `Chỉ đường${place.board ? ` tới ${place.board.label} (vị trí ước chừng)` : ''}: ${placeUrl(place)}`,
         place && !place.hidden && `Xem điểm này: ${site}#/kham-pha/${place.id}`,

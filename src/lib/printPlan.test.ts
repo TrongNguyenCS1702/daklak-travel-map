@@ -74,7 +74,7 @@ describe('print data', () => {
     const [day1, day2] = printData(p, PLACES, BASE, drive).days;
     expect(day1.items.map((i) => i.phone)).toEqual(['0899 374 360', '0983 593 779', undefined, undefined]);
     expect(day1.items.map((i) => i.flags)).toEqual([
-      [],
+      ['Mở lúc 10:30, bạn tới 7:50.'],
       ['Nghỉ thứ Hai, đổi ngày'],
       ['Chưa xác minh còn mở'],
       ['Chưa xác minh còn hoạt động, nên đổi điểm khác'],
