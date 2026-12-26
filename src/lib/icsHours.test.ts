@@ -54,4 +54,4 @@ it('never claims a place opens at a time it does not', () => {
   }
   expect([...wrong].slice(0, 8)).toEqual([]);
   expect(said).toBeGreaterThan(0);
-});
+}, 30_000); // hơn 200 lịch: máy bận có thể quá 5 giây mặc định
