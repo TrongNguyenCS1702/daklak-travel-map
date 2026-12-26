@@ -89,7 +89,7 @@ export function daySlots(
       const spot = spots.get(id);
       if (spot) {
         const sunsetMin = sunsetOf(plan, day, spot.lngLat);
-        const early = slot === 'toi' && i === 0 && !plan.slots[`${day}-chieu`]?.length;
+        const early = slot === 'toi' && i === 0 && !plan.slots[`${day}-chieu`]?.some((x) => spots.has(x));
         const stay = early
           ? eveningStay(entry, free + driveMin, sunsetMin)
           : slot === 'chieu' && i === stops.length - 1 && afternoonStay(entry, i === 0, sunsetMin, openAt(spot, weekday, sunsetMin));
@@ -157,7 +157,7 @@ function afternoonStay(t: TimelineEntry, first: boolean, sunsetMin: number, at: 
   return startMin > t.arriveMin ? { startMin, leaveMin, fixedMin: startMin, ...(first && { arriveMin: startMin }) } : null;
 }
 
-/** Chiều trống thì điểm hoàng hôn đầu buổi tối mở màn trước 18:00, kịp lúc lặn. `canArrive`: tới sớm nhất được. */
+/** Chiều không có điểm hoàng hôn nào thì điểm hoàng hôn đầu buổi tối mở màn trước 18:00, kịp lúc lặn. `canArrive`: tới sớm nhất được. */
 function eveningStay(t: TimelineEntry, canArrive: number, sunsetMin: number): Stay | null {
   const startMin = Math.max(canArrive, sunsetMin - BEFORE_SUNSET);
   if (startMin > sunsetMin || startMin >= t.startMin) return null;

@@ -301,7 +301,7 @@ export function buildPlan(input: BuildInput, ctx: PlanContext): BuildResult {
     if (isSunsetSpot(p) && !days.some((d) => watched(d.day) && !dined(d.day))) days.some(addSunset);
     placeMust(p);
   }
-  // Quán hoàng hôn không tự làm bữa tối: tới lúc đó trời đã tối.
+  // Quán hoàng hôn không tự làm bữa tối: cuối chiều để dành cho điểm ngắm.
   const dinners = usable.filter((p) => p.category === 'an-uong' && isTown(p) && !isSunsetSpot(p) && !must.includes(p.id));
   for (const d of days) {
     if (d.half || dined(d.day)) continue;

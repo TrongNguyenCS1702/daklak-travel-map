@@ -107,6 +107,7 @@ export function dayHealth(plan: Plan, day: DayNumber, ctx: PlanContext): Health 
 }
 
 const has = (h: Health, id: string) => h.walk.some((w) => w.line.some((t) => t.id === id));
+const inEvening = (h: Health, id: string) => h.walk.some((w) => w.key.endsWith('-toi') && w.line.some((t) => t.id === id));
 
 /** `after` có sinh cảnh báo mới, hay làm cảnh báo cũ nặng thêm, so với `before` không. */
 export function addsProblem(before: Health, after: Health): boolean {
@@ -116,8 +117,9 @@ export function addsProblem(before: Health, after: Health): boolean {
     [...after.late].some(([id, min]) => min > (before.late.get(id) ?? 0)) ||
     [...after.missedSunset.keys()].some((id) => !before.missedSunset.has(id)) ||
     [...after.tooEarly.keys()].some((id) => !before.tooEarly.has(id)) ||
-    // Đang được ngắm hoàng hôn thì không đổi thành ngồi đó lúc giữa chiều (bỏ hẳn điểm thì được).
-    [...before.seen].some((id) => !after.seen.has(id) && has(after, id)) ||
+    // Đang được ngắm hoàng hôn thì không đổi thành ngồi đó lúc khác (bỏ hẳn điểm thì được). Riêng bữa tối thì nhường
+    // được lúc ngắm cho một điểm buổi chiều.
+    [...before.seen].some((id) => !after.seen.has(id) && has(after, id) && !(after.seen.size && inEvening(after, id))) ||
     [...after.dark].some((id) => !before.dark.has(id)) ||
     // Ngày đã lái quá nhiều thì không thêm phút nào.
     (after.drive >= LONG_DRIVE_MIN && after.drive > before.drive)

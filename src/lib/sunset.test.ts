@@ -222,3 +222,32 @@ describe('the words for a long wait', () => {
     expect(startNote(undefined, '1-chieu', { ...t, startMin: 991 })!.text).toBe('rời điểm trước lúc 16:11 là vừa, 17:42 mặt trời lặn');
   });
 });
+
+describe('dinner at a sunset place after an afternoon without one', () => {
+  const plan = trip({ '1-trua': ['mnga-tang-bi'], '1-chieu': ['bao-tang-the-gioi-ca-phe'], '1-toi': ['tiem-nuong-doc-hoang-hon'] });
+  it('starts early enough for the sunset, on both screens', () => {
+    expect(line(plan, '1-chieu')[0].leaveMin).toBe(900);
+    const [t] = line(plan, '1-toi');
+    expect(t.startMin).toBe(t.sunsetMin! - 30);
+    expect(dayWarnings(plan, 1, real)).toEqual([]);
+    const state = todayState(plan, { date: START, min: 890 }, { done: ['mnga-tang-bi'], at: 'bao-tang-the-gioi-ca-phe', leftAt: 800 }, real);
+    if (state.phase !== 'dang-di') throw new Error(state.phase);
+    expect(state).toMatchObject({ lateMin: 0, leaveByMin: t.startMin - t.driveMin });
+    expect(state.stops[state.nextIndex!].projectedStartMin).toBe(t.startMin);
+  });
+  it('starts when the afternoon lets go, and warns once the sun is down', () => {
+    const until = (min: number) => addCustom(plan, '1-chieu', { title: 'Nghỉ', durationMin: min });
+    const late = line(until(150), '1-toi')[0];
+    expect(late.arriveMin).toBe(900 + 150 + late.driveMin);
+    expect(late.sunsetMin).toBeDefined();
+    expect(line(until(175), '1-toi')[0].startMin).toBeGreaterThanOrEqual(1080);
+    expect(dayWarnings(until(175), 1, real).map((w) => w.kind)).toEqual(['mat-hoang-hon']);
+  });
+  it('gets ideas for an empty afternoon, a sunset café among them or not', () => {
+    const empty = trip({ '1-trua': ['mnga-tang-bi'], '1-toi': ['tiem-nuong-doc-hoang-hon'] });
+    const ideas = ideasForSlot(empty, '1-chieu', real, { limit: 5 });
+    expect(ideas.length).toBeGreaterThan(0);
+    for (const i of ideas) expect(dayWarnings(insertIdea(empty, i), 1, real), i.placeId).toEqual([]);
+    expect(addsProblem(dayHealth(empty, 1, real), dayHealth(addToSlot(empty, 'dohoho-cafe', '1-chieu'), 1, real))).toBe(false);
+  });
+});
