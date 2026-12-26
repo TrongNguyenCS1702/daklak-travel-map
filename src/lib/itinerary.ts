@@ -84,25 +84,6 @@ function durations(plan: Plan, places: Place[]): Map<string, number> {
   ]);
 }
 
-/**
- * Chọn buổi: bestSlot của ngày đầu tiên còn chỗ; 'bat-ky' → buổi đầu tiên còn chỗ; hết chỗ → chưa xếp.
- * Kiểm tra chỗ bằng tổng durationMin (cần `known` để biết thời lượng các điểm đã xếp).
- */
-export function addToPlan(plan: Plan, place: Place, known: Place[] = []): Plan {
-  if (placeAt(plan, place.id) !== null) return plan;
-  const dur = durations(plan, known);
-  const hasRoom = (key: SlotKey): boolean => {
-    const used = (plan.slots[key] ?? []).reduce((s, id) => s + (dur.get(id) ?? 0), 0);
-    return used + place.durationMin <= SLOT_CAPACITY[slotOf(key)];
-  };
-  const active = activeSlotKeys(plan.days);
-  const candidates =
-    place.bestSlot === 'bat-ky' ? active : active.filter((k) => slotOf(k) === place.bestSlot);
-  const target = candidates.find(hasRoom);
-  if (!target) return { ...plan, unscheduled: [...plan.unscheduled, place.id] };
-  return { ...plan, slots: { ...plan.slots, [target]: [...(plan.slots[target] ?? []), place.id] } };
-}
-
 /** Bỏ khỏi lịch. Mục riêng bị xoá hẳn cùng ghi chú; ghi chú của địa điểm được giữ. */
 export function removeFromPlan(plan: Plan, id: string): Plan {
   const next = stripId(plan, id);

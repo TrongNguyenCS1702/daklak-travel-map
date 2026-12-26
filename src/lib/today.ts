@@ -331,13 +331,6 @@ function dayAt(plan: Plan, start: Date, date: Date, min: number, log: Progress, 
   return { offset, min };
 }
 
-export function todayState(plan: Plan, now: { date: string; min: number }, log: Progress, ctx: PlanContext): TodayState {
-  const start = parseDate(plan.startDate);
-  const date = parseDate(now.date);
-  if (!start || !date) return { phase: 'chua-chon-ngay' };
-  return stateAt(plan, dayAt(plan, start, date, now.min, log, ctx), log, ctx);
-}
-
 function stateAt(plan: Plan, { offset, min }: { offset: number; min: number }, log: Progress, ctx: PlanContext): TodayState {
   if (offset < 0) return { phase: 'chua-toi', daysLeft: -offset };
   const day = tripDays(plan)[offset];

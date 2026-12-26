@@ -1,7 +1,7 @@
 import * as plan from './itinerary';
 import { describe, it, expect } from 'vitest';
 import {
-  activeSlotKeys, addCustom, addToPlan, addToSlot, emptyPlan, movePlace, placeAt, removeFromPlan,
+  activeSlotKeys, addCustom, addToSlot, emptyPlan, movePlace, placeAt, removeFromPlan,
   setDays, setNote, slotLoad, updateCustom, upgradePlan, type Plan,
 } from './itinerary';
 import type { Place } from '../data/types';
@@ -16,34 +16,6 @@ describe('itinerary', () => {
     expect(activeSlotKeys(2.5)).toHaveLength(10);
     expect(activeSlotKeys(2.5)).toContain('3-sang');
     expect(activeSlotKeys(3)).toHaveLength(12);
-  });
-
-  it('addToPlan uses bestSlot', () => {
-    const p = addToPlan(emptyPlan(2), mk('a', 60, 'chieu'));
-    expect(p.slots['1-chieu']).toEqual(['a']);
-  });
-
-  it('addToPlan ignores duplicates', () => {
-    const once = addToPlan(emptyPlan(2), mk('a', 60));
-    expect(addToPlan(once, mk('a', 60))).toBe(once);
-  });
-
-  it('addToPlan moves to next day when first day is full, then unscheduled', () => {
-    const big = [mk('a', 200), mk('b', 200), mk('c', 200)];
-    let p = emptyPlan(2);
-    for (const x of big) p = addToPlan(p, x, big);
-    expect(p.slots['1-sang']).toEqual(['a']);
-    expect(p.slots['2-sang']).toEqual(['b']);
-    expect(p.unscheduled).toEqual(['c']);
-  });
-
-  it('addToPlan puts place in unscheduled when every slot is full', () => {
-    const p = addToPlan(emptyPlan(2), mk('x', 300, 'bat-ky'));
-    expect(p.unscheduled).toEqual(['x']);
-  });
-
-  it('addToPlan bat-ky takes first slot with room', () => {
-    expect(addToPlan(emptyPlan(2), mk('x', 60, 'bat-ky')).slots['1-sang']).toEqual(['x']);
   });
 
   it('movePlace reorders within slot', () => {
@@ -179,10 +151,6 @@ describe('custom items and notes', () => {
     expect(slotLoad(p, '1-toi', [], () => 30)).toMatchObject({ usedMin: 60, legs: [] });
   });
 
-  it('addToPlan counts custom items as time used', () => {
-    const p = addCustom(emptyPlan(2), '1-sang', { title: 'Dài', durationMin: 240 });
-    expect(addToPlan(p, mk('a', 60)).slots['2-sang']).toEqual(['a']);
-  });
 });
 
 describe('upgradePlan', () => {

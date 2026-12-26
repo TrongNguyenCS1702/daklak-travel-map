@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addCustom } from './itinerary';
-import { arrived, cancelTrip, departFor, markDone, notYet, previewState, readTodayLog, todayNow, todayState, undoDone, type TodayLog, type TodayState } from './today';
+import { arrived, cancelTrip, departFor, markDone, notYet, previewState, readTodayLog, todayNow, undoDone, type TodayLog, type TodayState } from './today';
 import type { PlanContext } from './daySummary';
-import { driveOf, mk, planOf } from './planFixtures';
+import { driveOf, mk, planOf, todayState } from './planFixtures';
 
 // Mọi chặng 20 phút, xuất phát 7:30: a 7:50–8:50, b 9:10–10:10, m 11:00–12:00, c 13:30–14:30, về 14:50.
 const places = [mk('a'), mk('b'), mk('m', { category: 'an-uong' }), mk('c'), mk('x', { durationMin: 330 })];

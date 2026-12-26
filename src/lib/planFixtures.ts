@@ -1,5 +1,8 @@
 /** Dữ liệu dựng tay cho test của bộ não lịch; không file nào của giao diện nhập file này. */
 import type { Place } from '../data/types';
+import type { PlanContext } from './daySummary';
+import { todayNow, type TodayLog, type TodayState } from './today';
+import { addDays, parseDate, toISO } from './tripDate';
 import { activeSlotKeys, emptyPlan, type DayLength, type Plan, type SlotKey } from './itinerary';
 
 export const mk = (id: string, patch: Partial<Place> = {}): Place => ({
@@ -46,4 +49,10 @@ export function randomPlan(rand: () => number, ids: string[], days: DayLength, p
     slots[k] = Array.from({ length: n }, () => pool.splice(Math.floor(rand() * pool.length), 1)[0]).filter(Boolean);
   }
   return planOf(slots, days, startDate ? { startDate } : {});
+}
+
+/** Trạng thái màn Hôm nay từ một nhật ký không ghi ngày: rạng sáng thì coi là nhật ký hôm trước. */
+export function todayState(plan: Plan, now: { date: string; min: number }, log: Partial<TodayLog>, ctx: PlanContext): TodayState {
+  const yesterday = toISO(addDays(parseDate(now.date)!, -1));
+  return todayNow(plan, now, { date: now.min < 240 ? yesterday : now.date, done: [], ...log }, ctx).state;
 }

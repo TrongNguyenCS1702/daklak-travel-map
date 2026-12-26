@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { PlanContext } from './daySummary';
 import { freeTime } from './freeTime';
 import { removeFromPlan } from './itinerary';
-import { driveOf, mk, planOf } from './planFixtures';
-import { todayState, type TodayLog, type TodayState } from './today';
+import { driveOf, mk, planOf, todayState } from './planFixtures';
+import { type TodayLog, type TodayState } from './today';
 
 const day = '2027-01-16';
 const open = (to: string) => [{ from: '07:00', to }];
