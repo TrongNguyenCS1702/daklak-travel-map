@@ -27,6 +27,7 @@ describe('filterBy', () => {
     expect(ids({ needs: ['mien-phi'] })).toEqual(['b', 'd']);
     expect(ids({ needs: ['toi'] })).toEqual(['c', 'd']);
     expect(ids({ needs: ['mua'] })).toEqual(['d']);
+    expect(filterBy([...list, place('h', { goodFor: ['hoang-hon'] })], '', { ...NO_FILTERS, needs: ['hoang-hon'] }, ctx()).map((p) => p.id)).toEqual(['h']);
     // c chỉ biết tới xã: không nói được là trong 15 phút.
     expect(ids({ needs: ['gan'] })).toEqual(['b', 'e']);
     expect(ids({ needs: ['tim'] }, '', ctx({ liked: new Set(['e']) }))).toEqual(['e']);

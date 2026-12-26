@@ -4,7 +4,7 @@ import { BMT_ORIGIN, TIERS, type Category, type Cluster, type Place } from '../d
 import { servesMeal } from './meals';
 import { matchesQuery, normalizeVi } from './search';
 
-export type Need = 'checkin' | 'tim' | 'chua-lich' | 'trua' | 'gan' | 'mien-phi' | 'toi' | 'mua';
+export type Need = 'checkin' | 'tim' | 'chua-lich' | 'trua' | 'gan' | 'mien-phi' | 'toi' | 'mua' | 'hoang-hon';
 export const NEED_LABEL: Record<Need, string> = {
   checkin: 'Check-in',
   tim: 'Đã thả tim',
@@ -14,6 +14,7 @@ export const NEED_LABEL: Record<Need, string> = {
   'mien-phi': 'Miễn phí',
   toi: 'Buổi tối',
   mua: 'Hợp ngày mưa',
+  'hoang-hon': 'Hoàng hôn',
 };
 export const NEEDS = Object.keys(NEED_LABEL) as Need[];
 
@@ -51,6 +52,7 @@ const MEETS: Record<Need, (p: Place, ctx: Ctx) => boolean> = {
   'mien-phi': (p) => !!p.goodFor?.includes('mien-phi'),
   toi: (p) => p.category !== 'luu-tru' && (p.bestSlot === 'toi' || !!p.meals?.includes('toi')),
   mua: (p) => !!p.goodFor?.includes('mua-mua'),
+  'hoang-hon': (p) => !!p.goodFor?.includes('hoang-hon'),
 };
 
 export function filterBy(places: Place[], query: string, { categories, needs }: Filters, ctx: Ctx): Place[] {
