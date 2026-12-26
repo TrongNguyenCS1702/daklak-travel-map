@@ -258,7 +258,7 @@ export default function PlanView(props: PlanViewProps) {
         )}
         {total === 0 && !readOnly && props.onBuild && <BuildButton className="btn btn--primary xl-vao--trong" onClick={() => props.onBuild!()} />}
         {total === 0 && !trial && <SuggestButton days={plan.days} empty onUse={leaveTo(useSuggestion)} />}
-        <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} />
+        <DayTabs days={days} active={wide ? 0 : day} onPick={pickDay} cards={!desktop} />
         {!wide && !drag && <WarmDays days={days} />}
         <div className="plan__cot" data-so={wide ? count : 1}>
           {(wide ? days : [day]).map((d) => (

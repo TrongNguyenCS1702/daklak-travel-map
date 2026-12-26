@@ -55,7 +55,6 @@
 .dais { margin: 4px -8px 8px; }
 .truc { position: relative; height: 20px; margin: 0 8px 0 70px; }
 .truc span { position: absolute; font-size: 14px; line-height: 20px; color: var(--muc-2); }
-:where(:root:not([data-cot])) .truc { display: none; }
 .dai-hang {
   display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; width: 100%; min-height: 44px; padding: 0 8px;
   border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
@@ -76,6 +75,23 @@
 /* no-repeat: ngày nửa buổi thì nền dừng ở 43%, chữ "Hết chuyến" nằm ngoài phần tối. */
 .dai--trong { background: repeating-linear-gradient(90deg, var(--vai) 0 2px, #4C362E 2px 4px) no-repeat 0 0 / 100% 100%; }
 .dai em { position: absolute; top: 4px; font-style: normal; font-size: 14px; line-height: 20px; color: var(--muc-2); white-space: nowrap; }
+
+/* Điện thoại: ba nút ngày. Hoa văn chỉ còn một nét trên đầu làm dấu màu của ngày. */
+.ngays { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 6px -4px; }
+.ngay-nut {
+  display: flex; flex-direction: column; align-items: stretch; min-height: 44px; padding: 0 7px 6px; overflow: hidden;
+  border: 1.5px solid var(--ke); border-radius: var(--bo-nut); background: var(--giay); color: var(--muc); text-align: left; cursor: pointer;
+}
+.ngay-nut > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ngay-nut i { flex: none; height: 7px; margin: 0 -7px 3px; background: var(--vai) round 0 0 / auto 100%; }
+.ngay-nut--1 i { background-image: var(--det1); }
+.ngay-nut--2 i { background-image: var(--det2); }
+.ngay-nut--3 i { background-image: var(--det3); }
+.ngay-nut b { display: flex; align-items: center; justify-content: space-between; font: 700 18px/22px var(--bien); }
+.ngay-nut b .ic { color: var(--canh-bao); }
+.ngay-nut span { font-size: 13px; line-height: 18px; }
+.ngay-nut small { color: var(--muc-2); font-size: 13px; line-height: 18px; }
+.ngay-nut[aria-pressed='true'] { border-color: var(--xanh); background: var(--xanh-nhat); }
 
 /* Một ngày */
 .ngay { min-width: 0; }

@@ -367,3 +367,28 @@ describe('how long, in words that fit the place', () => {
     expect(slot('1-toi').querySelector('.dong__lau')).toHaveTextContent(/^nhận phòng$/);
   });
 });
+
+describe('day buttons on a phone', () => {
+  const places = [
+    mk('a', 'Vườn quốc gia Yok Đôn: tour ngắm voi', { durationMin: 150 }), eat('q', 'Quán Ăn'),
+    mk('b', 'Hồ Lắk: thuyền độc mộc'), mk('c', 'Bến nhỏ', { durationMin: 20 }),
+  ];
+  const plan = planOf({ '1-sang': ['c', 'a'], '1-trua': ['q'], '1-chieu': ['b'] });
+  const tab = (day: number) => document.querySelector<HTMLElement>(`[data-drop-day="${day}"]`)!;
+
+  it('name the two main stops of the day in the order of the trip, and the driving time', () => {
+    show(plan, { places, desktop: false });
+    expect([...tab(1).children].map((x) => x.textContent)).toEqual(['', 'Ngày 1', 'Yok Đôn', 'Hồ Lắk', 'Lái 50 phút']);
+    expect(tab(1)).toHaveAccessibleName(/^Ngày 1, 4 điểm, từ 7:30 .*Yok Đôn và Hồ Lắk, lái 50 phút$/);
+    expect(tab(2)).toHaveTextContent('Ngày 2Trống');
+    fireEvent.click(tab(2));
+    expect(tab(2)).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('.dai')).toBeNull();
+  });
+
+  it('stay woven strips on a wide screen', () => {
+    show(plan, { places, desktop: true });
+    expect(document.querySelectorAll('.dai')).toHaveLength(2);
+    expect(document.querySelector('.ngay-nut')).toBeNull();
+  });
+});

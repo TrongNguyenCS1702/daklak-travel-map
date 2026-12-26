@@ -1,4 +1,7 @@
-/** Ba dải ngày: mỗi ngày một dải vải, đoạn hoa văn là lúc chơi, hai sợi chỉ là lúc lái. */
+/**
+ * Chọn ngày. Màn rộng: mỗi ngày một dải vải, đoạn hoa văn là lúc chơi, hai sợi chỉ là lúc lái.
+ * Điện thoại: mỗi ngày một nút có tên hai điểm chính và giờ lái, hoa văn chỉ còn một nét màu.
+ */
 import {
   activeSlotKeys,
   DEFAULT_DAY_START,
@@ -7,7 +10,10 @@ import {
 } from '../../lib/itinerary';
 import { fmtClock, slotTimeline } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
+import { fmtMinutes } from '../../lib/format';
+import Icon from '../Icon';
 import { itemName, useBoard } from './board';
+import { mainStops } from './dayMain';
 
 const AXIS_END = 1290;
 /** Ngày nửa buổi hết sau buổi trưa. */
@@ -19,23 +25,27 @@ export interface DayTabsProps {
   /** Ngày đang xem; 0 là đang xem cả các ngày cạnh nhau. */
   active: number;
   onPick: (day: DayNumber) => void;
+  /** Ba nút cạnh nhau của điện thoại. */
+  cards?: boolean;
 }
 
-export default function DayTabs({ days, active, onPick }: DayTabsProps) {
+export default function DayTabs({ days, active, onPick, cards = false }: DayTabsProps) {
   const { plan, places, byId, drive } = useBoard();
   const origin = Math.min(DEFAULT_DAY_START, ...days.map((d) => plan.dayStart?.[d] ?? DEFAULT_DAY_START));
   const pct = (min: number) => (Math.max(0, Math.min(min - origin, AXIS_END - origin)) / (AXIS_END - origin)) * 100;
   const box = (a: number, b: number) => ({ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` });
 
   return (
-    <div className="dais">
-      <div className="truc" aria-hidden="true">
-        {MARKS.map(([name, at]) => (
-          <span key={name} style={{ left: `${pct(at)}%` }}>
-            {name}
-          </span>
-        ))}
-      </div>
+    <div className={cards ? 'ngays' : 'dais'}>
+      {!cards && (
+        <div className="truc" aria-hidden="true">
+          {MARKS.map(([name, at]) => (
+            <span key={name} style={{ left: `${pct(at)}%` }}>
+              {name}
+            </span>
+          ))}
+        </div>
+      )}
       {days.map((day) => {
         const keys = activeSlotKeys(plan.days).filter((k) => k.startsWith(`${day}-`));
         const slots = keys.map((k) => ({
@@ -53,6 +63,30 @@ export default function DayTabs({ days, active, onPick }: DayTabsProps) {
           ? `${dayLabel(plan, day)}, ${times.length} điểm, từ ${fmtClock(plan.dayStart?.[day] ?? DEFAULT_DAY_START)} tới ${fmtClock(end)}${over ? ', có buổi quá giờ' : ''}`
           : `${dayLabel(plan, day)}, trống`;
         const half = !keys.includes(`${day}-chieu`);
+        if (cards) {
+          const names = mainStops(plan, times.map((t) => t.id), byId);
+          const drives = slots.reduce((sum, s) => sum + s.load.legs.reduce((n, leg) => n + leg.minutes, 0), 0);
+          const lead = drives > 0 ? `Lái ${fmtMinutes(drives)}` : '';
+          return (
+            <button
+              key={day}
+              type="button"
+              className={`ngay-nut ngay-nut--${day}`}
+              data-drop-day={day}
+              aria-pressed={active === day}
+              aria-label={[label, names.join(' và '), lead.toLowerCase()].filter(Boolean).join(', ')}
+              onClick={() => onPick(day)}
+            >
+              <i aria-hidden="true" />
+              <b>
+                Ngày {day}
+                {over && <Icon name="canh-bao" size={16} />}
+              </b>
+              {names.length ? names.map((name) => <span key={name}>{name}</span>) : <span>Trống</span>}
+              {lead && <small>{lead}</small>}
+            </button>
+          );
+        }
         return (
           <button
             key={day}
