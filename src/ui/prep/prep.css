@@ -2,7 +2,7 @@
 .cbi { max-width: 36rem; margin: 0 auto; }
 .cbi h3, .cbi p, .cbi ul, .cbi dl, .cbi dd { margin: 0; padding: 0; }
 .cbi ul { list-style: none; }
-.cbi section + section { margin-top: 28px; }
+.cbi section + section { margin-top: 20px; }
 .cbi button, .cbi summary { cursor: pointer; }
 .cbi button:disabled { cursor: default; }
 .cbi input[type='text'], .cbi input[type='date'], .cbi select {
@@ -38,6 +38,7 @@
 
 .cbi-tieu { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
 .cbi-tieu h3 { font: 700 23px/28px var(--bien); }
+.cbi-tieu h3 button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .cbi-tieu span { color: var(--muc-2); font-size: 14px; line-height: 20px; }
 
 .cbi-viec { border-top: 1px solid var(--ke); padding: 4px 0; }
@@ -106,7 +107,7 @@
 /* Focus chuyển tới đâu cũng không nằm dưới dải "Hoàn tác". */
 .cbi :is(button, input, select) { scroll-margin-bottom: 76px; }
 
-.cbi-cot > div + div { margin-top: 28px; }
+.cbi-cot > div + div { margin-top: 20px; }
 
 .cbi-hoan-tac { position: sticky; bottom: 0; z-index: 2; }
 .cbi-hoan-tac > div {

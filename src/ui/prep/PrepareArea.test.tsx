@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { FOLD_KEY } from './folds';
+import { cleanup, act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addToSlot, emptyPlan, removeFromPlan, type Plan } from '../../lib/itinerary';
@@ -56,6 +57,8 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-25T05:00:00Z') });
   vi.clearAllMocks();
   localStorage.clear();
+  // Các bài cũ xem cả ba phần: mở sẵn hết.
+  sessionStorage.setItem(FOLD_KEY, JSON.stringify({ dat: true, mang: true, phi: true }));
   fetcher.mockImplementation(async () => answer());
   vi.stubGlobal('fetch', fetcher);
 });
@@ -157,7 +160,7 @@ describe('checklists', () => {
     expect(booking().getByText('0 trên 3 việc')).toBeInTheDocument();
     act(() => setPlan(plan));
     expect(booking().getByRole('checkbox', { name: 'Đặt tour voi Yok Đôn' })).toBeChecked();
-    expect(booking().getByRole('link', { name: '0961 382 323' })).toHaveAttribute('href', 'tel:0961382323');
+    expect(booking().getByRole('link', { name: 'Gọi 0961 382 323' })).toHaveAttribute('href', 'tel:0961382323');
   });
 
   it('adds, renames, deletes and brings back own items', () => {
@@ -478,5 +481,61 @@ describe('two tabs', () => {
     localStorage.setItem(PREP_KEY, JSON.stringify(now));
     act(() => void window.dispatchEvent(new StorageEvent('storage', { key: PREP_KEY })));
     expect(price()).toHaveValue('200.000đ');
+  });
+});
+
+describe('folding the three parts', () => {
+  const open = (name: string) => button(name).getAttribute('aria-expanded');
+  const wide = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('900'), addEventListener() {}, removeEventListener() {} }));
+  beforeEach(() => sessionStorage.clear());
+
+  it('opens only the bookings on a phone, and the closed titles still tell where things stand', () => {
+    show();
+    expect(['Cần đặt trước', 'Đồ mang theo', 'Chi phí'].map(open)).toEqual(['true', 'false', 'false']);
+    expect(section('Đồ mang theo').getByText(/^0 trên \d+ món$/)).toBeVisible();
+    expect(section('Chi phí').getByText(/mỗi người$|^Chưa có khoản nào$/)).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Thêm đồ mang theo' })).toBeNull();
+  });
+
+  it('opens all three on a wide screen', () => {
+    wide();
+    show();
+    expect(['Cần đặt trước', 'Đồ mang theo', 'Chi phí'].map(open)).toEqual(['true', 'true', 'true']);
+  });
+
+  it('remembers what was opened for the session', () => {
+    show();
+    click('Đồ mang theo');
+    click('Cần đặt trước');
+    cleanup();
+    show();
+    expect(open('Đồ mang theo')).toBe('true');
+    expect(open('Cần đặt trước')).toBe('false');
+  });
+
+  it('opens a closed part again when Hoàn tác brings something back into it', () => {
+    show();
+    type('Thêm việc cần đặt', 'Gọi taxi');
+    fireEvent.submit(screen.getByLabelText('Thêm việc cần đặt').closest('form')!);
+    click('Xoá Gọi taxi');
+    click('Cần đặt trước');
+    click('Hoàn tác');
+    expect(open('Cần đặt trước')).toBe('true');
+    expect(screen.getByRole('checkbox', { name: 'Gọi taxi' })).toHaveFocus();
+  });
+
+  it('writes a phone number once, on the call button', () => {
+    show(planWith(undefined, 'yok-don-voi'));
+    const row = section('Cần đặt trước').getByRole('checkbox', { name: 'Đặt tour voi Yok Đôn' }).closest('li')!;
+    expect(row.textContent!.match(/0961 382 323/g)).toHaveLength(1);
+    expect(row).toHaveTextContent('hoặc gọi điện.');
+  });
+
+  it('offers the calendar file only once a date is picked', () => {
+    show();
+    expect(screen.queryByRole('button', { name: /lịch của điện thoại/ })).toBeNull();
+    cleanup();
+    show(planWith('2027-01-16', 'dray-nur'));
+    expect(button(/lịch của điện thoại/)).toBeEnabled();
   });
 });

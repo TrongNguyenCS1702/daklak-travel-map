@@ -6,6 +6,7 @@ import { PLACES } from '../../data/places';
 import { planCosts } from '../../lib/budget';
 import { addCustom, addToSlot, emptyPlan, removeFromPlan, type Plan } from '../../lib/itinerary';
 import { PREP_KEY, readPrep } from '../../lib/prep';
+import { FOLD_KEY } from './folds';
 import PrepareArea from '../areas/PrepareArea';
 
 const planWith = (startDate: string | undefined, ...ids: string[]): Plan => ({
@@ -27,6 +28,7 @@ const type = (label: string, value: string) => fireEvent.change(screen.getByLabe
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.setItem(FOLD_KEY, JSON.stringify({ phi: true }));
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
 });
 afterEach(() => {

@@ -1,10 +1,15 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { MAX_TEXT, type OwnItem, type Task } from '../../lib/prep';
-import { linkPhones, phonesIn } from '../guide/phones';
+import { dropPhones, phonesIn } from '../guide/phones';
 import CheckRow from './CheckRow';
+import Fold from './Fold';
 import { focusNear } from './focus';
+import type { FoldId } from './folds';
 
 interface Props {
+  fold: FoldId;
+  open: boolean;
+  onFold: () => void;
   title: string;
   unit: 'việc' | 'món';
   addLabel: string;
@@ -21,22 +26,17 @@ interface Props {
 }
 
 export default function Checklist(p: Props) {
-  const heading = useId();
   const [text, setText] = useState('');
   const addInput = useRef<HTMLInputElement>(null);
   const all = [...p.tasks, ...p.own];
   const count = all.filter((x) => p.done.includes(x.id)).length;
 
   return (
-    <section aria-labelledby={heading}>
-      <div className="cbi-tieu">
-        <h3 id={heading}>{p.title}</h3>
-        <span>{`${count} trên ${all.length} ${p.unit}`}</span>
-      </div>
+    <Fold id={p.fold} title={p.title} summary={`${count} trên ${all.length} ${p.unit}`} open={p.open} onToggle={p.onFold}>
       <ul className="cbi-ds">
         {p.tasks.map((t) => (
           <CheckRow key={t.id} title={t.title} done={p.done.includes(t.id)} onToggle={() => p.onToggle(t.id)}>
-            {t.detail && <p>{linkPhones(t.detail)}</p>}
+            {t.detail && <p>{dropPhones(t.detail)}</p>}
             {t.detail && phonesIn(t.detail).length > 0 && (
               <div className="cbi-goi">
                 {phonesIn(t.detail).map((ph) => (
@@ -94,6 +94,6 @@ export default function Checklist(p: Props) {
       <button type="button" className="cbi-chu" onClick={() => p.onOpenGuide(p.sectionId)}>
         {p.title} trong Cẩm nang
       </button>
-    </section>
+    </Fold>
   );
 }

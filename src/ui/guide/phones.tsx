@@ -51,3 +51,20 @@ export function linkPhones(text: string): ReactNode {
   }
   return parts.length ? [...parts, text.slice(done)] : text;
 }
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Câu bỏ hết số điện thoại, dùng khi số đã nằm trên nút gọi ngay bên dưới. */
+export function dropPhones(text: string): string {
+  const numbers = phonesIn(text).map((p) => escape(p.number));
+  if (!numbers.length) return text;
+  const one = `(?:${numbers.join('|')})`;
+  const run = `${one}(?:(?:, | hoặc | và | - |/| / )${one})*`;
+  return text
+    .replace(new RegExp(`(^|\\. )Hotline ${run}\\.?`, 'g'), '$1')
+    .replace(new RegExp(`: ${run}`, 'g'), '')
+    .replace(new RegExp(`([Gg]ọi) ${run}`, 'g'), '$1 điện')
+    .replace(new RegExp(`qua ${run}`, 'g'), 'qua điện thoại')
+    .replace(new RegExp(` ?${run}`, 'g'), '')
+    .trim();
+}

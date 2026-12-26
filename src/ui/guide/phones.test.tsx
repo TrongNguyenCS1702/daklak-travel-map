@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { linkPhones } from './phones';
+import { dropPhones, linkPhones } from './phones';
 
 const links = (text: string) => {
   const { container, unmount } = render(<p>{linkPhones(text)}</p>);
@@ -70,4 +70,17 @@ describe('old Safari', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(50);
     expect(Object.entries(sources).filter(([, text]) => /\(\?<[=!]/.test(text as string)).map(([file]) => file)).toEqual([]);
   });
+});
+
+describe('dropPhones', () => {
+  it.each([
+    ['Đặt trên yokdonnationalpark.vn hoặc gọi 0961 382 323. Số khách tuỳ số voi.', 'Đặt trên yokdonnationalpark.vn hoặc gọi điện. Số khách tuỳ số voi.'],
+    ['Đặt qua hotline 0961 382 323 vì tuỳ số voi.', 'Đặt qua hotline vì tuỳ số voi.'],
+    ['Đặt tour trước qua 0847 389 779.', 'Đặt tour trước qua điện thoại.'],
+    ['Gọi trước nếu đi đông: 0899 374 360.', 'Gọi trước nếu đi đông.'],
+    ['Gọi 0262 6255 552 trước ít nhất 30 phút.', 'Gọi điện trước ít nhất 30 phút.'],
+    ['Giờ mở 7:00-18:00. Hotline 0899 355 368.', 'Giờ mở 7:00-18:00.'],
+    ['Gọi 0961 382 323, 0262 3783 049 để giữ chỗ.', 'Gọi điện để giữ chỗ.'],
+    ['Không có số nào.', 'Không có số nào.'],
+  ])('%s', (before, after) => expect(dropPhones(before)).toBe(after));
 });

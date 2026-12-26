@@ -17,9 +17,12 @@ import {
 import type { Plan } from '../../lib/itinerary';
 import Icon from '../Icon';
 import BudgetRowItem, { type RowPatch } from './BudgetRowItem';
+import Fold from './Fold';
 import { focusNear } from './focus';
 
 interface Props {
+  open: boolean;
+  onFold: () => void;
   plan: Plan;
   people: number;
   rows: BudgetRow[];
@@ -43,7 +46,7 @@ const toRow = (s: Suggestion): Omit<BudgetRow, 'id'> => ({
   ...(s.donVi && { donVi: s.donVi }),
 });
 
-export default function Budget({ plan, people, rows, ride, gone = [], onRide, onAdd, onEdit, onRemove, onOpenGuide }: Props) {
+export default function Budget({ open: unfolded, onFold, plan, people, rows, ride, gone = [], onRide, onAdd, onEdit, onRemove, onOpenGuide }: Props) {
   const addButton = useRef<HTMLButtonElement>(null);
   const fromPlan = planCosts(plan, people);
   // Theo thứ tự trong lịch: khoản đã lưu (đã sửa hay tự thêm) đứng thay khoản tự điền cùng loại.
@@ -58,6 +61,8 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
   const sum = totals(shown, people, plan.days);
   const missing = [...sum.missing, ...fromPlan.missing];
   const offers = suggestionsFor(plan, people).filter((s) => !shown.some((r) => r.goiY === s.id));
+  const perPerson = `${!sum.ranged && sum.rounded ? 'khoảng ' : ''}${sum.ranged ? formatTotal(sum.perLow, sum.perHigh) : formatMoney(sum.perLow)}`;
+  const summary = unfolded ? 'Giá để tham khảo, có nguồn' : shown.length ? `${perPerson} mỗi người` : 'Chưa có khoản nào';
   const pickRide = (id: Ride) => {
     const goiY = RIDES.find((r) => r.id === id)!.goiY;
     const def = defOf(goiY);
@@ -65,11 +70,7 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
   };
 
   return (
-    <section aria-labelledby="cbi-chi-phi">
-      <div className="cbi-tieu">
-        <h3 id="cbi-chi-phi">Chi phí</h3>
-        <span>Giá để tham khảo, có nguồn</span>
-      </div>
+    <Fold id="phi" title="Chi phí" summary={summary} open={unfolded} onToggle={onFold}>
       <div className="cbi-xe" role="group" aria-label="Đi bằng gì?">
         <b>Đi bằng gì?</b>
         {RIDES.map((r) => (
@@ -122,10 +123,7 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
         </div>
         <div>
           <dt>Mỗi người ({people} người)</dt>
-          <dd data-testid="moi-nguoi">
-            {!sum.ranged && sum.rounded && 'khoảng '}
-            {sum.ranged ? formatTotal(sum.perLow, sum.perHigh) : formatMoney(sum.perLow)}
-          </dd>
+          <dd data-testid="moi-nguoi">{perPerson}</dd>
         </div>
       </dl>
       {shown.some((r) => RIDES.some((ride) => ride.goiY && ride.goiY === r.goiY)) && <p className="cbi-phu">Chưa tính xăng.</p>}
@@ -157,6 +155,6 @@ export default function Budget({ plan, people, rows, ride, gone = [], onRide, on
           </ul>
         </details>
       )}
-    </section>
+    </Fold>
   );
 }
