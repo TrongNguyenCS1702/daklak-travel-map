@@ -11,7 +11,7 @@ Cập nhật chiều 26/12/2026, sau đợt 3 trên nhánh `nang-cap-trai-nghiem
 5. **Gọi hỏi lại gần ngày đi.** Giá, giờ mở cửa, chỗ ngủ, suất tour voi, thuyền sang Lak Tented Camp. Chỗ ghi "Chưa rõ giờ mở" hoặc "Mới có một nguồn" thì gọi trước.
 6. **Hai chỗ cắm trại còn ghi "Chưa xác minh":** Cốm Camp (clip gần nhất 2023) và K'Bin Camp (clip gần nhất 2024). Thác Gia Long đã ẩn vì khách ghé 8/12/2026 nói khu du lịch ngừng hoạt động.
 7. **12 trên 95 điểm chưa có cả ảnh thật lẫn clip:** vườn Troh Bư, Khách sạn Buôn Ma Thuột, Bạch Mã, Zan Homestay, Lak Resort, Nhà khách Yok Đôn, Y Lak, Thái Trí, Lắk Leo, Sơn Phượng, Sàn Si, Dí Ơi. Nhanh nhất là ảnh tự chụp trong chuyến đi.
-7a. **26 trên 53 quán ăn, cà phê chưa có giá, 17 quán chưa có giờ mở.** Phần lớn số đã có chỉ từ một nguồn, trang điểm ghi rõ tháng của nguồn.
+7a. **25 trên 53 quán ăn, cà phê chưa có giá, 18 quán chưa có giờ mở.** Phần lớn số đã có chỉ từ một nguồn, trang điểm ghi rõ tháng của nguồn.
 7b. **41 điểm ghim chỉ đúng tới con đường, 10 điểm chỉ đúng tới xã.** Tới nơi thấy sai thì ghi lại toạ độ thật rồi sửa `lngLat` trong `src/data/places.json`, chạy lại hai lệnh ở cuối trang này.
 7c. **Clip TikTok có thể bị chủ kênh xoá.** Trang điểm vẫn có nút "Mở trên TikTok" và nút xem ảnh trên Google Maps. Trước chuyến đi nên bấm thử vài clip.
 7d. **So xong hai bản thì gỡ link bản cũ:** xoá bước "ban-cu" trong `.github/workflows/deploy.yml`.
