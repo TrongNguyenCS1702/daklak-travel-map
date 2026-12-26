@@ -68,6 +68,18 @@ describe('getting to the Hôm nay screen', () => {
     expect(screen.getByRole('button', { name: 'Dùng lịch này' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['chưa đặt ngày đi', { ...mine, startDate: undefined }, during],
+    ['đi xong rồi', mine, () => new Date(2027, 0, 25, 7, 0)],
+  ])('the tab goes to the whole trip: %s', (_, plan, clock) => {
+    storePlan(plan);
+    openAt('#/kham-pha');
+    render(<App clock={clock} />);
+    fireEvent.click(screen.getByRole('link', { name: 'Lịch trình' }));
+    expect(window.location.hash).toBe('#/lich-trinh');
+    expect(screen.getByRole('heading', { name: 'Lịch trình' })).toBeInTheDocument();
+  });
+
   it('outside the trip opens as before, with a preview button at the end of the plan', () => {
     storePlan(mine);
     render(<App clock={before} />);
