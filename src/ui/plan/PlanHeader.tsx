@@ -20,15 +20,18 @@ export interface PlanHeaderProps {
   undoLabel: string | null;
   onUndo: () => void;
   shareBase: () => string;
+  /** Bảng có ô "Ngày đi" đang mở hay đóng. */
+  onDatePanel?: (open: boolean) => void;
 }
 
 /** Tên màn, ngày đi và độ dài chuyến, hoàn tác, chia sẻ, mở rộng. */
-export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, onBuild, onDate, undoLabel, onUndo, shareBase }: PlanHeaderProps) {
+export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, onBuild, onDate, undoLabel, onUndo, shareBase, onDatePanel }: PlanHeaderProps) {
   const [status, setStatus] = useState('');
   const [url, setUrl] = useState('');
   const [panel, setPanel] = useState<'ngay' | 'gui' | null>(null);
   // Ô giữ chữ riêng: lúc đang gõ dở năm thì chưa ghi vào lịch.
   const [date, setDate] = useState(plan.startDate ?? '');
+  useEffect(() => onDatePanel?.(panel === 'ngay'), [panel]);
   useEffect(() => setDate(plan.startDate ?? ''), [plan.startDate]);
   const title = useRef<HTMLHeadingElement>(null);
   const dayButton = useRef<HTMLButtonElement>(null);

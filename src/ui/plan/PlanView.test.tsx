@@ -57,6 +57,17 @@ const pickDays = (days: number) => {
   if (!screen.queryByRole('group', { name: 'Độ dài chuyến đi' })) click(/^Ngày đi và số ngày/);
   fireEvent.click(within(screen.getByRole('group', { name: 'Độ dài chuyến đi' })).getByRole('button', { name: `${days} ngày` }));
 };
+describe('the two "Ngày đi" boxes', () => {
+  it('never show together: the date panel hides the "Đi ngày nào?" line', () => {
+    show(planOf({ '1-sang': ['a'] }), { askDate: true });
+    expect(screen.getByText('Đi ngày nào?')).toBeInTheDocument();
+    click(/^Ngày đi và số ngày/);
+    expect(screen.queryByText('Đi ngày nào?')).toBeNull();
+    expect(screen.getAllByLabelText('Ngày đi')).toHaveLength(1);
+    click(/^Ngày đi và số ngày/);
+    expect(screen.getByText('Đi ngày nào?')).toBeInTheDocument();
+  });
+});
 const sendLink = () => {
   click('Chia sẻ');
   click('Gửi link');

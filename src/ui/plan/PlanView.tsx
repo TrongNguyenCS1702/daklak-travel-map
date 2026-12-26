@@ -90,6 +90,7 @@ export default function PlanView(props: PlanViewProps) {
   const { plan, places, drive = driveMinutes, suggested = DEFAULT_PLANS, trial, desktop, onDay, readOnly = false, liked = NONE } = props;
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [datePanel, setDatePanel] = useState(false);
   const [swap, setSwap] = useState<{ id: string; at: string | null } | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const [picking, setPicking] = useState<Place | null>(null);
@@ -226,8 +227,9 @@ export default function PlanView(props: PlanViewProps) {
           onUndo={() => props.onUndo?.()}
           onDate={(next, label) => edit(next, label)}
           shareBase={props.shareBase ?? here}
+          onDatePanel={setDatePanel}
         />
-        {props.askDate && !trial && !readOnly && !plan.startDate && total > 0 && (
+        {props.askDate && !datePanel && !trial && !readOnly && !plan.startDate && total > 0 && (
           <AskDate
             plan={plan}
             onDate={(next, label) => {
