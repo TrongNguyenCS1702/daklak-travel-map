@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BMT_ORIGIN, type Place } from '../../data/types';
 import { driveMinutes } from '../../lib/driveTime';
 import { freeTime, type FreeIdea } from '../../lib/freeTime';
-import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
+import { isCustom, movePlace, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { readTodayRaw, storeToday } from '../../lib/storage';
 import { arrived, cancelTrip, departFor, headingTo, markDone, notYet, nowhereYet, placedAt, previewState, readTodayLog, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
@@ -13,7 +13,7 @@ import Circle, { useSettling } from './Circle';
 import Column from './Column';
 import { asleep, needsWarning } from './wording';
 import FreeBlock from './FreeBlock';
-import LateBlock from './LateBlock';
+import LateBlock, { type LateTour } from './LateBlock';
 import { nowParts, systemClock, useNow, type Clock } from './now';
 import Preview from './Preview';
 import ShortStayNote from './ShortStayNote';
@@ -145,6 +145,21 @@ export default function TodayView(props: TodayViewProps) {
     added.current = true;
     props.onChange(idea.plan, addedText(nameOf(idea.id), free!.slot));
   };
+  // Tour trễ: điểm trong buổi sáng mà đi tiếp thì không kịp giờ chạy.
+  const missedTour = late && view.tourMissed ? view.tourMissed.id : undefined;
+  const lateTour = (id: string): LateTour => {
+    const place = byId.get(id)!;
+    const at = place.afternoonAt?.replace(/^0/, '');
+    const slot = `${day}-chieu` as SlotKey;
+    const [h, m] = (place.afternoonAt ?? '0:0').split(':').map(Number);
+    // Chỉ mời khi lịch có buổi chiều và đi ngay còn kịp chuyến chiều.
+    const reachable = slot in plan.slots && view.nowMin + drive(view.from, id) <= h * 60 + m;
+    return {
+      phone: place.phone,
+      afternoon: at,
+      ...(at && reachable && !readOnly && { onMove: () => props.onChange(movePlace(plan, id, slot, 0), `Đã chuyển tour sang chiều Ngày ${day}.`) }),
+    };
+  };
   const drop = (id: string) => props.onChange(removeFromPlan(plan, id), `Đã bỏ ${nameOf(id)} khỏi Ngày ${day}.`);
 
   return (
@@ -214,7 +229,7 @@ export default function TodayView(props: TodayViewProps) {
               {!preview && view.shortStay && next && (
                 <ShortStayNote stay={view.shortStay} next={nameOf(next.id)} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />
               )}
-              {late && <LateBlock view={view} nameOf={nameOf} onDrop={readOnly ? undefined : drop} />}
+              {late && <LateBlock view={view} nameOf={nameOf} onDrop={readOnly ? undefined : drop} tour={missedTour ? lateTour(missedTour) : undefined} />}
               {free && next && (
                 <FreeBlock
                   free={free}
@@ -243,6 +258,7 @@ export default function TodayView(props: TodayViewProps) {
       {stops.length > 0 && !asking && (
         <Actions
           place={next ? placeOf(next.id) : null}
+          called={next !== null && next.id === missedTour}
           bed={!next && view.to !== BMT_ORIGIN.id ? byId.get(view.to) : undefined}
           asleep={!preview && asleep(view)}
           onDepart={() => writes && save(departFor(log, view, clockMin()))}

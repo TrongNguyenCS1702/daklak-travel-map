@@ -86,6 +86,9 @@ export function startNote(
 ): { text: string; warn: boolean } | null {
   if (!place?.startsAt) return null;
   if (t.fixedMin === undefined) {
+    if (key.endsWith('-chieu') && place.afternoonAt) {
+      return { text: `Tour chiều bắt đầu ${place.afternoonAt.replace(/^0/, '')}, gọi hỏi còn suất.`, warn: false };
+    }
     return key.endsWith('-sang') ? null : { text: tourNote(place.startsAt), warn: true };
   }
   if (t.arriveMin > t.fixedMin) return { text: `Tour bắt đầu ${fmtClock(t.fixedMin)}, đến ${fmtClock(t.arriveMin)} là trễ`, warn: true };

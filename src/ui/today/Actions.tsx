@@ -8,6 +8,8 @@ export interface ActionsProps {
   place: Place | null | undefined;
   /** Hết điểm mà tối ngủ lại ngoài phố: đường về là đường tới đó. */
   bed?: Place;
+  /** Khối trễ đã có nút gọi điểm này ("Gọi báo trễ"). */
+  called?: boolean;
   /** Đã tới chỗ ngủ: không còn đường nào để chỉ. */
   asleep?: boolean;
   /** Đã bấm Chỉ đường. */
@@ -16,11 +18,11 @@ export interface ActionsProps {
   onDoneOwn?: () => void;
 }
 
-export default function Actions({ place, bed, asleep, onDepart, onDoneOwn }: ActionsProps) {
+export default function Actions({ place, bed, asleep, called, onDepart, onDoneOwn }: ActionsProps) {
   // Ghi sau khi trình duyệt đã đi theo link: vẽ lại ngay thì link đã trỏ sang điểm khác.
   const depart = () => void setTimeout(onDepart, 0);
   if (asleep && !bed?.phone) return null;
-  const phone = asleep ? bed?.phone : place?.phone;
+  const phone = asleep ? bed?.phone : called ? undefined : place?.phone;
   return (
     <div className="hn__chan">
       {phone && (

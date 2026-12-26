@@ -55,6 +55,8 @@ export interface Place {
   unlockAt3Days?: boolean;
   /** Giờ bắt đầu cố định "HH:MM" của buổi sáng (tour chạy đúng giờ), có nguồn như giờ mở cửa. */
   startsAt?: string;
+  /** Giờ bắt đầu "HH:MM" của chuyến buổi chiều; chỉ ghi khi có nguồn nói có chuyến chiều. */
+  afternoonAt?: string;
   /** Chưa xác minh còn hoạt động. */
   unverified?: true;
   /** Không hiện ở đâu; giữ lại để lịch cũ và link cũ còn đọc được tên. */

@@ -93,6 +93,10 @@ export interface OpenLine { text: string; bad?: true }
 /** Giờ mở cửa của điểm kế, nói theo lúc tới nơi. */
 export function openLine(view: Going, place: Place): OpenLine {
   const open = view.nextOpen;
+  // Tour chạy đúng giờ thì giờ đóng cửa của nơi đó làm tưởng tới muộn vẫn đi được.
+  const { slot } = view.stops[view.nextIndex!];
+  const tour = slot.endsWith('-sang') ? place.startsAt : slot.endsWith('-chieu') ? place.afternoonAt : undefined;
+  if (tour && open?.state !== 'dong') return { text: `Tour bắt đầu lúc ${tour.replace(/^0/, '')}` };
   if (view.opensAt !== undefined && open?.state === 'mo') return { text: `Mở lúc ${fmtClock(view.opensAt)}` };
   if (open?.state === 'mo') {
     const arrive = arrivalOf(view);
