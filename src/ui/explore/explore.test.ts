@@ -69,6 +69,18 @@ describe('a place that is shut at that time', () => {
     expect(slotOptions(emptyPlan(2), place('u'), [place('u')], () => 20).every((o) => o.shut === undefined)).toBe(true);
   });
 
+  it('keeps a cell good when the wait at the door is an hour or less', () => {
+    const at = (from: string) => {
+      const p = place('w', { open: [{ from, to: '22:00' }] });
+      return slotOptions(emptyPlan(2), p, [p], () => 20)[0];
+    };
+    const soon = at('08:30');
+    expect([soon.shut, soon.opens]).toEqual([undefined, 'Mở 8:30']);
+    expect(suggestSlot([soon, { ...soon, key: '1-chieu', opens: undefined }], 'sang', 60)).toBe('1-sang');
+    expect(at('10:30')).toMatchObject({ shut: 'Mở 10:30' });
+    expect(at('10:30').opens).toBeUndefined();
+  });
+
   it('without a travel date does not call a day off what is only closed for the night', () => {
     expect(slotOptions(emptyPlan(2), museum, [museum], () => 20).find((o) => o.key === '1-toi')!.shut).toBe('Đóng 17:00');
   });

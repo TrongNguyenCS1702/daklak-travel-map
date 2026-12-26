@@ -17,10 +17,14 @@ export interface SlotOption {
   current: boolean;
   /** Lúc tới theo ô này thì điểm không mở trọn: câu ngắn ghi ngay trên ô. */
   shut?: string;
+  /** Tới sớm, chờ không quá một giờ là vào được: vẫn là ô tốt. */
+  opens?: string;
 }
 
+const WAIT_OK = 60;
+
 /** "Nghỉ thứ Hai", "Đóng 17:00", "Mở 9:00"; không biết chắc thì không nói gì. */
-function shutText(plan: Plan, key: SlotKey, place: Place, known: Place[], drive: (a: string, b: string) => number) {
+function shutText(plan: Plan, key: SlotKey, place: Place, known: Place[], drive: (a: string, b: string) => number): Pick<SlotOption, 'shut' | 'opens'> | undefined {
   const day = dayOf(key);
   const weekday = weekdayOf(plan, day);
   const t = slotTimeline(plan, key, known, drive).find((x) => x.id === place.id);
@@ -29,12 +33,17 @@ function shutText(plan: Plan, key: SlotKey, place: Place, known: Place[], drive:
   const on =
     weekday ?? [1, 2, 3, 4, 5, 6, 0].find((d) => { const s = openAt(place, d, t.startMin); return s.state !== 'dong' || !s.closedAllDay; }) ?? 1;
   const at = openAt(place, on, t.startMin);
-  if (at.state === 'mo') return `Đóng ${fmtClock(at.until)}`;
+  if (at.state === 'mo') return { shut: `Đóng ${fmtClock(at.until)}` };
   if (at.state !== 'dong') return;
-  if (at.closedAllDay) return weekday === null ? 'Nghỉ' : `Nghỉ ${WEEKDAYS[weekday]}`;
-  if (at.opensAt !== undefined) return `Mở ${fmtClock(at.opensAt)}`;
+  if (at.closedAllDay) return { shut: weekday === null ? 'Nghỉ' : `Nghỉ ${WEEKDAYS[weekday]}` };
+  if (at.opensAt !== undefined) {
+    const text = `Mở ${fmtClock(at.opensAt)}`;
+    const wait = at.opensAt - t.startMin;
+    const fine = wait <= WAIT_OK && openDuring(place, weekday, at.opensAt, at.opensAt + t.leaveMin - t.startMin) !== false;
+    return fine ? { opens: text } : { shut: text };
+  }
   const since = closedSince(place, on, t.startMin);
-  return since === undefined ? 'Đã đóng' : `Đóng ${fmtClock(since)}`;
+  return { shut: since === undefined ? 'Đã đóng' : `Đóng ${fmtClock(since)}` };
 }
 
 export function slotOptions(
@@ -48,14 +57,13 @@ export function slotOptions(
   return activeSlotKeys(plan.days).map((key) => {
     const now = slotLoad(base, key, known, drive);
     const added = addToSlot(base, place.id, key);
-    const shut = shutText(added, key, place, known, drive);
     return {
       key,
       freeMin: now.capacityMin - now.usedMin,
       count: base.slots[key]?.length ?? 0,
       fits: !slotLoad(added, key, known, drive).overloaded,
       current: at === key,
-      ...(shut && { shut }),
+      ...shutText(added, key, place, known, drive),
     };
   });
 }

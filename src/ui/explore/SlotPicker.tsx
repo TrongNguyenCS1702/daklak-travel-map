@@ -31,7 +31,7 @@ const cellLabel = (o: SlotOption) =>
     `${slotText(o.key)}: ${o.freeMin < 0 ? freeText(o.freeMin) : `${freeText(o.freeMin)} trống`}`,
     `${o.count} điểm`,
     o.fits ? '' : 'không đủ giờ',
-    o.shut ?? '',
+    o.shut ?? o.opens ?? '',
     o.current ? 'đang xếp ở đây' : '',
   ]
     .filter(Boolean)
@@ -112,9 +112,13 @@ export default function SlotPicker({ place, plan, known, drive, onPick, onClose,
                   disabled={o.current}
                   onClick={() => setChosen(o.key)}
                 >
-                  <b>{freeText(o.freeMin)}</b>
+                  <b>
+                    {o.freeMin < 0 && 'quá '}
+                    <span className="chon__gio">{fmtMinutes(Math.abs(o.freeMin))}</span>
+                  </b>
                   <span>{o.current ? 'đang ở đây' : o.count === 0 ? 'trống' : `${o.count} điểm`}</span>
                   {o.shut && <span className="chon__dong-cua">{o.shut}</span>}
+                  {o.opens && <span>{o.opens}</span>}
                 </button>
               );
             }),
