@@ -141,12 +141,17 @@ export function consequence(view: Going, nameOf: (id: string) => string): { lead
     return { lead: `Tới ${at}, ${why}.`, rest: '', bad: true };
   }
   const lead = `Cứ đi tiếp thì tới ${at},`;
-  if (open?.state !== 'mo' || open.until - arrive > 1440) return { lead: lead.slice(0, -1) + '.', rest: '', bad: false };
   const stop = view.stops[view.nextIndex!];
+  const { sunsetMin } = stop;
+  const dark = sunsetMin !== undefined && stop.projectedStartMin > sunsetMin ? `Tới nơi thì mặt trời đã lặn (${fmtClock(sunsetMin)}).` : '';
+  if (open?.state !== 'mo' || open.until - arrive > 1440) {
+    const rest = dark || (sunsetMin === undefined ? '' : `Vẫn kịp mặt trời lặn (${fmtClock(sunsetMin)}).`);
+    return { lead: lead.slice(0, -1) + '.', rest, bad: false };
+  }
   const left = open.until - arrive;
   const rest =
     left < stop.leaveMin - stop.startMin
       ? `chỉ còn ${fmtMinutes(left)} trước giờ đóng cửa ${fmtClock(open.until)}.`
       : `vẫn kịp trước giờ đóng cửa ${fmtClock(open.until)}.`;
-  return { lead, rest, bad: false };
+  return { lead, rest: [rest, dark].filter(Boolean).join(' '), bad: false };
 }

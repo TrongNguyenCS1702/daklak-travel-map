@@ -124,6 +124,8 @@ export interface TodayStop {
   done: boolean;
   /** Giờ bắt đầu tính lại từ giờ hiện tại; điểm đã xong hoặc đang ở giữ giờ theo lịch (đang ở mà biết lúc tới thì theo giờ đó). */
   projectedStartMin: number;
+  /** Lịch có ngồi ngắm hoàng hôn ở đây: lúc mặt trời lặn. */
+  sunsetMin?: number;
 }
 /** Bỏ điểm `dropToCatchUp` thì điểm `rescues` kịp giờ (hoặc kịp giờ mở cửa), sớm được `dropGainMin` phút. */
 export interface Drop {
@@ -413,6 +415,7 @@ function dayState(
     driveMin: e.driveMin,
     done: doneSet.has(e.id),
     projectedStartMin: at.projected[i],
+    ...(e.sunsetMin !== undefined && { sunsetMin: e.sunsetMin }),
   }));
 
   const next = at.next === null ? null : stops[at.next];

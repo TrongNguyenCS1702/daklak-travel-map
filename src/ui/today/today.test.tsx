@@ -539,6 +539,25 @@ describe('the sentence and the button tell the same story', () => {
   });
 });
 
+describe('late for the sunset', () => {
+  const list = [mk('x', { name: 'Thác Dray' }), mk('hh', { name: 'Quán Ngắm Chiều', category: 'ca-phe', goodFor: ['hoang-hon'], bestSlot: 'chieu' })];
+  const start = planOf({ '1-chieu': ['x', 'hh'] }, 2, { startDate: '2027-01-16' });
+  const box = (h: number, m: number) => {
+    seed({ at: 'x' });
+    setClock(h, m);
+    render(<Screen start={start} list={list} />);
+    return document.querySelector('.hn__bao p')!.textContent;
+  };
+
+  it('says the sun will be down on arrival', () => {
+    expect(box(17, 50)).toMatch(/^Cứ đi tiếp thì tới Quán Ngắm Chiều lúc 18:10\. Tới nơi thì mặt trời đã lặn \(17:4\d\)\.$/);
+  });
+  it('says when it can still be caught, and does not offer to drop it', () => {
+    expect(box(17, 10)).toMatch(/^Cứ đi tiếp thì tới Quán Ngắm Chiều lúc 17:30\. Vẫn kịp mặt trời lặn \(17:4\d\)\.$/);
+    none(/^Bỏ Quán Ngắm Chiều/);
+  });
+});
+
 describe('a missed tour', () => {
   it('is said in so many words', () => {
     const list = [mk('x', { name: 'Vườn', open: open('08:30') }), mk('t', { name: 'Voi', startsAt: '09:00' })];
