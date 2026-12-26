@@ -5,9 +5,10 @@ import { driveMinutes } from '../../lib/driveTime';
 import { freeTime, type FreeIdea } from '../../lib/freeTime';
 import { isCustom, removeFromPlan, type DayNumber, type Plan, type SlotKey } from '../../lib/itinerary';
 import { readTodayRaw, storeToday } from '../../lib/storage';
-import { arrived, cancelTrip, departFor, markDone, notYet, previewState, todayNow, undoDone, type TodayLog } from '../../lib/today';
+import { arrived, cancelTrip, departFor, headingTo, markDone, notYet, nowhereYet, placedAt, previewState, readTodayLog, todayNow, undoDone, type TodayLog } from '../../lib/today';
 import { useOnline } from '../../offline/useOnline';
 import Actions from './Actions';
+import AskWhere from './AskWhere';
 import Circle, { useSettling } from './Circle';
 import Column from './Column';
 import { asleep, needsWarning } from './wording';
@@ -45,6 +46,8 @@ export default function TodayView(props: TodayViewProps) {
   const [now, refresh] = useNow(clock);
   const online = useOnline();
   const [picked, setPicked] = useState<DayNumber>(1);
+  /** Câu trả lời "đang ở đâu" vừa lưu: còn mời hoàn tác tới khi lịch hay nhật ký đổi. */
+  const [replied, setReplied] = useState<{ plan: Plan; log: string }>();
   const ctx = { places, drive, liked };
   const { state, log } = todayNow(plan, nowParts(now), readOnly ? null : readTodayRaw(), ctx);
   const preview = state.phase !== 'dang-di';
@@ -92,11 +95,22 @@ export default function TodayView(props: TodayViewProps) {
   const road = !preview && view.onRoadEta !== null;
   const missed = preview ? [] : view.missed.map((i) => stops[i]);
   const later = stops.filter((s) => !s.done && s !== next && s !== current && !missed.includes(s));
+  const asking = writes ? view.ask : undefined;
+  const passed = writes ? stops.filter((s) => log.qua?.includes(s.id)) : [];
+  const order = stops.map((s) => s.id);
+  const reply = (next: TodayLog) => {
+    // So theo bản đọc lại từ bộ nhớ, để thứ tự trường không làm lệch.
+    setReplied({ plan, log: JSON.stringify(readTodayLog(next, next.date)) });
+    takeBack(next);
+  };
+  const answer = !writes || replied?.plan !== plan || replied.log !== JSON.stringify(log)
+    ? null
+    : log.at ? `Tính từ ${nameOf(log.at)}.` : log.to ? `Đang trên đường tới ${nameOf(log.to)}.` : 'Bạn chưa đi đâu cả.';
   const late = !preview && next && needsWarning(view);
   // Mỗi phút tính lại một lần là đủ; thử gợi ý vào lịch là phần tốn.
   const free = useMemo(
-    () => (writes && !late ? freeTime(plan, view, ctx) : undefined),
-    [writes, late, plan, places, liked, day, view.idle?.from, view.idle?.finishMin ?? view.nowMin, view.nextIndex, view.leaveByMin, view.lateMin],
+    () => (writes && !late && !view.ask ? freeTime(plan, view, ctx) : undefined),
+    [writes, late, !view.ask, plan, places, liked, day, view.idle?.from, view.idle?.finishMin ?? view.nowMin, view.nextIndex, view.leaveByMin, view.lateMin],
   );
   /** Điểm vừa đánh dấu xong, còn mời hoàn tác suốt ngày. */
   const finished = writes ? [...log.done].reverse().find((id) => stops.some((s) => s.id === id)) : undefined;
@@ -141,6 +155,14 @@ export default function TodayView(props: TodayViewProps) {
           <Preview phase={state.phase} plan={plan} day={day} onDay={setPicked} onDate={props.onChange} />
         )}
         <div className="hn__da" role="status">
+          {answer && !fresh && (
+            <>
+              <p>{answer}</p>
+              <button type="button" onClick={() => takeBack({ date: log.date, done: [] })}>
+                Hoàn tác
+              </button>
+            </>
+          )}
           {finished && fresh && (
             <>
               <p>Đã xong {nameOf(finished)}.</p>
@@ -157,6 +179,15 @@ export default function TodayView(props: TodayViewProps) {
               Mở Ngày {day} trong Cả chuyến
             </button>
           </div>
+        ) : asking ? (
+          <AskWhere
+            boxRef={top}
+            ids={asking}
+            nameOf={nameOf}
+            onNowhere={() => reply(nowhereYet(log))}
+            onHere={(id) => reply(placedAt(log, order, id))}
+            onTheWay={(id) => reply(headingTo(log, order, id, clockMin()))}
+          />
         ) : (
           <div className="hn__luoi">
             <div ref={top} className={`hn__o${where ? '' : ' hn__o--trong'}`}>
@@ -204,11 +235,12 @@ export default function TodayView(props: TodayViewProps) {
                 </p>
               )}
               <StopList title="Chưa ghé" timeless stops={missed} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
+              <StopList title="Trước đó" timeless stops={passed} nameOf={nameOf} placeOf={placeOf} onOpenPlace={onOpenPlace} />
             </div>
           </div>
         )}
       </div>
-      {stops.length > 0 && (
+      {stops.length > 0 && !asking && (
         <Actions
           place={next ? placeOf(next.id) : null}
           bed={!next && view.to !== BMT_ORIGIN.id ? byId.get(view.to) : undefined}

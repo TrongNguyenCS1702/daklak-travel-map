@@ -11,7 +11,13 @@ import { addDays, daysBetween, parseDate, toISO, tripDays } from './tripDate';
  * `leftAt`: phút rời đi (bấm Chỉ đường, hoặc đánh dấu xong). `to`: điểm đang đi tới. `at`: điểm đã bấm "Đã tới".
  * `from`: điểm được đánh dấu xong bởi lần bấm Chỉ đường đó, để "Chưa đi" trả lại; `was`: `leftAt` lúc còn ở đó.
  */
-export interface TodayLog { date: string; done: string[]; leftAt?: number; to?: string; at?: string; from?: string; was?: number }
+export interface TodayLog {
+  date: string; done: string[]; leftAt?: number; to?: string; at?: string; from?: string; was?: number
+  /** Đã trả lời "Bạn đang ở đâu?": không hỏi lại hôm đó. */
+  hoi?: true;
+  /** Điểm đã qua theo câu trả lời đó; không ai nói là đã ghé. */
+  qua?: string[];
+}
 type Progress = Omit<TodayLog, 'date'>;
 
 function parseLog(raw: unknown): Partial<Record<keyof TodayLog, unknown>> {
@@ -37,28 +43,49 @@ export function readTodayLog(raw: unknown, today: string): TodayLog {
     const id = o[key];
     if (typeof id === 'string') log[key] = id;
   }
+  if (o.hoi === true) log.hoi = true;
+  if (Array.isArray(o.qua)) log.qua = o.qua.filter((id): id is string => typeof id === 'string');
   return log;
+}
+
+/** Những gì của câu trả lời "đang ở đâu" còn giữ sau mọi thao tác. */
+const answered = ({ hoi, qua }: TodayLog): Pick<TodayLog, 'hoi' | 'qua'> => ({ ...(hoi && { hoi }), ...(qua && { qua }) });
+
+/** "Chưa đi đâu cả". */
+export const nowhereYet = ({ date }: TodayLog): TodayLog => ({ date, done: [], hoi: true });
+
+/** Trả lời "đang ở" hay "đang trên đường tới" điểm `id`; `order` là các điểm trong ngày theo thứ tự đi. */
+export function placedAt(log: TodayLog, order: string[], id: string): TodayLog {
+  return { ...nowhereYet(log), qua: order.slice(0, order.indexOf(id)), at: id };
+}
+export function headingTo(log: TodayLog, order: string[], id: string, now: number): TodayLog {
+  return { ...nowhereYet(log), qua: order.slice(0, order.indexOf(id)), to: id, leftAt: now };
 }
 
 const plus = (done: string[], id: string) => (done.includes(id) ? done : [...done, id]);
 const minus = (done: string[], id?: string) => done.filter((x) => x !== id);
 
-export const markDone = (log: TodayLog, id: string, now: number): TodayLog => ({ date: log.date, done: plus(log.done, id), leftAt: now });
+export const markDone = (log: TodayLog, id: string, now: number): TodayLog =>
+  ({ ...answered(log), date: log.date, done: plus(log.done, id), leftAt: now });
 
 /** "Chưa đi": bỏ chuyến đang chạy, trả lại điểm mà lần bấm đó đánh dấu xong cùng giờ đã tới đó. */
-export const cancelTrip = ({ date, done, from, was }: TodayLog): TodayLog => ({
+export const cancelTrip = (log: TodayLog): TodayLog => {
+  const { date, done, from, was } = log;
+  return {
+  ...answered(log),
   date,
   done: minus(done, from),
   ...(from && { at: from, ...(was !== undefined && { leftAt: was }) }),
-});
+  };
+};
 
 /** Hoàn tác "Đã xong": lại đang ở đúng điểm đó. */
 export const undoDone = (log: TodayLog, id: string): TodayLog =>
-  id === log.from && log.to ? cancelTrip(log) : { date: log.date, done: minus(log.done, id), at: id };
+  id === log.from && log.to ? cancelTrip(log) : { ...answered(log), date: log.date, done: minus(log.done, id), at: id };
 
 /** "Đã tới": đang ở điểm này, coi như tới đúng lúc bấm. */
-export const arrived = ({ date, done }: TodayLog, id: string, now: number, driveMin: number): TodayLog =>
-  ({ date, done, at: id, leftAt: now - driveMin });
+export const arrived = (log: TodayLog, id: string, now: number, driveMin: number): TodayLog =>
+  ({ ...answered(log), date: log.date, done: log.done, at: id, leftAt: now - driveMin });
 
 /** Đầu ngày, chưa đi đâu: bấm sớm hơn giờ nên đi quá chừng này thì chỉ là xem đường. */
 const EARLY_DEPART = 30;
@@ -67,7 +94,8 @@ const ASSUME_AFTER = 20;
 /** "Chưa tới": còn chừng này phút nữa. */
 const NOT_YET = 10;
 
-export const notYet = (log: TodayLog, now: number, driveMin: number): TodayLog => ({ ...log, leftAt: now + NOT_YET - driveMin });
+export const notYet = (log: TodayLog, now: number, driveMin: number): TodayLog =>
+  ({ ...log, leftAt: now + NOT_YET - driveMin });
 
 /**
  * Bấm Chỉ đường: đang ở điểm nào thì xong điểm đó, rồi ghi đang đi tới điểm kế. Đang trên đường mà bấm lại
@@ -75,7 +103,7 @@ export const notYet = (log: TodayLog, now: number, driveMin: number): TodayLog =
  */
 export function departFor(log: TodayLog, state: Extract<TodayState, { phase: 'dang-di' }>, now: number): TodayLog {
   const { stops, currentIndex, nextIndex, nowMin, leaveByMin, onRoadEta } = state;
-  if (onRoadEta !== null) return stops.some((s) => s.done) ? log : { ...log, leftAt: now };
+  if (onRoadEta !== null) return log.done.length ? log : { ...log, leftAt: now };
   const here = currentIndex === null ? null : stops[currentIndex];
   const next = nextIndex === null ? null : stops[nextIndex];
   // Đã ở đâu đó thì đi sớm mấy cũng là đi: chơi xong sớm là chuyện thường.
@@ -83,7 +111,7 @@ export function departFor(log: TodayLog, state: Extract<TodayState, { phase: 'da
   const done = here ? plus(log.done, here.id) : log.done;
   // Chỉ suy ra là đã tới thì không giữ giờ tới: chưa ai báo.
   const back = here && { from: here.id, ...(!state.inferred && log.leftAt !== undefined && { was: log.leftAt }) };
-  return { date: log.date, done, ...back, ...(next && { to: next.id }), leftAt: now };
+  return { ...answered(log), date: log.date, done, ...back, ...(next && { to: next.id }), leftAt: now };
 }
 
 export interface TodayStop {
@@ -151,6 +179,8 @@ export type TodayState =
       idle?: { from: string; finishMin?: number };
       /** Đi tiếp thì không kịp một tour chạy đúng giờ. */
       tourMissed?: { id: string; at: number };
+      /** Chưa bấm gì mà đã trễ nhiều: hỏi đang ở đâu. Điểm của hôm nay, điểm hợp giờ nhất đứng đầu. */
+      ask?: string[];
       /** Sáng đi từ đâu, tối về đâu: `bmt` hay id chỗ lưu trú. */
       from: string;
       to: string;
@@ -172,6 +202,8 @@ const DROP_FROM = 45;
 const SHORT_BY = 15;
 /** Trễ từ mức này trở xuống coi như đúng giờ. */
 const ON_TIME = 5;
+/** Chưa bấm gì mà trễ giờ rời đầu tiên từ chừng này thì hỏi đang ở đâu. */
+const ASK_LATE = 60;
 
 /**
  * `shift`: giờ đã lùi so với lịch vì phải chờ mở cửa (ở đây hoặc ở điểm trước); `waits`: chính điểm này phải chờ.
@@ -348,10 +380,12 @@ function dayState(
   plan: Plan,
   day: DayNumber,
   min: number,
-  log: Progress,
+  raw: Progress & Pick<TodayLog, 'hoi' | 'qua'>,
   ctx: PlanContext,
 ): Extract<TodayState, { phase: 'dang-di' }> {
   const days = tripDays(plan);
+  // Điểm đã qua theo câu trả lời tính như đã xong: không đi tới, không nhắc "chưa ghé".
+  const log: Progress = raw.qua ? { ...raw, done: [...raw.qua, ...raw.done] } : raw;
   const doneSet = new Set(log.done);
   const list = entries(plan, day, ctx);
   const at = project(list, log, min);
@@ -372,6 +406,10 @@ function dayState(
   const arrive = ahead && at.eta === null ? Math.max(at.arrive!, ahead.startMin) : at.arrive;
   const lateMin = next ? Math.max(0, next.projectedStartMin - next.startMin) : 0;
   const place = next && !isCustom(plan, next.id) ? ctx.places.find((p) => p.id === next.id) : undefined;
+  const untouched = !raw.hoi && !log.done.length && !log.at && !log.to;
+  const ask = untouched && list.length > 0 && min - leaveFor(list[0]) >= ASK_LATE;
+  // Điểm hợp giờ nhất: điểm đầu tiên theo lịch chưa tới giờ rời, hết thì điểm cuối.
+  const likely = ask ? (list.find((e) => e.leaveMin > min) ?? list[list.length - 1]).id : '';
   const tomorrowDay = days[days.indexOf(day) + 1];
   const first = tomorrowDay ? entries(plan, tomorrowDay, ctx)[0] : undefined;
   const tour = at.next === null ? undefined : list.find((e, i) => i >= at.next! && e.tour && !doneSet.has(e.id) && at.projected[i] > e.startMin);
@@ -380,6 +418,7 @@ function dayState(
     phase: 'dang-di',
     day,
     stops,
+    ...(ask && { ask: [likely, ...list.map((e) => e.id).filter((id) => id !== likely)] }),
     ...dayEnds(plan, day, ctx.places),
     nowMin: min,
     onRoadEta: at.eta,

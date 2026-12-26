@@ -64,6 +64,15 @@
 .hn__ngay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .hn__ngay button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--vien); border-radius: var(--bo-nut); background: var(--giay); font-weight: 600; }
 
+.hn__hoi { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; text-align: center; }
+.hn__hoi > p { font: 700 30px/1.2 var(--bien); }
+.hn__hoi ul { display: flex; flex-direction: column; gap: 14px; }
+.hn__hoi li { display: flex; flex-direction: column; gap: 2px; }
+.hn .hn__hoi-nut { flex: none; width: 100%; min-height: 60px; padding: 8px 14px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.hn .hn__hoi-nut:not(.btn--primary) { background: var(--giay); border-color: var(--vien); }
+.hn .hn__hoi-nut.btn--primary { min-height: 72px; color: var(--giay); }
+.hn .hn__hoi-duong { min-height: 44px; border: 0; background: none; font-size: 16px; text-decoration: underline; }
+
 .hn__trong { padding: 32px 0; text-align: center; }
 .hn__trong p { margin-bottom: 14px; font-size: 20px; font-weight: 600; }
 

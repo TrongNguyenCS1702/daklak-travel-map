@@ -99,6 +99,7 @@ describe('leaving the screen and coming back', () => {
     // 23:00 thì thác đã đóng cửa: chắc chắn có nút bỏ.
     render(<App clock={() => new Date(2027, 0, 16, 23, 0)} />);
     const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as Plan;
+    fireEvent.click(screen.getByRole('button', { name: 'Chưa đi đâu cả' }));
     fireEvent.click(screen.getByRole('button', { name: /^Bỏ / }));
     expect(stored().slots['1-sang']).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }));
