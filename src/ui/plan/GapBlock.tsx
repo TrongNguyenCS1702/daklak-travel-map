@@ -1,5 +1,5 @@
 /** Chỗ trống của một buổi: một dòng thu gọn, hoặc khối gợi ý đang mở. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Place } from '../../data/types';
 import type { Gap } from '../../lib/dayView';
 import { fmtMinutes } from '../../lib/format';
@@ -18,11 +18,9 @@ export interface GapBlockProps {
   near?: { placeId: string; driveMin: number; from?: Place }[];
   open: boolean;
   onOpen: (open: boolean) => void;
-  /** Nút thêm việc riêng, hay ô nhập đang mở. */
-  addOwn: ReactNode;
 }
 
-export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBlockProps) {
+export default function GapBlock({ day, gap, near, open, onOpen }: GapBlockProps) {
   const { plan, byId, add } = useBoard();
   const line = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
@@ -52,14 +50,13 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
   const kind = slot.endsWith('-trua') ? 'quán' : 'chỗ';
   const collapsed = !open && !!gap?.ideas.length;
 
-  // Một khung cho cả ba dáng: ô việc riêng đang gõ dở không bị dựng lại khi khối đóng mở.
+  if (!open && !collapsed) return null;
   return (
     <div
-      className={open ? `lap lap--${day}` : collapsed ? `lap lap--gon lap--${day}` : undefined}
+      className={`lap lap--${day}${open ? '' : ' lap--gon'}`}
       role={open ? 'group' : undefined}
       aria-label={open ? `${near ? 'Quán gần' : 'Gợi ý'} cho ${slotText(slot)}` : undefined}
       onKeyDown={(e) => {
-        // Trong ô nhập, Esc là của ô đó.
         if (!open || e.key !== 'Escape' || e.defaultPrevented) return;
         // Danh sách quán gần mở từ nút trên đầu buổi: về lại đó.
         if (near) e.currentTarget.closest('[data-drop]')?.querySelector<HTMLElement>('.buoi__an')?.focus();
@@ -72,13 +69,12 @@ export default function GapBlock({ day, gap, near, open, onOpen, addOwn }: GapBl
           <p className="lap__dan">{rows.length === 0 ? empty : near ? 'Gần chỗ bạn đang đứng lúc đó:' : kind === 'quán' ? 'Quán cho bữa trưa, ưu tiên gần chỗ bạn:' : 'Vừa chỗ trống này, ít phải vòng:'}</p>
           {rows.length > 0 && <IdeaList rows={rows} />}
         </div>
-      ) : collapsed ? (
+      ) : (
         <button type="button" ref={line} className="nut-chu lap__dong" aria-expanded="false" onClick={() => onOpen(true)}>
           Còn {fmtMinutes(gap!.freeMin)}: {gap!.ideas.length} {kind} vừa giờ
           <Icon name="xuong" size={18} />
         </button>
-      ) : null}
-      {addOwn}
+      )}
     </div>
   );
 }

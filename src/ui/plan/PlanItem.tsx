@@ -96,8 +96,8 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore, warn
           data-handle={id}
           data-nodrag
           aria-expanded={open}
-          aria-label={`Sắp xếp ${name}`}
-          title="Giữ để kéo, bấm để chọn"
+          aria-label={`Sửa ${name}`}
+          title="Bấm để đổi, bỏ, ghi chú; giữ để kéo"
           onPointerDown={(e) => board.startDrag(e, id)}
           onContextMenu={(e) => e.preventDefault()}
           // `detail` 0 là bấm bằng bàn phím: không bao giờ là đuôi của một lần kéo.
@@ -107,7 +107,8 @@ export default function PlanItem({ id, time, order, day, drive, dropBefore, warn
           }}
           onKeyDown={onKeyDown}
         >
-          <Icon name="keo" />
+          <Icon name="keo" size={20} />
+          <span>Sửa</span>
         </button>
       </div>
       {warnings}

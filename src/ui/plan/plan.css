@@ -107,6 +107,7 @@
 .ngay--0 { --n: var(--vien); margin-top: 16px; border-top: 1px solid var(--ke); }
 .ngay__ghi { margin: 6px 0; color: var(--muc-2); font-size: 14px; line-height: 1.45; }
 .ngay__anh { margin: 6px 0; color: var(--muc-2); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.ngay__them { margin-top: 6px; padding-left: 0; }
 .ngay__map { gap: 8px; width: 100%; margin-top: 8px; color: var(--xanh); }
 
 .buoi__dau { display: flex; align-items: baseline; gap: 8px; padding-top: 12px; font-size: 15px; }
@@ -117,11 +118,6 @@
 .buoi__ds--cuoi::after { content: ''; display: block; height: 3px; background: var(--xanh); }
 .plan--keo .buoi__ds { min-height: 32px; outline: 1.5px dashed var(--vien); outline-offset: -1px; border-radius: 8px; }
 .buoi__ve { margin: 2px 0; padding-left: 42px; color: var(--muc-2); font-size: 14px; }
-.buoi__them { margin-left: 34px; }
-.buoi__trong {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin: 6px 0 0; padding: 6px 14px; border: 1.5px dashed var(--vien);
-  border-radius: var(--bo-nut); background: none; color: var(--xanh); font-weight: 600; font-size: 15px; text-align: left; cursor: pointer;
-}
 
 .buoi__dau { flex-wrap: wrap; }
 .buoi__an { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; }
@@ -149,8 +145,8 @@ button.dong__ten { display: flex; align-items: center; min-width: 44px; min-heig
 .dong__ghi { margin: 4px 0 0; color: var(--muc-2); font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
 .dong__hang .anh { flex: none; width: 58px; height: 58px; border-radius: 9px; }
 .dong__nam {
-  flex: none; display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; border-radius: var(--bo-nut);
-  background: none; color: var(--muc-2); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  flex: none; display: grid; place-items: center; align-content: center; width: 44px; height: 48px; padding: 0; border: 0; border-radius: var(--bo-nut);
+  background: none; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--muc-2); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .dong__nam[aria-expanded='true'] { background: var(--xanh-nhat); color: var(--xanh); }
 /* Vuốt trên tay nắm là kéo mục, kể cả khi tấm đang cho vuốt ngang. */
@@ -224,9 +220,6 @@ button.dong__ten { display: flex; align-items: center; min-width: 44px; min-heig
 .lap::before { content: ''; position: absolute; left: 15px; top: 2px; bottom: 2px; width: 3px; background: repeating-linear-gradient(var(--n) 0 7px, transparent 7px 13px); }
 .lap--gon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 4px; }
 .lap__dong { justify-content: flex-start; gap: 4px; padding: 0; text-align: left; }
-.lap--gon .buoi__them { margin: 0; padding: 0 2px; color: var(--muc-2); font-weight: 500; }
-.lap .buoi__them { justify-content: flex-start; margin-left: 0; padding-left: 0; text-align: left; }
-.lap .viec { flex: 1 0 100%; }
 .lap__dan { margin: 4px 0; color: var(--muc-2); font-size: 14px; line-height: 1.45; }
 .gy { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 5px 0; border-bottom: 1px solid var(--ke); }
 .gy:last-child { border-bottom: 0; }

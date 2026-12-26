@@ -159,7 +159,7 @@ describe('plan board: undo', () => {
     storePlan({ ...emptyPlan(2), slots: { ...emptyPlan(2).slots, '1-sang': ['ho-lak'] } });
     openLink('#/lich-trinh');
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /^Sắp xếp Hồ Lắk/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sửa Hồ Lắk/ }));
     const note = () => screen.getByRole('textbox', { name: /^Ghi chú cho/ });
     fireEvent.focus(note());
     fireEvent.change(note(), { target: { value: 'đi sớm' } });
@@ -222,7 +222,7 @@ describe('plan on the map', () => {
     expect(map.props.focusedId).toBeNull();
     fireEvent.click(row('yok-don-voi'));
     expect(map.props.focusedId).toBe('yok-don-voi');
-    fireEvent.focus(screen.getByRole('button', { name: /^Sắp xếp Cầu treo/ }));
+    fireEvent.focus(screen.getByRole('button', { name: /^Sửa Cầu treo/ }));
     expect(map.props.focusedId).toBe('cau-treo-buon-don');
     act(() => map.props.onUserPan());
     expect(map.props.focusedId).toBeNull();
@@ -529,7 +529,7 @@ describe('focus never falls to the page body', () => {
     fireEvent.click(add());
     fireEvent.change(screen.getByLabelText('Tên việc'), { target: { value: 'Ăn trưa' } });
     click('Thêm');
-    await focused(() => document.querySelector('[data-drop="1-sang"] .buoi__them')!);
+    await focused(() => document.querySelector('.ngay__them')!);
   });
   it('after "Hoàn tác" in the toast', async () => {
     storePlan(emptyPlan(2));
@@ -683,7 +683,7 @@ describe('a received link and the history', () => {
     receive();
     press('Mở rộng danh sách');
     press('Dùng lịch này');
-    press(/^Sắp xếp Thác Dray Nur/);
+    press(/^Sửa Thác Dray Nur/);
     fireEvent.change(screen.getByRole('textbox', { name: /^Ghi chú cho/ }), { target: { value: 'đi sớm' } });
     expect(stored()?.notes['dray-nur']).toBe('đi sớm');
     await back();

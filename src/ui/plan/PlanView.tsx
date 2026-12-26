@@ -132,7 +132,7 @@ export default function PlanView(props: PlanViewProps) {
     const from = placeAt(plan, id);
     if (!from || !edit(removeFromPlan(plan, id), removedText(itemName(plan, byId, id), from))) return;
     setOpenId(null);
-    focusNext.current = `[data-drop="${from}"] :is(.buoi__them, .buoi__trong, [data-handle])`;
+    focusNext.current = `[data-drop="${from}"] :is(.lap__dong, [data-handle]), .ngay--${from[0]} .ngay__them`;
   };
   const add = (id: string, next: Plan, label: string) => {
     if (!edit(next, label)) return;

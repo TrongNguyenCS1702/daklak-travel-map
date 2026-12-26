@@ -121,7 +121,7 @@ describe('filling a free slot', () => {
 
   it('keeps what is being typed while the block opens and closes around it', () => {
     show(planOf({ '1-sang': ['a'] }), { places });
-    fireEvent.click(within(slot('1-chieu')).getByRole('button', { name: 'Thêm việc riêng' }));
+    click('Thêm việc riêng');
     fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ngủ trưa' } });
     fireEvent.click(within(slot('1-chieu')).getByRole('button', { name: /chỗ vừa giờ/ }));
     expect(screen.getByRole('textbox', { name: 'Tên việc' })).toHaveValue('Ngủ trưa');
@@ -233,7 +233,7 @@ describe('warnings', () => {
     click(/^Chuyển sang (sáng|chiều)$/);
     expect(screen.queryByText('Đóng cửa từ 17:00,')).toBeNull();
     expect(latest.slots['1-toi']).toEqual([]);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sửa Bảo Tàng' })).toHaveFocus());
     undo();
     expect(latest.slots['1-toi']).toEqual(['m']);
   });
@@ -252,7 +252,7 @@ describe('warnings', () => {
 
   it('swaps from the item menu too', () => {
     show(planOf({ '1-sang': ['m'] }), { places: [museum, other] });
-    click('Sắp xếp Bảo Tàng');
+    click('Sửa Bảo Tàng');
     click('Đổi chỗ tương tự');
     click('Thêm Nhà Cổ vào lịch');
     expect(latest.slots['1-sang']).toEqual(['n']);
@@ -305,10 +305,10 @@ describe('warnings', () => {
     show(planOf({ '1-toi': ['m'] }), { places: [museum, other] });
     click('Đổi chỗ tương tự');
     click('Giữ Bảo Tàng');
-    expect(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Sửa Bảo Tàng' })).toHaveFocus();
     click('Đổi chỗ tương tự');
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    expect(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Sửa Bảo Tàng' })).toHaveFocus();
   });
 
   it('drops a closed place when no other time works, keeps the focus on the board and says nothing is left open', async () => {
@@ -321,9 +321,9 @@ describe('warnings', () => {
 
   it('closes the swap list when its item moves away', () => {
     show(planOf({ '1-sang': ['m'] }), { places: [museum, other] });
-    click('Sắp xếp Bảo Tàng');
+    click('Sửa Bảo Tàng');
     click('Đổi chỗ tương tự');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Sửa Bảo Tàng' }), { key: 'ArrowDown' });
     expect(screen.queryByRole('group', { name: /^Đổi chỗ tương tự/ })).toBeNull();
     undo();
     expect(screen.queryByRole('group', { name: /^Đổi chỗ tương tự/ })).toBeNull();
@@ -333,7 +333,7 @@ describe('warnings', () => {
     show(planOf({ '1-sang': ['m'] }), { places: [museum] });
     const news = () => screen.getByTestId('canh-moi');
     expect(news()).toHaveTextContent('');
-    const handle = screen.getByRole('button', { name: 'Sắp xếp Bảo Tàng' });
+    const handle = screen.getByRole('button', { name: 'Sửa Bảo Tàng' });
     for (let i = 0; i < 3; i++) fireEvent.keyDown(screen.getByRole('button', { name: handle.getAttribute('aria-label')! }), { key: 'ArrowDown' });
     expect(latest.slots['1-toi']).toEqual(['m']);
     expect(news()).toHaveTextContent('Ngày 1, Bảo Tàng: Đóng cửa từ 17:00, bạn tới 18:00.');

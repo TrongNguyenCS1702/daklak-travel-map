@@ -5,6 +5,7 @@ import { planStops } from '../../lib/planStops';
 import { fmtClock } from '../../lib/timeline';
 import { dayLabel } from '../../lib/tripDate';
 import Icon from '../Icon';
+import AddOwn from './AddOwn';
 import { useBoard } from './board';
 import DayTop from './DayTop';
 import SlotBlock from './SlotBlock';
@@ -80,6 +81,7 @@ export default function DayColumn({ day, openGap, onGapOpened }: { day: DayNumbe
           onOpen={(open, near = false) => setOpened(open ? { slot: k, near } : null)}
         />
       ))}
+      <AddOwn slots={keys} />
       <ThumbCredits ids={keys.flatMap((k) => plan.slots[k] ?? [])} />
       {route && (
         <a className="btn ngay__map" href={route.url} target="_blank" rel="noreferrer noopener">

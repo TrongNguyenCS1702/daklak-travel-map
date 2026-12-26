@@ -115,7 +115,7 @@ const PATHS = {
   ),
   keo: (
     <>
-      <path d="M4 9h16M4 15h16"/>
+      <path strokeWidth="3" d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>
     </>
   ),
   'may-bay': (

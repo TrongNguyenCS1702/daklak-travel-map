@@ -61,8 +61,12 @@ const sendLink = () => {
   click('Chia sẻ');
   click('Gửi link');
 };
-const addOwn = (key: string) => fireEvent.click(within(slot(key)).getByRole('button', { name: /^Thêm (quán|việc)/ }));
-const handle = (name: string) => screen.getByRole('button', { name: `Sắp xếp ${name}` });
+/** Mở mẫu thêm việc riêng của ngày đang xem rồi chọn buổi. */
+const addOwn = (key: string) => {
+  fireEvent.click(screen.getByRole('button', { name: 'Thêm việc riêng' }));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Buổi' }), { target: { value: key } });
+};
+const handle = (name: string) => screen.getByRole('button', { name: `Sửa ${name}` });
 const slot = (key: string) => document.querySelector<HTMLElement>(`[data-drop="${key}"]`)!;
 const names = (key: string) => [...slot(key).querySelectorAll('.dong__ten')].map((e) => e.textContent);
 
@@ -241,6 +245,19 @@ describe('own activity limit and undo button', () => {
     click('Thêm');
     expect(screen.getByRole('textbox', { name: 'Tên việc' })).toHaveValue('Việc thứ 31');
     expect(screen.getByRole('alert')).toHaveTextContent('Đã đủ 30 việc riêng');
+  });
+  it('offers it once a day, with the emptiest slot already chosen', () => {
+    show(planOf({ '1-sang': ['a'] }));
+    const picker = () => screen.getByRole('combobox', { name: 'Buổi' });
+    click('Thêm việc riêng');
+    expect(within(picker()).getAllByRole('option').map((o) => o.textContent)).toEqual(['sáng', 'trưa', 'chiều', 'tối']);
+    expect(picker()).toHaveValue('1-chieu');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tên việc' }), { target: { value: 'Ngủ' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Thời gian' }), { target: { value: '180' } });
+    click('Thêm');
+    expect(names('1-chieu')).toEqual(['Ngủ']);
+    click('Thêm việc riêng');
+    expect(picker()).toHaveValue('1-toi');
   });
   it('has an undo button in the header that says what it undoes', () => {
     const onUndo = vi.fn();
@@ -520,7 +537,6 @@ describe('noon slot', () => {
     expect(link).toHaveAttribute('href', '#/cam-nang/an-gi');
     fireEvent.click(link);
     expect(onOpenGuide).toHaveBeenCalledWith('an-gi');
-    expect(within(noon()).getByRole('button', { name: 'Thêm quán hoặc việc riêng' })).toBeInTheDocument();
   });
   it('is a normal slot once something is in it', () => {
     show(planOf({ '1-trua': ['q'] }), { places: [...places, mk('q', 'Quán Cơm', 45, { category: 'an-uong' })] });
