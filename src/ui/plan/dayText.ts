@@ -13,11 +13,13 @@ import { SLOT_NAME } from '../explore/planText';
 const slotWord = (key: SlotKey) => SLOT_NAME[key.slice(2) as keyof typeof SLOT_NAME];
 const dong = (n: number) => n.toLocaleString('vi-VN');
 
-/** Không mục nào có giá thì không nói gì về tiền. */
-export function costText(cost: DaySummary['cost']): string {
-  if (!cost) return '';
+const unpriced = (n: number) => (n ? `Chưa có giá cho ${n} chỗ.` : '');
+
+/** `stops`: số nơi phải trả tiền trong ngày, dùng khi không nơi nào có giá (`cost` là null). */
+export function costText(cost: DaySummary['cost'], stops = 0): string {
+  if (!cost) return unpriced(stops);
   // Chỉ nói miễn phí khi mọi điểm trong ngày đều chắc là miễn phí.
-  if (cost.to === 0) return cost.missing.length ? `Vé và món: ${cost.missing.length} chỗ chưa có giá.` : 'Vé và món: miễn phí.';
+  if (cost.to === 0) return unpriced(cost.missing.length) || 'Vé và món: miễn phí.';
   const missing = cost.missing.length ? `, ${cost.missing.length} chỗ chưa có giá` : '';
   const range = cost.from === cost.to ? dong(cost.to) : `${dong(cost.from)}–${dong(cost.to)}`;
   return `Vé và món khoảng ${range} đ một người${missing}.`;

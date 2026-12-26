@@ -21,13 +21,15 @@ export default function DayTop({ day, view }: { day: DayNumber; view: DayView })
     found?.focus({ preventScroll: true });
   };
   const saved = reorder && fmtMinutes(reorder.savedMin);
+  // Chỗ ngủ không tính vào "Vé và món"; việc riêng không có trong `byId`.
+  const stops = [...times.keys()].filter((id) => byId.has(id) && byId.get(id)!.category !== 'luu-tru').length;
 
   return (
     <div ref={box}>
       {times.size > 0 && (
         <p className="tom">
           {summary.driveMin > 0 && <b>Lái {fmtMinutes(summary.driveMin)}. </b>}
-          {costText(summary.cost)}{' '}
+          {costText(summary.cost, stops)}{' '}
           {sunsetMin !== null && (
             <span className="tom__lan">
               <Icon name="mat-troi" size={16} />

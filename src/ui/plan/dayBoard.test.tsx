@@ -161,9 +161,10 @@ describe('filling a free slot', () => {
 
 describe('day summary', () => {
   const places = [mk('a', 'Điểm A', { priceFrom: 40000, priceTo: 50000 }), mk('b', 'Điểm B', { bestSlot: 'chieu' })];
-  it('says nothing about money when no stop has a price', () => {
-    show(planOf({ '1-sang': ['b'] }), { places });
-    expect(document.querySelector('.tom')).not.toHaveTextContent(/giá|Vé/);
+  it('says how many places lack a price when the day has no money figure at all', () => {
+    const more = [...places, mk('c', 'Điểm C'), mk('n', 'Khách Sạn', { category: 'luu-tru' })];
+    show(planOf({ '1-sang': ['b', 'c'], '1-toi': ['n'] }), { places: more });
+    expect(document.querySelector('.tom')).toHaveTextContent('Chưa có giá cho 2 chỗ.');
   });
   it('says the driving time, the cost and how many stops have no price, and sunset for an outdoor afternoon', () => {
     show(planOf({ '1-sang': ['a'], '1-chieu': ['b'] }), { places });
@@ -178,7 +179,7 @@ describe('day summary', () => {
     expect(line()).toHaveTextContent('Vé và món: miễn phí.');
     cleanup();
     show(planOf({ '1-sang': ['chua'], '1-chieu': ['b'] }), { places: more });
-    expect(line()).toHaveTextContent('Vé và món: 1 chỗ chưa có giá.');
+    expect(line()).toHaveTextContent('Chưa có giá cho 1 chỗ.');
     expect(line()).not.toHaveTextContent('miễn phí');
     cleanup();
     // Thuyền 150.000 đ chở hai người, như dòng trong bảng chi phí.
