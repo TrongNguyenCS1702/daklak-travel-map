@@ -1,7 +1,7 @@
 /** Ngày thật của chuyến đi. `YYYY-MM-DD` luôn là ngày theo lịch của máy, không đi qua UTC. */
 import type { DayNumber, Plan } from './itinerary';
 
-const WEEKDAYS = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
+export const WEEKDAYS = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
 
 export function parseDate(text: string | undefined): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text ?? '');

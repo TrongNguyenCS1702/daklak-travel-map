@@ -19,6 +19,8 @@
 .chon__o--chat { border-color: var(--ke); color: var(--muc-2); }
 .chon__o:disabled { border-style: dashed; color: var(--muc-2); cursor: default; }
 .chon__o[aria-pressed='true'] { background: var(--xanh); border-color: var(--xanh); color: var(--giay); }
+.chon__dong-cua { color: var(--canh-bao); font-weight: 600; }
+.chon__o[aria-pressed='true'] .chon__dong-cua { color: inherit; }
 .chon__khong { text-align: center; color: var(--muc-2); }
 .chon__chu { margin: 12px 0; color: var(--muc-2); font-size: 14px; line-height: 1.4; }
 /* Màn thấp: nút xác nhận dính đáy, không phải cuộn đi tìm. */
