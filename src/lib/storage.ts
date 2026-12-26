@@ -1,8 +1,13 @@
 import { upgradePlan, type Plan } from './itinerary';
 import { samePlan } from './planLink';
 
-export const STORAGE_KEY = 'dl-plan-v2';
-/** Khoá cũ: chỉ đọc, không bao giờ xoá hay ghi đè. */
+export const STORAGE_KEY = 'dl-plan-v3';
+/**
+ * Khoá của bản trước: chỉ đọc khi chưa có khoá mới, không bao giờ xoá hay ghi. Tab cũ còn mở (hay trang cũ
+ * service worker đưa ra lúc sóng yếu) vẫn ghi vào đây và bỏ mất những gì nó không biết.
+ */
+export const V2_KEY = 'dl-plan-v2';
+/** Khoá cũ nhất: chỉ đọc, không bao giờ xoá hay ghi đè. */
 export const LEGACY_KEY = 'dl-plan-v1';
 /** Chỗ cất nguyên văn lịch đã lưu mà không đọc được; bản khác nhau thì thêm `-2`, `-3`… */
 export const DAMAGED_KEY = 'dl-plan-v2-hong';
@@ -41,16 +46,21 @@ function keepCopy(raw: string): boolean {
   }
 }
 
-/** Đọc lịch đã lưu; bản v2 hỏng thì cất lại rồi thử bản v1. */
+/** Đọc lịch đã lưu: v3, rồi v2, rồi v1. Bản hỏng thì cất lại rồi thử bản cũ hơn. */
 export function readStorage(knownIds: Set<string>): StoredPlan {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const plan = parse(raw, knownIds);
-    if (plan) return { plan, damaged: false };
-    if (raw !== null) keepCopy(raw);
+    let damaged = false;
+    for (const key of [STORAGE_KEY, V2_KEY]) {
+      const raw = window.localStorage.getItem(key);
+      const plan = parse(raw, knownIds);
+      if (plan) return { plan, damaged };
+      if (raw === null) continue;
+      keepCopy(raw);
+      damaged = true;
+    }
     const legacy = window.localStorage.getItem(LEGACY_KEY);
     const old = parse(legacy, knownIds);
-    return { plan: old && !isBlank(old) ? old : null, damaged: raw !== null || (legacy !== null && !old) };
+    return { plan: old && !isBlank(old) ? old : null, damaged: damaged || (legacy !== null && !old) };
   } catch {
     return { plan: null, damaged: false };
   }

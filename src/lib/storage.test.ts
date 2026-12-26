@@ -49,7 +49,7 @@ describe('storage', () => {
     expect(plan.v).toBe(2);
     expect(plan.slots['1-sang']).toEqual(['a']);
     storePlan(plan);
-    expect(STORAGE_KEY).toBe('dl-plan-v2');
+    expect(STORAGE_KEY).toBe('dl-plan-v3');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).v).toBe(2);
     expect(localStorage.getItem(LEGACY_KEY)).toBe(v1);
   });

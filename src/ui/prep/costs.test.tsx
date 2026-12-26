@@ -112,7 +112,7 @@ describe('costs filled from the plan', () => {
     const junk = readPrep(JSON.stringify({ ...stored, xe: 'tau', bo: [1, 'a b'] }));
     expect(junk.state).toEqual({ v: 1, done: [], items: [], rows: [] });
     expect(junk.damaged).toBe(true);
-    expect(PREP_KEY).toBe('dl-prep-v1');
+    expect(PREP_KEY).toBe('dl-prep-v2');
   });
 
   it('takes the price a place carries when the guide has none, lodging left out', () => {

@@ -105,8 +105,10 @@ export function packingItems(plan: Plan): Task[] {
   });
 }
 
-export const PREP_KEY = 'dl-prep-v1';
-export const BACKUP_KEY = 'dl-prep-v1-backup';
+export const PREP_KEY = 'dl-prep-v2';
+/** Khoá của bản trước: chỉ đọc khi chưa có khoá mới, không bao giờ ghi (bản cũ bỏ mất `xe`, `bo`). */
+export const OLD_PREP_KEY = 'dl-prep-v1';
+export const BACKUP_KEY = 'dl-prep-v2-backup';
 export const MAX_ITEMS = 100;
 export const MAX_ROWS = 60;
 export const MAX_TEXT = 120;
@@ -187,7 +189,7 @@ function writeBackup(): void {
 export function loadPrep(): PrepState {
   if (unsaved) return unsaved;
   try {
-    const raw = window.localStorage.getItem(PREP_KEY);
+    const raw = window.localStorage.getItem(PREP_KEY) ?? window.localStorage.getItem(OLD_PREP_KEY);
     if (raw === null) return emptyPrep();
     const { state, damaged } = readPrep(raw);
     if (damaged) {
