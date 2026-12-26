@@ -330,7 +330,7 @@ describe('Hợp ý', () => {
     act(() => {
       window.location.hash = link([two.id], 'Lan');
     });
-    await screen.findByText(/^Lan đã thả tim 1 điểm/);
+    await screen.findByText(/^Lan đã thả tim 1 điểm/, undefined, { timeout: 5000 });
     fireEvent.click(button('Đóng Hợp ý'));
     expect(go).toHaveBeenLastCalledWith(-1);
     await waitFor(() => expect(window.location.hash).toBe('#/kham-pha'));

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as build from '../../lib/buildPlan';
 import { emptyPlan, type Plan } from '../../lib/itinerary';
@@ -41,6 +41,14 @@ const open = (plan: Plan | null = mine) => {
   if (plan) storePlan(plan);
   at('#/lich-trinh/xep-giup');
   return render(<App />);
+};
+
+/** Trên điện thoại, "Đã thả tim" nằm trong bảng Lọc. */
+const onlyHearted = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: /^Lọc/ }));
+  const sheet = within(await screen.findByRole('dialog'));
+  fireEvent.click(sheet.getByRole('button', { name: 'Đã thả tim' }));
+  fireEvent.click(sheet.getByRole('button', { name: /^Xem \d+ điểm/ }));
 };
 
 describe('Xếp lịch giúp mình', () => {
@@ -151,7 +159,7 @@ describe('Xếp lịch giúp mình', () => {
     at('#/kham-pha');
     const spy = vi.spyOn(build, 'buildPlan');
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Đã thả tim/ }));
+    await onlyHearted();
     fireEvent.click(screen.getByRole('button', { name: 'Mở rộng danh sách' }));
     fireEvent.click(screen.getByRole('button', { name: 'Xếp lịch từ 2 điểm' }));
     expect(screen.getByText('Xếp từ 2 điểm bạn đã thả tim')).toBeInTheDocument();
@@ -259,7 +267,7 @@ describe('Xếp lịch giúp mình', () => {
       heart(['ho-lak', 'bao-tang-dak-lak']);
       shared();
       go('#/kham-pha');
-      fireEvent.click(await screen.findByRole('button', { name: /Đã thả tim/ }));
+      await onlyHearted();
       fireEvent.click(screen.getByRole('button', { name: 'Mở rộng danh sách' }));
       expect(screen.getByRole('button', { name: 'Gửi cho bạn' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /^Xếp lịch từ/ })).not.toBeInTheDocument();
