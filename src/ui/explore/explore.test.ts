@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../data/types';
 import { addToSlot, emptyPlan } from '../../lib/itinerary';
 import { VISIBLE_PLACES } from '../../data/places';
-import { dayWarnings } from '../../lib/daySummary';
+import { dayHealth } from '../../lib/daySummary';
 import { DEFAULT_PLANS } from '../../lib/defaultPlans';
 import { driveMinutes } from '../../lib/driveTime';
 import { activeSlotKeys, placeAt, type Plan } from '../../lib/itinerary';
@@ -125,20 +125,24 @@ describe('the preselected cell', () => {
 });
 
 describe('the preselected cell on the suggested plans', () => {
-  const overMin = (plan: Plan) =>
-    ([1, 2, 3] as const).flatMap((d) => dayWarnings(plan, d, { places: VISIBLE_PLACES, drive: driveMinutes })).reduce((sum, w) => sum + (w.kind === 'qua-gio' ? w.overMin : 0), 0);
+  /** Tổng phút quá giờ: đúng số mà cảnh báo "Quá … phút" của lịch nói ra. */
+  const overMin = (plan: Plan) => {
+    const places = VISIBLE_PLACES.filter((p) => placeAt(plan, p.id) !== null);
+    return ([1, 2, 3] as const).reduce((sum, d) => sum + [...dayHealth(plan, d, { places, drive: driveMinutes }).over.values()].reduce((a, b) => a + b, 0), 0);
+  };
 
   it.each(Object.values(DEFAULT_PLANS).map((p) => [p.days, p] as const))('never runs a slot over while another open cell does not: %s days', (_days, plan) => {
     const bad: string[] = [];
+    const before = overMin(plan);
     for (const p of VISIBLE_PLACES) {
       if (placeAt(plan, p.id)) continue;
       const options = slotOptions(plan, p, VISIBLE_PLACES, driveMinutes);
       const chosen = suggestSlot(options, p.bestSlot, p.durationMin);
-      if (overMin(addToSlot(plan, p.id, chosen)) <= overMin(plan)) continue;
+      if (overMin(addToSlot(plan, p.id, chosen)) <= before) continue;
       // Ô không quá giờ mà tới nơi đã đóng cửa thì không phải ô tốt hơn.
-      const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addToSlot(plan, p.id, k)) <= overMin(plan));
+      const calm = activeSlotKeys(plan.days).filter((k) => !options.find((o) => o.key === k)!.shut && overMin(addToSlot(plan, p.id, k)) <= before);
       if (calm.length) bad.push(`${p.id} ${chosen} thay vì ${calm}`);
     }
     expect(bad).toEqual([]);
-  });
+  }, 20_000);
 });

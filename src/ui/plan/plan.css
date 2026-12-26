@@ -40,7 +40,9 @@
 :where(:root:not([data-cot])) .thu p { flex: 1 1 0; font-size: 14px; line-height: 1.35; }
 /* "Đi ngày nào?": một hàng, cả ở 375px. */
 .hoi-ngay { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 4px 0; padding: 4px 4px 4px 12px; border-radius: var(--bo-nut); background: var(--luu-y); }
-.hoi-ngay label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; font-size: 15px; }
+.hoi-ngay label { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; font-size: 15px; }
+.hoi-ngay b { flex: none; }
+.hoi-ngay input { flex: 0 1 170px; min-width: 0; padding: 0 8px; }
 .hoi-ngay .nut-chu { flex: none; }
 .plan__loi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 4px 0; }
 .plan__trong { margin: 8px 0 12px; color: var(--muc-2); }
