@@ -143,7 +143,6 @@ export default function PlanHeader({ plan, desktop, expanded, onExpand, onDays, 
               </button>
             ))}
           </div>
-          {onBuild && !desktop && <BuildButton className="nut-nho" onClick={onBuild} />}
         </div>
       )}
       {panel === 'gui' && (

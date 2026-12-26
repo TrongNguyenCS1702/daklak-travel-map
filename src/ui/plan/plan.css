@@ -35,6 +35,10 @@
 .thu p { margin: 0; flex: 1 1 220px; font-size: 15px; line-height: 1.45; }
 .thu__nut { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .thu .btn--primary { flex: none; }
+/* Điện thoại: một dòng chữ và một nút; hai lối khác nằm ngay dưới. Bỏ trục giờ cho ba dải thấp lại. */
+:where(:root:not([data-cot])) .thu { flex-wrap: nowrap; gap: 8px; margin: 4px 0; padding: 4px 4px 4px 12px; }
+:where(:root:not([data-cot])) .thu p { flex: 1 1 0; font-size: 14px; line-height: 1.35; }
+.plan__loi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin: 4px 0; }
 .plan__trong { margin: 8px 0 12px; color: var(--muc-2); }
 .plan__trong b { display: block; color: var(--muc); }
 .goiy { width: 100%; margin: 12px 0 0; }
@@ -47,6 +51,7 @@
 .dais { margin: 4px -8px 8px; }
 .truc { position: relative; height: 20px; margin: 0 8px 0 70px; }
 .truc span { position: absolute; font-size: 14px; line-height: 20px; color: var(--muc-2); }
+:where(:root:not([data-cot])) .truc { display: none; }
 .dai-hang {
   display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; width: 100%; min-height: 44px; padding: 0 8px;
   border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;

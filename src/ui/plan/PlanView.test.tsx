@@ -371,6 +371,20 @@ describe('suggestion, trial and sharing', () => {
     expect(onPreviewDays).toHaveBeenCalledWith(3);
     expect(labels).toEqual([]);
   });
+  it('on a phone keeps the trial box to one line and one button, with building right under it', () => {
+    const onBuild = vi.fn();
+    show(suggested[2], { trial: true, onBuild });
+    const box = screen.getByText('Đây là lịch gợi ý, chưa lưu.').closest('.thu')!;
+    expect([...box.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Dùng lịch này']);
+    click('Xếp lịch giúp mình');
+    expect(onBuild).toHaveBeenCalled();
+    expect(screen.getAllByRole('button', { name: 'Tự xếp từ đầu' })).toHaveLength(1);
+  });
+  it('on a wide panel leaves both choices in the trial box', () => {
+    show(suggested[2], { trial: true, desktop: true });
+    const box = screen.getByText('Đây là lịch gợi ý, chưa lưu.').closest('.thu')!;
+    expect(box.querySelectorAll('button')).toHaveLength(2);
+  });
   it('falls back to the clipboard, in a region that was already there', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });

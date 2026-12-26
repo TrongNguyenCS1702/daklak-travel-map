@@ -116,12 +116,11 @@ describe('Xếp lịch giúp mình', () => {
     expect(stored()).toEqual(mine);
   });
 
-  it('opens from the date panel, closes with Back and remembers the answers', async () => {
+  it('opens from the top of a phone page, closes with Back and remembers the answers', async () => {
     storePlan(mine);
     at('#/lich-trinh');
     render(<App />);
     const openIt = () => {
-      fireEvent.click(screen.getByRole('button', { name: /^Ngày đi và số ngày/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Xếp lịch giúp mình' }));
     };
     openIt();

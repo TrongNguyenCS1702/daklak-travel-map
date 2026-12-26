@@ -223,7 +223,18 @@ export default function PlanView(props: PlanViewProps) {
           onDate={(next, label) => edit(next, label)}
           shareBase={props.shareBase ?? here}
         />
-        {trial && <TrialBanner onAccept={leaveTo(props.onAccept)} onStartEmpty={leaveTo(props.onStartEmpty)} />}
+        {trial && <TrialBanner onAccept={leaveTo(props.onAccept)} onStartEmpty={desktop ? leaveTo(props.onStartEmpty) : undefined} />}
+        {/* Điện thoại: lối vào "Xếp lịch giúp mình" thấy được ngay đầu trang. Lịch trống đã có nút lớn bên dưới. */}
+        {!desktop && (trial || (total > 0 && !readOnly && props.onBuild)) && (
+          <div className="plan__loi">
+            {total > 0 && !readOnly && props.onBuild && <BuildButton className="nut-nho" onClick={() => props.onBuild!()} />}
+            {trial && (
+              <button type="button" className="nut-chu" onClick={leaveTo(props.onStartEmpty)}>
+                Tự xếp từ đầu
+              </button>
+            )}
+          </div>
+        )}
         {total === 0 && (
           <p className="plan__trong">
             <b>Lịch trống. Bạn muốn bắt đầu từ đâu?</b> Dùng lịch gợi ý rồi sửa tiếp, hoặc chọn một điểm ở Khám phá rồi
