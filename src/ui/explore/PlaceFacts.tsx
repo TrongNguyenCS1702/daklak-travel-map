@@ -8,7 +8,6 @@ import { dayDate, dayLabel } from '../../lib/tripDate';
 import { linkPhones } from '../guide/phones';
 import { warningText } from '../plan/dayText';
 import NearbyFood from './NearbyFood';
-import VideoBox from './VideoBox';
 import PlaceSources from './PlaceSources';
 
 export const CULTURE_LABEL: Record<CultureSectionId, string> = {
@@ -88,7 +87,6 @@ export default function PlaceFacts({ place, plan, known, drive, onOpenCulture, o
           </ul>
         </>
       )}
-      <VideoBox placeId={place.id} />
       {place.januaryNote && (
         <>
           <h3>Tháng 1</h3>

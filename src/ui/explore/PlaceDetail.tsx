@@ -10,6 +10,7 @@ import PlaceFacts from './PlaceFacts';
 import { usePlaceDetails } from './placeDetails';
 import PlacePhoto from './PlacePhoto';
 import PlanStatus from './PlanStatus';
+import VideoBox from './VideoBox';
 import './detail.css';
 
 export interface PlaceDetailProps {
@@ -143,6 +144,7 @@ export default function PlaceDetail(props: PlaceDetailProps) {
               </li>
             )}
           </ul>
+          <VideoBox placeId={place.id} />
           <a className="ct__gmaps" href={photosUrl(place)} target="_blank" rel="noreferrer noopener">
             <Icon name="kham-pha" size={20} />
             Xem ảnh trên Google Maps

@@ -153,6 +153,15 @@ describe('video', () => {
     expect(frame).toHaveAttribute('title', video.title);
   });
 
+  it('comes right after the name and the drive time, before the plan and the text', async () => {
+    show('ho-lak');
+    const block = await screen.findByRole('heading', { name: 'Video' });
+    const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(before(document.querySelector('.ct__gio')!, block)).toBe(true);
+    expect(before(block, document.querySelector('.ct__gmaps')!)).toBe(true);
+    expect(before(block, screen.getByText(place('ho-lak').why))).toBe(true);
+  });
+
   it('says it needs the network when offline', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     show('ho-lak');
