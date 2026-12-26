@@ -132,10 +132,12 @@
             },
             {
               "label": "Đi tháng 1 có thấy hoa cà phê không?",
-              "detail": "Có thể, nhưng không chắc. Hoa thường rộ nhất tháng 2-3; lễ hội hoa tháng 1 chờ hoa nở mới định ngày.",
+              "detail": "Có thể, nhưng không chắc. Mùa hoa khoảng tháng 1 đến tháng 3, mỗi đợt chỉ vài ngày tới mười ngày. Năm 2026 có người quay được hoa ngay giữa tháng 1. Tới nơi hỏi chỗ ở xem vườn nào đang nở.",
               "sourceIds": [
                 "hoi-nhanh-n16",
-                "hoi-nhanh-n17"
+                "hoi-nhanh-n17",
+                "hoa-tt",
+                "hoa-tik"
               ],
               "checkedAt": "2026-12-26"
             },
@@ -312,6 +314,16 @@
           "id": "hoi-nhanh-n24",
           "title": "Long Châu: cửa hàng 55 Phan Bội Châu",
           "url": "https://nhathuoclongchau.com.vn/he-thong-cua-hang/55-phan-boi-chau-p-thong-nhat-tp-buon-ma-thuot-tinh-dak-lak"
+        },
+        {
+          "id": "hoa-tt",
+          "title": "Tuổi Trẻ: lên Tây Nguyên ngắm hoa cà phê (3/2/2026)",
+          "url": "https://tuoitre.vn/phunuonline/len-tay-nguyen-ngam-nhung-canh-dong-tuyet-trang-1101573573.htm"
+        },
+        {
+          "id": "hoa-tik",
+          "title": "TikTok @phototourtaynguyen: hoa cà phê (14/1/2026)",
+          "url": "https://www.tiktok.com/@phototourtaynguyen/video/7595132558644645141"
         }
       ]
     },
@@ -327,14 +339,15 @@
           "items": [
             {
               "label": "Bay thẳng từ đâu",
-              "detail": "Lịch cuối tháng 12/2026 có chuyến từ Hà Nội (Vietnam Airlines, Vietjet, VietPhoenixAir), TP.HCM (Vietnam Airlines, Vietjet), Vinh và Hải Phòng (Vietjet). VietPhoenixAir là tên mới của Vietravel Airlines. Đà Nẵng: các trang lịch bay nói khác nhau, kiểm tra trên trang hãng. Lịch tháng 1 xem lại trước khi đặt. (Lịch bay: một nguồn.)",
+              "detail": "Lịch cuối tháng 12/2026 có chuyến từ Hà Nội (Vietnam Airlines, Vietjet, VietPhoenixAir), TP.HCM (Vietnam Airlines, Vietjet), Vinh và Hải Phòng (Vietjet). VietPhoenixAir là tên mới của Vietravel Airlines. Đà Nẵng có đường bay thẳng khoảng 1 giờ, nhưng không chắc ngày nào cũng có chuyến. Lịch tháng 1 xem lại trước khi đặt. (Lịch bay: một nguồn.)",
               "sourceIds": [
                 "vna-san-bay",
                 "wiki-san-bay",
                 "voh-vu",
                 "toi-bmt-n15",
                 "toi-bmt-n16",
-                "toi-bmt-n17"
+                "toi-bmt-n17",
+                "bay-dn"
               ],
               "checkedAt": "2026-12-26"
             },
@@ -484,6 +497,19 @@
                 "motogo-xe"
               ],
               "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Kumho Samco",
+              "price": "Khoảng 300.000đ một chiều (giá tham khảo, không ghi ngày).",
+              "detail": "Xe 24 phòng nằm, chạy từ tháng 4/2026. (Một nguồn.)",
+              "phones": [
+                "1900 6065"
+              ],
+              "sourceIds": [
+                "kumho-tik",
+                "kumho-momo"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -611,6 +637,21 @@
           "id": "toi-bmt-n23",
           "title": "Vietmap Travel: xe Đà Nẵng đi Buôn Ma Thuột",
           "url": "https://vietmaptravel.vn/xe-khach-da-nang-di-buon-ma-thuot.html"
+        },
+        {
+          "id": "bay-dn",
+          "title": "BestPrice: lịch bay Buôn Ma Thuột",
+          "url": "https://www.bestprice.vn/ve-may-bay/lich-bay-buon-ma-thuot"
+        },
+        {
+          "id": "kumho-tik",
+          "title": "TikTok @kumho_samco_buslines (2/12/2026)",
+          "url": "https://www.tiktok.com/@kumho_samco_buslines/video/7714640588796218630"
+        },
+        {
+          "id": "kumho-momo",
+          "title": "MoMo: vé xe Kumho Samco",
+          "url": "https://www.momo.vn/ve-xe/xe-kumho-samco"
         }
       ]
     },
@@ -769,6 +810,15 @@
             {
               "label": "Trước khi đặt",
               "detail": "Đây là nơi tra được giá, không phải lời đảm bảo chất lượng. Đọc đánh giá và hỏi rõ tiền cọc."
+            },
+            {
+              "label": "Xe máy điện",
+              "detail": "Nhiều chỗ cho thuê, khoảng 60.000-70.000đ/ngày. Đi hồ Lắk hay Buôn Đôn thì hỏi trước mỗi lần sạc chạy được bao xa. (Giá do bên cho thuê đăng.)",
+              "sourceIds": [
+                "xe-dien-1",
+                "xe-dien-2"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         },
@@ -853,6 +903,18 @@
                 "buon-jun"
               ],
               "checkedAt": "2026-12-25"
+            },
+            {
+              "label": "Voi ở hồ Lắk",
+              "detail": "Vẫn có nơi mời cưỡi voi. Muốn gặp voi mà không cưỡi thì chọn tour ở Yok Đôn.",
+              "placeIds": [
+                "yok-don-voi"
+              ],
+              "sourceIds": [
+                "voi-lak-1",
+                "voi-lak-2"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -1001,6 +1063,26 @@
           "id": "di-lai-n27",
           "title": "Báo Đắk Lắk: cầu Giang Sơn thông xe lại",
           "url": "https://baodaklak.vn/thoi-su/202511/cau-giang-son-quoc-lo-27-thong-xe-tro-lai-sau-su-co-sat-lo-622188b/"
+        },
+        {
+          "id": "voi-lak-1",
+          "title": "TikTok @donhan1010 (12/12/2026)",
+          "url": "https://www.tiktok.com/@donhan1010/video/7718351696019213575"
+        },
+        {
+          "id": "voi-lak-2",
+          "title": "DakLak360: khu du lịch hồ Lắk",
+          "url": "https://daklak360.vn/post/khu-du-lich-ho-lak"
+        },
+        {
+          "id": "xe-dien-1",
+          "title": "TikTok @chothuexemaybuonmathuot (31/3/2026)",
+          "url": "https://www.tiktok.com/@chothuexemaybuonmathuot/video/7623234066024025352"
+        },
+        {
+          "id": "xe-dien-2",
+          "title": "TikTok @buonmathuot.review (22/12/2026)",
+          "url": "https://www.tiktok.com/@buonmathuot.review/video/7721948718689340679"
         }
       ]
     },
@@ -2281,6 +2363,15 @@
                 "toi-9",
                 "toi-10"
               ]
+            },
+            {
+              "label": "Khu ẩm thực ở quảng trường 10/3",
+              "detail": "Khoảng 70 gian hàng, nhưng chỉ mở dịp đón năm mới, từ 24/12/2026 đến hết 1/1/2027.",
+              "sourceIds": [
+                "am-thuc-1",
+                "am-thuc-2"
+              ],
+              "checkedAt": "2026-12-26"
             }
           ]
         }
@@ -2345,6 +2436,16 @@
           "id": "buoi-toi-n12",
           "title": "Mia.vn: điểm du lịch Buôn Ma Thuột",
           "url": "https://mia.vn/cam-nang-du-lich/dia-diem-du-lich-buon-ma-thuot-5603"
+        },
+        {
+          "id": "am-thuc-1",
+          "title": "TikTok @dicungquanreview (24/12/2026)",
+          "url": "https://www.tiktok.com/@dicungquanreview/video/7722813576460766484"
+        },
+        {
+          "id": "am-thuc-2",
+          "title": "TikTok @trucdodaklak (25/12/2026)",
+          "url": "https://www.tiktok.com/@trucdodaklak/video/7723131178588556564"
         }
       ],
       "photos": [
@@ -2430,11 +2531,13 @@
             },
             {
               "label": "Có thể gặp hoa cà phê",
-              "detail": "Hoa cà phê thường rộ nhất tháng 2-3, tháng 1 chỉ có thể gặp đợt sớm. Lễ hội Hoa cà phê dự kiến trong tháng 1/2027 ở xã Ea Knuếc, chưa có ngày.",
+              "detail": "Mùa hoa khoảng tháng 1 đến tháng 3, tuỳ lịch tưới từng vườn, mỗi đợt chỉ vài ngày tới mười ngày. Giữa tháng 1 có thể gặp đợt đầu nhưng không chắc. Lễ hội Hoa cà phê dự kiến trong tháng 1/2027 ở xã Ea Knuếc, chờ hoa nở mới định ngày.",
               "sourceIds": [
                 "congthuong-lh",
                 "vnplus-lh",
-                "thoi-tiet-n7"
+                "thoi-tiet-n7",
+                "hoa-tt",
+                "hoa-tik"
               ],
               "checkedAt": "2026-12-26"
             },
@@ -2534,6 +2637,16 @@
           "id": "thoi-tiet-n10",
           "title": "Báo Lâm Đồng: rừng khộp thay lá",
           "url": "https://baolamdong.vn/dak-lak-me-man-sac-do-ruc-ro-cua-rung-khop-yok-don-mua-thay-la-420464.html"
+        },
+        {
+          "id": "hoa-tt",
+          "title": "Tuổi Trẻ: lên Tây Nguyên ngắm hoa cà phê (3/2/2026)",
+          "url": "https://tuoitre.vn/phunuonline/len-tay-nguyen-ngam-nhung-canh-dong-tuyet-trang-1101573573.htm"
+        },
+        {
+          "id": "hoa-tik",
+          "title": "TikTok @phototourtaynguyen: hoa cà phê (14/1/2026)",
+          "url": "https://www.tiktok.com/@phototourtaynguyen/video/7595132558644645141"
         }
       ],
       "photos": [
@@ -2584,14 +2697,15 @@
           "items": [
             {
               "label": "Bảo tàng Thế giới Cà phê",
-              "detail": "Người lớn khoảng 150.000-165.000đ, trẻ em khoảng 40.000đ. Các nguồn ghi khác nhau, hỏi lại tại quầy.",
+              "detail": "Người lớn khoảng 150.000-165.000đ. Trang hỏi đáp của bảo tàng ghi trẻ cao tới 1m3 được miễn phí.",
               "sourceIds": [
                 "wcm-faq",
                 "vexere-2026"
               ],
               "placeIds": [
                 "bao-tang-the-gioi-ca-phe"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Thác Dray Nur",
@@ -2612,7 +2726,8 @@
               "placeIds": [
                 "bao-tang-dak-lak",
                 "nha-day-buon-ma-thuot"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Cầu treo Buôn Đôn",
@@ -3022,14 +3137,15 @@
             },
             {
               "label": "Bảo tàng Thế giới Cà phê",
-              "detail": "Không bắt buộc đặt trước. Giờ mở 7:00-18:00. Hotline 0899 355 368.",
+              "detail": "Không bắt buộc đặt trước. Trang chủ ghi mở 7:00-18:00, trang hỏi đáp ghi 8:00-17:00, muốn tới sớm thì gọi trước. Hotline 0899 355 368.",
               "sourceIds": [
                 "wcm-home",
                 "wcm-faq"
               ],
               "placeIds": [
                 "bao-tang-the-gioi-ca-phe"
-              ]
+              ],
+              "checkedAt": "2026-12-26"
             },
             {
               "label": "Tour nông trại Aeroco",

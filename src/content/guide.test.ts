@@ -90,10 +90,11 @@ describe('places to stay, getting there, lunch and January', () => {
     for (const id of ids) expect(PLACES.find((p) => p.id === id)!.category, id).toBe('luu-tru');
   });
 
-  it('has the renamed airline, two bus firms and no old fare next to the new one', () => {
-    expect(named('toi-bmt', 'Bay thẳng').detail).toMatch(/VietPhoenixAir.*Vietravel Airlines.*Đà Nẵng.*trang hãng/);
+  it('has the renamed airline, the bus firms and no old fare next to the new one', () => {
+    expect(named('toi-bmt', 'Bay thẳng').detail).toMatch(/VietPhoenixAir.*Vietravel Airlines.*Đà Nẵng có đường bay thẳng/);
     expect(named('toi-bmt', 'Long Vân').phones).toEqual(['1900 25 25 47']);
     expect(named('toi-bmt', 'Tiến Oanh').phones).toEqual(['1900 6084']);
+    expect(named('toi-bmt', 'Kumho').phones).toEqual(['1900 6065']);
     expect(JSON.stringify(section('toi-bmt'))).not.toMatch(/200\.000-400\.000|320\.000-450\.000/);
   });
 
