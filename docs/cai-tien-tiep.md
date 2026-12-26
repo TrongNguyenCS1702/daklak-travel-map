@@ -29,6 +29,7 @@ Cập nhật chiều 26/12/2026, sau đợt 3 trên nhánh `nang-cap-trai-nghiem
 16. **Đêm cuối ngủ ngoài phố thì lịch không có chặng về Buôn Ma Thuột.**
 17. **Chưa có số km.** Chỉ có phút lái, ước tính cộng thêm 20%.
 18. **Tên điểm đè lên chữ "Buôn Ma Thuột" trên bản đồ** ở vài mức phóng.
+- **Nhãn chạm nhau trên bản đồ điện thoại.** Ở mức thu nhỏ ban đầu, nhãn "Thác Dray Nur" chạm vào tên "Buôn Ma Thuột" của bản đồ nền. Phóng to là hết.
 
 ## Kỹ thuật
 
