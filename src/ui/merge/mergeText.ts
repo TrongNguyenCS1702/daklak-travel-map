@@ -8,6 +8,9 @@ import { dayOf, SLOT_NAME } from '../explore/planText';
 const nameOf = (c: PlanChange) => c.title ?? shortName(PLACES.find((p) => p.id === c.id)?.name ?? c.id);
 const when = (key: SlotKey) => `${SLOT_NAME[key.slice(2) as keyof typeof SLOT_NAME]} Ngày ${dayOf(key)}`;
 
+/** "Ngày 1 chiều", cho câu chuyển từ đâu sang đâu. */
+const dayFirst = (key: SlotKey) => `Ngày ${dayOf(key)} ${SLOT_NAME[key.slice(2) as keyof typeof SLOT_NAME]}`;
+
 export function changeText(c: PlanChange, days: DayLength): string {
   if (c.kind === 'ghi') return `Bạn kia ghi ở ${nameOf(c)}: "${c.note}"`;
   if (c.kind === 'bo') return `Bạn kia bỏ ${nameOf(c)}`;
@@ -16,7 +19,7 @@ export function changeText(c: PlanChange, days: DayLength): string {
     const where = day > Math.ceil(days) ? `Ngày ${day}` : when(c.beyond);
     return `Bạn kia ${c.kind === 'them' ? `thêm ${nameOf(c)} ở` : `chuyển ${nameOf(c)} sang`} ${where} (chuyến của bạn không có), sẽ vào Chưa xếp`;
   }
-  if (c.kind === 'doi') return `Bạn kia chuyển ${nameOf(c)} sang ${c.to ? when(c.to) : 'Chưa xếp'}`;
+  if (c.kind === 'doi') return `Bạn kia chuyển ${nameOf(c)}${c.from ? ` từ ${dayFirst(c.from)}` : ''} sang ${c.to ? dayFirst(c.to) : 'Chưa xếp'}`;
   return `Bạn kia thêm ${nameOf(c)}${c.to ? `, ${when(c.to)}` : ' vào Chưa xếp'}`;
 }
 

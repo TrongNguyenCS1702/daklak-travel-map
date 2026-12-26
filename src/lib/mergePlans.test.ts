@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addCustom, setNote } from './itinerary';
-import { mergePlan, planDiff } from './mergePlans';
+import { bumped, defaultTicks, mergePlan, planDiff } from './mergePlans';
 import type { PlanContext } from './daySummary';
 import { driveOf, mk, planOf } from './planFixtures';
 
@@ -49,6 +49,38 @@ describe('planDiff', () => {
     const merged = mergePlan(m, t, new Set(['c_2']), ctx);
     expect(merged.custom.c_2).toEqual({ title: 'Ăn trưa', durationMin: 60 });
     expect(merged.slots['1-trua']).toEqual(['c_1', 'c_2']);
+  });
+});
+
+describe('defaultTicks', () => {
+  const lake = ['ho', 'jun'].map((id) => mk(id, { cluster: 'ho-lak' }));
+  const city = ['q', 'r'].map((id) => mk(id));
+  const all: PlanContext = { places: [...places, ...lake, ...city], drive: driveOf({}) };
+  const ticks = (m: ReturnType<typeof planOf>, t: ReturnType<typeof planOf>) => [...defaultTicks(m, t, all)];
+
+  it('takes an addition that has room, and nothing that changes what I have', () => {
+    expect(ticks(mine, theirs)).toEqual(['d']);
+    expect(ticks(mine, planOf({ '1-sang': ['a'] }))).toEqual([]);
+  });
+
+  it('leaves an addition whose slot is full', () => {
+    const t = planOf({ '1-sang': ['a', 'b', 'big'], '1-chieu': ['c'] });
+    expect(ticks(mine, t)).toEqual([]);
+    expect([...bumped(mine, t, new Set(), all)]).toEqual(['big']);
+  });
+
+  it('leaves an addition that belongs with a place they moved and I have not agreed to move', () => {
+    const m = planOf({ '1-sang': ['ho'], '2-sang': ['a'] });
+    const t = planOf({ '2-sang': ['ho', 'jun'], '1-sang': ['a'] });
+    expect(ticks(m, t)).toEqual([]);
+    // Điểm trong phố thì đâu cũng gần, không tính là đi theo cụm.
+    expect(ticks(planOf({ '1-sang': ['q'] }), planOf({ '2-sang': ['q', 'r'] }))).toEqual(['r']);
+  });
+
+  it('keeps additions to Chưa xếp and notes, not days my trip does not have', () => {
+    expect(ticks(mine, { ...mine, unscheduled: ['e'] })).toEqual(['e']);
+    expect(ticks(mine, planOf({ '1-sang': ['a', 'b'], '1-chieu': ['c'], '3-sang': ['e'] }, 3))).toEqual([]);
+    expect(ticks(mine, setNote(mine, 'a', 'x'))).toEqual(['ghi:a']);
   });
 });
 

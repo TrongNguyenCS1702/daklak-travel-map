@@ -36,10 +36,10 @@ const gone = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeIn
 
 const ADD = 'Bạn kia thêm Buôn Jun, chiều Ngày 2';
 const DROP = 'Bạn kia bỏ Nhà đày Buôn Ma Thuột';
-const MOVE = 'Bạn kia chuyển Thác Dray Nur sang sáng Ngày 2';
+const MOVE = 'Bạn kia chuyển Thác Dray Nur từ Ngày 1 chiều sang Ngày 2 sáng';
 
 describe('Gộp hai lịch', () => {
-  it('lists the differences, with only the additions ticked', () => {
+  it('lists the differences, with only the additions that have room ticked', () => {
     open();
     openMerge();
     expect(box(ADD)).toBeChecked();
@@ -95,6 +95,11 @@ describe('Gộp hai lịch', () => {
     const full = plan({ '1-sang': ['yok-don-voi', 'cau-treo-buon-don'] });
     open(full, plan({ '1-sang': ['yok-don-voi', 'cau-treo-buon-don', 'buon-jun'] }));
     openMerge();
+    // Hết chỗ thì không tích sẵn, và nói ngay trên dòng.
+    const row = box('Bạn kia thêm Buôn Jun, sáng Ngày 1');
+    expect(row).not.toBeChecked();
+    expect(row).toHaveAccessibleDescription('Buổi đó hết chỗ, sẽ vào Chưa xếp');
+    fireEvent.click(row);
     merge(1);
     await gone();
     expect(stored()!.unscheduled).toEqual(['buon-jun']);
@@ -128,7 +133,7 @@ describe('Gộp hai lịch', () => {
   it('says a place from a day my trip does not have will be unscheduled', () => {
     open(mine, { ...emptyPlan(3), slots: { ...emptyPlan(3).slots, '1-sang': mine.slots['1-sang'], '1-chieu': ['dray-nur'], '3-sang': ['buon-jun'] } });
     openMerge();
-    expect(box('Bạn kia thêm Buôn Jun ở Ngày 3 (chuyến của bạn không có), sẽ vào Chưa xếp')).toBeChecked();
+    expect(box('Bạn kia thêm Buôn Jun ở Ngày 3 (chuyến của bạn không có), sẽ vào Chưa xếp')).not.toBeChecked();
   });
 
   it.each(['back', 'escape', 'button'])('closes with %s and leaves the choice open', async (how) => {
